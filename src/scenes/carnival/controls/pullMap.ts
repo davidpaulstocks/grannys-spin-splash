@@ -13,6 +13,10 @@ export interface PullLimits {
   readonly fullPx: number;
   /** Eases a pull that cannot be long: power = share ^ curve (absent = 1). */
   readonly curve?: number;
+  /** The sideways drag that turns a shot to the cone's edge (absent = `fullPx`); a finger's is shorter (`touchfix/`). */
+  readonly angleFullPx?: number;
+  /** How much of the sideways drag counts toward the pull's power (absent = all of it); a finger's counts little, so a wide near shot needs no long pull. */
+  readonly sideWeight?: number;
 }
 
 /** The limits for a view of `w` x `h` logical px, scaled by a launcher's `scale`: full power at about 43% of the shorter side. */

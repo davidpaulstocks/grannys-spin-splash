@@ -23,6 +23,7 @@ import { strainSound } from './slingStrain';
 import { safePullFrom, type Pt, type Pull, type SlingPlanReadout } from '../bottomsafe/safePull';
 import { pulledShot } from '../skill/shotRules';
 import { tapLob } from '../skill/tapLob';
+import { fingerTap } from '../touchfix/fingerTap';
 import { playEngineRelease } from '../rig/engineRelease';
 import { ChargeHook } from '../charge/ChargeHook';
 
@@ -87,7 +88,8 @@ export class SlingControl implements Scheme {
       // A pull throws once the pouch has refilled (never lost); a press that never became one is a quick lob.
       if (blast) this._launchFx(this.lastPlan?.angle ?? pull.angle, 1);
       else if (pull.active) this._fire.reload.request(armed(this._throw.bind(this), pull), true);
-      else tapLob(this._fire, p.worldX, p.worldY, p.wasTouch);
+      else if (!fingerTap(this._scene, this._fire, p, (a, w) => this.twang(a, w)))
+        tapLob(this._fire, p.worldX, p.worldY, p.wasTouch);
       this._scene.input.emit('ctlrelease');
     };
     input.on('pointerdown', down);

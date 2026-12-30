@@ -4,6 +4,7 @@ import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from
 import { CTL } from './controls.data';
 import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
 import { shapedAngle, type PullLimits } from './pullMap';
+import { pullLength } from '../touchfix/pullLength';
 import { feel, snapExtraAt } from '../pullfeel/depthFeelHook';
 import { FREEAIM, LINE_ENTRY_MIN } from '../freeaim/freeaim.data';
 import { freeAimOn, kindNow, pullWeight, snapPadFor, widenFor } from '../freeaim/freeaimRules';
@@ -46,7 +47,7 @@ export function pullFrom(
 ): Pull {
   const dx = anchor.x - pt.x;
   const dy = anchor.y - pt.y;
-  const len = Math.hypot(dx, dy);
+  const len = pullLength(dx, dy, limits);
   const length = Math.min(len, limits.fullPx);
   const lin = Math.max(0, (length - limits.minPx) / (limits.fullPx - limits.minPx));
   const raw = limits.curve ? Math.pow(lin, limits.curve) : lin;
@@ -55,7 +56,7 @@ export function pullFrom(
     : raw;
   return {
     active: len >= limits.minPx,
-    angle: shapedAngle(dx, limits.fullPx),
+    angle: shapedAngle(dx, limits.angleFullPx ?? limits.fullPx),
     power,
     length,
     fraction: length / limits.fullPx,
