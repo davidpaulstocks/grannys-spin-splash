@@ -5,8 +5,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bowlkit import *  # noqa: E402,F403
 
-FUR, FUR_DK, RUFF = '#6d4a86', '#4a305f', '#f3dfc8'
-PINK_N, GOLD_N, MINT_N, PANE = '#ff6fae', '#ffd447', '#6ff0c4', '#3d3f78'
+FUR, FUR_DK, RUFF = '#9068b4', '#6a4790', '#f3dfc8'
+PINK_N, GOLD_N, MINT_N, PANE = '#ff86bd', '#ffdc5e', '#86ffd6', '#6a63b8'
 BONES = {
     'body': bone((128, 148, 0), (128, 110, 0)),
     'head': bone((128, 116, 8), (128, 76, 18), 'body'),
@@ -24,8 +24,8 @@ def tube_wing(m, s, pts, col, inner, spot):
     cy = sum(p[1] for p in pts) / len(pts)
     x = lambda v: 128 + s * v  # noqa: E731
     m.ball((x(cx), cy, -15), (max(abs(p[0] - cx) for p in pts) * .84, max(abs(p[1] - cy) for p in pts) * .84, 3), PANE, 9, 3)
-    m.tube([(x(a), b, -12, 5) for a, b in pts], col, 5, 1.0, True)
-    m.tube([(x(cx + (a - cx) * .52), cy + (b - cy) * .52, -10, 3.2) for a, b in pts], inner, 4, 1.0, True)
+    m.tube([(x(a), b, -12, 7) for a, b in pts], col, 5, 1.0, True)
+    m.tube([(x(cx + (a - cx) * .52), cy + (b - cy) * .52, -10, 4.2) for a, b in pts], inner, 4, 1.0, True)
     m.ball((x(cx), cy, -8), (spot, spot, 5), CREAM, 7, 4)
 
 

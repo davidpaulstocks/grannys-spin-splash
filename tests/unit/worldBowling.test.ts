@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import { BOSS_KINDS_B, BOSS_RIG_B } from '../../src/r3d/bossrig/bossB.data';
 import { readBoss } from '../../src/r3d/bossrig/bossB';
-import { dioramaWanted } from '../../src/r3d/diorama/dioramaFlag';
 import { RIG_KINDS, RIG_OF_GANG } from '../../src/r3d/rigged/rigArt.data';
 import { RIG_IDS } from '../../src/r3d/rigged/rigged.data';
 import { specsByPicture } from '../../src/r3d/rigged/rigSpec';
@@ -22,7 +21,7 @@ import {
 import { BOWL_RIG_IDS } from '../../src/r3d/worlds/bowling/bowlingRigs.data';
 import { ballShare, pinPose, strikeLength } from '../../src/r3d/worlds/bowling/strikeRules';
 import { PLACE_STAGES } from '../../src/r3d/worlds/placeStages';
-import { STAGE_SWITCH } from '../../src/r3d/worlds/stagePlaces.data';
+import { inStagePlaces, STAGE_SWITCH } from '../../src/r3d/worlds/stagePlaces.data';
 import { VILLAINS } from '../../src/scenes/carnival/bosses/villains.data';
 import { gangFiller } from '../../src/scenes/carnival/gang/gangFiller';
 import { lessonDef, mayShoot, throwsSingers } from '../../src/scenes/carnival/gang/gangRules';
@@ -56,7 +55,7 @@ describe("the Bowling Alley's stage", () => {
   it('is in the registry with its own switch and its own air', () => {
     expect(PLACE_STAGES.bowling).toBeDefined();
     expect(STAGE_SWITCH.bowling).toBe(BOWLING_PARAM);
-    expect(dioramaWanted('bowling')).toBe(true);
+    expect(inStagePlaces('bowling')).toBe(true);
     expect(BOWLING_AIR).not.toBe(GARDEN_AIR);
     expect(BOWLING_AIR.DAPPLE).toBeNull();
   });

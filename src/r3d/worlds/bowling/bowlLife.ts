@@ -13,6 +13,8 @@ import { BOWL_LIFE as L, LIVE_LANE, NEON, PITS, TEN_PINS, WALL } from './bowling
 import { ballShare, pinPose, strikeLength } from './strikeRules';
 
 const N = TEN_PINS.length;
+/** Drawn over the room and under every body (nothing here tests depth): the far lane is behind whoever stands in front of it. */
+const BEHIND = 0.1;
 
 /** The ten pins of the live lane as one mesh. */
 function pinMesh(scene: Scene): { mesh: Mesh; at: BufferAttribute } {
@@ -32,16 +34,16 @@ function pinMesh(scene: Scene): { mesh: Mesh; at: BufferAttribute } {
   m.color.setRGB(0.96, 0.92, 0.92);
   const mesh = new Mesh(g, m);
   mesh.frustumCulled = false;
-  mesh.renderOrder = 4;
+  mesh.renderOrder = BEHIND + 0.1;
   scene.add(mesh);
   return { mesh, at };
 }
 
 export function bowlLife(scene: Scene, _sparks: unknown, low: boolean): AmbientLike {
   const pins = pinMesh(scene);
-  const ball = sprite(scene, bakeOne('ball_gold', 96), -0.5, 5);
+  const ball = sprite(scene, bakeOne('ball_gold', 96), -0.5, BEHIND + 0.2);
   const glows = NEON.slice(0, low ? 1 : 3).map((n, i) => {
-    const m = sprite(scene, bakeGlow(['255,150,190', '255,120,170', '140,235,200'][i] ?? '255,200,140'), 0, 3, 0);
+    const m = sprite(scene, bakeGlow(['255,150,190', '255,120,170', '140,235,200'][i] ?? '255,200,140'), 0, BEHIND, 0);
     (m.material as MeshBasicMaterial).blending = AdditiveBlending;
     return { m, n };
   });

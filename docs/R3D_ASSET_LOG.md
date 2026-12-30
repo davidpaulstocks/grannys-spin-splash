@@ -307,7 +307,7 @@ Same route K, same licence and tools: every vertex, bone and key is written by o
 | wobble_pin.glb | `tools/r3d/rig/wobble_pin.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2504 | 6 | 47624 | 4258a3a62ed1f2bb |
 | rolly_ball.glb | `tools/r3d/rig/rolly_ball.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2068 | 6 | 43164 | 169c41d85131d3b2 |
 | stinky_shoe.glb | `tools/r3d/rig/stinky_shoe.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2488 | 7 | 47572 | 98363c4c2673b851 |
-| neon_moth.glb | `tools/r3d/rig/neon_moth.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2540 | 7 | 46996 | 5a9370723d8dc552 |
+| neon_moth.glb | `tools/r3d/rig/neon_moth.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2540 | 7 | 47008 | 2418461c37dda3c8 |
 | fizz_rocket.glb | `tools/r3d/rig/fizz_rocket.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2514 | 7 | 49920 | f576d398e055d75d |
 | hustler_hamster.glb | `tools/r3d/rig/hustler_hamster.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2586 | 7 | 54044 | 28830fe6e18815c7 |
 | grabby_glove.glb | `tools/r3d/rig/grabby_glove.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2074 | 7 | 51840 | 891481f9a41de897 |
