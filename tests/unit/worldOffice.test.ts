@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { bodyOf } from '../../src/r3d/creatures/pictures';
 import { RIG_IDS } from '../../src/r3d/rigged/rigged.data';
 import { RIG_KINDS, RIG_OF_GANG } from '../../src/r3d/rigged/rigArt.data';
 import { specsByPicture } from '../../src/r3d/rigged/rigSpec';
@@ -119,6 +120,9 @@ describe("the Office's gang", () => {
     const loot = new Set(set?.loot ?? []);
     for (const [place, , art] of PIECE_ROWS)
       if (place === 'office' && 'id' in art) expect(rigged.has(art.id) || loot.has(art.id), art.id).toBe(true);
-    expect(rigged.get(BIG_ONE_PICTURE.office ?? '')?.rig).toBe('of_copier');
+    // The doughnut is a thing with a model of its own, not the giant in a doughnut's picture.
+    const big = BIG_ONE_PICTURE.office ?? '';
+    expect(rigged.has(big)).toBe(false);
+    expect(bodyOf(`surp_big_${big}`)?.id).toBe('doughnut');
   });
 });
