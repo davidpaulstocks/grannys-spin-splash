@@ -37,7 +37,7 @@ def sample(dirp, m):
     cx, cy, rad = m['sx'] * d, m['sy'] * d, m['size'] * d * 0.95
     H, W = A.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]
-    near = (xx - cx) ** 2 + (yy - cy) ** 2 < rad ** 2
+    near = (xx - cx) ** 2 + (yy - cy) ** 2 < (rad * 1.5) ** 2
     diff = (np.abs(A - B).max(-1) > THRESH) & near
     diff = ndi.binary_opening(diff, iterations=1)
     lbl, n = ndi.label(diff)
