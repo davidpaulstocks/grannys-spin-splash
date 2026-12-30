@@ -8,6 +8,7 @@ import { ART } from '../../scenes/carnival/carnivalArt';
 import { SPLAT_KEY } from '../../scenes/carnival/depthfire/fenceSplat.data';
 import { nearness } from '../../scenes/carnival/depth/depthRules';
 import { actorSize } from '../diorama/dioramaRules';
+import { GLOW_KEY } from '../../scenes/carnival/cast2/cast2.data';
 import { COVER_DEPTH } from '../diorama/occluder.data';
 import { FIELD_DEPTH, FLOCK_DEPTH, LIFTED_DEPTH } from './creatures.data';
 import type { Seen } from './creatureLife';
@@ -95,7 +96,7 @@ export function gather(scene: Phaser.Scene, field: TargetField | undefined): Gat
       return;
     }
     if (!(o instanceof Phaser.GameObjects.Image) || !o.visible || o.alpha <= 0) return;
-    if (o.texture.key === ART.halo) {
+    if (o.texture.key === ART.halo || o.texture.key === GLOW_KEY) {
       if (!inside && canLay(o)) out.halos.push(o);
       return;
     }

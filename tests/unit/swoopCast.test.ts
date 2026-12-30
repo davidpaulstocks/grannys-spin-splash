@@ -9,6 +9,8 @@ import { pickMotion } from '../../src/scenes/carnival/rails/swoopRules';
 describe('swoop cast', () => {
   it("is distinct characters, never the place's own bandleader, in every place", () => {
     MAP_PLACES.forEach((p, i) => {
+      // A gang place (the Garden) throws no friend: its swoopers are none (cast2).
+      if (p.id === 'garden') return expect(swoopCast(p.id, i)).toEqual([]);
       const cast = swoopCast(p.id, i);
       expect(cast).toHaveLength(SWOOP_CAST_COUNT);
       const ids = cast.map((c) => c.id);
@@ -19,8 +21,8 @@ describe('swoop cast', () => {
   });
 
   it('keeps to the singers it is given', () => {
-    const some = ['castle', 'disco', 'garden'];
-    const ids = swoopCast('garden', 0, SWOOP_CAST_COUNT, some).map((c) => c.id);
+    const some = ['castle', 'disco', 'workshop'];
+    const ids = swoopCast('workshop', 0, SWOOP_CAST_COUNT, some).map((c) => c.id);
     expect(ids.sort()).toEqual(['castle', 'disco']);
   });
 

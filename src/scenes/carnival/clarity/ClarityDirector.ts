@@ -16,6 +16,7 @@ import { clear } from './clarityFlag';
 import { clarityGate } from './claritySeam';
 import { HOME } from './eyeRules';
 import { FenceRunner, PIGEON } from './FenceRunner';
+import { runnerKey } from '../cast2/goldenRunner';
 import { FlightWatch } from './flightWatch';
 import { LedgeChest } from './LedgeChest';
 import { NearSlow } from './NearSlow';
@@ -143,7 +144,8 @@ export class ClarityDirector {
 
   /** Sends the pigeon now (due, or the debug hook); false when its picture is not in yet. */
   sendRunner(): boolean {
-    if (this.runner || !this._scene.textures.exists(PIGEON.key)) return false;
+    if (this.runner || !this._scene.textures.exists(runnerKey(this._scene, this._place, 'pigeon')))
+      return false;
     const line = depthFire.live?.place.span.backY ?? view.top + view.height * 0.26;
     this.runner = new FenceRunner(this._p, this._worth(), line, this.runs.sent % 2 === 0);
     this.runs.sent++;

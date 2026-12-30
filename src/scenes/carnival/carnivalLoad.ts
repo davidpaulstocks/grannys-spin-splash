@@ -27,6 +27,7 @@ import { queueBossArt } from './bosses/bossLoad';
 import { queuePadlockBreak, queuePadlockStart } from './goal/padlockPictures';
 import { placeIndexOf } from './rails/railIcons';
 import { swoopCast } from './rails/swoopCast';
+import { artDefs } from './cast2/artDefs';
 import { queueSeamArt } from './seam/seamLoad';
 import { queueSetPieceArt } from './setpiece/setPieceTargets';
 import { queueStandIns } from './standins/standInPictures';
@@ -41,7 +42,7 @@ import {
   regularKey,
   regularPath,
 } from './regulars';
-import { TARGET_DEFS, targetDef, type TargetArt, type TargetDef } from './targets.data';
+import { targetDef, type TargetArt, type TargetDef } from './targets.data';
 
 export const leaderKey = (placeId: string): string => `carn_leader_${placeId}`;
 /** The pencil-sketch picture of a bandleader: the dormant look of a singer. */
@@ -105,7 +106,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')
     queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));
-  for (const d of TARGET_DEFS) queueTargetArt(scene, d);
+  for (const d of artDefs(placeId)) queueTargetArt(scene, d);
   queueGangArt(scene, placeId);
   for (const c of swoopCast(placeId, placeIndexOf(placeId))) {
     queuePicture(scene, leaderKey(c.id), `sprites/bandleaders/${c.id}.webp`);

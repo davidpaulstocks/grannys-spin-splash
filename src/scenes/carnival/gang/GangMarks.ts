@@ -6,7 +6,8 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { MARK_DEPTH, MARKS_MAX } from './gang.data';
 import { GANG_ART, bakeGangArt } from './gangArt';
-import { GANG_IDS } from './gangDefs';
+import { behindCover, browSquash } from '../cast2/browRules';
+import { markIdOf } from '../cast2/markAlias';
 import { marksFor } from './marksRules';
 
 interface Pair {
@@ -31,20 +32,20 @@ export class GangMarks {
   update(list: readonly CarnivalTarget[]): void {
     let n = 0;
     for (const t of list) {
-      if (!t.alive || !t.solid || !GANG_IDS.includes(t.def.id)) continue;
+      if (!t.alive || !t.solid || !markIdOf(t.def.id) || behindCover(t.image.depth)) continue;
       const pair = this._pairs[n];
       if (!pair) break;
       n++;
       const im = t.image;
       const size = Math.max(im.displayWidth, im.displayHeight);
-      const p = marksFor(t.def.id, im.x, im.y, size);
+      const p = marksFor(markIdOf(t.def.id) ?? t.def.id, im.x, im.y, size);
       // Shows only when its body does (a faded body wears nothing); the brow follows a struck one's wobble.
       const a = Math.min(1, im.alpha);
       const k = BAKED_SCALE;
       pair.brow
         .setVisible(true)
         .setPosition(p.brow.x, p.brow.y)
-        .setScale(k * p.brow.scale)
+        .setScale(k * p.brow.scale, k * p.brow.scale * browSquash(t))
         .setRotation(im.rotation)
         .setAlpha(a);
       pair.scarf

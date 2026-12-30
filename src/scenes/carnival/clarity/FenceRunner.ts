@@ -16,6 +16,7 @@ import { onBackLine } from './flightWatch';
 import { runnerAt, runnerGone, runnerPay } from './propRules';
 
 const RUNNER_ID = -73_011;
+import { runnerKey } from '../cast2/goldenRunner';
 export const PIGEON = { key: goldenKey('pigeon'), path: 'sprites/golden/pigeon.webp' };
 /** With the creatures, a little under them. */
 const DEPTH = 9.6;
@@ -37,7 +38,10 @@ export class FenceRunner {
     private readonly _fromLeft: boolean,
   ) {
     this._h = F.heightPx[view.portrait ? 1 : 0] ?? F.heightPx[0];
-    this._img = _p().scene.add.image(0, 0, PIGEON.key).setDepth(DEPTH).setFlipX(!_fromLeft);
+    this._img = _p()
+      .scene.add.image(0, 0, runnerKey(_p().scene, _p().placeId, 'pigeon'))
+      .setDepth(DEPTH)
+      .setFlipX(!_fromLeft);
     this._img.setScale(this._h / this._img.height);
     this.hit = {
       id: RUNNER_ID,

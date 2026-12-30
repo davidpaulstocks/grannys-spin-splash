@@ -11,6 +11,7 @@ import { CarnivalTarget } from './CarnivalTarget';
 import { KNOCK_DAMAGE } from './reactions.data';
 import { TargetMark } from './TargetMark';
 import { targetDef } from './targets.data';
+import { guardId } from './cast2/castGuard';
 import { outstayed } from './hitcap/hitCapRules';
 import { lingering } from './earned/lingerState';
 import { rapidDef } from './rapidfire/rapidRules';
@@ -67,7 +68,7 @@ export class TargetField {
   /** Throws a `defId` target onto the wall; null when the wall is full or a blocker has nothing to sit on. */
   spawn(defId: string, opt: SpawnOptions): CarnivalTarget | null {
     if (this.list.length >= TARGET_CAP) return null;
-    const def = rapidDef(targetDef(defId));
+    const def = rapidDef(targetDef(guardId(defId)));
     let host: CarnivalTarget | null = null;
     if (def.kind === 'blocker') {
       host = this.freeInstruments()[0] ?? null;

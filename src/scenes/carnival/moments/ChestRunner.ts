@@ -24,6 +24,7 @@ import { chestGold, countTo, hopAt } from './momentRules';
 import { momentSound } from './momentSound';
 import { MOMENT_DEPTH, RUNNER as R } from './moments.data';
 
+import { runnerKey } from '../cast2/goldenRunner';
 export const RUNNER_ID = -73_001;
 export const RUNNER_BODY = goldenKey('dust_bunny');
 type Img = Phaser.GameObjects.Image;
@@ -67,7 +68,10 @@ export class ChestRunner {
       .setDepth(d - 0.05)
       .setOrigin(0.5, 1);
     this._chest.setScale((this._h * R.chestShare) / this._chest.height);
-    this._body = scene.add.image(0, 0, RUNNER_BODY).setDepth(d).setOrigin(0.5, 1);
+    this._body = scene.add
+      .image(0, 0, runnerKey(scene, _p().placeId, 'bunny'))
+      .setDepth(d)
+      .setOrigin(0.5, 1);
     this._body.setFlipX(!fromLeft);
     this._num = new RollingNumber(scene, 'displayXL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink);
     this._numBox = scene.add

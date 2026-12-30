@@ -192,3 +192,7 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
+
+## Garden cast, second pass (2026-12-30, branch `cast2`)
+
+No file was added and nothing was fetched. Two small textures are drawn in code at run time and baked once (`src/utils/bake.ts`): the gang's soft warm glow (`cast2_glow`: fourteen stacked white discs, tinted Cream Gold 0xffe6b0 in the scene, `src/scenes/carnival/cast2/CastGlow.ts`) and the dizzy spiral (`cast2_dizzy`: a two-and-a-half-turn spiral in Water Blue on a Cloud rim, `CastDizzy.ts`). Licence: ours; procedural only; no AI image output, no model, no download.
