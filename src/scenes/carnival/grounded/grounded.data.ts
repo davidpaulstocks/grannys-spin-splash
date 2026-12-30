@@ -162,7 +162,7 @@ export const GROUND = {
   /** The share of a picture's half-height from its middle to its feet (the pictures are cut to the body). */
   feet: 0.97,
   /** The rows (0 the near edge of the lawn, 1 its foot at the fence) a walker stands on, and a hopper (whose arcs need room above). */
-  rows: { min: 0.05, max: 0.72, hopMax: 0.26 },
+  rows: { min: 0.05, max: 0.72, hopMax: 0.26, floorRoom: 0.2 },
   /** The highest row a path may wander to (shares), whatever the path. */
   rowCeil: 0.88,
   /** A dasher's feet leave the ground by this share of its path's own bob. */

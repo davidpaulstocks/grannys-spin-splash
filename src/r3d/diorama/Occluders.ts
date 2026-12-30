@@ -122,7 +122,7 @@ export class Occluders {
     const d = me._director;
     const on = d && d.phase === 'waves' && !me._boss;
     if (this._peek) {
-      this._peek.step(this._covers, field.list, on ? d.stage.inRound : 0, dt);
+      this._peek.step(this._covers, field.list, on ? d.stage.inRound : 0, dt, field.lanes.bottom);
       return this._peek.splash(me._fire?._bolts ?? [], me._fx);
     }
     this._play(dt);

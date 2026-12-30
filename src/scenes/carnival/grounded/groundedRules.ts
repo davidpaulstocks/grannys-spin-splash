@@ -1,6 +1,7 @@
 /** Pure rules of grounded creatures (unit-tested): what each is, the row it stands on, where its feet are, when a foot or a landing happens, how its shadow lies. */
 
 import { actorSize } from '../../../r3d/diorama/dioramaRules';
+import { nearFloor } from '../nearfloor/nearFloorRules';
 import type { Lawn } from '../depthfire/depthFireRules';
 import { lawnY } from '../depthfire/depthFireRules';
 import {
@@ -31,8 +32,11 @@ export const putOnLawn = (cls: MotionClass, behaviour: string): boolean =>
 /** A creature's own row on the lawn, 0 (near edge) to 1 (the fence's foot): spread evenly through the crowd by its number. */
 export function rowOf(id: number, hops: boolean): number {
   const k = (id * 0.6180339887498949) % 1;
-  const max = hops ? GROUND.rows.hopMax : GROUND.rows.max;
-  return GROUND.rows.min + (max - GROUND.rows.min) * k;
+  const floor = nearFloor();
+  const min = Math.max(GROUND.rows.min, floor);
+  // A hopper's arcs need room above its row, so the floor lifts its ceiling too.
+  const max = Math.max(hops ? GROUND.rows.hopMax : GROUND.rows.max, floor + GROUND.rows.floorRoom);
+  return min + (max - min) * k;
 }
 
 /** From a body's middle to its feet on row `u`, px (smaller far up the lawn, as everything is). */
@@ -86,7 +90,10 @@ export function groundedAt(g: GroundIn): Grounded {
   } else {
     y = g.my + (rest - g.cy);
   }
-  const near = g.lawn.nearY - halfFeet(g.size, 0, g.tall);
+  const near =
+    nearFloor() > 0
+      ? centreOn(g.lawn, nearFloor(), g.size, g.tall)
+      : g.lawn.nearY - halfFeet(g.size, 0, g.tall);
   const far = hops ? g.top + g.size * 0.35 : centreOn(g.lawn, GROUND.rowCeil, g.size, g.tall);
   const lo = Math.max(g.top + g.size * 0.35, Math.min(far, near));
   const out = clamp(y, lo, near);

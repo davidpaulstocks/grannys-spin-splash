@@ -54,6 +54,8 @@ export class PeekDirector {
   private readonly _wet = new WeakSet<Bolt>();
   private readonly _marked = new Map<string, number>();
   private _covers: readonly Cover[] = [];
+  /** The near floor (screen y): nobody hides behind a flat nearer than this. */
+  private _floorY = Infinity;
   /** For the read-out: how many played, came out, slipped away, bombs on empty leaves, and every turn in the open. */
   private readonly _log = { played: 0, out: 0, gone: 0, plops: 0, windows: [] as number[] };
 
@@ -80,8 +82,10 @@ export class PeekDirector {
     list: readonly CarnivalTarget[],
     inRound: number,
     dt: number,
+    floorY = Infinity,
   ): void {
     this._covers = covers;
+    this._floorY = floorY;
     for (const t of list) {
       if (this._asked.has(t)) continue;
       this._asked.add(t);
@@ -102,7 +106,7 @@ export class PeekDirector {
   private _ask(t: CarnivalTarget, inRound: number): void {
     if (!CAN.emerge.includes(t.def.behaviour) || Math.random() >= peekShare(inRound)) return;
     const c = coverFor(
-      this._covers.filter((k) => canHide(k.id)),
+      this._covers.filter((k) => canHide(k.id) && MID.y + k.y <= this._floorY),
       this._taken(),
       null,
       null,
@@ -155,7 +159,7 @@ export class PeekDirector {
     o.seenMs = 0;
     if (trip >= o.plan.trips) return;
     const next = coverFor(
-      this._covers.filter((k) => canHide(k.id)),
+      this._covers.filter((k) => canHide(k.id) && MID.y + k.y <= this._floorY),
       this._taken(t),
       o.at,
       null,

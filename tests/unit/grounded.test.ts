@@ -1,3 +1,4 @@
+import { nearFloor } from '../../src/scenes/carnival/nearfloor/nearFloorRules';
 import { describe, expect, it } from 'vitest';
 
 import { actorSize } from '../../src/r3d/diorama/dioramaRules';
@@ -72,9 +73,15 @@ describe('the lawn row', () => {
   it('spreads a crowd over the rows', () => {
     const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => rowOf(i, false));
     expect(Math.min(...rows)).toBeGreaterThanOrEqual(GROUND.rows.min);
-    expect(Math.max(...rows)).toBeLessThanOrEqual(GROUND.rows.max);
+    expect(Math.max(...rows)).toBeLessThanOrEqual(
+      Math.max(GROUND.rows.max, nearFloor() + GROUND.rows.floorRoom),
+    );
     expect(new Set(rows.map((r) => r.toFixed(2))).size).toBeGreaterThan(6);
-    expect(rowOf(3, true)).toBeLessThanOrEqual(GROUND.rows.hopMax);
+    // A hopper's ceiling is the near floor plus room for its arcs.
+    expect(rowOf(3, true)).toBeLessThanOrEqual(
+      Math.max(GROUND.rows.hopMax, nearFloor() + GROUND.rows.floorRoom),
+    );
+    expect(Math.min(...rows)).toBeGreaterThanOrEqual(nearFloor());
   });
 
   it('keeps a walker on its row, feet on the lawn, at any height of its path', () => {

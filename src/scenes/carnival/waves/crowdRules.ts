@@ -8,6 +8,7 @@ import { calmNow, calmRoom, pick } from '../calm/calmRules';
 import { CALM_WAVES } from '../calm/calm.data';
 import type { Bounds } from '../behaviours';
 import { BOSS_FILLER_MAX, INSTRUMENT_SLOTS, PORTRAIT_SIZE_SCALE } from '../carnival.data';
+import { floorLawn, nearFloor, raiseFloor } from '../nearfloor/nearFloorRules';
 import { PIPS } from '../impact/soak.data';
 import { CROWD_ON, HUD_CLEAR_PX, STAGE_ROOM } from './crowd.data';
 
@@ -23,7 +24,8 @@ export function roomFor(sizes: readonly number[], b: Bounds, portrait: boolean):
 
 /** The part of stage `b` creatures move in: its top kept clear of the HUD. */
 export function lanesOf(b: Bounds, portrait: boolean): Bounds {
-  return CROWD_ON ? { ...b, top: b.top + HUD_CLEAR_PX[side(portrait)] } : b;
+  const lanes = CROWD_ON ? { ...b, top: b.top + HUD_CLEAR_PX[side(portrait)] } : b;
+  return raiseFloor(lanes, nearFloor(), floorLawn());
 }
 
 /** How solid a creature `size` px tall at `y` is as it crosses the lanes' top: 1 on the stage, 0 once wholly past it. */

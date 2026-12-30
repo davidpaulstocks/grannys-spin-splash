@@ -12,6 +12,7 @@ import type { ScenePieces } from '../sceneHosts';
 import { DUST } from './grounded.data';
 import { groundedFor } from './groundedSwitch';
 import { GroundFx } from './GroundFx';
+import { setFloorLawn } from '../nearfloor/nearFloorRules';
 import { classOf } from './groundedRules';
 import { seam, stateOf, stepAll } from './groundedState';
 
@@ -22,11 +23,13 @@ interface Probe {
 export function attachGrounded(scene: Phaser.Scene): void {
   seam.on = false;
   seam.lawn = seam.lanes = null;
+  setFloorLawn(null);
   const p = (scene as unknown as Probe)._pieces();
   if (!groundedFor(p.placeId) || !depthFire.live) return;
   const fx = LOW_POWER ? null : new GroundFx(scene, DUST.max);
   seam.lawn = () => depthFire.live?.place.lawn ?? null;
   seam.lanes = () => p.field().lanes;
+  setFloorLawn(seam.lawn);
   seam.on = true;
   const after = (_t: number, delta: number): void => {
     const dt = Math.min(delta, 50) / 1000;
@@ -38,6 +41,7 @@ export function attachGrounded(scene: Phaser.Scene): void {
     scene.events.off('update', after);
     seam.on = false;
     seam.lawn = seam.lanes = null;
+    setFloorLawn(null);
     fx?.destroy();
   });
   setDebugHook('__grounded', () => ({

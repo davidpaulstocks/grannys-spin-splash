@@ -85,16 +85,22 @@ export class TargetField {
     );
     const w = this.bounds.right - this.bounds.left;
     const h = this.bounds.bottom - this.bounds.top;
+    const lanes = this.lanes;
     if (opt.at) {
+      // Nothing is put nearer than the near floor, wherever the caller meant it.
+      const y = def.boss ? opt.at.y : Math.min(opt.at.y, lanes.bottom - t.size / 2);
       t.m.x = opt.at.x;
-      t.m.y = opt.at.y;
+      t.m.y = y;
       t.m.cx = opt.at.x;
-      t.m.cy = opt.at.y;
+      t.m.cy = y;
       t.m.entered = true;
     } else if (opt.inside) {
       const r = this._rng;
       t.m.x = this.bounds.left + w * (INSIDE_X[0] + (INSIDE_X[1] - INSIDE_X[0]) * r());
-      t.m.y = this.bounds.top + h * (INSIDE_Y[0] + (INSIDE_Y[1] - INSIDE_Y[0]) * r());
+      const lh = lanes.bottom - lanes.top;
+      t.m.y = def.boss
+        ? this.bounds.top + h * (INSIDE_Y[0] + (INSIDE_Y[1] - INSIDE_Y[0]) * r())
+        : lanes.top + lh * (INSIDE_Y[0] + (INSIDE_Y[1] - INSIDE_Y[0]) * r());
       t.m.cx = t.m.x;
       t.m.cy = t.m.y;
       t.m.entered = true;

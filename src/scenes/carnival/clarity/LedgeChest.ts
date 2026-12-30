@@ -1,8 +1,6 @@
 /**
- * The golden chest on a shelf high on the fence. A bomb touches it where the bomb is SEEN, up on its arc,
- * so a lob that sails through the shelf knocks it down: it tumbles to the grass, rattles and bursts open.
- * Any other throw makes it shake and jump, and after two of those the next brings it down. It takes no
- * lock and stops no bomb. Once in a place.
+ * The golden chest, once in a place. Now (`chestdash`) it slides across the far lawn under a shrinking ring and one hit
+ * opens it; before (`?chestdash=0`) it stood on a shelf, three hits, and a lob could knock it down (`?chest=0`: the old one).
  */
 
 import Phaser from 'phaser';
@@ -21,12 +19,15 @@ import { momentSound } from '../moments/momentSound';
 import { playBottom } from '../playArea';
 import { PURSE_ART } from '../purse/purseArt.data';
 import type { ScenePieces } from '../sceneHosts';
+import { ChestCue } from './ChestCue';
+import { ChestDash } from './ChestDash';
+import { CHEST_DASH } from './chestDash.data';
 import { LEDGE as L } from './clarity.data';
 import { clear } from './clarityFlag';
 import type { Incoming } from './flightWatch';
 import { putInWorld, takeFromWorld } from './inWorld';
-import { arrowKey, goldChestKey, pipKey, rimKey, SHELF, shelfKey } from './propArt';
-import { chestGlow, chestReady, crack, knock, tumble } from './propRules';
+import { goldChestKey, SHELF, shelfKey } from './propArt';
+import { chestReady, crack, knock, tumble } from './propRules';
 
 const CHEST_ID = -73_012;
 
@@ -48,10 +49,9 @@ export class LedgeChest {
   /** The target chest (`?chest=0`: the old one): what the water can aim at and hit, while it stands ready. */
   readonly hit: Hittable;
   private readonly _target = clear('chest');
-  private readonly _glow: Phaser.GameObjects.Image | null = null;
-  private readonly _arrow: Phaser.GameObjects.Image | null = null;
-  private readonly _pips: Phaser.GameObjects.Image[] = [];
+  private readonly _cueArt: ChestCue | null = null;
   private _hits = 0;
+  private readonly _dash: ChestDash | null = null;
   private _stageOpen = false;
 
   constructor(
@@ -64,6 +64,10 @@ export class LedgeChest {
       .image(0, 0, goldChestKey(scene, PURSE_ART.chest1.key, L.gold))
       .setDepth(L.depth + 0.1);
     putInWorld(this._shelf, this._chest);
+    if (this._target && clear('chestdash')) {
+      this._dash = new ChestDash(scene, L.depth - 0.05);
+      this._shelf.setVisible(false);
+    }
     for (const o of [this._shelf, this._chest]) o.setAlpha(0);
     scene.tweens.add({ targets: [this._shelf, this._chest], alpha: 1, duration: 260 });
     this.hit = {
@@ -75,17 +79,11 @@ export class LedgeChest {
       ref: { hitAt: (x: number, y: number) => this._struck(x, y) },
     };
     if (this._target) {
-      this._glow = scene.add
-        .image(0, 0, rimKey(scene))
-        .setDepth(L.depth - 0.05)
-        .setTint(COLOUR.sunnyGold)
-        .setBlendMode(Phaser.BlendModes.ADD);
-      this._arrow = scene.add.image(0, 0, arrowKey(scene)).setDepth(L.depth + 0.2);
-      for (let i = 0; i < L.hits; i++)
-        this._pips.push(scene.add.image(0, 0, pipKey(scene)).setDepth(L.depth + 0.2));
+      this._cueArt = new ChestCue(scene, this._dash ? 0 : L.hits);
       // The glow goes under the chest and shelf (drawn in the order they were put in the world).
       takeFromWorld(this._shelf, this._chest);
-      putInWorld(this._glow, this._shelf, this._chest, this._arrow, ...this._pips);
+      const c = this._cueArt;
+      putInWorld(c.glow, this._shelf, this._chest, c.arrow, ...c.pips);
     }
     this._stand();
   }
@@ -98,7 +96,6 @@ export class LedgeChest {
   get stage(): Stage {
     return this._stage;
   }
-  /** Knocked down: it is not put up again here. */
   get done(): boolean {
     return this._stage !== 'up';
   }
@@ -109,6 +106,7 @@ export class LedgeChest {
 
   /** The middle of the chest on its shelf, px. */
   middle(): { x: number; y: number } {
+    if (this._dash) return this._dash.at(this._ms, this._h);
     const at = this._target
       ? view.portrait
         ? L.open.tall
@@ -127,10 +125,24 @@ export class LedgeChest {
     this._ms += dt;
     this._stageOpen = open;
     if (this._stage === 'up') {
+      if (this._dash && this._expire()) return;
       if (open && !this._target) this._touched(coming);
       this._shakeMs = Math.max(0, this._shakeMs - dt);
       this._stand();
     } else if (this._stage !== 'gone') this._prize();
+  }
+
+  /** The dash chest's time is up: it is gone, unopened. */
+  private _expire(): boolean {
+    if (!this._dash?.expired(this._ms)) {
+      if (this._dash)
+        this._chest.setAlpha(Math.min(this._chest.alpha, this._dash.alphaOf(this._ms)));
+      return false;
+    }
+    this._dash.hide();
+    this._cueArt?.hide();
+    this._next('gone');
+    return true;
   }
 
   private _touched(coming: readonly Incoming[]): void {
@@ -171,49 +183,50 @@ export class LedgeChest {
     this._cue(x, y, this._chest.y);
   }
 
-  /** The target chest's cue: a gold glow breathing round it, an arrow bobbing over it and a dot for each hit it has taken. */
+  /** The target chest's cue (and the dash ring) laid round it; its hit circle follows. */
   private _cue(x: number, y: number, chestY: number): void {
-    const [glow, arrow] = [this._glow, this._arrow];
-    if (!glow || !arrow) return;
+    if (!this._cueArt) return;
     const on = this._stage === 'up' && this._chest.alpha >= 0.9;
     this.hit.x = x;
     this.hit.y = y;
-    this.hit.r = this._h * L.hitShare;
-    glow
-      .setVisible(on)
-      .setPosition(x, y)
-      .setScale((BAKED_SCALE * this._h * L.glow) / 200)
-      .setAlpha(chestGlow(this._ms, this._hits));
-    const bob = Math.abs(Math.sin(this._ms / 260)) * L.arrowBobPx;
-    arrow
-      .setVisible(on && this._hits < L.hits)
-      .setPosition(x, chestY - this._h * 0.75 - bob)
-      .setScale(BAKED_SCALE * (L.arrowPx / 40));
-    this._pips.forEach((p, i) =>
-      p
-        .setVisible(on)
-        .setPosition(x + (i - (L.hits - 1) / 2) * L.pipPx * 1.5, chestY + this._h * 0.62)
-        .setScale(BAKED_SCALE * (L.pipPx / 24))
-        .setAlpha(i < this._hits ? 1 : 0.55),
-    );
+    this.hit.r = this._h * (this._dash ? CHEST_DASH.hitShare : L.hitShare);
+    this._dash?.show(this._stage === 'up' && this._chest.alpha > 0, this._ms, x, y, this._h);
+    this._cueArt.update({
+      on,
+      x,
+      y,
+      chestY,
+      h: this._h,
+      ms: this._ms,
+      hits: this._hits,
+      glow: !this._dash,
+    });
   }
 
   /** A throw reached the target chest: it jumps, a dot lights, and the last hit cracks it open. */
   private _struck(x: number, y: number): void {
     if (!this.inPlay) return;
-    const c = crack(this._hits + 1);
+    const c = crack(this._hits + 1, this._dash ? 1 : L.hits);
     this._hits = c.hits;
     const p = this._p();
     p.fx().splash(x, y, 8, 1);
     waterSound.impact('wood', 0, 0.8);
     activeMoments()?.fx.stars(x, y, c.open ? 6 : 3, { speed: 380 });
-    if (c.open) return this._knocked();
+    if (c.open) return this._dash ? this._popOpen() : this._knocked();
     this._shakeMs = L.hitShakeMs;
     momentSound.chestRattle();
   }
 
+  /** The dash chest opens where it is: one hit, no fall. */
+  private _popOpen(): void {
+    this._cueArt?.hide();
+    this._dash?.hide();
+    this._chest.setAlpha(1);
+    this._open();
+  }
+
   private _knocked(): void {
-    for (const o of [this._glow, this._arrow, ...this._pips]) o?.setVisible(false);
+    this._cueArt?.hide();
     this._stage = 'fall';
     this._ms = 0;
     this._from = this._chest.y;
@@ -253,7 +266,8 @@ export class LedgeChest {
   private _next(s: Stage): void {
     this._stage = s;
     this._ms = 0;
-    for (const o of [this._chest, this._shelf]) o.setVisible(s !== 'gone');
+    this._chest.setVisible(s !== 'gone');
+    this._shelf.setVisible(s !== 'gone' && !this._dash);
   }
 
   private _open(): void {
@@ -274,9 +288,8 @@ export class LedgeChest {
   }
 
   destroy(): void {
-    const cue = [this._glow, this._arrow, ...this._pips].filter(
-      (o): o is Phaser.GameObjects.Image => !!o,
-    );
+    const cue = this._cueArt?.all() ?? [];
+    this._dash?.destroy();
     takeFromWorld(this._shelf, this._chest, ...cue);
     for (const o of cue) o.destroy();
     this._p().scene.tweens?.killTweensOf([this._shelf, this._chest]);

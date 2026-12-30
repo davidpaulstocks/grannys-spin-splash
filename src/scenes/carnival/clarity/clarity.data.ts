@@ -33,6 +33,8 @@ export const CLARITY_FEATURES = {
   ledge: true,
   /** The chest is a real target (`?chest=0` puts back the old one a lob or two stray shakes could knock down): it stands in the open, glows and points at itself, and opens after `LEDGE.hits` hits. */
   chest: true,
+  /** The target chest slides across the far lawn with a countdown ring and opens on ONE hit, with no shelf (`?chestdash=0`: the three-hit standing one). */
+  chestdash: true,
 } as const;
 export type ClarityFeature = keyof typeof CLARITY_FEATURES;
 

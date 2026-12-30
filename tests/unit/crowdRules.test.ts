@@ -20,7 +20,10 @@ describe('the HUD stays clear', () => {
   it('lowers the top of the lanes only', () => {
     const l = lanesOf(STAGE, true);
     expect(l.top).toBeGreaterThan(100);
-    expect({ ...l, top: 0 }).toEqual(STAGE);
+    expect({ ...l, top: 0, bottom: STAGE.bottom, enter: undefined }).toEqual({
+      ...STAGE,
+      enter: undefined,
+    });
   });
   it('fades what leaves past the top', () => {
     expect(topFade(200, 100, 180)).toBe(1);

@@ -16,6 +16,8 @@ export interface Bounds {
   readonly right: number;
   readonly top: number;
   readonly bottom: number;
+  /** Where creatures that fly up from below come on (the play line), when `bottom` has been lifted by the near floor. */
+  readonly enter?: number;
 }
 
 export interface Motion {
@@ -105,7 +107,8 @@ export function spawnMotion(
   m.cy = m.y;
   switch (b) {
     case 'zigzag':
-      m.amp = between(rng, 60, 130);
+      // A shallow lane (the near floor lifts its edge) takes a shallower weave, so it never dips below it.
+      m.amp = Math.min(between(rng, 60, 130), Math.max(20, (height - size) / 2));
       fitLane(m, bounds, size, m.amp);
       break;
     case 'arc':
@@ -114,12 +117,12 @@ export function spawnMotion(
       m.x = bounds.left + width * between(rng, 0.12, 0.88);
       m.cx = m.x;
       if (b === 'arc') {
-        m.y = bounds.bottom + half;
-        const apex = height * between(rng, 0.5, 0.85);
+        m.y = (bounds.enter ?? bounds.bottom) + half;
+        const apex = ((bounds.enter ?? bounds.bottom) - bounds.top) * between(rng, 0.55, 0.85);
         m.vy = -Math.sqrt(2 * gravity() * apex);
         m.vx = (rng() - 0.5) * speed * 0.9;
       } else if (b === 'rise') {
-        m.y = bounds.bottom + half;
+        m.y = (bounds.enter ?? bounds.bottom) + half;
         m.vx = 0;
         m.vy = -speed;
       } else {
@@ -279,7 +282,7 @@ function inside(m: Motion, bounds: Bounds, margin: number): boolean {
     m.x > bounds.left - margin &&
     m.x < bounds.right + margin &&
     m.y > bounds.top - margin &&
-    m.y < bounds.bottom + margin
+    m.y < (bounds.enter ?? bounds.bottom) + margin
   );
 }
 
