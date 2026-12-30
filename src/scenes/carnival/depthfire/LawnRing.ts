@@ -1,5 +1,6 @@
 /** The puddle ring lying on the lawn where the shot will land: it slides back, shrinks and turns gold on a lock. Two baked pictures, one shown at a time. */
 
+import { fingerMark } from '../firstmin/fingerMark';
 import { veil } from '../onebomb/veil';
 import type Phaser from 'phaser';
 
@@ -32,13 +33,14 @@ export class LawnRing {
 
   show(at: Landing | null, lawn: Lawn): void {
     if (!at) return void this._img.setVisible(false);
-    const half = Math.max(LAWN_RING.minPx, at.splash) * scaleAt(at.u);
+    const mine = fingerMark();
+    const half = Math.max(LAWN_RING.minPx, at.splash) * scaleAt(at.u) * mine.scale;
     const key = at.locked ? KEYS.locked : KEYS.open;
     if (this._img.texture.key !== key) this._img.setTexture(key);
     this._img
       .setVisible(true)
       .setPosition(at.x, lawnY(at.u, lawn))
       .setScale((half / LAWN_RING.bakePx) * BAKED_SCALE)
-      .setAlpha(LAWN_RING.alpha * veil(at.x, lawnY(at.u, lawn)));
+      .setAlpha(LAWN_RING.alpha * veil(at.x, lawnY(at.u, lawn)) * mine.alpha);
   }
 }

@@ -10,6 +10,9 @@
  * after wave 1).
  */
 
+import { PAYOFF_FAST } from '../firstmin/firstmin.data';
+import { firstminOn } from '../firstmin/firstminRules';
+
 /** The kill switch. */
 export const OPENING_VILLAIN = true;
 
@@ -36,7 +39,7 @@ export const GAG = {
 } as const;
 
 /** The payoff when wave 1 is cleared (ms from its start): no more than two seconds. */
-export const PAYOFF = {
+const PAYOFF_SLOW = {
   /** It waits for wave 1's first padlock to pop (he comes back shaken because of it), then this long more, ms; never longer than `waitLockMaxMs` in all. */
   afterLockMs: 350,
   waitLockMaxMs: 1600,
@@ -99,3 +102,6 @@ export const ACTOR = {
 
 /** Depths: under the creatures (10) so nothing he does ever hides one, over the corner cage (2 to 5). */
 export const OPENING_DEPTH = { actor: 9, cage: 9.4, locks: 9.6 } as const;
+
+/** The payoff in use: the first minute's tight one, or (with `?firstmin=0`) the original. */
+export const PAYOFF: typeof PAYOFF_SLOW | typeof PAYOFF_FAST = firstminOn() ? PAYOFF_FAST : PAYOFF_SLOW;

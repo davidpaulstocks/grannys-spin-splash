@@ -1,0 +1,43 @@
+{
+ "tag": "after2-d3",
+ "tLoadMs": 3879,
+ "firstThrowAtPageS": 6.56,
+ "log": [
+  {
+   "t": 0,
+   "k": "state",
+   "v": "play|waves|run|1|0|0|false gold=0 targets=0"
+  },
+  {
+   "t": 2.76,
+   "k": "firstthrow",
+   "v": "shots=1"
+  },
+  {
+   "t": 3.5,
+   "k": "firsthit",
+   "v": "runMs=833"
+  },
+  {
+   "t": 12.95,
+   "k": "state",
+   "v": "play|waves|clear|1|0|0|false gold=4337 targets=2"
+  },
+  {
+   "t": 14.06,
+   "k": "state",
+   "v": "play|waves|breather|1|0|0|false gold=4351 targets=1"
+  },
+  {
+   "t": 14.22,
+   "k": "state",
+   "v": "play|waves|run|2|0|0|false gold=4351 targets=5"
+  },
+  {
+   "t": 16.78,
+   "k": "state",
+   "v": "play|waves|run|2|0|1|false gold=6681 targets=7"
+  }
+ ],
+ "errors": []
+}

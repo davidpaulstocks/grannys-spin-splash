@@ -17,6 +17,7 @@ import { outstayed } from './hitcap/hitCapRules';
 import { lingering } from './earned/lingerState';
 import { rapidDef } from './rapidfire/rapidRules';
 import { lanesOf, noteRoom, topFade } from './waves/crowdRules';
+import { enlarge, friendlyFor } from './firstmin/friendly';
 import { view } from '../../utils/view';
 
 export interface SpawnOptions {
@@ -76,9 +77,11 @@ export class TargetField {
   }
 
   /** Throws a `defId` target onto the wall; null when the wall is full or a blocker has nothing to sit on. */
-  spawn(defId: string, opt: SpawnOptions): CarnivalTarget | null {
+  spawn(defId: string, asked: SpawnOptions): CarnivalTarget | null {
     if (this.list.length >= TARGET_CAP) return null;
     const def = rapidDef(targetDef(guardId(defId)));
+    const easy = friendlyFor(def, this.lanes, asked, this._rng());
+    const opt = easy ? easy.opt : asked;
     let host: CarnivalTarget | null = null;
     if (def.kind === 'blocker') {
       host = this.freeInstruments()[0] ?? null;
@@ -93,6 +96,7 @@ export class TargetField {
       opt.hpScale,
       opt.hp,
     );
+    if (easy) enlarge(t, easy.sizeMul);
     const w = this.bounds.right - this.bounds.left;
     const h = this.bounds.bottom - this.bounds.top;
     const lanes = this.lanes;

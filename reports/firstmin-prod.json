@@ -1,0 +1,44 @@
+{
+ "tag": "prod",
+ "sceneReadyPageS": 2.26,
+ "tLoadMs": 2287,
+ "firstThrowAtPageS": 5,
+ "log": [
+  {
+   "t": 0.05,
+   "k": "state",
+   "v": "play|waves|run|1|0|0|false gold=0 targets=0"
+  },
+  {
+   "t": 2.74,
+   "k": "firstthrow",
+   "v": "shots=1"
+  },
+  {
+   "t": 3.48,
+   "k": "firsthit",
+   "v": "runMs=817"
+  },
+  {
+   "t": 12.95,
+   "k": "state",
+   "v": "play|waves|clear|1|0|0|false gold=6444 targets=3"
+  },
+  {
+   "t": 13.94,
+   "k": "state",
+   "v": "play|waves|clear|1|0|1|false gold=8422 targets=1"
+  },
+  {
+   "t": 14.02,
+   "k": "state",
+   "v": "play|waves|breather|1|0|1|false gold=8422 targets=1"
+  },
+  {
+   "t": 14.19,
+   "k": "state",
+   "v": "play|waves|run|2|0|1|false gold=8422 targets=2"
+  }
+ ],
+ "errors": []
+}

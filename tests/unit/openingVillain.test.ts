@@ -62,8 +62,8 @@ describe('the corner cage clock', () => {
 describe('the payoff', () => {
   it('waits for the first padlock to pop, then a beat', () => {
     expect(payoffStarts(0, null)).toBe(false);
-    expect(payoffStarts(500, 400)).toBe(false);
-    expect(payoffStarts(400 + PAYOFF.afterLockMs, 400)).toBe(true);
+    expect(payoffStarts(100 + PAYOFF.afterLockMs - 1, 100)).toBe(false);
+    expect(payoffStarts(100 + PAYOFF.afterLockMs, 100)).toBe(true);
     expect(payoffStarts(PAYOFF.waitLockMaxMs, null)).toBe(true);
   });
 

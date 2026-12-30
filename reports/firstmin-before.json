@@ -1,0 +1,43 @@
+{
+ "tag": "before",
+ "tLoadMs": 2272,
+ "firstThrowAtPageS": 2.75,
+ "log": [
+  {
+   "t": 0.02,
+   "k": "state",
+   "v": "play|waves|run|1|0|0|false gold=0 targets=0"
+  },
+  {
+   "t": 0.53,
+   "k": "firstthrow",
+   "v": "shots=1"
+  },
+  {
+   "t": 1.37,
+   "k": "firsthit",
+   "v": "runMs=932"
+  },
+  {
+   "t": 10.55,
+   "k": "state",
+   "v": "play|waves|clear|1|0|0|false gold=4683 targets=1"
+  },
+  {
+   "t": 13.2,
+   "k": "state",
+   "v": "play|waves|breather|1|0|0|false gold=4683 targets=1"
+  },
+  {
+   "t": 13.84,
+   "k": "state",
+   "v": "play|waves|run|2|0|0|false gold=4683 targets=7"
+  },
+  {
+   "t": 14.33,
+   "k": "state",
+   "v": "play|waves|run|2|0|1|false gold=6753 targets=9"
+  }
+ ],
+ "errors": []
+}

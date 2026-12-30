@@ -1,0 +1,43 @@
+{
+ "tag": "before-d3",
+ "tLoadMs": 2971,
+ "firstThrowAtPageS": 5.62,
+ "log": [
+  {
+   "t": 0.04,
+   "k": "state",
+   "v": "play|waves|run|1|0|0|false gold=0 targets=0"
+  },
+  {
+   "t": 2.74,
+   "k": "firstthrow",
+   "v": "shots=1"
+  },
+  {
+   "t": 3.49,
+   "k": "firsthit",
+   "v": "runMs=833"
+  },
+  {
+   "t": 18.45,
+   "k": "state",
+   "v": "play|waves|clear|1|0|0|false gold=3518 targets=4"
+  },
+  {
+   "t": 19.27,
+   "k": "state",
+   "v": "play|waves|clear|1|0|1|false gold=5496 targets=0"
+  },
+  {
+   "t": 20.68,
+   "k": "state",
+   "v": "play|waves|breather|1|0|1|false gold=5496 targets=1"
+  },
+  {
+   "t": 21.3,
+   "k": "state",
+   "v": "play|waves|run|2|0|1|false gold=5496 targets=7"
+  }
+ ],
+ "errors": []
+}
