@@ -39,6 +39,13 @@ interface Waits {
   after?(ms: number, run: () => void): void;
 }
 
+/** For what is told of a blow a frame later, outside the hit itself: `run` waits as long as a hit's own reward does. */
+export function afterSeen(fx: object, run: () => void): void {
+  const { after } = fx as Waits;
+  if (after && hitfeelOn() && HITFEEL.parts.order) after.call(fx, HITFEEL.rewardMs, run);
+  else run();
+}
+
 /** Runs `run` once the blow has been seen: `ms` later inside a hit, at once anywhere else. */
 export function afterBlow(fx: object, run: () => void, ms: number = HITFEEL.rewardMs): void {
   const { after } = fx as Waits;

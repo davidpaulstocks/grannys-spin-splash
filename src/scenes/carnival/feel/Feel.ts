@@ -17,6 +17,7 @@ import { ART } from '../carnivalArt';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import { EdgeVignette } from '../jeopardy/EdgeVignette';
 import { bakeFeelArt } from '../jeopardy/feelArt';
+import { afterBlow } from '../hitfeel/hitState';
 import { badgeBlock, levelBadgeUp } from '../level/levelBadgeGate';
 import type { ScenePieces } from '../sceneHosts';
 import { buzzBossDown } from './buzz';
@@ -157,13 +158,18 @@ export class Feel {
       s.freezeMs = Math.max(s.freezeMs, t.hitStopMs);
     const coins = light ? t.coinsLow : t.coins;
     if (coins > 0) fx.coinRain(coins);
-    if (t.zoom && !light && !quiet)
-      zoomKick(scene, this.lastX, this.lastY, {
-        zoom: COMBO_LOOK.zoom,
-        lean: COMBO_LOOK.lean,
-        inMs: COMBO_LOOK.zoomInMs,
-        outMs: COMBO_LOOK.zoomOutMs,
-      });
+    if (t.zoom && !light && !quiet) {
+      const [x, y] = [this.lastX, this.lastY];
+      // The lean is a reward: the blow's own short kick reads first, never the two in one.
+      afterBlow(fx, () =>
+        zoomKick(scene, x, y, {
+          zoom: COMBO_LOOK.zoom,
+          lean: COMBO_LOOK.lean,
+          inMs: COMBO_LOOK.zoomInMs,
+          outMs: COMBO_LOOK.zoomOutMs,
+        }),
+      );
+    }
     if (t.edgeGlow && !quiet)
       this._edge.warm(COMBO_LOOK.glowPeak, COMBO_LOOK.glowFadeMs, COLOUR.sunnyGold);
     comboRun(t.runNotes, t.runGain);

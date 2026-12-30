@@ -129,7 +129,7 @@ export class Creatures3d {
   }
 
   private _batchOf(a: Actor): CreatureBatch | undefined {
-    return a.body ? this._stock.batches.get(a.body.id) : undefined;
+    return this._stock.batchFor(a);
   }
 
   /** How it holds itself: its model's, or its skeleton's where it has no model (the gang). */
@@ -248,8 +248,7 @@ export class Creatures3d {
   }
 
   /** Whose body is on its way: no sticker meanwhile. */
-  private _held = (a: Actor): boolean =>
-    holdsBack(true, this._stock.coming(a), this._stock.ageMs);
+  private _held = (a: Actor): boolean => holdsBack(true, this._stock.coming(a), this._stock.ageMs);
 
   /** One the stage draws no body for, laid at its own depth: its model's still when it has a model, or its own picture. */
   private _sticker(

@@ -24,6 +24,7 @@ import { chestGold, countTo, hopAt } from './momentRules';
 import { momentSound } from './momentSound';
 import { MOMENT_DEPTH, RUNNER as R } from './moments.data';
 
+import { LID_MS, wearLid, wearTurn } from '../../../r3d/props3d/propSeam';
 import { runnerKey } from '../cast2/goldenRunner';
 export const RUNNER_ID = -73_001;
 export const RUNNER_BODY = goldenKey('dust_bunny');
@@ -141,12 +142,24 @@ export class ChestRunner {
     this._chest
       .setPosition(this._x + jig * 0.5, y - this._h * 0.72 * sq - ride * 9 - shock * 26)
       .setRotation(Math.sin(this._run / 120) * 0.09 + shock * 0.25 * Math.sin(this._ms * 0.05));
+    this._turn(Math.sin(this._run / 260) + shock * Math.sin(this._ms * 0.05));
     this._shade
       .setPosition(this._x, this._ground)
       .setDisplaySize(this._h * (1.05 - 0.3 * hop.lift), this._h * 0.24)
       .setAlpha(0.34 - 0.14 * hop.lift);
     this.hit.x = this._x;
     this.hit.y = y - this._h * 0.75;
+  }
+
+  /** The chest turned a little each way as it is carried off (a model's print; the painting stays as it is). */
+  private _turn(k: number): void {
+    wearTurn(this._chest, PURSE_ART.chest1.key, 'chest', k);
+  }
+
+  /** Its lid `k` of the way up. */
+  private _lift(k: number): void {
+    const { key } = PURSE_ART.chest3;
+    if (this._chest.scene.textures.exists(key)) wearLid(this._chest, key, k);
   }
 
   private _struck(x: number, y: number): void {
@@ -200,6 +213,7 @@ export class ChestRunner {
     } else if (this._stage === 'rattle') {
       const k = Math.min(1, t / R.rattleMs);
       const base = (this._h * R.chestShare) / this._chest.height;
+      this._turn(Math.sin(t * 0.045) * k);
       this._chest
         .setRotation(Math.sin(t * 0.09) * 0.13 * k)
         .setScale(base * (1 + 0.35 * k), base * (1 + 0.35 * k + 0.08 * Math.sin(t * 0.06)));
@@ -211,8 +225,7 @@ export class ChestRunner {
     this._stage = 'open';
     this._prizeMs = 0;
     const p = this._p();
-    const tex = p.scene.textures;
-    if (tex.exists(PURSE_ART.chest3.key)) this._chest.setTexture(PURSE_ART.chest3.key);
+    this._lift(0);
     const cy = rest - this._h * 0.6;
     // Kept on the screen whole, whichever edge it was dropped at.
     this._x = Math.max(view.left + R.keepPx, Math.min(view.right - R.keepPx, this._x));
@@ -245,6 +258,7 @@ export class ChestRunner {
     const base = (this._h * R.chestShare * 1.45) / this._chest.height;
     const jolt = 1 + 0.22 * Math.exp(-t / 90) * Math.cos(t / 34);
     this._chest.setScale(base * (2 - jolt), base * jolt);
+    this._lift(t / LID_MS);
     const n = countTo(this._paid, t / (R.standMs * 0.6));
     this._num.set(`+${formatCount(n, 7)}`);
     this._num.box.setX(-this._num.width / 2);

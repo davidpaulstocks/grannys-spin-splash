@@ -135,8 +135,8 @@ const PURSE_ART = /\/sprites\/ui\/purse\//;
 const DIORAMA_ART = /\/r3d\/diorama\/(?!garden_cover)/;
 /** A launcher's 3D model (src/r3d/models/loadModel.ts): fetched when it is put in Granny's hands, so only the one a first launch holds is counted (tools/initial-art.json "launchers"). */
 const LAUNCHER_MODEL = /\/r3d\/models\/([a-z0-9_]+)\.glb$/;
-/** The Garden's modelled creatures (src/r3d/creatures/, `?creatures3d=1` in test-link builds only): fetched with the diorama. */
-const CREATURE_MODELS = /\/r3d\/creatures\//;
+/** The modelled creatures (src/r3d/creatures/) and the cage, padlock and chest (src/r3d/props3d/): fetched with a 3D stage, never at start-up. */
+const CREATURE_MODELS = /\/r3d\/(?:creatures|props)\//;
 function isLaterWorldArt(path: string): boolean {
   const model = LAUNCHER_MODEL.exec(path);
   if (model) return !(initialArt.launchers ?? []).includes(model[1] ?? '');

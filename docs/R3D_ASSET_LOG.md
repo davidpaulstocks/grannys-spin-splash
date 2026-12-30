@@ -328,3 +328,16 @@ Route K (rigged): modelled from primitives, rigged and keyed by our own Blender 
 |---|---|---|---|---|---|---|
 | chef_rig.glb | `tools/r3d/rig/chef_rig.py`, kit `rigkit.py`, `creature.py` | 5118 | 21 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 118340 | bf421376be13aa79 |
 | rivet_rig.glb | `tools/r3d/rig/rivet_rig.py`, kit `rigkit.py`, `creature.py` | 5174 | 21 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 127696 | 9ab7798ee61687b9 |
+
+## Loot, the cage, the padlock and the chest (2026-12-30, branch `unify3d`, docs/UNIFY3D_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; modelled by eye on the game's paintings; vertex colours only. Packed by `node tools/r3d/build-models.mjs c_trophy c_crown c_cupcake p_cage p_padlock p_chest`.
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- |
+| `public/r3d/creatures/trophy.glb` | `tools/r3d/models/c_trophy.py` | 1288 | 8920 | 689cbf7e8dd3ef15 |
+| `public/r3d/creatures/crown.glb` | `tools/r3d/models/c_crown.py` | 1120 | 10312 | ee8158c23241d858 |
+| `public/r3d/creatures/cupcake.glb` | `tools/r3d/models/c_cupcake.py` | 1106 | 11188 | 1a2e1af5ba5defe8 |
+| `public/r3d/props/cage.glb` | `tools/r3d/models/p_cage.py, prop.py` | 2436 | 18748 | 66a6c32e13bb02aa |
+| `public/r3d/props/padlock.glb` | `tools/r3d/models/p_padlock.py, prop.py` | 1936 | 16404 | abb00b8c1c2a461d |
+| `public/r3d/props/chest.glb` | `tools/r3d/models/p_chest.py, prop.py` | 3596 | 33260 | 97c4675f46d4b81a |

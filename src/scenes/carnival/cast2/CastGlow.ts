@@ -7,6 +7,7 @@ import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { LOW_POWER } from '../../../config';
 import { FAR_VISIBLE, farVisibleOn } from '../farvisible/farVisible.data';
 import type { CarnivalTarget } from '../CarnivalTarget';
+import { lightLeft } from '../hitfeel/strikeRules';
 import { GLOW_BELOW, GLOW_KEY, GLOW_MAX, GLOW_MAX_LOW, RIM } from './cast2.data';
 import { markIdOf } from './markAlias';
 
@@ -20,6 +21,10 @@ export function bakeGlow(scene: Phaser.Scene): void {
   });
 }
 
+/** How much of its glow a member keeps: all of it in play, and once finished what the blow has left (it goes out with it, never in the frame of the hit, which would darken the lawn just as it flashes). */
+const glowOf = (t: CarnivalTarget, now: number): number =>
+  t.solid ? 1 : t.state === 'live' ? 0 : lightLeft(t.struck, now);
+
 export class CastGlow {
   private readonly _pool: Phaser.GameObjects.Image[];
 
@@ -32,10 +37,12 @@ export class CastGlow {
 
   /** Dresses the members of `list` that stand in play now (nearest the player first when the pool is short); the rest of the pool is hidden. */
   update(list: readonly CarnivalTarget[]): void {
+    const now = performance.now();
     let n = 0;
     for (const t of list) {
-      if (!t.alive || !t.solid || !(markIdOf(t.def.id) || (spectacleNow() && isFun(t.def.id))))
-        continue;
+      if (!t.alive || !(markIdOf(t.def.id) || (spectacleNow() && isFun(t.def.id)))) continue;
+      const lit = glowOf(t, now);
+      if (lit <= 0) continue;
       const g = this._pool[n];
       if (!g) break;
       n++;
@@ -48,7 +55,9 @@ export class CastGlow {
         .setPosition(t.x, t.y)
         .setScale((BAKED_SCALE * px) / (RIM.bakeR * 2))
         .setDepth(im.depth - GLOW_BELOW)
-        .setAlpha(Math.min(1, im.alpha) * (dark ? FAR_VISIBLE.darkHalo.alpha : RIM.glowAlpha));
+        .setAlpha(
+          lit * Math.min(1, im.alpha) * (dark ? FAR_VISIBLE.darkHalo.alpha : RIM.glowAlpha),
+        );
     }
     for (let i = n; i < this._pool.length; i++) {
       const g = this._pool[i];

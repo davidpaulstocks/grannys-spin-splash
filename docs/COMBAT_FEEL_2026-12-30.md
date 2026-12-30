@@ -269,7 +269,7 @@ By strength:
 
 | Event | Hold (who) | Flash | Kick | Extras |
 |---|---|---|---|---|
-| A hit that does not finish its creature | 40 ms (it) | 33 ms | 3 px | Its drop pips lose one with a spark |
+| A hit that does not finish its creature | 70 ms (it), then its knock-back goes out over 70 ms (was 40 ms and all at once) | 50 ms | 4.5 px (was 3) | Its drop pips lose one with a spark |
 | A kill | 70 ms (it) | 50 ms | 5 px | |
 | A bullseye kill | 90 ms (it) | 66 ms | 8 px | 120 ms at half speed, where the tier allows |
 | Boss, body | 50 ms (him) | 50 ms | 5 px | A white heart shard |
