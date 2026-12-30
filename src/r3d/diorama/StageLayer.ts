@@ -86,7 +86,7 @@ export class StageLayer {
     this._still.geometry.dispose();
     const own = placeStage(this._place);
     this._still.geometry = own
-      ? own.geometry(s, this._sharp)
+      ? own.geometry(s, this._sharp, this._art)
       : stageGeometry(s, this._art.flats, this._sharp);
     const u = this._paint.uniforms;
     // The wind's reach, and the field the specks and leaves wrap round (all as seen on the play plane).

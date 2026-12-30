@@ -16,6 +16,7 @@ import {
 } from '../gang/gang.data';
 import { KITCHEN_SET } from './kitchenGang.data';
 import { TOY_SET } from './toyshop/gang.toy.data';
+import { FUNFAIR_GANG } from './funfair.gang';
 import { WORKSHOP_SET } from './workshop.gang';
 
 export interface GangMarkColours {
@@ -62,6 +63,7 @@ export const GANG_SETS: Readonly<Record<string, GangSet>> = {
   kitchen: KITCHEN_SET,
   toyshop: TOY_SET,
   workshop: WORKSHOP_SET,
+  funfair: FUNFAIR_GANG,
 };
 
 export const GANG_PLACE_IDS: readonly string[] = Object.keys(GANG_SETS);

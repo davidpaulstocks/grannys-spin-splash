@@ -1,8 +1,6 @@
 /** Where the hand-modelled props stand, and every number of the stage's moving extras (clouds, motes, leaves, blades, wind). Placed as the painted flats are: `x` in half-widths of the view as seen at rest, `z` a share of the eye's distance, `h` the seen height as a share of the view's height. */
 
-import { PROP_BOXES } from './propsAtlas.data';
-
-export type PropName = keyof typeof PROP_BOXES;
+export type PropName = string;
 
 export interface PropPlace {
   readonly prop: PropName;
@@ -16,8 +14,6 @@ export interface PropPlace {
   /** Left out on a slow device. */
   readonly extra?: boolean;
 }
-
-export const PROP_ART = 'r3d/diorama/garden_props.webp';
 
 export const PROPS_TALL: readonly PropPlace[] = [
   { prop: 'fartrees', x: -0.5, z: -1.55, h: 0.19, sway: 0.1, lit: 0.9 },

@@ -13,6 +13,7 @@ import { figureEight, flap, flight, hop, stepBird, type Bird } from './lifeRules
 import { gangFor } from '../../../scenes/carnival/gang/gangSwitch';
 import { SleepingCat } from './SleepingCat';
 import type { Sparks } from './Sparks';
+import { stagePlace } from '../../worlds/stagePlace';
 
 const TAU = Math.PI * 2;
 
@@ -46,7 +47,9 @@ export class Ambient {
   private readonly _flies: Fly[] = [];
   private readonly _lady: { mesh: Mesh; nx: number; dir: number; rest: number } | null;
   private readonly _perches: Perch[] = [];
-  private readonly _bee: Mesh;
+  private readonly _bee: Mesh | null;
+  /** The Garden's small creatures live only in the Garden (a fair has its own ambience: confetti and dust, and its own gang). */
+  private readonly _garden = stagePlace() === 'garden';
   private readonly _drift: Drift;
   private readonly _cat: SleepingCat | null;
   private _fence: { x: number; y: number; z: number; k: number; h: number } | null = null;
@@ -64,7 +67,7 @@ export class Ambient {
       ['#ffb99a', '#e0645c'],
       ['#d9b8ff', '#9066d6'],
     ];
-    for (let i = 0; i < (_low ? A.n - 2 : A.n); i++) {
+    for (let i = 0; i < (!this._garden ? 0 : _low ? A.n - 2 : A.n); i++) {
       const [w, sp] = looks[i % looks.length] as [string, string];
       const z = A.z[0] + (A.z[1] - A.z[0]) * (i / Math.max(1, A.n - 1));
       const mesh = sprite(_scene, butterfly(w, sp), z, 5, A.alpha);
@@ -84,9 +87,11 @@ export class Ambient {
       this._all.push(mesh);
     }
     const L = AMBIENT.ladybird;
-    this._lady = { mesh: sprite(_scene, ladybird(), L.z), nx: 0.7, dir: 1, rest: 1 };
-    this._all.push(this._lady.mesh);
-    for (let i = 0; i < AMBIENT.birds.n; i++) {
+    this._lady = this._garden
+      ? { mesh: sprite(_scene, ladybird(), L.z), nx: 0.7, dir: 1, rest: 1 }
+      : null;
+    if (this._lady) this._all.push(this._lady.mesh);
+    for (let i = 0; i < (this._garden ? AMBIENT.birds.n : 0); i++) {
       const b: Bird = {
         mode: 'perch',
         t: 0,
@@ -98,11 +103,11 @@ export class Ambient {
       this._perches.push({ mesh, nx: i === 0 ? -0.46 : 0.58, bird: b, lastHop: -9 });
       this._all.push(mesh);
     }
-    this._bee = sprite(_scene, bee(), AMBIENT.bee.z);
-    this._all.push(this._bee);
+    this._bee = this._garden ? sprite(_scene, bee(), AMBIENT.bee.z) : null;
+    if (this._bee) this._all.push(this._bee);
     this._drift = new Drift(_scene, _sparks, _low);
     // A friend in the Garden's scenery: Marmalade asleep (with the gang off, the cat is as she was, a target).
-    this._cat = gangFor('garden') ? new SleepingCat(_scene) : null;
+    this._cat = this._garden && gangFor('garden') ? new SleepingCat(_scene) : null;
   }
 
   private _fenceTop(s: Stage): { x: number; y: number; z: number; k: number; h: number } {
@@ -214,6 +219,7 @@ export class Ambient {
   }
 
   private _beeStep(s: Stage, t: number): void {
+    if (!this._bee) return;
     const B = AMBIENT.bee;
     const home = onLawn(s, -0.62, B.z);
     const w = t * 2.3;

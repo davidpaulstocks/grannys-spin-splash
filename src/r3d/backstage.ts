@@ -17,6 +17,7 @@ import { Wardrobe } from './carnival/Wardrobe';
 import { creaturesAsked } from './creatures/creaturesFlag';
 import { CreatureStock } from './creatures/CreatureStock';
 import { stageFor } from './diorama/dioramaRules';
+import { enterPlace } from './worlds/placeStages';
 import { stageArt } from './diorama/stageArt';
 import { StageLayer } from './diorama/StageLayer';
 import { aimStage } from './diorama/stageLens';
@@ -73,6 +74,7 @@ async function launcherReady(game: Phaser.Game, w: Wanted): Promise<void> {
 }
 
 async function stageReady(game: Phaser.Game, place: string): Promise<void> {
+  enterPlace(place);
   const art = await stageArt(place);
   const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
   const bodies = sharp && creaturesAsked();

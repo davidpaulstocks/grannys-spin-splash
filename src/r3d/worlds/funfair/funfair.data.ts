@@ -1,0 +1,190 @@
+/**
+ * The Funfair's stage: the inside of the painted big top, standing as paper cut-outs (docs/WORLD_FUNFAIR_2026-12-30.md).
+ * The back wall is a row of canvas strips (the Garden's fence boards, `slat_*`), the roof is the sky, the floor is raked sand.
+ * Every number is a replacement for the Garden's own of the same name (src/r3d/diorama/*.data.ts, look/air/air.data.ts).
+ */
+
+import { FUNFAIR_COVER_BOXES, FUNFAIR_PROP_BOXES, FUNFAIR_PROPS_SIZE } from './propsAtlas.data';
+
+const COVER_POS = {
+  bush: [...FUNFAIR_COVER_BOXES.bush],
+  tree: [...FUNFAIR_COVER_BOXES.tree],
+};
+
+export const FUNFAIR_ROW = {
+  ART: {
+    model: 'r3d/diorama/funfair_stage.glb',
+    atlas: 'r3d/diorama/funfair_atlas.webp',
+    grass: 'r3d/diorama/funfair_sand.webp',
+    props: 'r3d/diorama/funfair_props.webp',
+    cover: 'r3d/diorama/funfair_cover.webp',
+  },
+  STILLS: {
+    wide: { key: 'diorama_still_funfair', path: 'sprites/worlds/funfair_bg.webp' },
+    tall: { key: 'diorama_still_funfair_tall', path: 'sprites/worlds/funfair_bg_tall.webp' },
+  },
+  PARTS: ['ball', 'balloons', 'bunting', 'hoop', 'lamp', 'pedestal', 'pole', 'popcorn', 'slat_a', 'slat_b', 'slat_c', 'slat_d', 'streamer', 'ticket'],
+  SKY_BOX: { x: 702, y: 6, w: 256, h: 384 },
+  FLOOR: { under: 6, fence: { tall: -0.62, wide: -0.7 }, near: 0.62, tile: 430 },
+  AIR: {
+    haze: [0.96, 0.82, 0.8],
+    atFence: 0.1,
+    behind: 0.22,
+    shadow: [0.22, 0.12, 0.28],
+    cast: 0.6,
+    blob: 0.42,
+    edgeWood: [0.5, 0.2, 0.26],
+    edgeCard: [0.5, 0.26, 0.3],
+    falls: { x: 0.5, z: 0.8 },
+    ray: [1, 0.86, 0.6],
+    rays: 0.12,
+  },
+  FENCE: {
+    tall: { h: 0.3, gap: 0.0 },
+    wide: { h: 0.46, gap: 0.0 },
+    parts: ['slat_a', 'slat_b', 'slat_c', 'slat_d', 'slat_a', 'slat_b', 'slat_c', 'slat_d'],
+    heights: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    turns: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    lights: [1, 0.96, 1.02, 0.97, 1, 0.95, 1.03, 0.98, 1],
+    rail: [0.6, 0.2, 0.26],
+  },
+  TALL: [
+    { part: 'pole', x: -0.88, z: -0.78, h: 0.5 },
+    { part: 'pole', x: 0.88, z: -0.78, h: 0.5 },
+    { part: 'bunting', x: 0, z: -0.74, h: 0.14, lift: 2.4 },
+    { part: 'lamp', x: -0.74, z: -0.42, h: 0.2 },
+    { part: 'pedestal', x: 0.62, z: -0.4, h: 0.1, turn: -4 },
+    { part: 'balloons', x: -0.9, z: -0.1, h: 0.2, turn: 4 },
+    { part: 'hoop', x: 0.94, z: -0.06, h: 0.18, turn: -6 },
+    { part: 'ball', x: -0.52, z: 0.5, h: 0.08, turn: 12 },
+    { part: 'popcorn', x: 0.78, z: 0.6, h: 0.06, turn: -8, extra: true },
+  ],
+  WIDE: [
+    { part: 'pole', x: -0.9, z: -0.8, h: 0.72 },
+    { part: 'pole', x: 0.9, z: -0.8, h: 0.72 },
+    { part: 'bunting', x: 0, z: -0.78, h: 0.2, lift: 2.4 },
+    { part: 'lamp', x: -0.72, z: -0.46, h: 0.3 },
+    { part: 'pedestal', x: 0.62, z: -0.44, h: 0.17, turn: -4 },
+    { part: 'balloons', x: -0.92, z: -0.16, h: 0.34, turn: 4 },
+    { part: 'hoop', x: 0.96, z: -0.1, h: 0.3, turn: -6 },
+    { part: 'ball', x: -0.52, z: 0.44, h: 0.14, turn: 12 },
+    { part: 'popcorn', x: 0.78, z: 0.54, h: 0.1, turn: -8, extra: true },
+  ],
+  WILD: {
+    parts: ['ticket', 'streamer', 'ticket', 'popcorn'],
+    h: { tall: 0.018, wide: 0.03 },
+    at: [
+      [0.1, -0.5, 0.8],
+      [0.66, -0.36, 0.9],
+      [-0.24, -0.42, 0.7],
+      [-0.62, -0.22, 1],
+      [0.5, -0.16, 0.8],
+      [-0.5, 0.02, 0.9],
+      [0.7, 0.08, 1.1],
+      [-0.72, 0.17, 1.2],
+    ],
+  },
+  COVER_PICS: {
+    bush: { box: COVER_POS.bush, leaves: { x: 0.5, y: 0.55, rx: 0.46, ry: 0.34 } },
+    hedge: { box: COVER_POS.bush, leaves: { x: 0.5, y: 0.55, rx: 0.46, ry: 0.34 } },
+    tree: { box: COVER_POS.tree, leaves: { x: 0.5, y: 0.5, rx: 0.4, ry: 0.4 } },
+  },
+  COVER_PLACES: {
+    tall: [
+      { id: 'bush', x: -0.72, z: 0.05, h: 0.115 },
+      { id: 'tree', x: 0.5, z: 0.02, h: 0.25 },
+    ],
+    wide: [
+      { id: 'bush', x: -0.72, z: 0.05, h: 0.26 },
+      { id: 'tree', x: 0.66, z: 0.02, h: 0.36 },
+    ],
+  },
+  COVER_BOXES: FUNFAIR_COVER_BOXES,
+  PROP_BOXES: FUNFAIR_PROP_BOXES,
+  PROPS_SIZE: FUNFAIR_PROPS_SIZE,
+  PROPS_TALL: [
+    { prop: 'panels', x: -0.5, z: -1.0, h: 0.1, lit: 0.88 },
+    { prop: 'panels', x: 0.7, z: -1.0, h: 0.1, flip: true, lit: 0.88 },
+    { prop: 'cart', x: -0.55, z: -0.3, h: 0.1 },
+    { prop: 'crates', x: 0.42, z: -0.22, h: 0.075, extra: true },
+    { prop: 'drum', x: -0.1, z: 0.1, h: 0.045, flip: true, extra: true },
+    { prop: 'stool', x: 0.2, z: 0.36, h: 0.04, extra: true },
+  ],
+  PROPS_WIDE: [
+    { prop: 'panels', x: -0.5, z: -1.0, h: 0.15, lit: 0.88 },
+    { prop: 'panels', x: 0.6, z: -1.0, h: 0.15, flip: true, lit: 0.88 },
+    { prop: 'cart', x: -0.5, z: -0.3, h: 0.17 },
+    { prop: 'crates', x: 0.36, z: -0.22, h: 0.12, extra: true },
+    { prop: 'drum', x: -0.1, z: 0.12, h: 0.07, flip: true, extra: true },
+    { prop: 'stool', x: 0.16, z: 0.36, h: 0.06, extra: true },
+  ],
+  SKY_BANDS: [
+    { t: 0, rgb: [0.78, 0.7, 0.9] },
+    { t: 0.5, rgb: [1, 0.92, 0.96] },
+    { t: 1, rgb: [1.1, 0.98, 0.84] },
+  ],
+  GRADE: { sat: 1, contrast: 0.3, light: [1.06, 0.98, 0.9], dark: [0.9, 0.84, 1.08], from: 0.22, to: 0.75, far: [1.02, 0.94, 1.06] },
+  SUN: {
+    colour: [1, 0.82, 0.5],
+    glow: { x: 0, y: 0.5, size: 0.9, alpha: 0.4, z: -2 },
+    beams: [
+      { x: -0.5, w: 0.18, z: -0.5, a: 0.6, lean: 0.2 },
+      { x: 0.5, w: 0.18, z: -0.4, a: 0.5, lean: -0.2 },
+    ],
+    alpha: 0.6,
+    topShare: 0.7,
+  },
+  DAPPLE: {
+    zFrom: 0.04,
+    zTo: 0.6,
+    scale: 400,
+    drift: [0.004, 0.002],
+    shade: [0.22, 0.1, 0.3],
+    alpha: 0.2,
+    clear: 0.24,
+    lit: [1, 0.8, 0.5],
+    litAlpha: 0.06,
+  },
+  MIST: {
+    cards: [{ z: -1.2, h: 0.05, a: 0.3, speed: 0.003 }],
+    colour: [1, 0.84, 0.82],
+  },
+  FLOATERS: {
+    motes: { full: 40, low: 12, size: [3, 8] },
+    petals: { full: 12, low: 5, size: [11, 17] },
+    moteColour: [1, 0.86, 0.6],
+    petalColours: [
+      [0.94, 0.56, 0.66],
+      [0.98, 0.78, 0.28],
+      [0.45, 0.7, 0.88],
+      [0.5, 0.84, 0.69],
+    ],
+  },
+  SCREEN: { edge: 0.5, shade: [0.14, 0.06, 0.18], warm: [1, 0.62, 0.4], warmAmount: 0.14, coolAmount: 0.16, grain: 0.02 },
+  PALETTE: {
+    petals: [0xf08fa8, 0xfcc848, 0x74b2de, 0x7ed6b0, 0xfcf0d0],
+    grass: [0xecd09a, 0xd9b67a, 0xf3dcae],
+    water: 0xa6e3ff,
+    glint: 0xfffbe0,
+    gold: 0xffd45a,
+    seed: 0xfff6dc,
+    bloom: 0xffd890,
+    haze: 0xf4d6d0,
+  },
+  MOTION: {
+    windShare: 0.004,
+    clouds: { decks: [] },
+    blades: { count: 0, rise: [0.1, 0.18], wide: [0.085, 0.13], rootUnder: 0.05, deep: 0.05, half: 1.08, clear: 0.34, inkPx: 2.2, rows: 5 },
+    motes: { count: 50, size: [2.6, 7], rise: [10, 24], z: [-0.55, 0.3] },
+    leaves: { count: 14, size: [10, 18], fall: [22, 44], z: [-0.5, 0.15] },
+    moteColour: [1, 0.9, 0.62],
+    leafColours: [
+      [0.94, 0.56, 0.66],
+      [0.98, 0.78, 0.28],
+      [0.45, 0.7, 0.88],
+      [0.5, 0.84, 0.69],
+    ],
+    bladeColours: [[0.9, 0.5, 0.6]],
+    bladeInk: [0.2, 0.1, 0.25],
+  },
+} as const;

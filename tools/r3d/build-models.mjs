@@ -19,7 +19,7 @@ const MAX_TRIANGLES = 4000;
 const MAX_SHOT = 600;
 const HELPERS = new Set(['common.py', 'kit.py', 'parts.py', 'preview.py', 'creature.py', 'singer.py', 'crow.py']);
 /** Models that are not launchers, and where they go. */
-const ELSEWHERE = { garden_stage: '../../public/r3d/diorama' };
+const ELSEWHERE = { garden_stage: '../../public/r3d/diorama', funfair_stage: '../../public/r3d/diorama' };
 /** A creature's script is `c_<id>.py`; it goes to `public/r3d/creatures/<id>.glb` and is held to fewer triangles (many stand on the wall at once). */
 const CREATURE = /^c_/;
 const CREATURE_TRIANGLES = 1500;

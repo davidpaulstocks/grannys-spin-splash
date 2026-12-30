@@ -11,6 +11,8 @@ import type { StageArt } from '../diorama/stageArt';
 import type { Sparks } from '../look/life/Sparks';
 import type { AirSpec } from './airSpec';
 import { KITCHEN_STAGE } from './kitchen/kitchenStage';
+import { restoreGarden } from './stagePlace';
+import { FUNFAIR_STAGE } from './funfair/funfairStage';
 import { TOY_STAGE } from './toyshop/toyshopStage';
 import { WORKSHOP_STAGE } from './workshop/workshopStage';
 
@@ -26,7 +28,9 @@ export interface PlaceStage {
   /** Paints the pictures (a canvas, no download) and makes the textures. */
   art(): Promise<StageArt>;
   /** The whole still set for a view of this shape; `full` false leaves out the extras (a slow device). */
-  geometry(s: Stage, full: boolean): BufferGeometry;
+  geometry(s: Stage, full: boolean, art: StageArt): BufferGeometry;
+  /** Stands the place's numbers up on the data the Garden's pipeline reads (a place built on that pipeline: the Funfair). Called before anything is asked of the stage. */
+  enter?(): void;
   readonly air: AirSpec;
   /** Small friends in the scenery (never targets). */
   life?(scene: Scene, sparks: Sparks, low: boolean): AmbientLike;
@@ -37,6 +41,14 @@ export const PLACE_STAGES: Readonly<Record<string, PlaceStage>> = {
   kitchen: KITCHEN_STAGE,
   toyshop: TOY_STAGE,
   workshop: WORKSHOP_STAGE,
+  funfair: FUNFAIR_STAGE,
+};
+
+/** Stands `place` up on the shared data (the Garden's own for a place with no overlay): call before the stage is made. */
+export const enterPlace = (place: string): void => {
+  const own = placeStage(place);
+  if (own?.enter) own.enter();
+  else restoreGarden();
 };
 
 export const placeStage = (place: string): PlaceStage | undefined =>

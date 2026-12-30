@@ -34,6 +34,7 @@ import { takeStage, type ReadyStage } from '../backstage';
 import { CreatureStock } from '../creatures/CreatureStock';
 import { stageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
+import { enterPlace } from '../worlds/placeStages';
 import { aimStage } from './stageLens';
 
 interface Inside {
@@ -68,6 +69,7 @@ export class DioramaHost {
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__diorama', this);
     // Made ready behind the loading screen it is there at once, with nothing to fade in.
+    enterPlace(this._place);
     const ready = takeStage(this._place);
     if (ready) {
       this._shown = 1;

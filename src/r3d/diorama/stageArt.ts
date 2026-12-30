@@ -14,7 +14,6 @@ import { flatsOf, type Flat } from './flats';
 import { groundOn } from '../look/ground/ground.data';
 import { bakeLawnTexture } from '../look/ground/lawnBake';
 import { bakeLookTexture } from '../look/ground/lookAtlas';
-import { PROP_ART } from './props.data';
 
 export interface StageArt {
   readonly flats: ReadonlyMap<PartName, Flat>;
@@ -55,14 +54,14 @@ export function stageArt(place: string = DIORAMA_PLACE): Promise<StageArt> {
   return made;
 }
 
-async function loadStageArt(): Promise<StageArt> {
+export async function loadStageArt(): Promise<StageArt> {
   const [file, atlas, grass, props, { MeshoptDecoder }, { readModel }] = await Promise.all([
     fetch(ART.model).then((r) =>
       r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)),
     ),
     picture(ART.atlas),
     picture(ART.grass),
-    picture(PROP_ART),
+    picture(ART.props),
     import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     import('../models/readModel'),
   ]);

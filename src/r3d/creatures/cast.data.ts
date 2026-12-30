@@ -3,6 +3,7 @@
 import type { Look } from '../paint/paint.data';
 import { BOSSLOOK } from './bossLook.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
+import { FUNFAIR_CREATURES } from './cast.funfair.data';
 import { WORKSHOP_CREATURES } from './cast.workshop.data';
 
 /** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
@@ -253,6 +254,8 @@ export const CREATURES = {
   ...KITCHEN_CREATURES,
   // The Workshop's own crew (`cast.workshop.data.ts`).
   ...WORKSHOP_CREATURES,
+  // The Funfair's own crew (`cast.funfair.data.ts`).
+  ...FUNFAIR_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
 export type CreatureId = keyof typeof CREATURES;
 
