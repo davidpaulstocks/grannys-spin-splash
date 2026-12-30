@@ -156,3 +156,15 @@ export function rainbowEnd(): void {
   comboRun(3, 0.25);
   [4, 2, 0].forEach((k, i) => bell(BELLS[k] ?? 1046.5, i * 0.14, 0.03));
 }
+
+/** A big surprise swoops in: a falling whoosh and a low thump as it lands. */
+export function bigWhoosh(): void {
+  voice('sawtooth', 900, 120, 0, 0.45, 0.05, 1400);
+  voice('sine', 120, 50, 0.3, 0.3, 0.1);
+}
+
+/** A splash lands on a big surprise: a fat "boing". */
+export function bigBoing(): void {
+  voice('sine', 300, 110, 0, 0.2, 0.11);
+  voice('triangle', 600, 220, 0, 0.12, 0.04);
+}
