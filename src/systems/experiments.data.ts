@@ -75,6 +75,8 @@ export const DEPTHFIRE_EXPERIMENT: ExperimentDef = { name: 'depthfire', arms: ['
  * `LIVE_EXPERIMENTS`: its two names are `gardenlen/quick/start|complete`.
  */
 export const GARDENLEN_EXPERIMENT: ExperimentDef = { name: 'gardenlen', arms: ['long', 'quick'] };
+/** The dealt 3D game (docs/SHIP3D_2026-12-30.md; its numbers are in `src/r3d/world3d/world3d.data.ts`): off is today's 2D game. Dealt by `armOf` and kept in the save; not in `LIVE_EXPERIMENTS` (its own funnel tags it). */
+export const WORLD3D_EXPERIMENT: ExperimentDef = { name: 'world3d', arms: ['off', 'on'] };
 /** The Gong lost its place in the factorial to `jeop`; it stays forceable with `?arm=gong:on`. */
 export const GONG_EXPERIMENT: ExperimentDef = { name: 'gong', arms: ['off', 'on'] };
 
@@ -127,6 +129,7 @@ export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
   V2_EXPERIMENT,
   GONG_EXPERIMENT,
   DEPTHFIRE_EXPERIMENT,
+  WORLD3D_EXPERIMENT,
   GARDENLEN_EXPERIMENT,
   OPENING_EXPERIMENT,
   CONTROL_EXPERIMENT,

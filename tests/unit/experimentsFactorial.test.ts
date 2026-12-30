@@ -21,7 +21,18 @@ import * as fh from '../../src/scenes/carnival/hold/holdFunnel';
 import * as fhud from '../../src/scenes/carnival/hud/hudLeanFunnel';
 import { HOLD_ALIVE_MARKS_S } from '../../src/scenes/carnival/hold/hold.data';
 import { depthAlive, resetDepthArm } from '../../src/scenes/carnival/depth/depthArm';
-import { DEPTH_ALIVE_MARKS_S } from '../../src/scenes/carnival/depth/depth.data';
+import { DEPTH_ALIVE_MARKS_S, DEPTH_REPORTED } from '../../src/scenes/carnival/depth/depth.data';
+import { DEPTHFIRE_REPORTED } from '../../src/scenes/carnival/depthfire/depthfire.data';
+import { GARDENLEN_DEALT } from '../../src/scenes/carnival/gardenlen/gardenLen.data';
+import {
+  r3dLate,
+  r3dOffAuto,
+  resetWorld3dFunnel,
+  world3dAlive,
+  world3dDealt,
+  world3dFps,
+} from '../../src/r3d/world3d/world3dFunnel';
+import { FPS_BUCKETS, WORLD3D_ALIVE_MARKS_S } from '../../src/r3d/world3d/world3d.data';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
 import { PHASES, STILL_PHASES } from '../../src/systems/phaseWatch';
@@ -77,6 +88,18 @@ function gardenLenCalls(): void {
 }
 
 /** Depth firing's one event name. */
+/** The dealt 3D arm's names: dealt and two survival marks in each arm, the frame-rate buckets of the 3D arm, and two plain r3d names (12). */
+function world3dFunnelCalls(): void {
+  resetWorld3dFunnel();
+  for (const arm of ['on', 'off'] as const) {
+    world3dDealt(arm);
+    for (const m of WORLD3D_ALIVE_MARKS_S) world3dAlive(arm, m);
+  }
+  for (const b of FPS_BUCKETS) world3dFps(b.from);
+  r3dLate();
+  r3dOffAuto();
+}
+
 function depthFireFunnelCalls(): void {
   resetDepthFireArm();
   depthFireStarted();
@@ -151,6 +174,9 @@ function sessionMarkCalls(): void {
   resetFeatFunnel();
   for (const id of FEAT_IDS) featUsed(id);
 }
+
+/** The distinct names a plain build can emit, counted by this test; the roadmap's ceiling is 115 (MAX_EVENT_NAMES 120 less five kept free). */
+const PLAIN_NAME_COUNT = 115;
 
 const SEEDS = 20_000;
 const seeds = Array.from({ length: SEEDS }, (_, i) => 1 + ((i * 2654435761) % 0x7fffffff));
@@ -236,9 +262,11 @@ describe('the event names', () => {
     for (let n = 1; n <= 12; n++) fc.carnivalWave(n);
     for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);
     fc.carnivalEnded('garden', true);
-    depthFireFunnelCalls();
-    depthFunnelCalls();
-    gardenLenCalls();
+    if (DEPTHFIRE_REPORTED) depthFireFunnelCalls();
+    if (DEPTH_REPORTED) depthFunnelCalls();
+    measure('error', 'frame', 'Error');
+    if (GARDENLEN_DEALT) gardenLenCalls();
+    world3dFunnelCalls();
     // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.
     const plain = new Set(
       (measure.mock.calls as string[][])
@@ -246,6 +274,7 @@ describe('the event names', () => {
         .filter((n) => !n.startsWith('exp/')),
     );
     console.info(`distinct event names in a plain build: ${plain.size}`);
+    expect(plain.size).toBe(PLAIN_NAME_COUNT);
     // The most names a build may emit is MAX_EVENT_NAMES; five are kept free for the next idea (2026-12-29).
     expect(plain.size).toBeLessThanOrEqual(fb.MAX_EVENT_NAMES - 5);
   });

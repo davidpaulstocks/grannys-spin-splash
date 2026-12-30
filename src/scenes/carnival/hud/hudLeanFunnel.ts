@@ -5,13 +5,13 @@
  */
 
 import * as poki from '../../../poki';
-import { HUD_ALIVE_S } from './hudLean.data';
+import { HUD_ALIVE_S, HUD_REPORTED } from './hudLean.data';
 import type { HudArm } from './hudLeanRules';
 
 const sent = new Set<string>();
 
 function once(what: string): void {
-  if (sent.has(what)) return;
+  if (!HUD_REPORTED || sent.has(what)) return;
   sent.add(what);
   poki.measure('hud', what, 'start');
 }

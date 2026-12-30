@@ -10,9 +10,8 @@ import { dressWorld } from '../../../entities/world/worldBackgrounds';
 import { STILLS } from '../../../r3d/diorama/diorama.data';
 import { dioramaWanted, stageShown } from '../../../r3d/diorama/dioramaFlag';
 import { STILL_PLACES } from '../../../r3d/worlds/stagePlaces.data';
-import { R3D_ON, r3dWanted } from '../../../r3d/r3dFlag';
+import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
 import { saveManager } from '../../../systems/SaveManager';
-import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
 import { launcherDef } from '../launchers/launcherDefs';
 import { launcherInPlay } from '../launchers/launcherInPlay';
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
@@ -26,7 +25,7 @@ let making: Promise<unknown> | null = null;
 
 /** Starts on it (called as the game boots, once it is known where it opens). */
 export function startBackstage(game: Phaser.Game, placeId: string): void {
-  if (!BACKSTAGE_ON || making || !(R3D_ON || TEST_LINKS_ENABLED)) return;
+  if (!BACKSTAGE_ON || making || !r3dAvailable()) return;
   const stage = dioramaWanted(placeId);
   if (!r3dWanted() && !stage) return;
   if (stage && STILL_PLACES.includes(placeId)) {

@@ -6,6 +6,7 @@ vi.mock('../../src/config', () => ({ LOW_POWER: false }));
 
 import {
   BODY,
+  DEPTH_REPORTED,
   FULL_PARTS,
   LAYERS,
   LIGHT_PARTS,
@@ -69,9 +70,10 @@ describe('the depth arm', () => {
     expect(depthParts()).toEqual(FULL_PARTS);
   });
   it('sends each survival mark once', () => {
+    // Silent while the dealt 3D game forces this arm on (DEPTH_REPORTED, the name budget).
     depthAlive('on', 60);
     depthAlive('on', 60);
-    expect(measure.mock.calls).toEqual([['depth-on', 'alive-60', 'start']]);
+    expect(measure.mock.calls).toEqual(DEPTH_REPORTED ? [['depth-on', 'alive-60', 'start']] : []);
   });
 });
 

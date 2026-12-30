@@ -9,6 +9,9 @@
 /** The kill switch: false gives every player the full HUD. */
 export const HUD_LEAN_ON = true;
 
+/** Whether the arm's own names (`hud/lean/start`, `hud/<arm>-60/start`) are sent: off while the dealt 3D game forces the lean HUD on (the event-name budget, docs/SHIP3D_2026-12-30.md). */
+export const HUD_REPORTED = false as boolean;
+
 /** The factor's name in a link. */
 export const HUD_FACTOR = 'hud';
 

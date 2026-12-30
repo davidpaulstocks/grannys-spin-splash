@@ -7,6 +7,8 @@ export const DEPTH_ON = true;
 export const DEPTH_FACTOR = 'depth';
 /** The share of sessions dealt the depth stage. */
 export const DEPTH_SHARE = 0.5;
+/** Whether the arm's own survival names (`depth-<arm>/alive-...`) are sent: off while the dealt 3D game forces this arm on (the event-name budget, docs/SHIP3D_2026-12-30.md). */
+export const DEPTH_REPORTED = false as boolean;
 export const DEPTH_ALIVE_MARKS_S = [60, 180] as const;
 
 /** What a slow device or a phone (`lightFx`) gets: shadows, size and lean only. `?depthfull=1` (test links) shows a phone all of it. */

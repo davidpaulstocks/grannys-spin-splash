@@ -3,8 +3,9 @@
 import type Phaser from 'phaser';
 
 import { dioramaWanted } from '../../../r3d/diorama/dioramaFlag';
-import { R3D_ON, r3dWanted } from '../../../r3d/r3dFlag';
-import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
+import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
+import { world3dOn } from '../../../r3d/world3d/world3dArm';
+import { r3dLate } from '../../../r3d/world3d/world3dFunnel';
 import { backstageDone } from './backstageGate';
 
 /** The loading screen waits no longer than this for the launcher to be in Granny's hands, ms. */
@@ -13,7 +14,7 @@ const LIFT_CAP_MS = 1500;
 /** Settles when the scene is as it will be seen: at once with no 3D, and never later than the cap. */
 export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promise<unknown> {
   const stage = dioramaWanted(placeId);
-  if (!(R3D_ON || TEST_LINKS_ENABLED) || !(r3dWanted() || stage)) return Promise.resolve();
+  if (!r3dAvailable() || !(r3dWanted() || stage)) return Promise.resolve();
   const up = backstageDone()
     .then(() => import('../../../r3d/carnival/R3dCarnivalHost'))
     .then(async (m) => {
@@ -22,5 +23,16 @@ export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promi
       if (stage) (await import('../../../r3d/diorama/DioramaHost')).attachDiorama(scene);
       return launcher;
     });
-  return Promise.race([up, new Promise((r) => window.setTimeout(r, LIFT_CAP_MS))]);
+  // `late`: the scene went on without it (the cap came first); a player dealt the arm is counted when it shows late.
+  let late = false;
+  void up.then(() => world3dOn() && late && r3dLate()).catch(() => undefined);
+  return Promise.race([
+    up,
+    new Promise((r) =>
+      window.setTimeout(() => {
+        late = true;
+        r(undefined);
+      }, LIFT_CAP_MS),
+    ),
+  ]);
 }

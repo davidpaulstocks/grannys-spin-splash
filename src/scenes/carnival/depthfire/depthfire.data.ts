@@ -4,6 +4,8 @@ import type { LauncherId } from '../launchers/launcher.types';
 
 /** The kill switch: false and nobody is dealt the arm. */
 export const DEPTHFIRE_ON = true;
+/** Whether `depthfire/on/start` is sent: off while the dealt 3D game forces the arm on (the event-name budget, docs/SHIP3D_2026-12-30.md). */
+export const DEPTHFIRE_REPORTED = false as boolean;
 /** The places it plays in (their stages' floors are built from the same numbers). */
 export const DEPTHFIRE_PLACES: readonly string[] = ['garden', 'toyshop', 'funfair'];
 export const DEPTHFIRE_PLACE = 'garden';

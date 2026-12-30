@@ -2,6 +2,8 @@
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { tierNow } from '../quality/tierNow';
+import { world3dOn } from '../world3d/world3dArm';
+import { r3dOffAuto } from '../world3d/world3dFunnel';
 import { inStagePlaces } from '../worlds/stagePlaces.data';
 import { DIORAMA_ON, DIORAMA_PLACE } from './diorama.data';
 
@@ -14,8 +16,9 @@ export function dioramaAsked(
   search: string = pageSearch(),
   links: boolean = TEST_LINKS_ENABLED,
   on: boolean = DIORAMA_ON,
+  world: boolean = world3dOn(),
 ): boolean {
-  return on && links && new URLSearchParams(search).get(PARAM) === '1';
+  return on && (world || (links && new URLSearchParams(search).get(PARAM) === '1'));
 }
 
 /** How far the stage has faded in (0: the painted Garden shows), for what must lie on whichever lawn is seen; and whether the picture under it is the stage's own still. */
@@ -29,6 +32,7 @@ export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked(
 /** Takes it away for the session (too slow, broken, no WebGL 2). */
 export function dioramaGone(why: string): void {
   gone = why;
+  if (world3dOn()) r3dOffAuto();
 }
 
 /** The game's canvas must let what is under it show: asked once, when the game is made. */

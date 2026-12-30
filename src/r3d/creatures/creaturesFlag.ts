@@ -2,6 +2,7 @@
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { dioramaAsked } from '../diorama/dioramaFlag';
+import { world3dOn } from '../world3d/world3dArm';
 import { CREATURES3D_ON } from './creatures.data';
 
 const PARAM = 'creatures3d';
@@ -13,9 +14,10 @@ export function creaturesAsked(
   search: string = pageSearch(),
   links: boolean = TEST_LINKS_ENABLED,
   on: boolean = CREATURES3D_ON,
+  world: boolean = world3dOn(),
 ): boolean {
-  if (!on || gone !== '' || !dioramaAsked(search, links)) return false;
-  return new URLSearchParams(search).get(PARAM) === '1';
+  if (!on || gone !== '' || !dioramaAsked(search, links, undefined, world)) return false;
+  return world || new URLSearchParams(search).get(PARAM) === '1';
 }
 
 /** Back to the stickers for the session (too slow, broken). */
