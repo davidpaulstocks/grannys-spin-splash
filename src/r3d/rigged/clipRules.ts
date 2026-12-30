@@ -40,6 +40,9 @@ const KIN: Readonly<Record<ClipName, readonly ClipName[]>> = {
   defeat: ['hit', 'idle'],
   attack: ['hit', 'idle'],
   pop: ['idle'],
+  wind: ['attack', 'idle'],
+  throw: ['attack', 'idle'],
+  gloat: ['idle'],
   idle: [],
 };
 export function resolveClip(clip: ClipName, has: (c: ClipName) => boolean): ClipName | null {
@@ -53,6 +56,9 @@ export interface ClipOut {
   readonly started: boolean;
   /** Playback rate of the clip. */
   readonly rate: number;
+  /** Seconds into the clip it starts at, and whether it starts over when it is already the one playing. */
+  readonly from?: number;
+  readonly again?: boolean;
 }
 
 /** A walk's rate follows the speed it covers; anything else plays at its own pace. */

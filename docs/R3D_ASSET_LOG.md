@@ -310,3 +310,12 @@ Source: Flow (Nano Banana 3, 2K, 1:1), three sheets, reference picture attached 
 | impact | `sheet-03-impact.jpg` | 1 of 512x512 | 27944 | every pixel snapped to Ink, white or Sunny Gold; stray gold hairlines removed |
 | pieces_garden | `sheet-02-marks-pieces.jpg` | 3 of 128x128 | 16204 | Baron Crow-Bar's hat, button, straw; three button holes cut through |
 | pieces_kitchen | `sheet-02-marks-pieces.jpg` | 3 of 128x128 | 15316 | Chef Chop-Chop's hat, pan lid, apron string |
+
+## Boss skeletons A: Chef Chop-Chop and Rivet Rex (2026-12-30, branch `boss3da`; docs/BOSS3D_A_2026-12-30.md)
+
+Route K (rigged): modelled from primitives, rigged and keyed by our own Blender scripts with `tools/r3d/rig/rigkit.py`, after the game's own painted villains (`public/sprites/visitors/chef_*.webp`, `rivet_*.webp`), which were looked at and not copied into the file: the colours are the paintings' own, there is no texture. No AI output of any kind, no download, no bought part. Licence: ours. Built with `BLENDER=/opt/homebrew/bin/blender node tools/r3d/rig/build-rig.mjs chef_rig rivet_rig` (Blender 5.2.2 LTS), packed by `pack-rig.mjs` (meshopt, key times shared between the bones).
+
+| asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|---|
+| chef_rig.glb | `tools/r3d/rig/chef_rig.py`, kit `rigkit.py`, `creature.py` | 5118 | 21 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 118340 | bf421376be13aa79 |
+| rivet_rig.glb | `tools/r3d/rig/rivet_rig.py`, kit `rigkit.py`, `creature.py` | 5174 | 21 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 127696 | 9ab7798ee61687b9 |

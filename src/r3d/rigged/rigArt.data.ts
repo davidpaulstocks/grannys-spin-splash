@@ -3,6 +3,7 @@
  * crows by the picture they come as. Every number of how a body is thrown about is in `DRAMA`.
  */
 
+import { BOSS_CREATURES } from '../creatures/cast.bossa.data';
 import type { CreatureKind } from '../creatures/cast.data';
 import type { RigId, RigMotion } from './rigged.data';
 
@@ -50,6 +51,8 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   wasp: kind(6, 0.75, 0.4, [0.9, 1, 1.3]),
   gnome_rig: kind(1.2, 0.7, 0.3, [0.9, 1, 1.3]),
   sergeant: kind(0.9, 0.6, 0.3, [0.9, 1, 1.3]),
+  chef_rig: BOSS_CREATURES.chef,
+  rivet_rig: BOSS_CREATURES.rivet,
 };
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */

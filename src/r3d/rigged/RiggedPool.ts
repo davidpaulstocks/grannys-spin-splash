@@ -19,6 +19,9 @@ import { probe, watch } from '../creatures/lifeStage';
 import { inkShare, toonUniforms } from '../toon';
 import { isAiming, setModelled } from './aimSeam';
 import { BakedAnim } from './baked/BakedAnim';
+import { BossBody } from './boss/BossBody';
+import type { BossRig } from './boss/boss3d.data';
+import { bossOfRig } from './boss/bossRig';
 import { RigAssets, type RigState } from './RigAssets';
 import { chooseRigged } from './riggedCap';
 import { RiggedSlot } from './RiggedSlot';
@@ -49,6 +52,7 @@ export class RiggedPool {
   private _held = new Set<number>();
   private readonly _keys = new WeakMap<object, number>();
   private readonly _anims = new WeakMap<object, BakedAnim>();
+  private readonly _bosses = new WeakMap<object, BossBody>();
   private readonly _pose: PoseOut = { yaw: 0, pitch: 0, roll: 0, sx: 1, sy: 1, sz: 1 };
   private _next = 0;
   private _dt = 0;
@@ -84,7 +88,7 @@ export class RiggedPool {
 
   begin(view: { readonly width: number; readonly height: number }, ink: number, dtS: number): void {
     inkShare(this._uni, ink, view);
-    for (const s of this._assets.all()) s.batch?.begin(view, ink);
+    for (const s of this._assets.all()) s.batch?.begin(view, ink * s.ink);
     this._dt = dtS;
     this.shown = this.baked = 0;
   }
@@ -95,7 +99,7 @@ export class RiggedPool {
     for (const a of actors) {
       const spec = specOf(a, this._gang);
       if (!spec) continue;
-      if (this._assets.want(spec.rig).tpl) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
+      if (this._assets.want(spec.rig).tpl && !bossOfRig(spec.rig)) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
     }
     watch(actors, this._dt);
     this._chosen = chooseRigged(cands, this._held, this._cap);
@@ -140,6 +144,8 @@ export class RiggedPool {
     if (!spec) return false;
     const st = this._assets.want(spec.rig);
     if (!st.tpl || st.failed) return false;
+    const row = bossOfRig(spec.rig);
+    if (row) return this._boss(row, st, a, l, v);
     const cls = a.target && stateOf(a.target)?.cls;
     const drive = {
       flung: a.flung,
@@ -164,6 +170,17 @@ export class RiggedPool {
     if (!anim) this._anims.set(a.img, (anim = new BakedAnim(st.baked)));
     const out = anim.step(drive, this._dt, l.phase);
     if (!st.batch.add(this._posed(v, l, a, spec.rig, out), out)) return false;
+    this.baked++;
+    return true;
+  }
+
+  /** A villain: always his skeleton baked, by his own rules. */
+  private _boss(row: BossRig, st: RigState, a: Actor, l: Life, v: CreatureView): boolean {
+    if (!st.batch || !st.baked || !st.tpl) return false;
+    let b = this._bosses.get(a.img);
+    if (!b) this._bosses.set(a.img, (b = new BossBody(st.baked, st.tpl, row)));
+    const out = b.step(a, l, this._dt);
+    if (!st.batch.add(b.view(v, a, l, this._dt), out)) return false;
     this.baked++;
     return true;
   }

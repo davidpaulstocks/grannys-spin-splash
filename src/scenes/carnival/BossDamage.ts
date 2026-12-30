@@ -1,13 +1,13 @@
 /**
- * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing on the line that
- * every body hit kicks, wet sag by health stage, drips and a flung peg per stage (the one health bar is the HUD's).
- * Pure looks over a CarnivalTarget (it never decides damage).
+ * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing every body hit kicks, wet sag
+ * by health stage, drips and a flung peg per stage. Pure looks over a CarnivalTarget (it never decides damage).
  */
 
 import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
+import { onHead, taunts } from '../../r3d/rigged/boss/bossSeam';
 import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
@@ -170,7 +170,7 @@ export class BossDamage {
 
   /** His weak point now, as the pace draws and counts it. */
   weakOf(row: BossDefRow, t: CarnivalTarget): { x: number; y: number; r: number } {
-    return this.pace.weak(weakPoint(row, t.x, t.y, t.size));
+    return this.pace.weak(onHead(t, weakPoint(row, t.x, t.y, t.size)));
   }
 
   /** His guard is down: after his attack, or knocked aside by a charged blast (`charge/`). */
@@ -235,12 +235,12 @@ export class BossDamage {
 
   /** The villain taunts: its laughing pose (if it has one) shows for `ms`. */
   laugh(ms: number): void {
-    this._laughMs = ms;
+    this._laughMs = taunts(this._t, ms);
   }
 
   /** The villain threatens (as he lands, and as he leaves with the cage still locked): the pose his warning at the start of the world used, for `ms`. */
   menace(ms: number): void {
-    this._menaceMs = ms;
+    this._menaceMs = taunts(this._t, ms);
   }
 
   /** The villain is beaten: its defeated pose shows from now on. */

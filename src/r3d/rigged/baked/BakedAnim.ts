@@ -1,6 +1,14 @@
 /** One body's place in the baked clips: which clip, how far into it, and the one it is leaving while they cross-fade. The clip choice is `clipRules`; this only keeps time. */
 
-import { START, resolveClip, startFor, stepClip, type ClipState, type DriveIn } from '../clipRules';
+import {
+  START,
+  resolveClip,
+  startFor,
+  stepClip,
+  type ClipOut,
+  type ClipState,
+  type DriveIn,
+} from '../clipRules';
 import { CLIPS, type ClipName } from '../rigged.data';
 import type { BakedClip, BakedRig } from './bakeRig';
 import { BAKE } from './baked.data';
@@ -49,11 +57,16 @@ export class BakedAnim {
 
   /** One frame on: `phase` (0 to 1) puts a body out of step with the rest of a crowd when a looping clip starts. */
   step(i: DriveIn, dtS: number, phase: number): AnimOut {
-    const r = stepClip(this._state, i, dtS);
+    return this.play(stepClip(this._state, i, dtS), dtS, phase);
+  }
+
+  /** One frame on, the clip already chosen (a villain chooses by his own rules, `rigged/boss/`). */
+  play(r: ClipOut, dtS: number, phase: number): AnimOut {
     this._state = r.state;
     if (r.started || !this._cur) {
       const next = this._play(r.state.clip, phase);
-      if (next && next.clip !== this._cur?.clip) {
+      if (next && (r.again || next.clip !== this._cur?.clip)) {
+        next.t += r.from ?? 0;
         this._prev = this._cur;
         this._fade = this._prev ? 1 : 0;
         this._cur = next;

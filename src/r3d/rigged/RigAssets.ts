@@ -5,6 +5,7 @@ import type { Scene } from 'three';
 import { bakeRig, type BakedRig } from './baked/bakeRig';
 import { BakedBatch } from './baked/BakedBatch';
 import { loadRig, type RigTemplate } from './loadRig';
+import { RIG_KINDS } from './rigArt.data';
 import type { RigId } from './rigged.data';
 import { riggedGone } from './riggedFlag';
 
@@ -13,6 +14,8 @@ export interface RigState {
   baked: BakedRig | null;
   batch: BakedBatch | null;
   failed: boolean;
+  /** Its line's width as a share of the creatures' (a villain wears a bolder one). */
+  readonly ink: number;
 }
 
 export class RigAssets {
@@ -28,7 +31,7 @@ export class RigAssets {
   want(id: RigId): RigState {
     const held = this._by.get(id);
     if (held) return held;
-    const st: RigState = { tpl: null, baked: null, batch: null, failed: false };
+    const st: RigState = { tpl: null, baked: null, batch: null, failed: false, ink: RIG_KINDS[id].ink ?? 1 };
     this._by.set(id, st);
     void loadRig(id).then((t) => {
       if (this._over) return;

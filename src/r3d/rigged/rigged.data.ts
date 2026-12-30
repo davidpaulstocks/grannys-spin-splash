@@ -21,7 +21,9 @@ export type RigId =
   | 'rat'
   | 'wasp'
   | 'gnome_rig'
-  | 'sergeant';
+  | 'sergeant'
+  | 'chef_rig'
+  | 'rivet_rig';
 
 /** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`). */
 export const RIG_IDS: readonly RigId[] = [
@@ -35,6 +37,8 @@ export const RIG_IDS: readonly RigId[] = [
   'wasp',
   'gnome_rig',
   'sergeant',
+  'chef_rig',
+  'rivet_rig',
 ];
 export type RigMotion = 'fly' | 'ground';
 
@@ -42,6 +46,8 @@ export type RigMotion = 'fly' | 'ground';
 export const RIGGED_KINDS: Partial<Readonly<Record<CreatureId, { rig: RigId; motion: RigMotion }>>> = {
   crow_dive: { rig: 'crowling', motion: 'fly' },
   crow_cage: { rig: 'crowling', motion: 'fly' },
+  chef: { rig: 'chef_rig', motion: 'ground' },
+  rivet: { rig: 'rivet_rig', motion: 'ground' },
 };
 
 export const RIG_PATH = (id: RigId): string => `r3d/creatures/${id}.glb`;
@@ -55,9 +61,13 @@ export type ClipName =
   | 'dizzy'
   | 'defeat'
   | 'attack'
-  | 'pop';
-/** Clips that play once and hold their last pose (`defeat`), or play once and give way (`hit`, `attack`, `pop`). */
-export const ONCE: readonly ClipName[] = ['hit', 'defeat', 'attack', 'pop'];
+  | 'pop'
+  // A villain's own (`rigged/boss/`).
+  | 'wind'
+  | 'throw'
+  | 'gloat';
+/** Clips that play once and hold their last pose (`defeat`), or play once and give way (`hit`, `attack`, `pop`, a villain's `wind` and `throw`). */
+export const ONCE: readonly ClipName[] = ['hit', 'defeat', 'attack', 'pop', 'wind', 'throw'];
 
 export const CLIPS = {
   /** A fresh hit: squash above this starts the hit clip; below the re-arm mark it may start again. */

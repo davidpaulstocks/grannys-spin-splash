@@ -37,8 +37,8 @@ class RigModel(Creature):
             attr = me.color_attributes.new('Color', 'FLOAT_COLOR', 'CORNER')
             for poly, hexa in zip(me.polygons, cols):
                 poly.use_smooth = True
-                for li in poly.loop_indices:
-                    attr.data[li].color = lin(hexa)
+                for k, li in enumerate(poly.loop_indices):  # one colour a face, or one a corner
+                    attr.data[li].color = lin(hexa if isinstance(hexa, str) else hexa[k])
             me.color_attributes.active_color = attr
             me.materials.append(mat)
             ob = bpy.data.objects.new(name, me)
@@ -77,6 +77,8 @@ class RigModel(Creature):
         mod.object = arm
 
         rest = {n: arm_data.bones[n].matrix_local.to_3x3() for n in bones}
+        # Bones a clip sizes (a seventh number in `key`: a thing put away is nearly 0): only they get scale keys.
+        sized = {n for _, keys in clips.values() for pose in keys.values() for n, v in pose.items() if len(v) > 2}
         arm.animation_data_create()
         for pb in arm.pose.bones:
             pb.rotation_mode = 'QUATERNION'
@@ -85,16 +87,19 @@ class RigModel(Creature):
             arm.animation_data.action = act
             for pb in arm.pose.bones:
                 pb.rotation_quaternion = (1, 0, 0, 0)
-                pb.location = (0, 0, 0)
+                pb.location, pb.scale = (0, 0, 0), (1, 1, 1)
             for frame, pose in sorted(keys.items()):
                 for pb in arm.pose.bones:
-                    rot, move = pose.get(pb.name, ((0, 0, 0), (0, 0, 0)))
+                    rot, move, *size = pose.get(pb.name, ((0, 0, 0), (0, 0, 0)))
                     r = Euler([math.radians(a) for a in rot], 'XYZ').to_matrix()
                     q = (rest[pb.name].inverted() @ r @ rest[pb.name]).to_quaternion()
                     pb.rotation_quaternion = q
                     pb.location = rest[pb.name].inverted() @ Vector([m / 100 for m in move])
                     pb.keyframe_insert('rotation_quaternion', frame=frame)
                     pb.keyframe_insert('location', frame=frame)
+                    if pb.name in sized:
+                        pb.scale = [size[0] if size else 1.0] * 3
+                        pb.keyframe_insert('scale', frame=frame)
             track = arm.animation_data.nla_tracks.new()
             track.name = clip
             strip = track.strips.new(clip, 1, act)
@@ -102,7 +107,7 @@ class RigModel(Creature):
             arm.animation_data.action = None
         for pb in arm.pose.bones:
             pb.rotation_quaternion = (1, 0, 0, 0)
-            pb.location = (0, 0, 0)
+            pb.location, pb.scale = (0, 0, 0), (1, 1, 1)
 
         if os.environ.get('R3D_LOOK'):
             self._look(arm, clips, os.environ['R3D_LOOK'])
@@ -122,7 +127,7 @@ class RigModel(Creature):
         s.light, s.color_type, s.show_object_outline = 'STUDIO', 'VERTEX', True
         scene.render.film_transparent = False
         scene.view_settings.view_transform = 'Standard'
-        scene.render.resolution_x, scene.render.resolution_y = 300, 300
+        scene.render.resolution_x, scene.render.resolution_y = int(os.environ.get("R3D_PX", "300")), int(os.environ.get("R3D_PX", "300"))
         cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
         scene.collection.objects.link(cam)
         scene.camera = cam
@@ -143,8 +148,8 @@ class RigModel(Creature):
 
 # -- helpers shared by the rigged body plans (2026-12-30) ---------------------------------------------------
 def key(**bones):
-    """One pose: bone=(rx, ry, rz[, dx, dy, dz]); degrees, and shifts in hundredths of the box (world axes)."""
-    return {n: ((v[0], v[1], v[2]), (v[3], v[4], v[5]) if len(v) > 3 else (0, 0, 0)) for n, v in bones.items()}
+    """One pose: bone=(rx, ry, rz[, dx, dy, dz[, size]]); degrees, and shifts in hundredths of the box (world axes)."""
+    return {n: ((v[0], v[1], v[2]), (v[3], v[4], v[5]) if len(v) > 3 else (0, 0, 0), *v[6:7]) for n, v in bones.items()}
 
 
 def cycle(length, step, fn):
