@@ -32,9 +32,19 @@ export const DRAMA = {
     bossHit: 0.05,
     bossArrive: 0.12,
     bossDefeat: -0.09,
+    bigPop: 0.075,
+    chain: 0.085,
   },
   /** The shake each of them adds (a share, sideways and up), fading by itself. */
-  jolt: { release: 0.012, land: 0.02, pop: 0.008, bossHit: 0.014, bossArrive: 0.03 },
+  jolt: {
+    release: 0.012,
+    land: 0.02,
+    pop: 0.008,
+    bossHit: 0.014,
+    bossArrive: 0.03,
+    bigPop: 0.016,
+    chain: 0.018,
+  },
   /** The shortest wait between two kicks of one kind, ms. */
   gapMs: { pop: 140, land: 120, hit: 160 },
   /** The boss: while he makes his entrance the eye starts far back and low, then draws in toward him; during the fight it stays a little closer than at rest. */

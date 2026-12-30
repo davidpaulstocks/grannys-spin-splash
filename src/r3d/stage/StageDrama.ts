@@ -17,11 +17,18 @@ import {
   type DramaState,
 } from './dramaRules';
 import { DRAMA } from './stage3d.data';
+import { SHOT, v4camOn } from './shot.data';
+import { newShots, startEntry, startOrbit, stepShots, type ShotState } from './shotRules';
+import { takePunches } from './stagePunch';
+import { isGloating } from '../../scenes/carnival/win/loss/gloatHook';
 
 interface Inside {
   readonly _field?: TargetField;
   readonly _fire?: { readonly _bolts?: readonly { readonly alive: boolean }[] } | null;
   readonly _boss?: { readonly state: string; readonly hp: number } | null;
+  readonly _cage?: { readonly bursting: boolean } | null;
+  readonly _freed?: { readonly active: boolean } | null;
+  readonly _placeId?: string;
 }
 
 const PHASE: Record<string, BossPhase> = { intro: 'intro', fight: 'fight' };
@@ -34,13 +41,26 @@ export class StageDrama {
   private _hp = -1;
   private _state = '';
   private _bossAgeS = 0;
+  private readonly _shots: ShotState = newShots();
+  private _bursting = false;
+  private _place: string | undefined;
+  private _side = 1;
+  private _forced = '';
   private readonly _since = { pop: 1e9, land: 1e9, hit: 1e9 };
 
   /** Test hook (`__stage3d.hold`): the eye is held at this extra slide and dolly instead, to see the stage's edges. */
   hold: Drama | null = null;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    takePunches();
     setDebugHook('__stage3d', this);
+  }
+
+  /** Test hook: runs a set piece on demand (`__stage3d.debugShot('entry' | 'orbit' | 'gloat' | 'win' | 'off')`). */
+  debugShot(name: string): void {
+    this._forced = name === 'gloat' ? 'gloat' : name === 'win' ? 'win' : '';
+    if (name === 'entry') startEntry(this._shots);
+    if (name === 'orbit') startOrbit(this._shots);
   }
 
   /** The eye's extra slide and dolly for this frame, on top of `base` (shares of its distance). */
@@ -59,7 +79,38 @@ export class StageDrama {
       { charge, base, phase, bossAgeS: this._bossAgeS, shake: !LOW_POWER },
       dtMs,
     );
-    return this.hold ? capDrama(base, this.hold) : out;
+    if (this.hold) return capDrama(base, this.hold);
+    if (!v4camOn()) return out;
+    const more = this._shotsFor(me, charge, dtMs);
+    return capDrama(base, { x: out.x + more.x, y: out.y + more.y, dolly: out.dolly + more.dolly });
+  }
+
+  /** V4: the set-piece shots (fly-in, gloat, cage-break orbit, win pull-back) and the punches the juice mailed in. */
+  private _shotsFor(
+    me: Inside,
+    charge: number,
+    dtMs: number,
+  ): { x: number; y: number; dolly: number } {
+    if (this._place !== undefined && me._placeId !== this._place) {
+      startEntry(this._shots);
+      this._side = -this._side;
+    }
+    this._place = me._placeId;
+    const cage = me._cage?.bursting ?? false;
+    if (cage && !this._bursting) startOrbit(this._shots);
+    this._bursting = cage;
+    for (const p of takePunches()) kick(this._s, p.name, p.strength);
+    return stepShots(
+      this._shots,
+      {
+        aiming: charge > 0.05,
+        gloat: isGloating() || this._forced === 'gloat',
+        win: (me._freed?.active ?? false) || this._forced === 'win',
+        low: LOW_POWER,
+      },
+      dtMs,
+      this._side,
+    );
   }
 
   /** A pull let go: the eye lunges in after the bomb, harder for a longer pull. */
@@ -83,7 +134,10 @@ export class StageDrama {
   private _pops(me: Inside): void {
     const n = me._field ? me._field.list.filter((t) => t.alive).length : 0;
     if (n < this._alive && this._since.pop >= DRAMA.gapMs.pop && !me._boss) {
-      kick(this._s, 'pop');
+      const extra = this._alive - n - 1;
+      if (v4camOn() && extra >= SHOT.bigPop.from - 1) {
+        kick(this._s, 'bigPop', Math.min(1.4, 1 + extra * SHOT.bigPop.perExtra));
+      } else kick(this._s, 'pop');
       this._since.pop = 0;
     }
     this._alive = n;
