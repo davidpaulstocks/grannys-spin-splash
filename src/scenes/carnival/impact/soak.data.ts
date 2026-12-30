@@ -30,7 +30,7 @@ export const PIPS = {
   /** Rows shown at once (one a creature being splashed; the oldest gives way). Each stays until its creature leaves. */
   rowsMax: 8,
   /** Drawn this much bigger than the baked drop, so the row reads at a glance on a phone. */
-  scale: 1.3,
+  scale: 0.85,
   /** A shield's clang flashes the shell this long, and its last one shatters it over this long, ms. */
   flashMs: 260,
   breakMs: 420,
