@@ -7,17 +7,21 @@ import { LEAN_REDUCED, TIER_PLANS } from '../../src/r3d/quality/quality.data';
 import { planOf } from '../../src/r3d/quality/tierNow';
 
 describe('who draws into one canvas', () => {
-  it('every device that starts below full, where the 3D is wanted', () => {
-    expect(leanFor(true, null, true, 'mid')).toBe(true);
-    expect(leanFor(true, null, true, 'reduced')).toBe(true);
-    expect(leanFor(true, null, true, 'full')).toBe(false);
-    expect(leanFor(true, null, false, 'mid')).toBe(false);
+  it('every Android phone, even one that says it is strong, and whatever starts below full', () => {
+    expect(leanFor(true, null, true, true, 'full')).toBe(true);
+    expect(leanFor(true, null, true, true, 'reduced')).toBe(true);
+    expect(leanFor(true, null, true, false, 'mid')).toBe(true);
+  });
+
+  it('not a computer or an iPhone, nor where the 3D is not wanted', () => {
+    expect(leanFor(true, null, true, false, 'full')).toBe(false);
+    expect(leanFor(true, null, false, true, 'mid')).toBe(false);
   });
 
   it('the link says otherwise; the kill switch has the last word', () => {
-    expect(leanFor(true, '1', true, 'full')).toBe(true);
-    expect(leanFor(true, '0', true, 'mid')).toBe(false);
-    expect(leanFor(false, '1', true, 'mid')).toBe(false);
+    expect(leanFor(true, '1', true, false, 'full')).toBe(true);
+    expect(leanFor(true, '0', true, true, 'mid')).toBe(false);
+    expect(leanFor(false, '1', true, true, 'mid')).toBe(false);
   });
 });
 
@@ -27,7 +31,7 @@ describe('the plate', () => {
 
   it('is smaller than the canvas and never nothing', () => {
     expect(plateSize(720, 1558, 0.75)).toEqual([540, 1169]);
-    expect(plateSize(0, 0)).toEqual([1, 1]);
+    expect(plateSize(0, 0, 1)).toEqual([1, 1]);
   });
 
   it('is painted at first, then only when its rest is over in time and in frames', () => {

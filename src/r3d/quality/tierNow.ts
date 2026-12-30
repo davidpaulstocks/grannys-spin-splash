@@ -5,7 +5,7 @@ import { featureOn } from '../../systems/featureSwitch';
 import { deviceSays } from '../sharpness';
 import { leanNow } from '../lean/leanNow';
 import { LEAN_REDUCED, TIER, TIERS_ON, TIER_PLANS, type Tier, type TierPlan } from './quality.data';
-import { asTier, lowerOf, startTier } from './tierRules';
+import { asTier, lowerOf, startTier, type Facts } from './tierRules';
 
 let kept: Tier | null = null;
 /** The link's words are read once: these are asked for many times a frame. */
@@ -36,13 +36,22 @@ function store(t: Tier): void {
   }
 }
 
-/** Where this device starts: by what it says it has (a computer and an iPhone, full). */
-function started(): Tier {
+/** What the device says it is. */
+function facts(): Facts {
   const d = deviceSays();
   const ios = /iPhone|iPad|iPod/.test(d.agent) || (/Macintosh/.test(d.agent) && d.touchPoints > 1);
   // The game's own light-device test (config.ts: a touchscreen whose main pointer is a finger), kept here so this file stays free of Phaser.
   const handheld = d.touchPoints > 0 && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
-  return startTier({ handheld, ios, memory: d.memory, cores: d.cores });
+  return { handheld, ios, memory: d.memory, cores: d.cores };
+}
+
+/** Where this device starts: by what it says it has (a computer and an iPhone, full). */
+const started = (): Tier => startTier(facts());
+
+/** A phone or a tablet that is not Apple's: it may say it has plenty and still turn out slow. */
+export function androidLike(): boolean {
+  const f = facts();
+  return f.handheld && !f.ios;
 }
 
 /** What to draw now: the start tier until something has been measured; full with the switch off. */

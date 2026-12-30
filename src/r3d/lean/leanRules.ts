@@ -3,18 +3,24 @@
 import type { Tier } from '../quality/quality.data';
 import { PLATE } from './lean.data';
 
-/** One canvas for every device that starts below the full picture; `asked` is the test link's word (`0`, `1` or none). */
-export function leanFor(on: boolean, asked: string | null, threeD: boolean, start: Tier): boolean {
-  if (!on || asked === '0' || !threeD) return false;
-  return asked === '1' || start !== 'full';
+/**
+ * Whether the page draws into one canvas. `asked` is the link's word (`0` off, `1` on whatever the device). It is
+ * settled once, when the canvas is made, before any frame rate is known: so every Android phone has it, those that say
+ * they are strong as well (many are not, and step down later), and whatever starts below full.
+ */
+export function leanFor(
+  on: boolean,
+  asked: string | null,
+  threeD: boolean,
+  android: boolean,
+  start: Tier,
+): boolean {
+  if (!on || !threeD || asked === '0') return false;
+  return asked === '1' || android || start !== 'full';
 }
 
 /** The plate's size for a canvas of this one (never under 1). */
-export function plateSize(
-  width: number,
-  height: number,
-  scale: number = PLATE.scale,
-): [number, number] {
+export function plateSize(width: number, height: number, scale: number): [number, number] {
   return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
 }
 

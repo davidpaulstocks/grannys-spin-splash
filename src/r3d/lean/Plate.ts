@@ -1,6 +1,7 @@
 /** The still scenery painted onto a picture of its own, a few times a second and whenever the camera moves, and laid behind the bodies as one plain copy: its many see-through flats and its heavy shader are no longer paid for in every frame. */
 
 import {
+  Color,
   BufferGeometry,
   Float32BufferAttribute,
   LinearFilter,
@@ -15,7 +16,7 @@ import {
 
 import { COLOUR } from '../../utils/colour';
 import { tierNow } from '../quality/tierNow';
-import { PLATE, PLATE_PROBE, PLATE_REDUCED } from './lean.data';
+import { PLATE_PROBE, PLATE_SCALE } from './lean.data';
 import { moved, plateDue, plateSize } from './leanRules';
 import type { SharedGl } from './SharedGl';
 
@@ -62,6 +63,8 @@ export class Plate {
   private readonly _target = new WebGLRenderTarget(1, 1, { depthBuffer: false });
   private readonly _sheets: Mesh;
   private readonly _p = new Vector3();
+  private readonly _sky = new Color();
+  private readonly _raw = new Color();
   private _seen: Look = { plane: [], depth: [] };
   private _at = -1;
   private _frames = 0;
@@ -117,11 +120,7 @@ export class Plate {
     eye: number,
     nowMs: number,
   ): { calls: number; triangles: number } | null {
-    const [w, h] = plateSize(
-      this._gl.width,
-      this._gl.height,
-      PLATE.scale * (tierNow() === 'mid' ? 1 : PLATE_REDUCED),
-    );
+    const [w, h] = plateSize(this._gl.width, this._gl.height, PLATE_SCALE[tierNow()]);
     if (w !== this._target.width || h !== this._target.height) {
       this._target.setSize(w, h);
       this.stale();
@@ -139,9 +138,13 @@ export class Plate {
     this.painted++;
     this._sheets.visible = this._dark.x + this._dark.y > 0;
     const { gl } = this._gl;
+    // Off the screen three.js lays its bare sky in light's own numbers; the stage's paint is in the screen's.
+    gl.getClearColor(this._sky);
+    gl.setClearColor(this._raw.copy(this._sky).convertLinearToSRGB(), 1);
     gl.setRenderTarget(this._target);
     gl.render(this.scene, camera);
     gl.setRenderTarget(null);
+    gl.setClearColor(this._sky, 1);
     return { calls: gl.info.render.calls, triangles: gl.info.render.triangles };
   }
 

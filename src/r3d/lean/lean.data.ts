@@ -1,5 +1,7 @@
 /** Every number and switch of the lean 3D (docs/LEAN3D_2026-12-30.md): one canvas for the 2D and the 3D, the still scenery painted onto a plate now and then. */
 
+import type { Tier } from '../quality/quality.data';
+
 /** The kill switch: false, or `?lean3d=0` in a test link, and the three stacked canvases come back. (`?lean3d=1` puts any device on it, to be looked at.) */
 export const LEAN3D_ON = true;
 
@@ -18,8 +20,6 @@ export const LEAN_CONTEXT = {
 
 /** The still scenery's own picture ("the plate"). */
 export const PLATE = {
-  /** Its pixels a side, as a share of the canvas's. */
-  scale: 0.75,
   /** While the camera is at rest it is painted again this often, ms (the wind, the clouds). */
   restMs: 120,
   /** Painted again at once when the play plane, where the bodies stand, has moved by this share of the view (a shake, a zoom): the ground may not slip under them. */
@@ -32,8 +32,13 @@ export const PLATE = {
   slideFrames: 3,
 } as const;
 
-/** ... and of that at the lowest tier. */
-export const PLATE_REDUCED = 0.8;
+/** The plate's size as a share of the canvas's, by tier: the scenery is soft paint, so a smaller painting of it, stretched, is hard to tell. */
+export const PLATE_SCALE: Readonly<Record<Tier, number>> = {
+  full: 1,
+  mid: 0.75,
+  reduced: 0.6,
+  flat: 0.6,
+};
 
 /** The launcher blinks after a hit: under this much of itself it is simply not drawn (the one canvas has no see-through layer to fade). */
 export const BLINK_FROM = 0.75;

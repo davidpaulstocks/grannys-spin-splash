@@ -9,7 +9,7 @@ import Phaser from 'phaser';
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { clearCanvas, dioramaAsked } from '../diorama/dioramaFlag';
-import { tierNow } from '../quality/tierNow';
+import { androidLike, tierNow } from '../quality/tierNow';
 import { LEAN3D_ON, LEAN3D_PARAM, LEAN_CONTEXT } from './lean.data';
 import { setLean } from './leanNow';
 import { leanFor } from './leanRules';
@@ -25,7 +25,8 @@ export function canvasConfig(): Phaser.Types.Core.GameConfig {
   if (!LEAN3D_ON || asked() === '0') return clearCanvas();
   // Nobody uses Phaser's own effects: their full-screen targets are not made for anyone.
   const noFx = { disablePreFX: true, disablePostFX: true };
-  if (!leanFor(LEAN3D_ON, asked(), dioramaAsked(), tierNow())) return { ...clearCanvas(), ...noFx };
+  if (!leanFor(LEAN3D_ON, asked(), dioramaAsked(), androidLike(), tierNow()))
+    return { ...clearCanvas(), ...noFx };
   const canvas = document.createElement('canvas');
   gl = canvas.getContext('webgl2', LEAN_CONTEXT) as WebGL2RenderingContext | null;
   if (!gl) return { ...clearCanvas(), ...noFx };
