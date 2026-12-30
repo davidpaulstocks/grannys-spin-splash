@@ -97,3 +97,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 05:16 UTC 2026-12-30: build 30b (main c783107c, touchfix round 2) uploaded as granny-spin-splash-poki-2026-12-30b.zip (58,164,449 bytes, SHA-256 4b27c43c011f8f252ad55c5c25ec99fef730f83dab97a4e57600efc15393a2ad, joined checksum verified in page), version id 38d7b0a7-466a-4dcc-a99e-95ce04cf6919, types Bug Fixes + Content Update. Initial download 7.49 MB (519.7 KB headroom). Inspector: SDK Basics 7/7 ticked; Escape paused (Gameplay stop) and Escape resumed (Gameplay start), sequence start/stop/start, no duplicates, no warnings; the on-screen pause button click showed no extra events (not separately confirmed). Player Fit Test started 05:16 on 30b (Any device, Both orientations, 500 requested, status Running). No playtest started.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 07:15 UTC 2026-12-30 (heartbeat): morning briefing written (docs/MORNING_BRIEFING_2026-12-30.md). 30b fit test Running 212/500, avg 1m36s. No unmerged branches.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
