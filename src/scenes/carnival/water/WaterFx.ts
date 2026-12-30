@@ -8,12 +8,15 @@ import { gardenSound } from '../../../audio/garden/gardenSound';
 import { ONE_FX, ONE_MISS } from '../onebomb/onebomb.data';
 import { oneBombNow, oneFew } from '../onebomb/onebombRules';
 import type { Burst } from '../hitfeel/HitFeel';
-import { MISS_CROWN } from '../hitfeel/hitfeel.data';
+import { FX_ART } from '../hitfeel/fxArt.data';
+import { fxReady } from '../hitfeel/fxLoad';
+import { MARK, MISS_CROWN } from '../hitfeel/hitfeel.data';
 import { hitfeelOn } from '../hitfeel/hitState';
 import { CALM_FX } from '../calm/calm.data';
 import { fewer } from '../calm/calmRules';
 import Phaser from 'phaser';
 
+import { BAKED_SCALE } from '../../../utils/bake';
 import { waterSound } from '../../../audio/WaterSound';
 import { lowFeel } from '../../../systems/feelTier';
 import { lightFx } from '../../../systems/lightFx';
@@ -104,7 +107,7 @@ export class WaterFx {
   private _spread({ x, y, angle, tint, size, k, anchor }: Spread, n: number): void {
     if (anchor && !gone(anchor)) this._stains.add(x, y, tint, k, anchor);
     const row = anchor && rowAt(anchor.y);
-    if (row && !row.fence) this._puddle(x, row.y, tint, size);
+    if (row && !row.fence) this._puddle(x, row.y, tint, size, hitfeelOn());
     const back = angle + Math.PI;
     for (let i = 0; i < n; i++) {
       const b = takeBit(this._drops);
@@ -168,12 +171,14 @@ export class WaterFx {
     if (one && !fence) gardenSound.plop();
   }
 
-  /** One bomb a throw: the water lies on the lawn, on the row the bomb came down on. */
-  private _puddle(x: number, y: number, tint: number, size: number): void {
+  /** One bomb a throw: the water lies on the lawn, on the row the bomb came down on. `hit`: it broke on a creature, and leaves a painted wet mark. */
+  private _puddle(x: number, y: number, tint: number, size: number, hit = false): void {
     const p = takeBit(this._puddles);
     if (!p) return;
     startBit(p, x, y, tint, ONE_MISS.lifeS);
-    p.img.setDepth(PUDDLE_DEPTH);
+    p.img.setDepth(PUDDLE_DEPTH).setTexture(WATER_ART.puddle);
+    if (hit) this._mark(p, x, y, size);
+    if (hit && p.img.texture.key === FX_ART.mark.key) return;
     Object.assign(p, {
       vx: 0,
       vy: 0,
@@ -183,6 +188,21 @@ export class WaterFx {
       rot: 0,
       spin: 0,
       a0: 0.9 * veil(x, y),
+    });
+  }
+
+  /** Dresses a puddle as a painted wet mark, if the painting is in. */
+  private _mark(p: Bit, x: number, y: number, size: number): void {
+    const art = FX_ART.mark;
+    if (!fxReady(p.img.scene, art)) return;
+    p.img.setTexture(art.key, Math.floor(Math.random() * art.frames));
+    const k = (size * MARK.wide) / art.frameWidth / BAKED_SCALE;
+    const still = { vx: 0, vy: 0, g: 0, rot: 0, spin: 0 };
+    Object.assign(p, still, {
+      max: MARK.lifeS,
+      s0: k * MARK.from,
+      s1: k,
+      a0: MARK.alpha * veil(x, y),
     });
   }
 

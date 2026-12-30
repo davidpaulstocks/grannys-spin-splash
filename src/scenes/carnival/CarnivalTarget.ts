@@ -74,6 +74,8 @@ export class CarnivalTarget {
   picture: string;
   /** The blow it is wearing (`hitfeel/`): held, white, springing back. */
   struck: Strike | null = null;
+  /** The exit that draws it while it is flung (`hitfeel/exits/`). */
+  exit: { readonly tumble: boolean } | null = null;
   squash = 0; // 1 = biggest squash (a hit sets it, a lock-on nudges it)
   private _wobAmp = 0.25;
   private _wobble = 0;
@@ -218,7 +220,7 @@ export class CarnivalTarget {
   private _fly(dt: number, bounds: Bounds): boolean {
     const f = this._flight;
     if (!f) return true;
-    if (stepFlight(f, this.m, this.size, bounds, dt)) this.squash = 1;
+    if (stepFlight(f, this.m, this.size, bounds, dt) && !this.exit) this.squash = 1;
     this._rot += f.spin * dt;
     this._trailClock += dt;
     if (this._trailClock >= TRAIL_EVERY_S) {
@@ -227,12 +229,12 @@ export class CarnivalTarget {
     }
     this.squash = Math.max(0, this.squash - SQUASH_DECAY_PER_S * dt);
     this.place();
-    this.image.setAlpha(Math.max(0.2, 1 - Math.max(0, f.t - f.max + 0.25) * 4));
+    if (!this.exit) this.image.setAlpha(Math.max(0.2, 1 - Math.max(0, f.t - f.max + 0.25) * 4));
     return f.t >= f.max;
   }
 
   /** The flight's velocity (the effects layer pushes others along it). */
-  get flightVelocity(): { vx: number; vy: number } | null {
+  get flightVelocity(): FlightState | null {
     return this._flight;
   }
 

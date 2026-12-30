@@ -5,9 +5,9 @@ import { FLIGHT, type Reaction } from './reactions.data';
 import { reactionScale } from './tempo/tempoState';
 
 const GRAVITY_PX_S2 = 520;
-/** A flung body keeps this much speed through a bounce. */
 /** A flip is thrown this share of its speed upward. */
 const FLIP_LIFT = -0.7;
+/** A flung body keeps this much speed through a bounce. */
 const BOUNCE_KEEP = 0.85;
 
 export interface FlightState {
@@ -19,6 +19,10 @@ export interface FlightState {
   max: number;
   /** A send-off: it flies right off the stage and ends only when its time is up. */
   offstage?: boolean;
+  /** An exit is being watched (`hitfeel/exits/`): it can knock others for this long, as it always could, and the rest of `max` is only the picture. */
+  reach?: number;
+  /** It is past its reach: it stays where it is and knocks nobody. */
+  spent?: boolean;
 }
 
 /** Moves the flight on by `dt`; true if it bounced this step (the body squashes). */
@@ -30,6 +34,8 @@ export function stepFlight(
   dt: number,
 ): boolean {
   f.t += dt;
+  if (f.reach !== undefined && f.t >= f.reach) f.spent = true;
+  if (f.spent) return false;
   m.x += f.vx * dt;
   m.y += f.vy * dt;
   f.vy += GRAVITY_PX_S2 * dt;
@@ -39,7 +45,8 @@ export function stepFlight(
   const hitY = m.y < bounds.top + r || m.y > bounds.bottom - r;
   if (!hitX && !hitY) return false;
   if (f.bounces <= 0) {
-    f.t = f.max;
+    if (f.reach === undefined) f.t = f.max;
+    else f.spent = true;
     return false;
   }
   f.bounces--;
@@ -63,4 +70,11 @@ export function startFlight(reaction: Reaction, ux: number, uy: number): FlightS
     t: 0,
     max: f.seconds * reactionScale(),
   };
+}
+
+/** Lets a flight be watched for `seconds` without lengthening the time or the way in which it can knock others. */
+export function watchFlight(f: FlightState, seconds: number, knocks = true): void {
+  f.reach = knocks ? f.max : 0;
+  f.spent = !knocks;
+  f.max = seconds;
 }

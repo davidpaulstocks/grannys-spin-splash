@@ -173,7 +173,7 @@ export class TargetField {
         t.alive = false;
         escaped.push(t);
       }
-      if (t.state === 'flung' && !t.held) this._knock(t, knocks);
+      if (t.state === 'flung' && !t.held && !t.flightVelocity?.spent) this._knock(t, knocks);
       if (pull && t.state === 'live' && !t.held) this._pull(t, pull, px, py, dt);
       if (t.state === 'live' && !t.isBoss && t.y < lanes.top)
         t.image.setAlpha(t.image.alpha * topFade(t.y, t.size, lanes.top));

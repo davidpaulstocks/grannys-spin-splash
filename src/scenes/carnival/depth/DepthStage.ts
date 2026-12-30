@@ -180,7 +180,7 @@ export class DepthStage {
     } else {
       const look = bodyLook(l?.vx ?? 0, l?.vy ?? 0, l?.ageS ?? 0, (t.id * 0.37) % 1);
       const s = sizeAt(img.y, f);
-      const flying = t.state === 'flung';
+      const flying = t.state === 'flung' && t.exit?.tumble !== false;
       sx *= s * (flying ? tumbleWidth(l?.flungS ?? 0) : look.sx);
       sy *= s * (flying ? 1 : look.sy);
       if (!flying) rot += look.rot;

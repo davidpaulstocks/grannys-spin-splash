@@ -54,8 +54,8 @@ function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
     x: img.x,
     y: img.y,
     squash: t.squash,
-    // Under the blow it is still itself: it tumbles when it is let go.
-    flung: t.state === 'flung' && !t.held,
+    // Under the blow it is still itself: it tumbles when it is let go, unless its exit poses it.
+    flung: t.state === 'flung' && !t.held && t.exit?.tumble !== false,
     behind: img.depth < COVER_DEPTH,
     size: t.size * (t.isBoss ? 1 : actorSize(nearness(img.y, field.bounds))),
     sx: img.scaleX / t.baseScale,

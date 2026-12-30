@@ -11,6 +11,9 @@ import { nearness } from '../depth/depthRules';
 import { shotPlace } from '../impact/hitFreezeRules';
 import { HITFEEL, HIT_SPLAT, SPLAT_DROPS, type StrikeKind } from './hitfeel.data';
 import { frameNow, hitfeelOn, noteFrame } from './hitState';
+import { Exits, type ExitFx } from './exits/Exits';
+import { FX_ART } from './fxArt.data';
+import { loadFxLate } from './fxLoad';
 import { Splats } from './Splats';
 import { struck } from './strikeRules';
 
@@ -34,14 +37,19 @@ export const leastFeel = (): boolean => hitfeelOn() && feelTier() === 'min';
 
 export class HitFeel {
   private readonly _splats: Splats;
+  /** How the finished leave. */
+  readonly exits: Exits;
   private readonly _later: { at: number; run: () => void }[] = [];
 
   /** `burst` hands over the burst the bomb that has just landed left waiting, if any. */
   constructor(
     scene: Phaser.Scene,
     private readonly _burst: (id: number) => Burst | null,
+    fx: () => ExitFx,
   ) {
     this._splats = new Splats(scene);
+    this.exits = new Exits(scene, fx);
+    if (hitfeelOn()) loadFxLate(scene, [FX_ART.splat, FX_ART.splatCore, FX_ART.spark, FX_ART.mark]);
   }
 
   /** Runs `run` in `ms` (real time), on a frame. */
@@ -64,7 +72,8 @@ export class HitFeel {
     const wide =
       t.size * actorSize(nearness(t.y, bounds)) * (kind === 'hit' ? HIT_SPLAT.hit : HIT_SPLAT.kill);
     const k = HIT_SPLAT.toward;
-    this._splats.show(t.x + (blow.x - t.x) * k, t.y + (blow.y - t.y) * k, wide, b.tint, hold, now);
+    const at = { x: t.x + (blow.x - t.x) * k, y: t.y + (blow.y - t.y) * k };
+    this._splats.show(at.x, at.y, wide, b.tint, hold, now, frameNow());
     this.after(hold, () => b.spread(SPLAT_DROPS[feelTier()]));
   }
 
@@ -73,6 +82,7 @@ export class HitFeel {
     noteFrame(dt * 1000);
     const now = performance.now();
     this._splats.update(now);
+    this.exits.update(dt);
     for (let i = 0; i < this._later.length; i++) {
       const l = this._later[i];
       if (!l || now < l.at) continue;
@@ -84,5 +94,6 @@ export class HitFeel {
   destroy(): void {
     this._later.length = 0;
     this._splats.destroy();
+    this.exits.destroy();
   }
 }
