@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { audioBus } from './audio/AudioBus';
 import { audioOrchestra } from './audio/AudioOrchestra';
 import { menuMusic } from './audio/MenuMusic';
+import { askForPlayback } from './audio/ringer/ringer';
 import { Conductor } from './audio/orchestra/Conductor';
 import { OrchestraGraph } from './audio/orchestra/OrchestraGraph';
 import { sampleBank } from './audio/orchestra/SampleBank';
@@ -191,6 +192,7 @@ async function boot(): Promise<void> {
       () => {
         audioBus.init();
         audioBus.resume();
+        askForPlayback(); // an iPhone with its ringer switch off
       },
       { passive: true },
     );

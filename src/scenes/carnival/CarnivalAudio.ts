@@ -21,7 +21,7 @@ import { resolveScore } from '../../audio/scores';
 import { LOW_POWER } from '../../config';
 import { saveManager } from '../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
-import { planHit } from './hitsound/hitPlan';
+import { bossFeelFinal, creatureCry, landHit, lastBlow } from './hitsound/hitSound';
 import type { HitMaterial } from './hitsound/hitPlan.data';
 import { activeMusic, forcedWatch, setActiveMusic } from './music/active';
 import { CarnivalMusic } from './music/CarnivalMusic';
@@ -128,7 +128,7 @@ export class CarnivalAudio {
     const material = source === GENERIC ? 'plain' : voiceFor(source);
     if (!this.splashOn(material, source.size, x, width, feel, note))
       waterSound.splash(panOf(x, width));
-    gardenSound.creature(source.id);
+    if (!creatureCry(source.id, feel.final)) gardenSound.creature(source.id);
     gardenSound.chainPip(feel.chain);
   }
 
@@ -164,7 +164,7 @@ export class CarnivalAudio {
       ...(note === null ? {} : { note }),
     };
     const route = gardenSound.route();
-    const played = hitVoices.play(planHit(ask), panOf(x, width), route ?? undefined);
+    const played = landHit(hitVoices, ask, panOf(x, width), route);
     if (played) route?.done();
     return played;
   }
@@ -188,13 +188,14 @@ export class CarnivalAudio {
     chain = 1,
   ): void {
     this._music.bossHit(kind, boss.hp / Math.max(1, boss.maxHp));
-    const feel = { chain, final: true, bullseye: false };
+    const feel = { chain, final: bossFeelFinal(boss.hp), bullseye: false };
     if (!this.splashOn(`boss-${kind}`, BOSS_VOICE_SIZE, x, width, feel))
       waterSound.splash(panOf(x, width));
   }
 
   /** The last blow: a held breath, then the crash, the drums and the home chord. */
   bossFinal(): void {
+    lastBlow();
     this._music.bossFinal();
   }
 

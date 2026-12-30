@@ -65,6 +65,13 @@ export const DEPTH_MIX = {
   thump: { hz0: 96, hz1: 36, lenS: 0.5, gain: 0.3 },
 } as const;
 
+/**
+ * The re-voiced hits' own depth (`hits/hitSound.flag.ts`): since the near floor every creature stands in the far
+ * half, so the mix above took up to 5 dB and the click (above 2.6 kHz) off nearly every hit. Still softer and
+ * wetter far away, but a hit stays a hit.
+ */
+export const DEPTH_CLEAR = { farGain: 0.86, farHz: 7500, farWet: 0.3, backGain: 1.1 } as const;
+
 /** The fence splat's thump, times the back line's own. */
 export const FENCE_THUMP = 1.5;
 /** The plop of water on an empty bush: its pitch sweep (Hz), length and level. */
