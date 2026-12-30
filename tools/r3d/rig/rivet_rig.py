@@ -20,7 +20,9 @@ BONES = {
     'head': ((128, 110, 0), (128, 60, 0), 'body'),
     'jaw': ((128, 96, 4), (128, 104, 34), 'head'),
     'visor': ((128, 67, 30), (128, 60, 40), 'head'),
-    'spiral': ((128, 67, 10), (128, 60, 10), 'head'),
+    'woozy': ((128, 67, 30), (128, 60, 40), 'head'),
+    'wince': ((128, 67, 30), (128, 60, 40), 'head'),
+    'stars': ((128, 26, 0), (128, 6, 0), 'head'),
     'pipe': ((92, 100, -26), (88, 60, -24), 'body'),
     'steam': ((68, 40, -20), (64, 20, -20), 'pipe'),
     'arm_l': ((80, 122, 0), (62, 148, 8), 'body'),
@@ -86,15 +88,6 @@ def ribbed(m, a, b, r, n=3):
     m.tube(pts, lambda i, j: IRON if i % 4 < 2 else IRON_DK, 7)
 
 
-def spiral(m, p, r, colour, thick=1.7):
-    pts = []
-    for i in range(10):
-        a = i / 9 * 3.5 * math.pi
-        k = r * (0.12 + 0.88 * i / 9)
-        pts.append((p[0] + math.sin(a) * k, p[1] - math.cos(a) * k, p[2], thick))
-    m.tube(pts, colour, 3)
-
-
 def teeth(m, xs, y, z, tall, colour):
     """A jagged row of iron: four-sided spikes from y to y + tall."""
     for x in xs:
@@ -107,18 +100,18 @@ def build():
     m = Rusted('rivet_rig')
     # -- hips (they stay with the legs) ---------------------------------------------------------------------
     m.part('root')
-    m.lathe(128, [(171, 0), (172, 30), (180, 33), (190, 26), (196, 12), (197, 0)], rusty(1), 12, 0, 0.8)
-    m.lathe(128, [(158, 0), (159, 23), (163, 25), (166, 21), (170, 25), (174, 22), (175, 0)], IRON_DK, 12, 0, 0.82)
+    m.lathe(128, [(171, 0), (172, 30), (180, 33), (190, 26), (196, 12), (197, 0)], rusty(1), 10, 0, 0.8)
+    m.lathe(128, [(158, 0), (159, 23), (163, 25), (166, 21), (170, 25), (174, 22), (175, 0)], IRON_DK, 10, 0, 0.82)
     # -- trunk ----------------------------------------------------------------------------------------------
     m.part('body')
-    m.lathe(128, [(107, 0), (108, 32), (114, 47), (126, 52), (142, 49), (156, 38), (163, 30), (164, 0)], rusty(2.4, IRON, 0.25), 18, 0, 0.82)
+    m.lathe(128, [(107, 0), (108, 32), (114, 47), (126, 52), (142, 49), (156, 38), (163, 30), (164, 0)], rusty(2.4, IRON, 0.25), 16, 0, 0.82)
     m.box((128, 142, 38), (40, 24, 8), RUST, 1.5, (-14, 0, 0))
     m.box((128, 142, 41), (32, 17, 6), IRON, 1, (-14, 0, 0))
     bolts(m, [(111, 133, 44), (145, 133, 44), (112, 152, 40), (144, 152, 40)])
-    bolts(m, [(96, 120, 34), (160, 120, 34), (108, 116, 38), (148, 116, 38)], 3)
+    bolts(m, [(98, 119, 35), (158, 119, 35)], 3)
     m.lathe(128, [(100, 0), (101, 22), (110, 24), (111, 0)], IRON_DK, 12, 0, 0.9)
     for s in (-1, 1):
-        m.ball((128 + s * 52, 119, 0), (20, 18, 20), rusty(3 + s, IRON, 0.5), 10, 5, s * 14)
+        m.ball((128 + s * 52, 119, 0), (20, 18, 20), rusty(3 + s, IRON, 0.5), 9, 5, s * 14)
         m.ball((128 + s * 58, 118, 17), (5, 5, 3.4), IRON_LT, 7, 3)
     m.box((92, 104, -28), (36, 34, 24), rust_box(0), 3)
     # -- the smoking exhaust ----------------------------------------------------------------------------------
@@ -127,12 +120,12 @@ def build():
     m.tube([(76, 48.5, -21.5, 11), (71, 42, -20, 11)], IRON, 9)
     m.ball((69.5, 40.5, -19.6), (7.5, 7.5, 7.5), DARK, 7, 3)
     m.part('steam')
-    for x, y, r_ in ((66, 32, 7), (59, 22, 9), (66, 13, 7), (58, 7, 4.5)):
+    for x, y, r_ in ((66, 32, 7), (59, 22, 9), (65, 12, 7.5)):
         m.ball((x, y, -18), (r_, r_ * 0.9, r_ * 0.9), STEAM, 7, 4)
     # -- head ---------------------------------------------------------------------------------------------------
     m.part('head')
-    m.lathe(128, [(36, 0), (37, 24), (42, 29), (62, 31), (84, 32), (102, 31), (107, 27), (108, 0)], rusty(0.4, IRON, 0.1), 16, 0, 0.94)
-    m.lathe(128, [(43, 29.4), (43, 31.5), (47, 32), (47, 30)], IRON_DK, 16, 0, 0.94)
+    m.lathe(128, [(36, 0), (37, 24), (42, 29), (62, 31), (84, 32), (102, 31), (107, 27), (108, 0)], rusty(0.4, IRON, 0.1), 14, 0, 0.94)
+    m.lathe(128, [(43, 29.4), (43, 31.5), (47, 32), (47, 30)], IRON_DK, 14, 0, 0.94)
     m.box((128, 67, 28), (54, 23, 12), RUST, 2.5)
     m.box((128, 67, 33), (47, 16, 6), DARK, 1)
     m.box((128, 92, 27), (45, 22, 8), DARK, 1.5)
@@ -150,11 +143,17 @@ def build():
     for s in (-1, 1):  # two hot eyes under slanting iron lids: a scowl
         m.ball((128 + s * 11.5, 68, 38), (6.5, 4.6, 2.6), GLOW_LT, 8, 3)
         m.box((128 + s * 12, 60, 38), (25, 6.5, 5), IRON_DK, 1, (0, 0, s * -17))
-    m.part('spiral')
-    m.box((128, 67, 14), (43, 13, 4), '#a81f1c', 1)
+    m.part('woozy')  # dazed: two lamps gone cross-eyed, one smaller than the other, under lids that hang
+    for s, big, low in ((-1, 11, 0), (1, 9, 2)):
+        x = 128 + s * 12.5
+        m.ball((x, 67 + low, 37), (big, big, 4.5), GLOW_LT, 10, 4)
+        m.ball((x - s * 4.6, 69.5 + low, 41), (3.9, 4.3, 2.2), '#5a1015', 7, 3)
+        m.box((x, 59 + low, 40), (25, 8, 6), IRON_DK, 1, (0, 0, s * 15))
+    m.part('wince')  # hit: his lamps screwed shut
     for s in (-1, 1):
-        m.ball((128 + s * 11.5, 67, 16), (9.5, 9.5, 3), GLOW_LT, 10, 3)
-        spiral(m, (128 + s * 11.5, 67, 19), 7, '#7a1418')
+        m.tube([(128 + s * x, y, 38, 2.6) for x, y in ((21, 60), (6, 67.5), (21, 75))], GLOW_LT, 5)
+    m.part('stars')
+    star_ring(m, (128, 24, 0), 56, 5, 18, '#ffe04a')
     # -- arms ------------------------------------------------------------------------------------------------------
     for s, side in ((-1, 'l'), (1, 'r')):
         X = lambda dx: 128 + s * dx
@@ -171,7 +170,7 @@ def build():
         m.tube(spline([(X(92), 124, 32, 6.5), (X(108), 116, 34, 7.5), (X(112), 98, 36, 6.5), (X(103), 86, 38, 2.6)], 5), IRON_LT, 7, 1.25)
         m.part('grip_' + side)  # the inner two
         for z in (24, 44):
-            m.tube(spline([(X(90), 122, 32, 6), (X(82), 110, z, 6.4), (X(84), 95, z, 5.4), (X(94), 87, z - 1, 2.4)], 4), IRON, 6, 1.1)
+            m.tube(spline([(X(90), 122, 32, 6), (X(82), 110, z, 6.4), (X(84), 95, z, 5.4), (X(94), 87, z - 1, 2.4)], 4), IRON, 5, 1.1)
     m.part('bolt')  # red-hot, straight from the forge: only his wind-up brings it out
     m.tube([(34, 114, 36, 7), (34, 90, 36, 7)], lambda i, j: HOT if i % 2 else '#e04a14', 8)
     m.lathe(34, [(74, 0), (75, 13), (79, 15.5), (88, 15.5), (91, 13), (92, 0)], lambda i, j: HOT_LT if i < 2 else HOT, 6, 36)
@@ -194,8 +193,7 @@ def rust_box(seed):
 
 
 # -- how he moves -----------------------------------------------------------------------------------------------------
-OUT = (0, 0, 0, 0, -9.5, 0)
-GONE = (0, 0, 0, 0, 0, 0, 0.002)
+HERE = (0, 0, 0)
 
 
 def servo(p, turns=1, off=0.0):
@@ -205,8 +203,9 @@ def servo(p, turns=1, off=0.0):
 
 def clips():
     f = sw
-    calm = dict(spiral=GONE, bolt=GONE)
-    dazed = dict(visor=GONE, spiral=OUT, bolt=GONE)
+    calm = dict()
+    dazed = dict(visor=GONE, woozy=HERE)
+    ouch = dict(visor=GONE, wince=HERE)
 
     def puff(k):
         """The exhaust's smoke, k from 0 (at the lip, tiny) to 1 (gone up and thinned out)."""
@@ -231,16 +230,16 @@ def clips():
         """The bolt high in his claw, the whole machine revving: shaking, smoking, jaw wide."""
         t = 1 if i % 2 else -1
         return dict(
-            spiral=GONE, bolt=(0, t * 5, 0, 0, 0, 0, 1.12 + t * .1), root=(0, 0, 0, t * .7, 0, .3), body=(-8, 6, 20 + t * 1.5), head=(12, -5 + t * 1.5, -20), jaw=(9, 0, 0, 0, 0, -2.0 - t * .7),
+            bolt=(0, t * 5, 0, 0, 0, 0, 1.12 + t * .1), root=(0, 0, 0, t * .7, 0, .3), body=(-8, 6, 20 + t * 1.5), head=(12, -5 + t * 1.5, -20), jaw=(9, 0, 0, 0, 0, -2.0 - t * .7),
             pipe=(t * 7, t * 6, 0), steam=(0, t * 12, 0, 0, 0, 1 + t, 1.7 + .25 * t), arm_l=(-8, 38 + t * 2, 0), fore_l=(4, -48, 0), claw_l=(0, 8, 0), grip_l=(0, -8, 0),
             arm_r=(18, -24, 0), fore_r=(30, 26 + t * 4, 0), claw_r=(0, -24, 0), grip_r=(0, 14, 0), leg_l=(6, 8, 0), leg_r=(-22, -8, 0), shin_r=(18, 0, 0))
     wind = once(40, [
         (0, dict(calm)),
-        (4, dict(spiral=GONE, bolt=(0, 0, 0, 0, 0, -6, .2), root=(0, 0, 0, 0, 0, -3), body=(18, -4, -14), head=(4, 0, 12), jaw=(0, 0, 0), arm_l=(16, -14, 0), fore_l=(40, 0, 0), claw_l=(0, 22, 0), arm_r=(-14, -12, 0),
+        (4, dict(bolt=(0, 0, 0, 0, 0, -6, .2), root=(0, 0, 0, 0, 0, -3), body=(18, -4, -14), head=(4, 0, 12), jaw=(0, 0, 0), arm_l=(16, -14, 0), fore_l=(40, 0, 0), claw_l=(0, 22, 0), arm_r=(-14, -12, 0),
                  leg_l=(-24, 0, 0), shin_l=(36, 0, 0), leg_r=(-24, 0, 0), shin_r=(36, 0, 0), steam=(0, 0, 0, 0, 0, -3, .4))),
-        *[(9 + 2 * i, cocked(i)) for i in range(16)],
+        *[(9 + 5 * i, cocked(i)) for i in range(6)],
     ])
-    high = dict(spiral=GONE, bolt=(0, 0, 0, 0, 0, 0, 1.25), jaw=(10, 0, 0, 0, 0, -2.4), claw_l=(0, 8, 0), grip_l=(0, -8, 0))
+    high = dict(bolt=(0, 0, 0, 0, 0, 0, 1.25), jaw=(10, 0, 0, 0, 0, -2.4), claw_l=(0, 8, 0), grip_l=(0, -8, 0))
     done = dict(calm, claw_l=(0, -26, 0), grip_l=(0, 22, 0))
     throw = once(28, [
         (0, cocked(0)),
@@ -253,20 +252,21 @@ def clips():
     ])
     hit = once(12, [
         (0, dict(calm)),
-        (1, dict(dazed, body=(-10, 0, 0))),
-        (2, dict(dazed, root=(0, 0, 0, 0, 4, 1), body=(-22, 7, 14), head=(2, 16, 18, 0, 0, 3), jaw=(13, 0, 0, 0, 0, -2.4), pipe=(-24, 12, 0), steam=(0, 0, 0, 0, 0, 2, 1.8), arm_l=(-30, 44, 0), arm_r=(-30, -48, 0), fore_l=(0, -30, 0), fore_r=(0, 30, 0),
+        (1, dict(ouch, body=(-10, 0, 0))),
+        (2, dict(ouch, root=(0, 0, 0, 0, 4, 1), body=(-22, 7, 14), head=(2, 16, 18, 0, 0, 3), jaw=(13, 0, 0, 0, 0, -2.4), pipe=(-24, 12, 0), steam=(0, 0, 0, 0, 0, 2, 1.8), arm_l=(-30, 44, 0), arm_r=(-30, -48, 0), fore_l=(0, -30, 0), fore_r=(0, 30, 0),
                  claw_l=(0, -30, 0), claw_r=(0, 30, 0), grip_l=(0, 20, 0), grip_r=(0, -20, 0), leg_l=(-20, 0, 0), shin_l=(20, 0, 0), leg_r=(-30, 0, 0), shin_r=(24, 0, 0))),
-        (4, dict(dazed, body=(8, -4, -8), head=(6, -12, -14, 0, 0, 1), jaw=(2, 0, 0, 0, 0, -1), pipe=(18, -8, 0), arm_l=(4, 16, 0), arm_r=(4, -16, 0))),
-        (7, dict(dazed, body=(-4, 2, 4), head=(4, 8, 8), pipe=(-10, 4, 0), arm_l=(0, 6, 0), arm_r=(0, -6, 0))),
-        (12, dict(dazed, body=(4, 0, 0), head=(4, 0, 0))),
+        (4, dict(ouch, body=(8, -4, -8), head=(6, -12, -14, 0, 0, 1), jaw=(2, 0, 0, 0, 0, -1), pipe=(18, -8, 0), arm_l=(4, 16, 0), arm_r=(4, -16, 0))),
+        (7, dict(ouch, body=(-4, 2, 4), head=(4, 8, 8), pipe=(-10, 4, 0), arm_l=(0, 6, 0), arm_r=(0, -6, 0))),
+        (12, dict(ouch, body=(4, 0, 0), head=(4, 0, 0))),
     ])
 
     def dizzy(p):
+        """Short-circuited on his feet: he goes round on the spot with his head lolling, its face to the player, and his arms hanging; a jolt runs through him now and then."""
         jolt = 1 if f(p * 4, 1) > .8 else 0
         return dict(
-            dazed, root=(0, f(p, 3), 0, f(p, 1.2), 0, -1), body=(12 + f(p, 5, .25), f(p, 8), f(p, 6, .5)), head=(12 + f(p, 6), 10 + f(p, 12, .8) + jolt * 8, f(p, 16, .4), 0, 0, jolt), jaw=(8 + f(p * 2, 8), 0, 0, 0, 0, -2.6 + f(p * 2, .8)),
-            pipe=(f(p * 2, 8), 14 + f(p, 8), 0), steam=puff(p * 3), arm_l=(f(p, 8), -6 + f(p, 8, .3), 0), fore_l=(134, 14 + f(p, 8), 0), arm_r=(f(p, 8, .5), 6 + f(p, 8, .8), 0), fore_r=(134, -14 + f(p, 8, .5), 0),
-            claw_l=(0, -10, 0), claw_r=(0, 10, 0), leg_l=(-14, 4, 0), shin_l=(24, 0, 0), leg_r=(-14, -4, 0), shin_r=(24, 0, 0))
+            dazed, stars=(0, 0, -360 * p), root=(0, 0, 0, f(p, 2.5), 0, -1.5), body=(6 + f(p, 6, .25), f(p, 13), f(p, 6, .5)), head=(2 + f(p, 6, .1), f(p, 24, .86) + jolt * 6, f(p, 8, .4), 0, 0, jolt), jaw=(10 + f(p * 2, 5), 0, 0, 0, 0, -3 + f(p * 2, .8)),
+            pipe=(f(p * 2, 8), 14 + f(p, 10), 0), steam=puff(p * 3), arm_l=(f(p, 12), -10 + f(p, 12, .9), 0), fore_l=(140, 20 + f(p, 12, .85), 0), arm_r=(f(p, 12, .5), 10 + f(p, 12, .9), 0), fore_r=(140, -20 + f(p, 12, .85), 0),
+            claw_l=(0, -10, 0), claw_r=(0, 10, 0), leg_l=(-14 + f(p, 6), 6, 0), shin_l=(24, 0, 0), leg_r=(-14 - f(p, 6), -6, 0), shin_r=(24, 0, 0))
 
     def gloat(p):
         b = abs(f(p, 1))
@@ -282,12 +282,12 @@ def clips():
         (3, dict(dazed, root=(0, 0, 0, 0, 0, 5), body=(-20, 8, 14), head=(0, 18, 18, 0, 0, 6), jaw=(15, 0, 0, 0, 0, -2.7), pipe=(-30, 10, 0), steam=(0, 0, 0, 0, 0, 3, 2.2), arm_l=(-20, 66, 0), fore_l=(0, -40, 0), arm_r=(-20, -66, 0), fore_r=(0, 40, 0), leg_l=(-34, 12, 0), shin_l=(30, 0, 0), leg_r=(-18, -12, 0), shin_r=(24, 0, 0))),
         (9, dict(dazed, root=(0, 0, 0, -2, 0, -1), body=(12, -14, -12), head=(8, -18, -16, 0, 0, 2), jaw=(5, 0, 0, 0, 0, -1.2), pipe=(20, -16, 0), arm_l=(10, 30, 0), arm_r=(10, -56, 0), leg_l=(-20, 0, 0), shin_l=(36, 0, 0), leg_r=(-30, 0, 0), shin_r=(40, 0, 0))),
         (15, dict(dazed, root=(0, 0, 0, 2, 0, 0), body=(-10, 16, 10), head=(-2, 22, 14, 0, 0, 3), jaw=(9, 0, 0, 0, 0, -1.8), pipe=(-10, 26, 0), arm_l=(-10, 58, 0), arm_r=(-10, -26, 0), leg_l=(-34, 0, 0), shin_l=(30, 0, 0), leg_r=(-10, 0, 0), shin_r=(30, 0, 0))),
-        (21, dict(sat, root=(0, 0, 0, 0, 0, -18.5), body=(-8, 0, 0), head=(16, -6, 0, 0, 0, -1), jaw=(12, 0, 0, 0, 0, -2.4), pipe=(24, 30, 0), steam=(0, 0, 0, 0, 0, 2, 1.8))),
-        (24, dict(sat, root=(0, 0, 0, 0, 0, -15), body=(6, 0, 0), head=(2, 8, 0, 0, 0, 3), jaw=(2, 0, 0, 0, 0, -1), pipe=(-8, 38, 0))),
-        (29, dict(sat, body=(0, 0, 0), head=(12, 14, 0), jaw=(7, 0, 0, 0, 0, -1.4), pipe=(4, 34, 0), steam=(0, 0, 0, 0, 0, 4, .8))),
-        (36, dict(sat, body=(4, 0, 0), head=(18, 18, 0), jaw=(8, 0, 0, 0, 0, -1.7), pipe=(0, 35, 0), steam=(0, 0, 0, 0, 0, 7, .1))),
+        (21, dict(sat, stars=(0, 0, 0), root=(0, 0, 0, 0, 0, -18.5), body=(-8, 0, 0), head=(16, -6, 0, 0, 0, -1), jaw=(12, 0, 0, 0, 0, -2.4), pipe=(24, 30, 0), steam=(0, 0, 0, 0, 0, 2, 1.8))),
+        (24, dict(sat, stars=(0, 0, -45), root=(0, 0, 0, 0, 0, -15), body=(6, 0, 0), head=(2, 8, 0, 0, 0, 3), jaw=(2, 0, 0, 0, 0, -1), pipe=(-8, 38, 0))),
+        (29, dict(sat, stars=(0, 0, -120), body=(0, 0, 0), head=(12, 14, 0), jaw=(7, 0, 0, 0, 0, -1.4), pipe=(4, 34, 0), steam=(0, 0, 0, 0, 0, 4, .8))),
+        (36, dict(sat, stars=(0, 0, -225), body=(4, 0, 0), head=(18, 18, 0), jaw=(8, 0, 0, 0, 0, -1.7), pipe=(0, 35, 0), steam=(0, 0, 0, 0, 0, 7, .1))),
     ])
-    return {'idle': cycle(72, 4, idle), 'walk': cycle(20, 2, walk), 'wind': wind, 'throw': throw, 'hit': hit, 'dizzy': cycle(48, 4, dizzy), 'gloat': cycle(16, 2, gloat), 'defeat': defeat}
+    return shown_only({'idle': cycle(60, 6, idle), 'walk': cycle(20, 2, walk), 'wind': wind, 'throw': throw, 'hit': hit, 'dizzy': cycle(48, 6, dizzy), 'gloat': cycle(16, 2, gloat), 'defeat': defeat}, 'woozy', 'wince', 'stars', 'bolt')
 
 
 build().export_rig(os.path.abspath(sys.argv[sys.argv.index('--') + 1]), BONES, clips())

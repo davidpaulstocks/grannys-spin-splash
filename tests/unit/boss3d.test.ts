@@ -18,7 +18,10 @@ import {
   bodySays,
   carriesOwn,
   loadLeft,
+  dazes,
+  isWorn,
   onHead,
+  showsDaze,
   struck,
   wasStruck,
   stillTaunts,
@@ -30,7 +33,7 @@ import { VILLAINS } from '../../src/scenes/carnival/bosses/villains.data';
 
 const IDS = Object.keys(BOSS_RIGS) as BossRigId[];
 const T = BOSS_RIGS.rivet;
-const calm: BossIn = { pose: 'idle', squash: 0, speed: 0, laughing: false };
+const calm: BossIn = { pose: 'idle', squash: 0, speed: 0, laughing: false, worn: false };
 /** Plays `s` seconds of `i` at 60 frames a second. */
 const run = (s: BossState, i: BossIn, secs: number): { state: BossState; clips: string[] } => {
   const clips: string[] = [];
@@ -146,6 +149,9 @@ describe('the clips of a villain', () => {
   it('is woozy when he is nearly beaten, laughs when he taunts, and drops when he is beaten', () => {
     expect(run(BOSS_START, { ...calm, pose: 'hurt' }, 0.1).clips).toEqual(['dizzy']);
     expect(run(BOSS_START, { ...calm, laughing: true }, 0.1).clips).toEqual(['gloat']);
+    // From the finish line on he is out on his feet whatever else he would do between attacks, but still throws.
+    expect(run(BOSS_START, { ...calm, worn: true, laughing: true }, 0.1).clips).toEqual(['dizzy']);
+    expect(run(BOSS_START, { ...calm, worn: true, pose: 'windup' }, 0.1).clips).toEqual(['wind']);
     expect(run(BOSS_START, { ...calm, pose: 'defeated', squash: 1 }, 0.1).clips).toEqual([
       'defeat',
     ]);
@@ -167,10 +173,12 @@ describe('what the fight and the body tell each other', () => {
   it('shows its own missile only while the model holds it, so a painted villain keeps the picture', () => {
     const who = {};
     expect(carriesOwn(who, 300, 1000)).toBe(false);
-    bodySays(who, { carries: true, head: { x: 0, y: 0 } }, 1000);
+    bodySays(who, { carries: true, dazed: true, head: { x: 0, y: 0 } }, 1000);
     expect(carriesOwn(who, 200, 1016)).toBe(true);
     expect(loadLeft(who)).toBe(200);
-    bodySays(who, { carries: false, head: { x: 0, y: 0 } }, 1032);
+    expect(showsDaze(who, 1016)).toBe(true);
+    expect(showsDaze({}, 1016)).toBe(false);
+    bodySays(who, { carries: false, dazed: false, head: { x: 0, y: 0 } }, 1032);
     expect(carriesOwn(who, 200, 1040)).toBe(false);
   });
 
@@ -178,10 +186,20 @@ describe('what the fight and the body tell each other', () => {
     const who = { x: 600, y: 200 };
     const w = { x: 600, y: 120, r: 50 };
     expect(onHead(who, w, 1000)).toBe(w);
-    bodySays(who, { carries: true, head: { x: -30, y: -60 } }, 1000);
+    bodySays(who, { carries: true, dazed: true, head: { x: -30, y: -60 } }, 1000);
     expect(onHead(who, w, 1016)).toEqual({ x: 570, y: 140, r: 50 });
     expect(onHead(who, w, 1300)).toBe(w);
     expect(carriesOwn(who, 200, 1300)).toBe(false);
+  });
+
+  it('is told he is nearly beaten, and says when his body shows it, so no cue is laid over him', () => {
+    const who = {};
+    expect(isWorn(who, 1000)).toBe(false);
+    expect(dazes(who, 1000)).toBe(false);
+    expect(isWorn(who, 1016)).toBe(true);
+    bodySays(who, { carries: false, dazed: true, head: { x: 0, y: 0 } }, 1016);
+    expect(dazes(who, 1032)).toBe(true);
+    expect(isWorn(who, 2000)).toBe(false);
   });
 
   it('hears of each splash once', () => {

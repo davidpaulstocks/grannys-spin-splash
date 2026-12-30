@@ -168,3 +168,30 @@ def once(length, poses):
 def sw(p, k=1.0, off=0.0):
     """sin of a turn p (0..1) times k."""
     return math.sin((p + off) * 2 * math.pi) * k
+
+
+GONE = (0, 0, 0, 0, 0, 0, 0.002)  # put away: a bone this small is not seen
+
+
+def shown_only(clips, *bones):
+    """Puts these bones away in every pose that does not ask for them."""
+    for _, frames in clips.values():
+        for pose in frames.values():
+            for b in bones:
+                pose.setdefault(b, (GONE[:3], GONE[3:6], GONE[6]))
+    return clips
+
+
+def star_ring(m, at, around, n, r, colour):
+    """`n` fat five-pointed stars standing in a ring about `at`, their faces outward: a dazed villain's, turned by their bone."""
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        c = (at[0] + math.sin(a) * around, at[1], at[2] + math.cos(a) * around)
+        rim = []
+        for i in range(10):
+            b, w = math.pi * i / 5, r if i % 2 == 0 else r * 0.5
+            rim.append((c[0] + math.cos(a) * math.sin(b) * w, c[1] - math.cos(b) * w, c[2] - math.sin(a) * math.sin(b) * w))
+        thick = r * 0.5
+        verts = rim + [(c[0] + math.sin(a) * t, c[1], c[2] + math.cos(a) * t) for t in (thick, -thick)]
+        faces = [(10, i, (i + 1) % 10) for i in range(10)] + [(11, (i + 1) % 10, i) for i in range(10)]
+        m.raw(verts, faces, colour)

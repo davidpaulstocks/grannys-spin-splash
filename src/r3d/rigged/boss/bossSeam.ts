@@ -7,6 +7,8 @@ const loading = new WeakMap<object, number>();
 export interface BodySays {
   /** He holds up what he is about to throw. */
   readonly carries: boolean;
+  /** He is dazed and shows it (his eyes, his stars): nothing need be drawn over him to say so. */
+  readonly dazed: boolean;
   /** Where his head is, logic px from his middle. */
   readonly head: { readonly x: number; readonly y: number };
 }
@@ -42,6 +44,22 @@ export function carriesOwn(who: object, leftMs: number, now: number = performanc
   loading.set(who, leftMs);
   return heard(who, now)?.carries ?? false;
 }
+
+/** Whether his body shows that he is dazed, for whoever would lay a cue over a painted villain. */
+export const showsDaze = (who: object, now: number = performance.now()): boolean =>
+  heard(who, now)?.dazed ?? false;
+
+const worn = new WeakMap<object, number>();
+
+/** The fight says, each frame, that he is nearly beaten; gives back whether his body shows it itself. */
+export function dazes(who: object, now: number = performance.now()): boolean {
+  worn.set(who, now);
+  return showsDaze(who, now);
+}
+
+/** The body asks whether he is nearly beaten. */
+export const isWorn = (who: object, now: number = performance.now()): boolean =>
+  now - (worn.get(who) ?? -Infinity) < FRESH_MS;
 
 export const loadLeft = (who: object): number => loading.get(who) ?? Infinity;
 

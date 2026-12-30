@@ -25,7 +25,9 @@ BONES = {
     'brow_l': ((114, 72, 34), (100, 68, 34), 'head'),
     'brow_r': ((142, 72, 34), (156, 68, 34), 'head'),
     'eyes': ((128, 80, 34), (128, 70, 40), 'head'),
-    'spiral': ((128, 80, 14), (128, 70, 14), 'head'),
+    'woozy': ((128, 80, 34), (128, 70, 40), 'head'),
+    'wince': ((128, 80, 34), (128, 70, 40), 'head'),
+    'stars': ((128, 20, 0), (128, 0, 0), 'head'),
     'hat': ((128, 60, 0), (128, 40, 0), 'head'),
     'puff': ((128, 42, 0), (128, 14, 0), 'hat'),
     'arm_l': ((84, 132, 4), (54, 160, 14), 'body'),
@@ -37,16 +39,6 @@ BONES = {
     'leg_l': ((106, 200, 0), (98, 236, 8), 'root'),
     'leg_r': ((150, 200, 0), (158, 236, 8), 'root'),
 }
-
-
-def spiral(m, p, r, colour, thick=1.6):
-    """A dizzy swirl lying on an eye, one and three quarter turns."""
-    pts = []
-    for i in range(10):
-        a = i / 9 * 3.5 * math.pi
-        k = r * (0.12 + 0.88 * i / 9)
-        pts.append((p[0] + math.sin(a) * k, p[1] - math.cos(a) * k, p[2], thick))
-    m.tube(pts, colour, 3)
 
 
 def fist(m, x, y, z, s):
@@ -61,14 +53,14 @@ def build():
     m = RigModel('chef_rig')
     # -- trunk --------------------------------------------------------------------------------------------
     m.part('body')
-    m.lathe(128, [(112, 0), (115, 30), (124, 46), (142, 57), (166, 62), (188, 58), (203, 44), (207, 0)], COAT, 16, -4, 0.84)
+    m.lathe(128, [(112, 0), (115, 30), (124, 46), (142, 57), (166, 62), (188, 58), (203, 44), (207, 0)], COAT, 14, -4, 0.84)
     neck = [(128 + math.sin(a) * 34, 123 + math.cos(a) * 5, 2 + math.cos(a) * 32, 8.5) for a in (2 * math.pi * j / 12 for j in range(12))]
     m.tube(neck, SCARF, 6, 1.0, True)
     m.ball((128, 133, 43), (9, 8, 7), SCARF_DK, 8, 5)
     for s, dy in ((-1, 0), (1, 4)):
         m.plate([(128 + s * 2, 133, 50), (128 + s * 17, 148 + dy, 60), (128 + s * 11, 160 + dy, 63), (128 + s * 2, 148, 60)], 5, SCARF, 1)
     m.part('belly')
-    tum = m.egg((128, 162, 10), (56, 38, 50), COAT, 16, 7)
+    tum = m.egg((128, 162, 10), (56, 38, 50), COAT, 15, 7)
     m.tube([(*tum.front(150 - (y - 130) * 0.12, y, -0.5), 1.3) for y in range(134, 170, 11)], COAT_DK, 3)
     for y in (144, 158):
         for x in (104, 152):
@@ -90,7 +82,7 @@ def build():
         a = math.asin((x - 128) / 62)
         m.ball((x, y, math.cos(a) * 58), (r, r * 0.7, 2.6), STAIN, 6, 3, -15)
     m.part('body')  # its band and the bow at his side
-    m.tube([(128 + math.sin(a) * 60.5, 169, math.cos(a) * 55 - 1, 3.6) for a in (2 * math.pi * j / 16 for j in range(16))], COAT_DK, 4, 1.0, True)
+    m.tube([(128 + math.sin(a) * 60.5, 169, math.cos(a) * 55 - 1, 3.6) for a in (2 * math.pi * j / 16 for j in range(16))], COAT_DK, 3, 1.0, True)
     for s in (-1, 1):
         m.ball((60, 170 + s * 9, -8), (11, 5.5, 5), APRON, 6, 4, s * 34)
     # -- legs ----------------------------------------------------------------------------------------------
@@ -98,11 +90,11 @@ def build():
         m.part(n_)
         x = 128 + s * 26
         m.tube([(x, 196, 0, 21), (x + s * 5, 218, 2, 17.5), (x + s * 7, 232, 2, 15)], TROUSER, 9)
-        m.ball((x + s * 10, 241, 11), (15, 9, 22), SHOE, 10, 5)
+        m.ball((x + s * 10, 241, 11), (15, 9, 22), SHOE, 9, 4)
     # -- head ----------------------------------------------------------------------------------------------
     m.part('head')
     skull = m.egg((128, 84, 4), (33, 31, 33), SKIN, 13, 7)
-    m.ball((128, 100, 6), (38, 19, 32), SKIN, 13, 5)  # jowls
+    m.ball((128, 100, 6), (38, 19, 32), SKIN, 11, 4)  # jowls
     m.ball((128, 87, 43), (10.5, 10, 11), NOSE, 9, 5)
     for s in (-1, 1):
         m.ball((128 + s * 35, 88, 0), (6.5, 10, 6), SKIN_DK, 7, 4)
@@ -113,7 +105,7 @@ def build():
     m.ball((128, 107, 28), (19, 9, 11), '#4b1a24', 10, 4)  # the dark of his mouth
     m.box((128, 104, 38), (26, 6.5, 4), WHITE, 0)  # the grin's upper teeth
     m.part('jaw')
-    m.ball((128, 117, 13), (28, 10.5, 26), SKIN, 12, 6)
+    m.ball((128, 117, 13), (28, 10.5, 26), SKIN, 11, 5)
     m.box((128, 110.5, 37), (22, 5, 4), WHITE, 0)
     m.ball((128, 114, 37), (15, 3, 4), '#d97a68', 7, 3)
     m.part('stache')
@@ -130,19 +122,27 @@ def build():
         m.ball(p, (9.5, 8.5, 5.5), WHITE, 8, 4)
         m.ball((p[0] - s * 1.5, p[1] + 0.6, p[2] + 4.2), (4, 4.6, 2.2), INK, 7, 3)
         m.ball((p[0] - s * 1.5 - 1.2, p[1] - 1.2, p[2] + 6), 1.3, WHITE, 4, 2)
-    m.part('spiral')
-    for s in (-1, 1):  # drawn sunk in his head: the dizzy clips bring them out (12 hundredths toward the eye)
-        p = skull.front(128 + s * 14.5, 78.5, -32)
-        m.ball(p, (11.5, 11.5, 5.5), WHITE, 8, 4)
-        spiral(m, (p[0], p[1], p[2] + 5.4), 8.2, INK)
+    m.part('woozy')  # dazed: eyes crossed on his nose under heavy lids, one lower than the other, and his tongue out
+    for s, big, low in ((-1, 14, -1), (1, 12, 2)):
+        p = skull.front(128 + s * 15, 78 + low, -1)
+        m.ball(p, (big, big, 7), WHITE, 10, 5)
+        m.ball((p[0] - s * 5.6, p[1] + 4, p[2] + 6), (4.8, 5.2, 2.6), INK, 7, 3)
+        m.ball((p[0] + s * 0.4, p[1] - 9.4, p[2] + 1.6), (big + 1.4, 6.8, 8), SKIN_DK, 9, 4, s * 10)
+    m.ball((137, 116, 44), (8, 11, 5), '#e8707c', 8, 4, -8)
+    m.part('wince')  # hit: both eyes screwed shut
+    for s in (-1, 1):
+        q = [skull.front(128 + s * x, y, 3) for x, y in ((23, 71), (8, 80), (23, 88))]
+        m.tube([(*v, 2.9) for v in q], INK, 5)
+    m.part('stars')
+    star_ring(m, (128, 18, 0), 58, 5, 18, '#ffe04a')
     # -- hat -----------------------------------------------------------------------------------------------
     m.part('hat')
-    m.lathe(128, [(35, 0), (36, 27), (39, 30), (58, 33), (63, 33.5), (64, 0)], lambda i, j: COAT_DK if j % 3 == 2 and i == 2 else WHITE, 18, 0)
+    m.lathe(128, [(35, 0), (36, 27), (39, 30), (58, 33), (63, 33.5), (64, 0)], lambda i, j: COAT_DK if j % 3 == 2 and i == 2 else WHITE, 15, 0)
     m.part('puff')
     m.ball((128, 21, 0), (34, 20, 32), WHITE, 7, 3)
     for i in range(7):
         a = 2 * math.pi * i / 7
-        m.ball((128 + math.sin(a) * 27, 23 - 4 * math.cos(a * 2), math.cos(a) * 24), (17, 15, 16), WHITE if i % 2 else '#f4eedd', 7, 4)
+        m.ball((128 + math.sin(a) * 27, 23 - 4 * math.cos(a * 2), math.cos(a) * 24), (17, 15, 16), WHITE if i % 2 else '#f4eedd', 7, 3)
     m.ball((121, 9, 6), (18, 11, 17), WHITE, 8, 4)
     m.ball((141, 10, -3), (16, 10, 16), '#f4eedd', 8, 4)
     # -- arms ----------------------------------------------------------------------------------------------
@@ -159,7 +159,7 @@ def build():
     m.tube([(48, 140, 36, 3.6), (46, 122, 37, 3.4), (44, 104, 38, 3)], HANDLE, 6)
     rows = []
     for d, r in ((-5, 0), (-5, 22), (4, 28), (6, 28), (5, 25.5), (-1.5, 20.5), (-1.5, 0)):
-        rows.append([(41, 76, 38 + d)] if r == 0 else [(41 + math.sin(a) * r, 76 - math.cos(a) * r, 38 + d) for a in (2 * math.pi * j / 16 for j in range(16))])
+        rows.append([(41, 76, 38 + d)] if r == 0 else [(41 + math.sin(a) * r, 76 - math.cos(a) * r, 38 + d) for a in (2 * math.pi * j / 13 for j in range(13))])
     m.rings(rows, lambda i, j: IRON_DK if i in (4, 5) else IRON)
     m.ball((40, 77, 38), (15, 13.5, 2.6), '#fffdf2', 10, 3)  # his egg, always on
     m.ball((43, 75, 40), (6.6, 6.6, 4.6), '#ffb52e', 8, 4)
@@ -172,8 +172,7 @@ def build():
 
 
 # -- how he moves -------------------------------------------------------------------------------------------------
-OUT = (0, 0, 0, 0, -13, 0)  # the swirls stand out of his face
-GONE = (0, 0, 0, 0, 0, 0, 0.002)  # put away
+HERE = (0, 0, 0)
 
 
 def clips():
@@ -188,7 +187,7 @@ def clips():
             hat=(f(p, 3, .45), f(p, 4, .55), 0), puff=(f(p, 5, .35), f(p, 7, .45), 0),
             arm_l=(f(p, 5, .3), 4 + f(p, 6, .2), 0), fore_l=(f(p * 2, 6, .1), f(p, 7, .3), 0), pan=(f(p * 2, 8), f(p, 10, .35), 0),
             arm_r=(f(p, 5, .8), -4 + f(p, 5, .7), 0), fore_r=(f(p * 2, 10, .5), f(p, 6, .8), 0), cleaver=(f(p * 2, 9, .4), 0, 0),
-            apron=(f(p, 3, .6), f(p, 3, .3), 0), spiral=GONE)
+            apron=(f(p, 3, .6), f(p, 3, .3), 0))
 
     def walk(p):
         s, up = f(p, 1), abs(f(p, 1, .25))
@@ -196,9 +195,10 @@ def clips():
             root=(0, 0, 0, 0, 0, 2.4 * up), body=(6, s * 6, s * 9), belly=(up * 5, 0, 0, 0, 0, 1.6 - 3 * up), head=(2, -s * 5, -s * 7),
             brow_l=(0, 12, 0, 0, 0, -0.8), brow_r=(0, -12, 0, 0, 0, -0.8), jaw=(0, 0, 0, 0, 0, -0.5),
             hat=(0, s * 4, 0), puff=(up * 7, f(p, 10, .85), 0), leg_l=(-s * 34, 0, 0, 0, 0, max(0, s) * 3), leg_r=(s * 34, 0, 0, 0, 0, max(0, -s) * 3),
-            arm_l=(s * 16, 6, 0), arm_r=(-s * 16, -6, 0), fore_l=(s * 8, 0, 0), fore_r=(-s * 8, 0, 0), apron=(-abs(s) * 14, s * 5, 0), spiral=GONE)
-    angry = dict(brow_l=(0, 20, 0, 0, -0.6, -2), brow_r=(0, -20, 0, 0, -0.6, -2), spiral=GONE)
-    sad = dict(brow_l=(0, -34, 0, -1, -0.8, 1.5), brow_r=(0, 34, 0, 1, -0.8, 1.5), eyes=GONE, spiral=OUT)
+            arm_l=(s * 16, 6, 0), arm_r=(-s * 16, -6, 0), fore_l=(s * 8, 0, 0), fore_r=(-s * 8, 0, 0), apron=(-abs(s) * 14, s * 5, 0))
+    angry = dict(brow_l=(0, 20, 0, 0, -0.6, -2), brow_r=(0, -20, 0, 0, -0.6, -2))
+    sad = dict(brow_l=(0, -30, 0, -1.5, -0.8, 5), brow_r=(0, 30, 0, 1.5, -0.8, 3), eyes=GONE, woozy=HERE)
+    ouch = dict(brow_l=(0, 30, 0, 0, -0.6, -1.2), brow_r=(0, -30, 0, 0, -0.6, -1.2), eyes=GONE, wince=HERE)
 
     def cocked(i, spin):
         """The pan high over his shoulder, turning in his hand, his whole weight behind it."""
@@ -226,23 +226,24 @@ def clips():
                   arm_r=(16, -6, 0), fore_r=(60, 40, 0), leg_l=(20, 6, 0), leg_r=(-24, -8, 0), puff=(-8, 0, 0), apron=(4, 0, 0))),
         (18, dict(angry, body=(8, 0, 16), head=(2, 0, -12), arm_l=(50, 6, 0), fore_l=(110, 0, 0), pan=GONE, puff=(4, 0, 0))),
         (20, dict(angry, body=(6, 0, 12), head=(2, 0, -8), arm_l=(34, 6, 0), fore_l=(70, 0, 0), pan=(20, 0, 0))),
-        (24, dict(body=(2, 0, 0), head=(6, 0, 0), spiral=GONE, pan=(0, 0, 0))),
+        (24, dict(body=(2, 0, 0), head=(6, 0, 0), pan=(0, 0, 0))),
     ])
     hit = once(12, [
-        (0, dict(spiral=GONE, eyes=(0, 0, 0))),
-        (1, dict(sad, body=(-10, 0, 0))),
-        (2, dict(sad, root=(0, 0, 0, 0, 4, 1), body=(-22, 8, 12), belly=(14, 0, 0, 0, 0, 3), head=(4, 12, 14), jaw=(18, 0, 0, 0, 0, -2.6), stache=(-24, 0, 0), hat=(-14, 10, 0, 0, 0, 4), puff=(-26, 16, 0),
+        (0, dict(eyes=(0, 0, 0))),
+        (1, dict(ouch, body=(-10, 0, 0))),
+        (2, dict(ouch, root=(0, 0, 0, 0, 4, 1), body=(-22, 8, 12), belly=(14, 0, 0, 0, 0, 3), head=(4, 12, 14), jaw=(18, 0, 0, 0, 0, -2.6), stache=(-24, 0, 0), hat=(-14, 10, 0, 0, 0, 4), puff=(-26, 16, 0),
                  arm_l=(-30, 40, 0), arm_r=(-30, -44, 0), fore_l=(0, -60, 0), fore_r=(0, 60, 0), leg_l=(-14, 0, 0), leg_r=(-24, 0, 0), apron=(-24, 0, 0))),
-        (6, dict(sad, body=(12, -5, -6), belly=(-10, 0, 0, 0, 0, -2), head=(8, -6, -8), jaw=(6, 0, 0, 0, 0, -1.5), hat=(8, -6, 0), puff=(20, -10, 0), stache=(16, 0, 0), arm_l=(6, 12, 0), arm_r=(6, -12, 0), apron=(12, 0, 0))),
-        (12, dict(sad, body=(4, 0, 0), head=(6, 0, 0))),
+        (6, dict(ouch, body=(12, -5, -6), belly=(-10, 0, 0, 0, 0, -2), head=(8, -6, -8), jaw=(6, 0, 0, 0, 0, -1.5), hat=(8, -6, 0), puff=(20, -10, 0), stache=(16, 0, 0), arm_l=(6, 12, 0), arm_r=(6, -12, 0), apron=(12, 0, 0))),
+        (12, dict(ouch, body=(4, 0, 0), head=(6, 0, 0))),
     ])
 
     def dizzy(p):
+        """Out on his feet: he goes round on the spot, his head rolling after him with its face to the player, his arms dead weight."""
         return dict(
-            sad, root=(0, f(p, 3), 0, f(p, 1.2), 0, -0.6), body=(8 + f(p, 5, .25), f(p, 9), f(p, 7, .5)), belly=(f(p * 2, 5), 0, 0, 0, 0, f(p * 2, 1.4)),
-            head=(10 + f(p, 8), f(p, 12, .8), f(p, 14, .4)), jaw=(8, 0, 0, 0, 0, -1.6 + f(p, .8)), stache=(0, f(p * 2, 6), 0), hat=(8, 14 + f(p, 6, .3), 0, 1, 0, 0), puff=(18 + f(p, 8, .6), 12 + f(p, 14, .6), 0),
-            arm_l=(f(p, 8), -8 + f(p, 8, .3), 0), fore_l=(140, 14 + f(p, 8), 0), pan=(16 + f(p, 10, .3), 0, 0), arm_r=(f(p, 8, .5), 8 + f(p, 8, .8), 0), fore_r=(140, -14 + f(p, 8, .5), 0), cleaver=(16 + f(p, 10, .7), 0, 0),
-            leg_l=(0, 6, 0), leg_r=(0, -6, 0), apron=(f(p, 6, .4), f(p, 5, .7), 0))
+            sad, stars=(0, 0, -360 * p), root=(0, 0, 0, f(p, 2.5), 0, -1.2 + f(p * 2, .5)), body=(5 + f(p, 6, .25), f(p, 13), f(p, 6, .5)), belly=(f(p * 2, 5), 0, 0, 0, 0, f(p * 2, 1.4)),
+            head=(2 + f(p, 7, .1), f(p, 24, .86), f(p, 8, .4)), jaw=(10, 0, 0, 0, 0, -3.2 + f(p, .8)), stache=(6, f(p * 2, 6), 0), hat=(-6, 12 + f(p, 7, .3), 0, 1, 0, 0.6), puff=(f(p, 8, .6), 12 + f(p, 16, .6), 0),
+            arm_l=(f(p, 12), -16 + f(p, 12, .9), 0), fore_l=(150, 20 + f(p, 12, .85), 0), pan=(10 + f(p, 14, .3), 0, 0), arm_r=(f(p, 12, .5), 16 + f(p, 12, .9), 0), fore_r=(150, -20 + f(p, 12, .85), 0), cleaver=(10 + f(p, 14, .7), 0, 0),
+            leg_l=(f(p, 8), 8 + f(p, 4), 0), leg_r=(-f(p, 8), -8 + f(p, 4), 0), apron=(f(p, 6, .4), f(p, 7, .7), 0))
 
     def gloat(p):
         b = abs(f(p, 1))
@@ -258,12 +259,12 @@ def clips():
                  leg_l=(-30, 14, 0), leg_r=(-14, -14, 0), belly=(12, 0, 0, 0, 0, 4), apron=(-30, 0, 0))),
         (9, dict(sad, root=(0, 0, 0, -2, 0, 0), body=(10, -14, -12), head=(12, -12, -14), jaw=(8, 0, 0, 0, 0, -2), hat=(6, -14, 0, 0, 0, 1), puff=(16, -20, 0), arm_l=(10, 34, 0), arm_r=(10, -60, 0), leg_l=(10, 0, 0), leg_r=(-24, 0, 0))),
         (15, dict(sad, root=(0, 0, 0, 2, 0, 1), body=(-14, 16, 10), head=(-6, 14, 12), jaw=(8, 0, 0, 0, 0, -2), hat=(6, 16, 0, 0, 0, 1), puff=(12, 22, 0), arm_l=(-10, 60, 0), arm_r=(-10, -30, 0), leg_l=(-30, 0, 0), leg_r=(6, 0, 0))),
-        (21, dict(sat, root=(0, 0, 0, 0, 0, -17), body=(-12, 0, 0), belly=(0, 0, 0, 0, 0, -5), head=(18, 0, 0), jaw=(12, 0, 0, 0, 0, -3))),
-        (25, dict(sat, root=(0, 0, 0, 0, 0, -13.5), body=(4, 0, 0), belly=(0, 0, 0, 0, 0, 3), head=(4, 6, 0), jaw=(4, 0, 0, 0, 0, -1))),
-        (30, dict(sat, body=(0, 0, 0), head=(10, 12, 0), jaw=(4, 0, 0, 0, 0, -1))),
-        (36, dict(sat, body=(2, 0, 0), head=(14, 16, 0), jaw=(4, 0, 0, 0, 0, -1))),
+        (21, dict(sat, stars=(0, 0, 0), root=(0, 0, 0, 0, 0, -17), body=(-12, 0, 0), belly=(0, 0, 0, 0, 0, -5), head=(18, 0, 0), jaw=(12, 0, 0, 0, 0, -3))),
+        (25, dict(sat, stars=(0, 0, -60), root=(0, 0, 0, 0, 0, -13.5), body=(4, 0, 0), belly=(0, 0, 0, 0, 0, 3), head=(4, 6, 0), jaw=(4, 0, 0, 0, 0, -1))),
+        (30, dict(sat, stars=(0, 0, -135), body=(0, 0, 0), head=(10, 12, 0), jaw=(4, 0, 0, 0, 0, -1))),
+        (36, dict(sat, stars=(0, 0, -225), body=(2, 0, 0), head=(14, 16, 0), jaw=(4, 0, 0, 0, 0, -1))),
     ])
-    return {'idle': cycle(60, 5, idle), 'walk': cycle(20, 2, walk), 'wind': wind, 'throw': throw, 'hit': hit, 'dizzy': cycle(48, 4, dizzy), 'gloat': cycle(16, 2, gloat), 'defeat': defeat}
+    return shown_only({'idle': cycle(60, 5, idle), 'walk': cycle(20, 2, walk), 'wind': wind, 'throw': throw, 'hit': hit, 'dizzy': cycle(48, 4, dizzy), 'gloat': cycle(16, 2, gloat), 'defeat': defeat}, 'woozy', 'wince', 'stars')
 
 
 build().export_rig(os.path.abspath(sys.argv[sys.argv.index('--') + 1]), BONES, clips())

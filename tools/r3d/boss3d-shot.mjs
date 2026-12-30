@@ -222,8 +222,22 @@ async function shoot(browser, name, p) {
       console.log('clips', await ev('JSON.stringify(window.__clips)'));
     }
     if (what === 'laugh') await take('laugh', 4, 900, () => ev(`${B}.dmg.laugh(2500); true`));
-    if (what === 'woozy')
-      await take('woozy', 4, 1800, () => ev(`${B}.hp = ${B}.maxHp * 0.15; true`));
+    if (what === 'woozy') {
+      await ev(`${B}.hp = ${B}.maxHp * 0.3; true`);
+      if (process.argv.includes('--trace')) {
+        for (let i = 0; i < 40; i++) {
+          console.log(
+            i / 2,
+            await ev(
+              `JSON.stringify([window.__rigged.villain(), ${B}?.state, ${B}?.hp, ${B}?.target.image.texture.key, ${B}?.atk.tell | 0, ${S}._st?.mode ?? null])`,
+            ),
+          );
+          await sleep(500);
+        }
+      }
+      await waitFor(() => ev(`window.__rigged.villain() === 'dizzy'`), 40000, 'his daze');
+      await take('woozy', 8, 1400);
+    }
     if (what === 'last')
       await take('last', 10, 3000, async () => {
         // His patience floor lets nobody finish him in one blow: hit him until he falls.

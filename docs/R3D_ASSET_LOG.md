@@ -322,12 +322,12 @@ Source: Flow (Nano Banana 3, 2K, 1:1), three sheets, reference picture attached 
 
 ## Boss skeletons A: Chef Chop-Chop and Rivet Rex (2026-12-30, branch `boss3da`; docs/BOSS3D_A_2026-12-30.md)
 
-Route K (rigged): modelled from primitives, rigged and keyed by our own Blender scripts with `tools/r3d/rig/rigkit.py`, after the game's own painted villains (`public/sprites/visitors/chef_*.webp`, `rivet_*.webp`), which were looked at and not copied into the file: the colours are the paintings' own, there is no texture. No AI output of any kind, no download, no bought part. Licence: ours. Built with `BLENDER=/opt/homebrew/bin/blender node tools/r3d/rig/build-rig.mjs chef_rig rivet_rig` (Blender 5.2.2 LTS), packed by `pack-rig.mjs` (meshopt, key times shared between the bones).
+Route K (rigged): modelled from primitives, rigged and keyed by our own Blender scripts with `tools/r3d/rig/rigkit.py`, after the game's own painted villains (`public/sprites/visitors/chef_*.webp`, `rivet_*.webp`), which were looked at and not copied into the file: the colours are the paintings' own, there is no texture. No AI output of any kind, no download, no bought part. Licence: ours. Built with `BLENDER=/opt/homebrew/bin/blender node tools/r3d/rig/build-rig.mjs chef_rig`, then the same with `rivet_rig` (Blender 5.2.2 LTS), packed by `pack-rig.mjs` (meshopt, key times shared between the bones).
 
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
-| chef_rig.glb | `tools/r3d/rig/chef_rig.py`, kit `rigkit.py`, `creature.py` | 5118 | 21 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 118340 | bf421376be13aa79 |
-| rivet_rig.glb | `tools/r3d/rig/rivet_rig.py`, kit `rigkit.py`, `creature.py` | 5174 | 21 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 127696 | 9ab7798ee61687b9 |
+| chef_rig.glb | `tools/r3d/rig/chef_rig.py`, kit `rigkit.py`, `creature.py` | 5108 | 23 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 123956 | bb022363fa079ab4 |
+| rivet_rig.glb | `tools/r3d/rig/rivet_rig.py`, kit `rigkit.py`, `creature.py` | 5136 | 23 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 130868 | 803c95a9abc41291 |
 
 ## Loot, the cage, the padlock and the chest (2026-12-30, branch `unify3d`, docs/UNIFY3D_2026-12-30.md)
 

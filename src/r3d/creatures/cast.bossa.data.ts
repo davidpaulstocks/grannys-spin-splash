@@ -10,6 +10,8 @@ const villain = (turn: number, wet: CreatureKind['wet']): CreatureKind => ({
   rest: 0.14,
   limbs: {},
   wet,
+  // He is soaked, not in the dark: most of his own colours stay, and the stars round his head stay gold.
+  dye: 0.3,
   ink: BOSSLOOK.ink,
   idle: { nod: 0.008, sway: 0.012, rise: 0 },
 });

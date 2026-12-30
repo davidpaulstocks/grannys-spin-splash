@@ -12,6 +12,8 @@ export interface BossIn {
   /** Speed across the screen, px a second. */
   readonly speed: number;
   readonly laughing: boolean;
+  /** Nearly beaten: out on his feet whenever he is not attacking. */
+  readonly worn: boolean;
 }
 
 export interface BossState extends ClipState {
@@ -63,6 +65,7 @@ export function stepBoss(
   if (s.clip === 'wind' || (s.broken && sinceWind < B.throwAfter))
     return pick('throw', {}, t.throwFrom);
   if (throwing) return pick('throw');
+  if (i.worn) return pick('dizzy');
   if (i.laughing || i.pose === 'laugh') return pick('gloat');
   if (i.pose === 'hurt') return pick('dizzy');
   return pick(i.speed > B.walkAt ? 'walk' : 'idle');

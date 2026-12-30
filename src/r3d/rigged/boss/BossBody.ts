@@ -10,7 +10,7 @@ import type { RigTemplate } from '../loadRig';
 import { BOSS_CLIPS as B, type BossRig } from './boss3d.data';
 import { readBossPicture } from './bossRig';
 import { BOSS_START, stepBoss, type BossState } from './bossClips';
-import { bodySays, loadLeft, stillTaunts, wasStruck } from './bossSeam';
+import { bodySays, isWorn, loadLeft, stillTaunts, wasStruck } from './bossSeam';
 import { HeadTrack } from './HeadTrack';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -50,7 +50,7 @@ export class BossBody {
     const squash = a.target && wasStruck(a.target) ? 1 : a.squash;
     const r = stepBoss(
       this._state,
-      { pose, squash, speed: Math.abs(l.vx), laughing },
+      { pose, squash, speed: Math.abs(l.vx), laughing, worn: !!a.target && isWorn(a.target) },
       dtS,
       this._row,
     );
@@ -73,6 +73,7 @@ export class BossBody {
     if (a.target)
       bodySays(a.target, {
         carries: this._state.clip === 'wind',
+        dazed: this._state.clip === 'dizzy',
         head: this._head.step(this._anim.out, own, a.size, dtS),
       });
     return own;
