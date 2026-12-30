@@ -1,6 +1,7 @@
 /** The time of each creature's last splash, for the grace on its hit circle (rapid fire). */
 
 import { radiusFor } from './rapidRules';
+import { fingerWiden } from '../touchfix/fingerWiden';
 
 const lastHit = new Map<number, number>();
 let clock = 0;
@@ -30,4 +31,4 @@ export function forgetHits(): void {
 export const rapidRadius = (
   t: { readonly id: number; readonly def: { readonly behaviour: string } },
   r: number,
-): number => radiusFor(t.def.behaviour, r, sinceHit(t.id));
+): number => fingerWiden(radiusFor(t.def.behaviour, r, sinceHit(t.id)));

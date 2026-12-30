@@ -8,6 +8,7 @@
 import { featureOn } from '../../../systems/featureSwitch';
 import { gapTo, type AimEntry } from '../controls/aimRules';
 import { AIM_OPTION, CUEPICK, CUEPICK_ON, CUEPICK_PARAM } from './freeaim.data';
+import { padFor, snapFor } from '../touchfix/fingerWiden';
 
 export interface Pt {
   readonly x: number;
@@ -31,11 +32,11 @@ const smooth = (t: number): number => {
 export const bodyGap = (at: Pt, b: Body): number => Math.hypot(at.x - b.x, at.y - b.y) - b.r;
 
 /** Whether a body is at the landing: its body is within `pad` px of it. */
-export const atLanding = (land: Pt, b: Body, pad: number = CUEPICK.padPx): boolean =>
+export const atLanding = (land: Pt, b: Body, pad: number = padFor(CUEPICK.padPx)): boolean =>
   bodyGap(land, b) <= pad;
 
 /** Option c's snap weight for a landing `gap` px outside a body: 1 inside the core, a smooth fall to 0 at the release distance. */
-export function snapWeight(gap: number, s: { core: number; release: number; wmax: number } = CUEPICK.snap): number {
+export function snapWeight(gap: number, s: { core: number; release: number; wmax: number } = snapFor(CUEPICK.snap)): number {
   if (gap <= s.core) return s.wmax;
   if (gap >= s.release) return 0;
   return s.wmax * (1 - smooth((gap - s.core) / (s.release - s.core)));
@@ -68,7 +69,7 @@ export function glide(
 }
 
 /** Whether an aim entry the line passes through may still be named the target: a prize or fixture always; a creature only if the landing is at it. */
-export function entryStays(land: Pt, e: AimEntry | null, pad: number = CUEPICK.padPx): boolean {
+export function entryStays(land: Pt, e: AimEntry | null, pad: number = padFor(CUEPICK.padPx)): boolean {
   if (!e) return false;
   if (e.t.prize || e.t.fixed) return true;
   return gapTo(e, land.x, land.y) <= pad;
@@ -78,7 +79,7 @@ export function entryStays(land: Pt, e: AimEntry | null, pad: number = CUEPICK.p
 export function meetable<T extends Body & { kind: string }>(
   things: readonly T[],
   land: Pt,
-  pad: number = CUEPICK.padPx,
+  pad: number = padFor(CUEPICK.padPx),
 ): T[] {
   return things.filter((h) => h.kind !== 'target' || atLanding(land, h, pad));
 }
