@@ -4,6 +4,7 @@ import type { StageLayer } from '../../diorama/StageLayer';
 import type { Stage } from '../../diorama/dioramaRules';
 import { LOW_POWER } from '../../../config';
 import { setDebugHook } from '../../../utils/debugHook';
+import { placeStage } from '../../worlds/placeStages';
 import { Ambient } from './Ambient';
 import { BITS } from './life.data';
 import { setLifeListener, type SplashEvent } from './lifeBus';
@@ -15,7 +16,11 @@ const SPLASH_GAP_S = 0.04;
 
 export class Life {
   private readonly _sparks: Sparks;
-  private readonly _ambient: Ambient;
+  private readonly _ambient: {
+    scare(s: Stage, x: number, y: number): void;
+    step(s: Stage, dt: number, t: number): void;
+    destroy(): void;
+  };
   private readonly _juice: Juice;
   private _stage: Stage | null = null;
   private _age = 0;
@@ -24,11 +29,15 @@ export class Life {
   constructor(
     private readonly _layer: StageLayer,
     _low: boolean = LOW_POWER,
+    place = 'garden',
   ) {
     const amb = _low ? BITS.ambientLow : BITS.ambient;
     this._sparks = new Sparks(_low ? BITS.maxLow : BITS.max, amb);
     this._layer.world.add(this._sparks.points);
-    this._ambient = new Ambient(_layer.world, this._sparks, _low);
+    const own = placeStage(place)?.life;
+    this._ambient = own
+      ? own(_layer.world, this._sparks, _low)
+      : new Ambient(_layer.world, this._sparks, _low);
     this._juice = new Juice(_layer.world, this._sparks, _low);
     setLifeListener({
       splash: (e) => this.splash(e),

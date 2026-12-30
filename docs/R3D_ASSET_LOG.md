@@ -184,6 +184,16 @@ Modelled by hand-written Blender 5.2.2 scripts after the game's own pictures of 
 | singer_jungle.glb | `tools/r3d/models/c_singer_jungle.py`, kit `creature.py`, `singer.py` | 2952 | 29140 | 2d8bbd441ac2edfa |
 | singer_kitchen.glb | `tools/r3d/models/c_singer_kitchen.py`, kit `creature.py`, `singer.py` | 2804 | 31440 | 84b5384e6efeb8f1 |
 | sock_puppet.glb | `tools/r3d/models/c_sock_puppet.py`, kit `creature.py` | 1332 | 16768 | 4627cde04b2783b1 |
+| chatter_teeth.glb | `tools/r3d/models/c_chatter_teeth.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1176 | 20668 | a96caf6e60b4c692 |
+| grumpy_pot.glb | `tools/r3d/models/c_grumpy_pot.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1492 | 24364 | d03071127dd6318f |
+| mop.glb | `tools/r3d/models/c_mop.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1498 | 23432 | 05de39c4bed72a37 |
+| penny_pincher.glb | `tools/r3d/models/c_penny_pincher.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1500 | 27884 | f1708b796be5b8c8 |
+| plug_imp.glb | `tools/r3d/models/c_plug_imp.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1266 | 25380 | 79583ab4ab4acbb6 |
+| robot_vacuum.glb | `tools/r3d/models/c_robot_vacuum.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1320 | 18636 | 01125f55117ec3d3 |
+| rubber_chicken.glb | `tools/r3d/models/c_rubber_chicken.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1462 | 21180 | c9fc68557e90b9ec |
+| sponge_knight.glb | `tools/r3d/models/c_sponge_knight.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1404 | 23732 | 57073bdd0ac24210 |
+| tea_tray_saucer.glb | `tools/r3d/models/c_tea_tray_saucer.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1218 | 14848 | 8cea76dc738792e3 |
+| tumble_dryer.glb | `tools/r3d/models/c_tumble_dryer.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1446 | 22272 | 52fe8d6deec36062 |
 
 ## Skinned creatures (`public/r3d/creatures/`, prototype gate of 2026-12-29)
 
@@ -192,3 +202,7 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
+
+## The Kitchen's 3D set (2026-12-30, `src/r3d/worlds/kitchen/`)
+
+No file: every picture of the Kitchen's stage (cabinets, wall units, the window, the tiled wall and lino floor, the kettle, jars, pots, the stool and the rest, the mouse and the steam) is painted at load on a canvas by our own code (`src/r3d/worlds/kitchen/paint/`, `kitchenArt.ts`) and made into textures. Nothing is downloaded, traced, copied or generated; no AI image is used in it. Licence: ours. The ten creature models above (rows dated 2026-12-30) are drawn by our own Blender scripts from the painted kitchen pictures' shapes (not traced; the pictures were the brief) and loaded only where the Kitchen is played (`src/r3d/worlds/creatureOwners.data.ts`).

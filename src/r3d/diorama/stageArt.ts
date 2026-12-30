@@ -8,7 +8,8 @@ import {
   Texture,
 } from 'three';
 
-import { ART, type PartName } from './diorama.data';
+import { ART, DIORAMA_PLACE, type PartName } from './diorama.data';
+import { placeStage } from '../worlds/placeStages';
 import { flatsOf, type Flat } from './flats';
 import { groundOn } from '../look/ground/ground.data';
 import { bakeLawnTexture } from '../look/ground/lawnBake';
@@ -38,15 +39,20 @@ async function picture(path: string): Promise<Texture> {
   return t;
 }
 
-let kept: Promise<StageArt> | null = null;
+const kept = new Map<string, Promise<StageArt>>();
 
-/** Fetched once and kept: the Garden comes round again. One that failed is asked for again next time. */
-export function stageArt(): Promise<StageArt> {
-  kept ??= loadStageArt().catch((err: unknown) => {
-    kept = null;
-    throw err;
-  });
-  return kept;
+/** Fetched once a place and kept: a place comes round again. One that failed is asked for again next time. */
+export function stageArt(place: string = DIORAMA_PLACE): Promise<StageArt> {
+  let made = kept.get(place);
+  if (!made) {
+    const own = placeStage(place);
+    made = (own ? own.art() : loadStageArt()).catch((err: unknown) => {
+      kept.delete(place);
+      throw err;
+    });
+    kept.set(place, made);
+  }
+  return made;
 }
 
 async function loadStageArt(): Promise<StageArt> {

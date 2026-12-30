@@ -25,7 +25,7 @@ import { CameraLife } from '../look/air/cameraLife';
 import { Life } from '../look/life/Life';
 import { lifeOn } from '../look/life/life.data';
 import { ActorDress } from './ActorDress';
-import { EYE, STAGE_LAYER } from './diorama.data';
+import { DIORAMA_PLACE, EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
 import { occludersFor, type Occluders } from './Occluders';
@@ -37,6 +37,7 @@ import { StageLayer } from './StageLayer';
 import { aimStage } from './stageLens';
 
 interface Inside {
+  readonly _placeId?: string;
   readonly _field?: TargetField;
   readonly _fire?: { readonly aimX: number; readonly aimY: number } | null;
 }
@@ -67,20 +68,25 @@ export class DioramaHost {
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__diorama', this);
     // Made ready behind the loading screen it is there at once, with nothing to fade in.
-    const ready = takeStage();
+    const ready = takeStage(this._place);
     if (ready) {
       this._shown = 1;
       this._set(ready);
       return;
     }
-    stageArt().then(
+    const place = this._place;
+    stageArt(place).then(
       (a) => {
         if (this._over) return;
         const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
         // A weak phone keeps the stickers: bodies would cost it more than it has.
         const bodies = sharp && creaturesAsked();
-        const layer = new StageLayer(_scene.game.canvas, a, sharp, () => undefined, bodies);
-        this._set({ layer, stock: bodies ? new CreatureStock(layer.world, sharp) : null });
+        const layer = new StageLayer(_scene.game.canvas, a, sharp, () => undefined, bodies, place);
+        this._set({
+          place,
+          layer,
+          stock: bodies ? new CreatureStock(layer.world, sharp, place) : null,
+        });
       },
       (err: unknown) => {
         console.warn('[diorama] stays off:', err);
@@ -94,11 +100,16 @@ export class DioramaHost {
     layer.onLost = () => this._leave('context lost');
     this._layer = layer;
     this._dress = new ActorDress(this._scene, layer, () => this._in._field);
-    this._covers = occludersFor(this._scene);
+    this._covers = occludersFor(this._scene, this._place);
     if (stock) this._cast = this._stand(layer, stock);
-    if (lifeOn()) this._life = new Life(layer);
+    if (lifeOn()) this._life = new Life(layer, undefined, this._place);
     this._glows(true);
     this._watch();
+  }
+
+  /** The place this scene plays in. */
+  private get _place(): string {
+    return this._in._placeId ?? DIORAMA_PLACE;
   }
 
   private get _in(): Inside {

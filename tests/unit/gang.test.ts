@@ -101,14 +101,14 @@ describe('the Garden pools', () => {
   });
 
   it('leave every other world exactly as it was', () => {
-    expect(gangFor('kitchen')).toBe(false);
-    expect(gangFiller('kitchen', 3, VIEW, false)).toBeNull();
+    expect(gangFor('castle')).toBe(false);
+    expect(gangFiller('castle', 3, VIEW, false)).toBeNull();
     const theme = waveTheme('flyers');
-    expect(gangTheme(theme, 'kitchen')).toBeNull();
-    for (const place of ['kitchen', 'workshop', 'toyshop', 'space'])
+    expect(gangTheme(theme, 'castle')).toBeNull();
+    for (const place of ['workshop', 'toyshop', 'space'])
       for (const t of themeSequence(place, 0))
         for (const id of t.pool) expect(GANG_IDS).not.toContain(id);
-    expect(throwsSingers('kitchen')).toBe(true);
+    expect(throwsSingers('castle')).toBe(true);
     expect(throwsSingers('garden', true)).toBe(false);
   });
 

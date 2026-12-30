@@ -4,6 +4,7 @@ import { BufferAttribute, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from '
 import type { ShaderMaterial } from 'three';
 
 import { stageLight } from '../light/lightRules';
+import { placeStage } from '../worlds/placeStages';
 import { airOn } from '../look/air/air.data';
 import { AirLayer } from '../look/air/AirLayer';
 import { gradeFor } from '../look/air/gradeRules';
@@ -35,6 +36,8 @@ export class StageLayer {
     public onLost: () => void,
     /** Bodies stand on the stage as well as flats: it needs a depth of its own. */
     solid = false,
+    /** The place this stage is for. */
+    private readonly _place: string = DIORAMA_PLACE,
   ) {
     const c = this._canvas.style;
     c.position = 'fixed';
@@ -52,7 +55,7 @@ export class StageLayer {
       _art.atlas,
       _art.grass,
       _art.props,
-      stageLight(DIORAMA_PLACE),
+      stageLight(_place),
       gradeFor(),
       _art.look ?? _art.props,
     );
@@ -65,7 +68,7 @@ export class StageLayer {
       this.world.add(m);
     }
     this._drops.renderOrder = 1;
-    this._air = airOn() ? new AirLayer(this.world) : null;
+    this._air = airOn() ? new AirLayer(this.world, placeStage(_place)?.air) : null;
     document.body.appendChild(this._canvas);
   }
 
@@ -81,7 +84,10 @@ export class StageLayer {
   /** Stands the stage up for a view of this shape. */
   build(s: Stage): number {
     this._still.geometry.dispose();
-    this._still.geometry = stageGeometry(s, this._art.flats, this._sharp);
+    const own = placeStage(this._place);
+    this._still.geometry = own
+      ? own.geometry(s, this._sharp)
+      : stageGeometry(s, this._art.flats, this._sharp);
     const u = this._paint.uniforms;
     // The wind's reach, and the field the specks and leaves wrap round (all as seen on the play plane).
     u.uAmp = { value: MOTION.windShare * s.height };
