@@ -5,6 +5,7 @@
  * throw with a bonus. Nothing aims during the boss, the cage, the opening, a pick or a level-up.
  */
 
+import { setAiming } from '../../../r3d/rigged/aimSeam';
 import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
@@ -194,6 +195,7 @@ export class ShooterDirector {
     }
     for (const a of this._angry.values()) {
       const aiming = this._aims.some((q) => q.a === a);
+      setAiming(a.t, aiming);
       this._marks.drawMark(a.mark, { x: a.t.x, y: a.t.y, size: a.t.size }, ageS, aiming, a.phase);
     }
   }

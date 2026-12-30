@@ -6,15 +6,36 @@ import type { CreatureId } from '../creatures/cast.data';
 export const RIGGED_ON = true;
 export const RIGGED_PARAM = 'rigged';
 
-/** The most skinned bodies at once (each is a skeleton and two draws: three.js cannot instance a skinned mesh). The rest of a crowd stay the instanced model. */
-export const RIGGED_CAP = 6;
-/** On a device the stage already runs lighter on (it gets no models at all today): the cap if it ever does. */
-export const RIGGED_CAP_LOW = 3;
+/** The most skinned bodies at once (each is a skeleton and two draws: three.js cannot instance a skinned mesh): the biggest on the wall. The rest of a crowd play the same clips baked into a bone texture (`rigged/baked/`), instanced. */
+export const RIGGED_CAP = 3;
+/** On a handheld (`LOW_POWER`): no skeleton bodies at all; every rigged creature is baked instead (one instanced draw a rig, no skeleton to run), so it is lighter than the three skinned crows it had. */
+export const RIGGED_CAP_LOW = 0;
 
-export type RigId = 'crowling';
+export type RigId =
+  | 'crowling'
+  | 'magpie'
+  | 'pip'
+  | 'slug'
+  | 'snail'
+  | 'mole'
+  | 'rat'
+  | 'wasp'
+  | 'gnome_rig'
+  | 'sergeant';
 
-/** Every rig file in `public/r3d/creatures/` that is not a static model. */
-export const RIG_IDS: readonly RigId[] = ['crowling'];
+/** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`). */
+export const RIG_IDS: readonly RigId[] = [
+  'crowling',
+  'magpie',
+  'pip',
+  'slug',
+  'snail',
+  'mole',
+  'rat',
+  'wasp',
+  'gnome_rig',
+  'sergeant',
+];
 export type RigMotion = 'fly' | 'ground';
 
 /** Which rig stands in for which creature's model, and how that creature moves when its own way says nothing. */
@@ -25,9 +46,18 @@ export const RIGGED_KINDS: Partial<Readonly<Record<CreatureId, { rig: RigId; mot
 
 export const RIG_PATH = (id: RigId): string => `r3d/creatures/${id}.glb`;
 
-export type ClipName = 'idle' | 'walk' | 'fly' | 'hit' | 'defeat' | 'attack';
-/** Clips that play once and hold their last pose (`defeat`), or play once and give way (`hit`, `attack`). */
-export const ONCE: readonly ClipName[] = ['hit', 'defeat', 'attack'];
+export type ClipName =
+  | 'idle'
+  | 'walk'
+  | 'run'
+  | 'fly'
+  | 'hit'
+  | 'dizzy'
+  | 'defeat'
+  | 'attack'
+  | 'pop';
+/** Clips that play once and hold their last pose (`defeat`), or play once and give way (`hit`, `attack`, `pop`). */
+export const ONCE: readonly ClipName[] = ['hit', 'defeat', 'attack', 'pop'];
 
 export const CLIPS = {
   /** A fresh hit: squash above this starts the hit clip; below the re-arm mark it may start again. */
@@ -36,6 +66,11 @@ export const CLIPS = {
   /** Seconds a hit or an attack holds the body before it goes back to moving. */
   hitS: 0.46,
   attackS: 0.8,
+  /** A wounded body that has taken a hit reels for this long (the dizzy clip), and a ground body breaks into its run above this speed (px/s). */
+  dizzyS: 1.3,
+  runAt: 300,
+  /** The pop-up of a body that comes out of the ground. */
+  popS: 0.62,
   /** Under this speed (px/s) it stands; the walk's stride is this fast at rate 1, and its rate stays within these bounds. */
   still: 14,
   stridePx: 110,

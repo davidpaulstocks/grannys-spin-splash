@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { isModelled } from '../../../r3d/rigged/aimSeam';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { MARK_DEPTH, MARKS_MAX } from './gang.data';
@@ -33,6 +34,7 @@ export class GangMarks {
     let n = 0;
     for (const t of list) {
       if (!t.alive || !t.solid || !markIdOf(t.def.id) || behindCover(t.image.depth)) continue;
+      if (isModelled(t)) continue;
       const pair = this._pairs[n];
       if (!pair) break;
       n++;

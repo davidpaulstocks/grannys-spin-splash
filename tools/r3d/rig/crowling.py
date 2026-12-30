@@ -17,8 +17,9 @@ STRAW, STRAW_DK = '#e4c25c', '#c79a35'
 EYE = '#fbfaf5'
 
 
-def build():
-    m = RigModel('crowling')
+def build(variant='crowling'):
+    pie = variant == 'magpie'
+    m = RigModel(variant)
     # -- body (the root) -------------------------------------------------------------------------
     m.part('body')
     m.egg((128, 150, -2), (50, 46, 44), PURPLE, 12, 6)
@@ -29,6 +30,10 @@ def build():
     m.ball((128, 150, 36), (22, 25, 8), SCARF, 7, 4)
     m.ball((128, 133, 42), (11, 10, 7), SCARF_DK, 6, 3)
     m.ball((128, 152, 45), (9, 10, 3), ORANGE, 5, 3)
+    if pie:  # the swag sack, slung on its back
+        m.ball((128, 168, -52), (34, 40, 30), '#b89a6a', 9, 5)
+        m.ball((128, 140, -50), (12, 8, 10), '#8a6f48', 6, 3)
+        m.ball((128, 168, -30), (10, 10, 4), GOLD, 6, 3)
     # -- head ------------------------------------------------------------------------------------
     m.part('head')
     head = m.egg((128, 96, 12), (40, 36, 36), PURPLE, 12, 6)
@@ -38,9 +43,12 @@ def build():
         m.ball((p[0] - s * 1.5, p[1] + 2, p[2] + 5), (5.5, 6.5, 3.5), INK, 5, 3)
         m.box((p[0] + s * 1, p[1] - 12, p[2] + 5), (36, 11, 11), INK, 0, (0, 0, -s * 26))
         m.tube([(128 + s * 8, 62, 4, 6), (128 + s * 18, 48, -2, 2.6)], PURPLE_DK, 3)
-    m.ball((128, 70, 8), (36, 5, 32), STRAW_DK, 10, 2)
-    m.ball((128, 62, 8), (21, 15, 19), STRAW, 8, 4)
-    m.ball((128, 68, 8), (23, 5, 21), SCARF, 8, 2)
+    if pie:  # a robber's eye mask and no hat
+        m.box((128, 98, 26), (74, 15, 9), INK, 2)
+    else:
+        m.ball((128, 70, 8), (36, 5, 32), STRAW_DK, 10, 2)
+        m.ball((128, 62, 8), (21, 15, 19), STRAW, 8, 4)
+        m.ball((128, 68, 8), (23, 5, 21), SCARF, 8, 2)
     m.tube([(128, 106, 44, 15), (128, 108, 64, 11), (128, 110, 84, 3.4)], ORANGE, 6)
     # -- jaw -------------------------------------------------------------------------------------
     m.part('jaw')
@@ -150,6 +158,11 @@ CLIPS = {
         18: key(body=(0, 0, 0), head=(0, 0, 0), **wings(0)),
     }),
 }
+
+CLIPS['dizzy'] = (28, {
+    f: key(body=(sw(f / 28, 10), sw(f / 28, 12, .25), sw(f / 28, 10, .5), 0, 0, -1), head=(sw(f / 28, 22), sw(f / 28, 22, .25), sw(f / 28, 30, .5)), jaw=(30, 0, 0),
+           leg_l=(sw(f / 28, 14), 0, 0), leg_r=(sw(f / 28, 14, .5), 0, 0), tail=(sw(f / 28, 16), 0, sw(f / 28, 24, .25)), **wings(30 + sw(f / 28, 30, .2), 30 + sw(f / 28, 30, .7)))
+    for f in range(0, 29, 2)})
 
 if __name__ == '__main__':
     build().export_rig(os.path.abspath(sys.argv[sys.argv.index('--') + 1]), BONES, CLIPS)
