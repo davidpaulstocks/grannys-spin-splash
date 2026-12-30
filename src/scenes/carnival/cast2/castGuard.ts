@@ -24,6 +24,9 @@ export function setGuardPlace(place: string | null): void {
   guarded = place;
 }
 
+/** The place whose spawns are guarded now (the scene's place for any gang place), or null. */
+export const guardPlace = (): string | null => guarded;
+
 /** True when `id` may be on a gang place's field as it is. */
 export function mayStand(id: string, isBoss: boolean, isSinger: boolean): boolean {
   return (

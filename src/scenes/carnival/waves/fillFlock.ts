@@ -10,11 +10,18 @@ import { CALM_WAVES } from '../calm/calm.data';
 import { pick } from '../calm/calmRules';
 import type { ScenePieces } from '../sceneHosts';
 import type { WaveDirector } from '../waveDirector';
+import { setOf } from '../worlds/gangSets';
 
 /** The balloons of one flock. */
 export const FLOCK_SIZE = 3;
 /** The def they are made from (a plain, one-hit riser). */
 export const FLOCK_DEF = 'balloons';
+
+/** What a place's flock is made of: the Garden's balloons, and in a place with its own gang its own loot (nothing cute and foreign is thrown there). */
+export function flockDefFor(place: string | undefined): string {
+  const set = place === 'garden' ? undefined : setOf(place);
+  return set?.loot[0] ?? FLOCK_DEF;
+}
 /** Gap between the balloons of a flock, ms. */
 export const FLOCK_GAP_MS = 260;
 /** The flock starts once the clear has run this long, ms (the wash's sweep, 500 ms, is nearly over and the balloons take time to rise). */
@@ -80,6 +87,6 @@ export class FillFlock {
     if (this._gap > 0) return;
     this._gap = FLOCK_GAP_MS;
     this._left--;
-    field.spawn(FLOCK_DEF, { speedScale: 1, hpScale: 1 });
+    field.spawn(flockDefFor(this._p.placeId), { speedScale: 1, hpScale: 1 });
   }
 }

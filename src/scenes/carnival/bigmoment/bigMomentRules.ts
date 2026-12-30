@@ -55,8 +55,8 @@ export function pinataBurst(): { id: string; vx: number; vy: number }[] {
   });
 }
 
-/** The moments that throw cute things (balloons, a pinata, a piggy): a place with its own gang is thrown only gang members, so it gets none of them. */
-const CUTE_MOMENTS: readonly MomentKind[] = ['parade', 'pinata', 'zeppelin'];
+/** The moments that throw a line of cute things (the parade's balloons): a place with its own gang is thrown only gang members, so it gets none. The pinata and the zeppelin are one big set piece each and stay. */
+const CUTE_MOMENTS: readonly MomentKind[] = ['parade'];
 
 /** The moment a place has: the rotation's, except that a gang place other than the Garden swaps a cute one for the Gong. */
 export function momentIn(placeIndex: number, round: number, ownGang: boolean): MomentKind {

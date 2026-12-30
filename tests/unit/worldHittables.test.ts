@@ -29,9 +29,9 @@ describe.each(OTHER_WORLDS)('the %s waves', (place) => {
     for (const id of set?.retired ?? []) expect(hittableIds(place)).not.toContain(id);
   });
 
-  it('never hold a parade, a pinata or a piggy zeppelin', () => {
+  it('never hold the balloon parade', () => {
     for (let round = 0; round < 8; round++)
-      for (let i = 0; i < 25; i++) expect(momentIn(i, round, true)).toBe('gong');
+      for (let i = 0; i < 25; i++) expect(momentIn(i, round, true)).not.toBe('parade');
   });
 
   it('lists its big set pieces (they are painted for it and shown, not thrown as strays)', () => {

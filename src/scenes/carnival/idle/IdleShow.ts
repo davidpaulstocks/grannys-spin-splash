@@ -5,6 +5,7 @@
  * they scatter. The rungs and their clock are in `idleRules.ts`; this class only acts them out.
  */
 
+import { lureGuests } from './lureGuests';
 import { CALM_WAVES } from '../calm/calm.data';
 import { pick } from '../calm/calmRules';
 import { automaticShot } from '../carnivalPlay';
@@ -22,7 +23,6 @@ import {
   AFTER_SHOT_DRIFT_PX_S,
   CASCADE_GAP_MS,
   CHAIN_WATCH_MS,
-  LURE_GUEST_IDS,
   LURE_MIN_PILE,
   LURE_PAY_HOLD_MS,
   LURE_PAY_SCALE,
@@ -257,7 +257,8 @@ export class IdleShow {
       n < pick(LURE_MIN_PILE, CALM_WAVES.idle.pile);
       n++, i++
     ) {
-      const id = LURE_GUEST_IDS[i % LURE_GUEST_IDS.length] as string;
+      const guests = lureGuests();
+      const id = guests[i % guests.length] as string;
       f.spawn(id, { speedScale: 1, hpScale: 1 });
     }
   }
