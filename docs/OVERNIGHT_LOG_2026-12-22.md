@@ -107,3 +107,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
+- 2026-12-30 afternoon: merged to main: depthchest, spectacle, farvisible, scarecrow, firstminute, v1look, v3life, v4cam, v5env, WP1 systems, WP3 tapfirst, WP4 load, WP6 hud, WP7 mouse, WP8 waves, WP2 quick (not yet dealt: follow-up running). 3D for everyone (WORLD3D_FOR_EVERYONE). 30b PFT: failed, avg 1m46s, ~12% at 3 min+. 30c uploaded (e0146fe3), playtest of ten started 10:39, unread. Next: finish WP2 dealing, upload 30d, read 30c, one PFT tomorrow.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
