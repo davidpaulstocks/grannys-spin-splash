@@ -10,6 +10,7 @@ import type Phaser from 'phaser';
 import { setWinding } from '../../r3d/bossrig/bossSeam';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
+import { carriesOwn } from '../../r3d/rigged/boss/bossSeam';
 import { MISSILE_CAP } from './boss.data';
 import { BOMB_ART } from './bossBombArt';
 import { ART } from './carnivalArt';
@@ -267,7 +268,7 @@ export class BossMissiles {
     leftMs = Infinity,
   ): void {
     setWinding(boss, on);
-    if (!on) {
+    if (!on || carriesOwn(boss, leftMs)) {
       this._held.setVisible(false);
       return;
     }

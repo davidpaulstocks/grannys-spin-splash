@@ -3,6 +3,8 @@
 import { DirectionalLight, type Scene } from 'three';
 
 import { TOON } from '../r3d.data';
+import { bossRigOf, isBossRig } from '../rigged/boss/bossRig';
+import { BOSS_RIGS } from '../rigged/boss/boss3d.data';
 import { bossModelId } from './bossLook';
 import { creatureHere } from '../worlds/creatureOwners.data';
 import { CREATURES, type CreatureId } from './cast.data';
@@ -24,16 +26,16 @@ import { riggedAsked } from '../rigged/riggedFlag';
 /** The longest the rest of the cast waits for the loading screen to go, ms. */
 const REST_WAIT_CAP_MS = 6000;
 
-/** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
+/** Only the scarecrow model in use is fetched (the smooth one, or the first one when the kill switch is off), and a villain with a skeleton only where he rules. */
 const wanted = (id: CreatureId, place: string): boolean =>
   (!id.startsWith('crow_bar') || id === bossModelId()) &&
   (!isLoot(id) || unify3dOn()) &&
-  creatureHere(id, place);
+  (isBossRig(id) ? bossRigOf(place) === id : creatureHere(id, place));
 
 /** The models a place may use, split into the ones its first screen waits for and the rest (`firstScreen.ts`). */
 function modelsFor(place: string): { first: readonly string[]; rest: readonly string[] } {
   const all = (Object.keys(CREATURES) as CreatureId[]).filter((id) => wanted(id, place));
-  return splitModels(all, { place, early: earlyIdsFor(place), villain: bossModelId() });
+  return splitModels(all, { place, early: earlyIdsFor(place), villain: bossRigOf(place) ?? bossModelId() });
 }
 
 /** Starts the first screen's models downloading now (the stock is made later, once the stage's pictures are in); `loadCreature` keeps each. */
@@ -68,6 +70,9 @@ export class CreatureStock {
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
     this._place = place;
+    // His clips are baked while the loading screen is up, not as he lands.
+    const boss = bossRigOf(place);
+    if (boss) this.rigs?.assetsOf(BOSS_RIGS[boss].rig);
     const { first, rest } = modelsFor(place);
     const grab = (ids: readonly string[]): Promise<unknown> =>
       Promise.all(

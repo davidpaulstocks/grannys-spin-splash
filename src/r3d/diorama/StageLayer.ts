@@ -16,6 +16,9 @@ import type { StageArt } from './stageArt';
 import { stageMaterial } from './stageMaterial';
 import { planNow, tiersOn } from '../quality/tierNow';
 import { Builder, blob, stageGeometry } from './stageMesh';
+import { Plate } from '../lean/Plate';
+import { sharedGl } from '../lean/SharedGl';
+import { freeWorld } from '../lean/freeWorld';
 
 export class StageLayer {
   readonly camera = new PerspectiveCamera();
@@ -29,6 +32,11 @@ export class StageLayer {
   private _box = '';
   private _drop = 0;
   private _drawn = false;
+  /** A lean device: the game's own canvas is drawn into, and the still stage is a plate. */
+  private readonly _lean = sharedGl();
+  private readonly _plate = this._lean && new Plate(this._lean);
+  private readonly _lost = (): void => this.onLost();
+  private _eye = 1;
 
   constructor(
     private readonly _under: HTMLCanvasElement,
@@ -45,14 +53,11 @@ export class StageLayer {
     c.position = 'fixed';
     c.pointerEvents = 'none';
     c.zIndex = String(STAGE_LAYER.zIndex);
-    this._gl = new WebGLRenderer({
-      canvas: this._canvas,
-      alpha: false,
-      antialias: _sharp,
-      depth: solid,
-    });
+    this._gl =
+      this._lean?.gl ??
+      new WebGLRenderer({ canvas: this._canvas, alpha: false, antialias: _sharp, depth: solid });
     this._gl.setClearColor(0xbfe6f5, 1);
-    this._canvas.addEventListener('webglcontextlost', () => this.onLost());
+    (this._lean ? _under : this._canvas).addEventListener('webglcontextlost', this._lost);
     this._paint = stageMaterial(
       _art.atlas,
       _art.grass,
@@ -69,9 +74,11 @@ export class StageLayer {
       m.frustumCulled = false;
       this.world.add(m);
     }
+    this._plate?.scene.add(this._still);
+    if (this._plate) this.world.add(this._plate.copy);
     this._drops.renderOrder = 1;
     this._air = airOn() ? new AirLayer(this.world, placeStage(_place)?.air) : null;
-    document.body.appendChild(this._canvas);
+    if (!this._lean) document.body.appendChild(this._canvas);
   }
 
   get sharp(): boolean {
@@ -98,6 +105,8 @@ export class StageLayer {
     u.uSway = { value: paper.sway };
     u.uBox = { value: [s.floorY, s.height * 0.9, (s.width / 2) * 1.1, s.d] };
     this._air?.build(s, this._sharp);
+    this._eye = s.d;
+    this._plate?.stale();
     return (this._still.geometry.getIndex()?.count ?? 0) / 3;
   }
 
@@ -109,6 +118,18 @@ export class StageLayer {
   /** Shows or hides the canvas (hidden until the game's own picture is up: phone1). */
   show(on: boolean): void {
     this._canvas.style.visibility = on ? 'visible' : 'hidden';
+    if (this._lean)
+      this._lean.under = on ? { scene: this.world, camera: this.camera, failed: this._lost } : null;
+  }
+
+  /** The still stage is a plate that takes the game's dark sheets too, so nothing see-through covers the whole canvas. */
+  get plated(): boolean {
+    return !!this._plate;
+  }
+
+  /** How dark those are: the whole view's (and its tint), its corners'. */
+  darken(all: number, tint: number, corners: number): void {
+    this._plate?.darken(all, tint, corners);
   }
 
   /** Fewer pixels and fewer flats from here on (then `build` again); false when it already draws the few. */
@@ -130,9 +151,14 @@ export class StageLayer {
     const box = `${r.left},${r.top},${r.width},${r.height}`;
     if (box === this._box || r.width <= 0 || r.height <= 0) return;
     this._box = box;
+    if (this._lean) return;
     this._canvas.style.left = `${r.left}px`;
     this._canvas.style.top = `${r.top}px`;
-    const cap = tiersOn() ? planNow().ratio : this._sharp ? STAGE_LAYER.pixelRatio : STAGE_LAYER.pixelRatioLow;
+    const cap = tiersOn()
+      ? planNow().ratio
+      : this._sharp
+        ? STAGE_LAYER.pixelRatio
+        : STAGE_LAYER.pixelRatioLow;
     this._gl.setPixelRatio(Math.min(cap, window.devicePixelRatio || 1));
     this._gl.setSize(r.width, r.height);
   }
@@ -164,7 +190,10 @@ export class StageLayer {
 
   /** Makes the shaders of what is in the world now, before any of it is seen. */
   warm(): Promise<unknown> {
-    return this._gl.compileAsync(this.world, this.camera);
+    return Promise.all([
+      this._gl.compileAsync(this.world, this.camera),
+      this._plate?.warm(this.camera),
+    ]);
   }
 
   /** Draws the stage; `timeS` is the stage's own age, which the wind, the specks and the clouds run on. */
@@ -172,12 +201,25 @@ export class StageLayer {
     const t = this._paint.uniforms.uTime;
     if (t) t.value = timeS;
     this._air?.step(timeS);
+    if (this._lean && this._plate) {
+      const plate = this._plate.step(this.camera, this._eye, timeS * 1000);
+      this._drawn = true;
+      const { calls, triangles } = this._lean.tookUnder;
+      return { calls: calls + (plate?.calls ?? 0), triangles: triangles + (plate?.triangles ?? 0) };
+    }
     this._gl.render(this.world, this.camera);
     this._drawn = true;
     return { calls: this._gl.info.render.calls, triangles: this._gl.info.render.triangles };
   }
 
   destroy(): void {
+    if (this._lean) {
+      this._under.removeEventListener('webglcontextlost', this._lost);
+      if (this._lean.under?.scene === this.world) this._lean.under = null;
+      freeWorld(this.world);
+      if (this._plate) freeWorld(this._plate.scene);
+      this._plate?.destroy();
+    }
     this._still.geometry.dispose();
     this._drops.geometry.dispose();
     this._air?.destroy();

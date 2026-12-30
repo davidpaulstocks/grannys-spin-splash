@@ -36,6 +36,9 @@ export const TIER_PLANS: Readonly<Record<Tier, TierPlan>> = {
   flat: { sharp: false, bodies: false, bodyCap: 0, ratio: 1.25, env: false, glow: false, air: false, streaks: false, camera: false },
 };
 
+/** What the reduced tier draws where everything is one canvas (docs/LEAN3D_2026-12-30.md): that pays for a few 3D bodies, which stay the last thing given up before the 3D itself. */
+export const LEAN_REDUCED: TierPlan = { ...TIER_PLANS.reduced, bodies: true, bodyCap: 6 };
+
 export const TIER = {
   /** A window's frame rate asks for: at or over `fullFps` full, at or over `midFps` mid, else reduced. Never flat (that needs `offFps`). */
   fullFps: 40,

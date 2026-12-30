@@ -320,6 +320,15 @@ Source: Flow (Nano Banana 3, 2K, 1:1), three sheets, reference picture attached 
 | pieces_garden | `sheet-02-marks-pieces.jpg` | 3 of 128x128 | 16204 | Baron Crow-Bar's hat, button, straw; three button holes cut through |
 | pieces_kitchen | `sheet-02-marks-pieces.jpg` | 3 of 128x128 | 15316 | Chef Chop-Chop's hat, pan lid, apron string |
 
+## Boss skeletons A: Chef Chop-Chop and Rivet Rex (2026-12-30, branch `boss3da`; docs/BOSS3D_A_2026-12-30.md)
+
+Route K (rigged): modelled from primitives, rigged and keyed by our own Blender scripts with `tools/r3d/rig/rigkit.py`, after the game's own painted villains (`public/sprites/visitors/chef_*.webp`, `rivet_*.webp`), which were looked at and not copied into the file: the colours are the paintings' own, there is no texture. No AI output of any kind, no download, no bought part. Licence: ours. Built with `BLENDER=/opt/homebrew/bin/blender node tools/r3d/rig/build-rig.mjs chef_rig`, then the same with `rivet_rig` (Blender 5.2.2 LTS), packed by `pack-rig.mjs` (meshopt, key times shared between the bones).
+
+| asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|---|
+| chef_rig.glb | `tools/r3d/rig/chef_rig.py`, kit `rigkit.py`, `creature.py` | 5108 | 23 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 123956 | bb022363fa079ab4 |
+| rivet_rig.glb | `tools/r3d/rig/rivet_rig.py`, kit `rigkit.py`, `creature.py` | 5136 | 23 | idle, walk, wind, throw, hit, dizzy, gloat, defeat | 130868 | 803c95a9abc41291 |
+
 ## Loot, the cage, the padlock and the chest (2026-12-30, branch `unify3d`, docs/UNIFY3D_2026-12-30.md)
 
 Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; modelled by eye on the game's paintings; vertex colours only. Packed by `node tools/r3d/build-models.mjs c_trophy c_crown c_cupcake p_cage p_padlock p_chest`.

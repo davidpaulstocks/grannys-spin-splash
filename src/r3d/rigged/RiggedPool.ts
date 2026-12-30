@@ -21,6 +21,9 @@ import { inkShare, toonUniforms } from '../toon';
 import { bossPose, driveOf } from '../bossrig/bossClips';
 import { isAiming, setModelled } from './aimSeam';
 import { BakedAnim } from './baked/BakedAnim';
+import { BossBody } from './boss/BossBody';
+import type { BossRig } from './boss/boss3d.data';
+import { bossOfRig } from './boss/bossRig';
 import { RigAssets, type RigState } from './RigAssets';
 import { chooseRigged } from './riggedCap';
 import { RiggedSlot } from './RiggedSlot';
@@ -51,12 +54,14 @@ export class RiggedPool {
   private _held = new Set<number>();
   private readonly _keys = new WeakMap<object, number>();
   private readonly _anims = new WeakMap<object, BakedAnim>();
+  private readonly _bosses = new WeakMap<object, BossBody>();
   private readonly _pose: PoseOut = { yaw: 0, pitch: 0, roll: 0, sx: 1, sy: 1, sz: 1 };
   private _next = 0;
   private _dt = 0;
   private _newBody = false;
   /** Test read-out: milliseconds the pool's own work took, and over how many frames. */
   private _spent = { ms: 0, frames: 0 };
+  private _playing = '';
 
   private readonly _pictures: ReadonlyMap<string, RigSpec>;
 
@@ -75,6 +80,8 @@ export class RiggedPool {
         this._cap = Math.max(0, n);
       },
       built: () => this._heroes.length > 0,
+      /** The clip the villain's own body is in. */
+      villain: () => this._playing,
       cost: (reset?: boolean) => {
         const out = { ms: this._spent.ms, frames: this._spent.frames };
         if (reset) this._spent = { ms: 0, frames: 0 };
@@ -105,7 +112,8 @@ export class RiggedPool {
       if (!spec) continue;
       const { tpl } = this._assets.want(spec.rig);
       // A villain is always baked: one draw on every machine, and the seats stay the gang's.
-      if (tpl && !(a.boss && this._bakes)) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
+      const villain = bossOfRig(spec.rig) || (a.boss && this._bakes);
+      if (tpl && !villain) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
     }
     watch(actors, this._dt);
     this._chosen = chooseRigged(cands, this._held, this._cap);
@@ -159,6 +167,8 @@ export class RiggedPool {
     if (!spec) return false;
     const st = this._assets.want(spec.rig);
     if (!st.tpl || st.failed) return false;
+    const row = bossOfRig(spec.rig);
+    if (row) return this._boss(row, st, a, l, v);
     const cls = a.target && stateOf(a.target)?.cls;
     const drive = {
       flung: a.flung,
@@ -184,6 +194,18 @@ export class RiggedPool {
     if (!anim) this._anims.set(a.img, (anim = new BakedAnim(st.baked)));
     const out = anim.step(drive, this._dt, l.phase);
     if (!st.batch.add(this._posed(v, l, a, spec.rig, out), out)) return false;
+    this.baked++;
+    return true;
+  }
+
+  /** A villain: always his skeleton baked, by his own rules. */
+  private _boss(row: BossRig, st: RigState, a: Actor, l: Life, v: CreatureView): boolean {
+    if (!st.batch || !st.baked || !st.tpl) return false;
+    let b = this._bosses.get(a.img);
+    if (!b) this._bosses.set(a.img, (b = new BossBody(st.baked, st.tpl, row)));
+    const out = b.step(a, l, this._dt);
+    this._playing = b.clip;
+    if (!st.batch.add(b.view(v, a, l, this._dt), out)) return false;
     this.baked++;
     return true;
   }

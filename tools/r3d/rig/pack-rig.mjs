@@ -35,7 +35,8 @@ export function thin(times, rows, tol) {
   return keep;
 }
 
-export async function packRig(buffer, name) {
+/** `shareTimes`: clips whose keys fall on the same frames share one list of times (a boss has many bones). */
+export async function packRig(buffer, name, shareTimes = false) {
   await MeshoptEncoder.ready;
   const { json, rows } = readGlb(buffer);
   const node = json.nodes.findIndex((n) => n.mesh !== undefined);
@@ -169,15 +170,17 @@ export async function packRig(buffer, name) {
   // Clips: no scale, nothing that never moves, only the keys that matter.
   const animations = [];
   let keys = 0;
+  const lists = new Map();
   for (const a of json.animations) {
     const channels = [];
     const samplers = [];
     let length = 0;
     for (const ch of a.channels) {
-      if (ch.target.path === 'scale') continue;
       const s = a.samplers[ch.sampler];
       const times = rows(s.input).map((r) => r[0]);
       const vals = rows(s.output);
+      // Scale is kept only where a clip really sizes a bone (a boss puts his pan away).
+      if (ch.target.path === 'scale' && vals.every((v) => v.every((x) => Math.abs(x - 1) < 1e-3))) continue;
       const rest = json.nodes[ch.target.node][ch.target.path];
       const flatKey = vals.every((v) => v.every((x, c) => Math.abs(x - vals[0][c]) < 1e-5));
       if (flatKey && rest && rest.every((x, c) => Math.abs(x - vals[0][c]) < 1e-3)) continue;
@@ -191,8 +194,13 @@ export async function packRig(buffer, name) {
       length = Math.max(length, t.at(-1));
       const v = rot ? new Int16Array(keep.flatMap((i) => vals[i].map((x) => Math.round(x * 32767)))) : new Float32Array(keep.flatMap((i) => vals[i]));
       keys += keep.length;
-      accessors.push({ bufferView: raw(t), componentType: 5126, count: t.length, type: 'SCALAR', min: [t[0]], max: [t.at(-1)] });
-      const input = accessors.length - 1;
+      const same = t.join();
+      let input = shareTimes ? lists.get(same) : undefined;
+      if (input === undefined) {
+        accessors.push({ bufferView: raw(t), componentType: 5126, count: t.length, type: 'SCALAR', min: [t[0]], max: [t.at(-1)] });
+        input = accessors.length - 1;
+        lists.set(same, input);
+      }
       accessors.push({
         bufferView: raw(v),
         componentType: rot ? 5122 : 5126,
