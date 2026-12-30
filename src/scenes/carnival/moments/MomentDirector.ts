@@ -24,7 +24,8 @@ import { padlockReady } from '../goal/padlockPictures';
 import { PURSE_ART } from '../purse/purseArt.data';
 import type { ScenePieces } from '../sceneHosts';
 import { CallWord } from './CallWord';
-import { ChestRunner, RUNNER_BODY } from './ChestRunner';
+import { ChestRunner } from './ChestRunner';
+import { runnerKey } from '../cast2/goldenRunner';
 import { FinaleMoments } from './FinaleMoments';
 import { LockMoment } from './LockMoment';
 import { MomentFx } from './MomentFx';
@@ -141,7 +142,12 @@ export class MomentDirector {
   sendRunner(): boolean {
     const p = this._p();
     const tex = p.scene.textures;
-    if (this._runner || !tex.exists(RUNNER_BODY) || !tex.exists(PURSE_ART.chest1.key)) return false;
+    if (
+      this._runner ||
+      !tex.exists(runnerKey(p.scene, p.placeId, 'bunny')) ||
+      !tex.exists(PURSE_ART.chest1.key)
+    )
+      return false;
     const seen = p.field().list.find((t) => !t.isBoss && t.def.kind !== 'singer');
     const gold = Math.max(8, seen?.def.gold ?? 0);
     // It enters on the side away from the corner cage's story the first time.

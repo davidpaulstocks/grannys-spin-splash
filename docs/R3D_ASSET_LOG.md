@@ -268,3 +268,6 @@ The Funfair gang's five modelled bodies (`public/r3d/creatures/`, kit `creature.
 | rubber_chicken.glb | `tools/r3d/models/c_rubber_chicken.py` | 1490 | 18260 | 03d5e655c8d44348 |
 | dodgem.glb | `tools/r3d/models/c_dodgem.py` | 1292 | 15444 | e097c5ed37c79c4e |
 | plug_imp.glb | `tools/r3d/models/c_plug_imp.py` | 1402 | 20576 | 473eeb72d4e28be4 |
+## Garden cast, second pass (2026-12-30, branch `cast2`)
+
+No file was added and nothing was fetched. Two small textures are drawn in code at run time and baked once (`src/utils/bake.ts`): the gang's soft warm glow (`cast2_glow`: fourteen stacked white discs, tinted Cream Gold 0xffe6b0 in the scene, `src/scenes/carnival/cast2/CastGlow.ts`) and the dizzy spiral (`cast2_dizzy`: a two-and-a-half-turn spiral in Water Blue on a Cloud rim, `CastDizzy.ts`). Licence: ours; procedural only; no AI image output, no model, no download.

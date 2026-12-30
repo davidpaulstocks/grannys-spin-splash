@@ -10,11 +10,14 @@ import Phaser from 'phaser';
 import type { Scene, WebGLRenderer } from 'three';
 
 import type { TargetField } from '../../scenes/carnival/TargetField';
+import { lifted } from '../../scenes/carnival/cast2/castLift';
 import { worldPictures } from '../../scenes/carnival/clarity/inWorld';
 import { holdPose } from '../../scenes/carnival/grounded/heading';
 import { lookFor, NO_LOOK } from '../../scenes/carnival/grounded/groundedLook';
 import { view } from '../../utils/view';
 import { MID } from '../project';
+import { arrival, loomOf } from '../stage/dramaRules';
+import { ARRIVE, stage3dOn } from '../stage/stage3d.data';
 import { cutoutWobble } from '../theatre/paperRules';
 import type { Rgb } from './cast.data';
 import { gather, type Actor, type Img } from './castList';
@@ -206,7 +209,10 @@ export class Creatures3d {
   private _stand(a: Actor, l: Life, e: Eased, eye: Eye, slot: Slot, aim: Aim | null): boolean {
     const { img, body } = a;
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
-    const tint = img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const);
+    const tint = lifted(
+      a.target?.def.id,
+      img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const),
+    );
     const b = this._batchOf(a);
     const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
     const rock = cutoutWobble(a.squash, l.flungS);
@@ -220,19 +226,27 @@ export class Creatures3d {
         a.x + e.dx,
         a.y + e.dy - look.lift,
         grow,
-        shaded([1, 1, 1], e.crowd),
+        shaded(lifted(a.target?.def.id, [1, 1, 1]), e.crowd),
         rock,
       );
       return true;
     }
     const p = holdPose(poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face), a, l);
-    const size = a.size * slot.k * shy;
+    const come =
+      stage3dOn() && !a.flung
+        ? arrival(l.ageS, a.target?.isBoss ? ARRIVE.boss : ARRIVE.small, ARRIVE.overshoot)
+        : null;
+    // Coming in from far it stands back, so the eye's slide parts it from the lawn, and it is drawn smaller to match.
+    const zb = come ? slot.z - come.back * a.size * ARRIVE.depth : slot.z;
+    const kk = come ? (eye.z - zb) / eye.z : slot.k;
+    const loom = stage3dOn() && !a.flung && a.target && !a.target.isBoss ? loomOf(l.vy) : 1;
+    const size = a.size * kk * shy * (come?.scale ?? 1) * loom;
     const wide = size * a.sx * look.sx;
     const tall = size * a.sy * look.sy;
     const x = a.x + e.dx - MID.x;
     const y = MID.y - a.y - e.dy + p.rise * a.size * look.riseMul + look.lift;
     const v: CreatureView = {
-      at: { x: eye.x + (x - eye.x) * slot.k, y: eye.y + (y - eye.y) * slot.k, z: slot.z },
+      at: { x: eye.x + (x - eye.x) * kk, y: eye.y + (y - eye.y) * kk, z: zb },
       wide,
       tall,
       deep: Math.min(wide, tall) * p.deep,
@@ -241,7 +255,7 @@ export class Creatures3d {
       roll: p.roll - img.rotation - look.rot - rock,
       swing: p.swing,
       face: body.face,
-      solid: img.alpha,
+      solid: img.alpha * (come?.solid ?? 1),
       tint: shaded(a.flung ? b.kind.wet : dyed(tint, b.kind.dye), e.crowd),
     };
     const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || b.add(v);

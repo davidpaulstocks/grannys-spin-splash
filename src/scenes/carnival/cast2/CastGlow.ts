@@ -1,0 +1,56 @@
+/** A soft warm glow behind each gang member in play (baked once, pooled): the 3D stage lays it behind the body like a singer's halo, so a bush or a trunk in front still covers both. */
+
+import type Phaser from 'phaser';
+
+import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { LOW_POWER } from '../../../config';
+import type { CarnivalTarget } from '../CarnivalTarget';
+import { GLOW_BELOW, GLOW_KEY, GLOW_MAX, GLOW_MAX_LOW, RIM } from './cast2.data';
+import { markIdOf } from './markAlias';
+
+/** The glow, soft to its edge: stacked discs, each a little smaller, add up to a falloff. */
+export function bakeGlow(scene: Phaser.Scene): void {
+  bakeGraphics(scene, GLOW_KEY, RIM.bakeR, (g) => {
+    for (let i = 0; i < RIM.bakeSteps; i++) {
+      const k = 1 - i / RIM.bakeSteps;
+      g.fillStyle(0xffffff, 0.16).fillCircle(0, 0, RIM.bakeR * k);
+    }
+  });
+}
+
+export class CastGlow {
+  private readonly _pool: Phaser.GameObjects.Image[];
+
+  constructor(scene: Phaser.Scene) {
+    bakeGlow(scene);
+    this._pool = Array.from({ length: LOW_POWER ? GLOW_MAX_LOW : GLOW_MAX }, () =>
+      scene.add.image(0, 0, GLOW_KEY).setTint(RIM.glowColour).setVisible(false),
+    );
+  }
+
+  /** Dresses the members of `list` that stand in play now (nearest the player first when the pool is short); the rest of the pool is hidden. */
+  update(list: readonly CarnivalTarget[]): void {
+    let n = 0;
+    for (const t of list) {
+      if (!t.alive || !t.solid || !markIdOf(t.def.id)) continue;
+      const g = this._pool[n];
+      if (!g) break;
+      n++;
+      const im = t.image;
+      const px = Math.max(im.displayWidth, im.displayHeight) * RIM.glowScale;
+      g.setVisible(true)
+        .setPosition(t.x, t.y)
+        .setScale((BAKED_SCALE * px) / (RIM.bakeR * 2))
+        .setDepth(im.depth - GLOW_BELOW)
+        .setAlpha(Math.min(1, im.alpha) * RIM.glowAlpha);
+    }
+    for (let i = n; i < this._pool.length; i++) {
+      const g = this._pool[i];
+      if (g?.visible) g.setVisible(false);
+    }
+  }
+
+  destroy(): void {
+    for (const g of this._pool) g.destroy();
+  }
+}

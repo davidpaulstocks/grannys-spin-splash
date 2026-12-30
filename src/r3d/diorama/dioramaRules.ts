@@ -1,5 +1,6 @@
 /** Pure rules of the diorama (unit-tested): the raised eye's window, where a flat stands, the fence, a creature's shadow. */
 
+import { DRAMA, stage3dOn } from '../stage/stage3d.data';
 import { ACTORS, EYE, FENCE, FLOOR, type Place } from './diorama.data';
 
 export interface Stage {
@@ -12,6 +13,9 @@ export interface Stage {
   readonly floorY: number;
   readonly tall: boolean;
 }
+
+/** The furthest the eye may slide sideways, a share of its distance: the fence and the lawn reach this far past the view. */
+export const slideReach = (): number => (stage3dOn() ? DRAMA.maxSlideX : EYE.swayX);
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
@@ -67,7 +71,7 @@ export function fenceOf(s: Stage): Board[] {
   const look = s.tall ? FENCE.tall : FENCE.wide;
   const base = standAt(s, { x: 0, z, h: look.h });
   const step = base.h * BOARD * (1 + look.gap);
-  const half = s.width / 2 / seenAt(z) + s.d * EYE.swayX * Math.max(1.3, -z * 1.05);
+  const half = s.width / 2 / seenAt(z) + s.d * slideReach() * Math.max(1.3, -z * 1.05);
   const n = Math.ceil(half / step);
   const out: Board[] = [];
   for (let i = -n; i <= n; i++) {
