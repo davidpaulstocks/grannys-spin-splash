@@ -9,6 +9,8 @@ import type Phaser from 'phaser';
 
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { textStyle } from '../utils/typography';
+import { buttonSkin, ON_GLASS, roundGlass } from './glass/glassButton';
+import { glassOn } from './glass/glassOn';
 import { attachPress, BUTTON_STYLE, type ButtonConfig } from './Button';
 
 export type IconDrawer = (g: Phaser.GameObjects.Graphics, size: number, colour: number) => void;
@@ -39,9 +41,11 @@ export function createIconButton(
   scene: Phaser.Scene,
   config: IconButtonConfig,
 ): Phaser.GameObjects.Container {
-  const variant = BUTTON_STYLE.variants[config.variant ?? 'secondary'];
+  const look = config.variant ?? 'secondary';
+  const variant = BUTTON_STYLE.variants[look];
   const radius = (config.diameter ?? DEFAULT_DIAMETER) / 2;
 
+  if (glassOn()) return glassIconButton(scene, config, radius, look === 'secondary');
   const base = scene.add.graphics();
   base.fillStyle(COLOUR.ink, BUTTON_STYLE.shadowAlpha);
   base.fillCircle(0, LIP + BUTTON_STYLE.shadowDrop, radius);
@@ -61,6 +65,37 @@ export function createIconButton(
   const face = scene.add.container(0, 0, glyph ? [faceGfx, glyph] : [faceGfx]);
 
   const parts: Phaser.GameObjects.GameObject[] = [base, face];
+  return finish(scene, config, radius, parts, (pressed) => face.setY(pressed ? LIP - 2 : 0));
+}
+
+/** Under glass: the quiet one is dark glass with a Cloud icon, the others a lit face like the pill button's. */
+function glassIconButton(
+  scene: Phaser.Scene,
+  config: IconButtonConfig,
+  radius: number,
+  quiet: boolean,
+): Phaser.GameObjects.Container {
+  const d = radius * 2;
+  if (quiet) {
+    const plate = roundGlass(scene, d);
+    const glyph = createGlyph(scene, config, radius, ON_GLASS);
+    const parts: Phaser.GameObjects.GameObject[] = glyph ? [plate, glyph] : [plate];
+    return finish(scene, config, radius, parts, (pressed) => plate.setAlpha(pressed ? 0.7 : 1));
+  }
+  const skin = buttonSkin(scene, d, d, BUTTON_STYLE.variants[config.variant ?? 'secondary'].face);
+  const glyph = createGlyph(scene, config, radius);
+  const face = scene.add.container(0, 0, glyph ? [skin.face, glyph] : [skin.face]);
+  return finish(scene, config, radius, [skin.lip, face], (p) => face.setY(p ? LIP - 2 : 0));
+}
+
+/** The caption, the container and the press, the same for every look. */
+function finish(
+  scene: Phaser.Scene,
+  config: IconButtonConfig,
+  radius: number,
+  parts: Phaser.GameObjects.GameObject[],
+  setPressed: (pressed: boolean) => void,
+): Phaser.GameObjects.Container {
   if (config.caption) {
     parts.push(
       scene.add
@@ -75,9 +110,7 @@ export function createIconButton(
   }
   const container = scene.add.container(config.x, config.y, parts);
   container.setSize(radius * 2, radius * 2 + LIP);
-  attachPress(scene, container, config, radius * 2, radius * 2 + LIP, LIP / 2, (pressed) =>
-    face.setY(pressed ? LIP - 2 : 0),
-  );
+  attachPress(scene, container, config, radius * 2, radius * 2 + LIP, LIP / 2, setPressed);
   return container;
 }
 
@@ -86,14 +119,14 @@ function createGlyph(
   scene: Phaser.Scene,
   config: IconButtonConfig,
   radius: number,
+  colour: number = COLOUR.ink,
 ): Phaser.GameObjects.GameObject | null {
   if (config.icon) {
     const icon = scene.add.graphics();
-    config.icon(icon, radius * 2 * ICON_FRACTION, COLOUR.ink);
+    config.icon(icon, radius * 2 * ICON_FRACTION, colour);
     return icon;
   }
   if (config.text === undefined) return null;
-  return scene.add
-    .text(0, 0, config.text, textStyle('buttonM', COLOUR_HEX.ink, COLOUR_HEX.ink))
-    .setOrigin(0.5);
+  const hex = colour === COLOUR.ink ? COLOUR_HEX.ink : COLOUR_HEX.cloud;
+  return scene.add.text(0, 0, config.text, textStyle('buttonM', hex, hex)).setOrigin(0.5);
 }

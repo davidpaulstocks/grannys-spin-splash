@@ -11,6 +11,8 @@ import Phaser from 'phaser';
 
 import { drawStarIcon } from '../../ui/icons';
 import { bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
+import { bakePlateAs } from '../../ui/glass/glassPaint';
+import { glassOn } from '../../ui/glass/glassOn';
 import { COLOUR } from '../../utils/colour';
 import { ensureGradients, GRADIENT_KEYS } from './placeArtGradients';
 import { LOCK_SIZE, PILL_HEIGHT, PILL_WIDTH, RING_SIZE } from './mapMarks';
@@ -211,6 +213,7 @@ export function ensureMapProps(scene: Phaser.Scene): void {
 
 /** Bakes the plate the selected place's name and stars stand on: a Cloud rounded box with an Ink outline. */
 export function ensurePlateTexture(scene: Phaser.Scene, width: number, height: number): void {
+  if (glassOn()) bakePlateAs(scene, PLATE_KEY, 'light', width, height, PLATE_RADIUS);
   bakeGraphicsRect(
     scene,
     PLATE_KEY,

@@ -7,6 +7,7 @@
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphicsRect } from '../utils/bake';
+import { glassOn } from './glass/glassOn';
 import { COLOUR } from '../utils/colour';
 
 const TRACK_KEY = 'countdown-track';
@@ -28,7 +29,8 @@ export class CountdownBar {
   ) {
     const half = BAR.baseWidth / 2;
     bakeGraphicsRect(_scene, TRACK_KEY, half + BAR.outline, BAR.height / 2 + BAR.outline, (g) => {
-      g.fillStyle(COLOUR.ink, 1);
+      const glass = glassOn();
+      g.fillStyle(glass ? 0xffffff : COLOUR.ink, glass ? 0.4 : 1);
       g.fillRoundedRect(
         -half - BAR.outline,
         -BAR.height / 2 - BAR.outline,
@@ -36,7 +38,7 @@ export class CountdownBar {
         BAR.height + BAR.outline * 2,
         BAR.height,
       );
-      g.fillStyle(COLOUR.cloud, 1);
+      g.fillStyle(glass ? COLOUR.ink : COLOUR.cloud, glass ? 0.85 : 1);
       g.fillRoundedRect(-half, -BAR.height / 2, BAR.baseWidth, BAR.height, BAR.height / 2);
     });
     bakeGraphicsRect(_scene, FILL_KEY, half, BAR.height / 2, (g) => {
