@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 
 import { makeTransform } from './transformFor';
 import { fitScale, swapPicture } from './targetPicture';
-import { isHeld, poseAt, type Strike } from './hitfeel/strikeRules';
+import { isHeld, knockShown, poseAt, type Strike } from './hitfeel/strikeRules';
 import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { targetKey } from './carnivalLoad';
@@ -136,11 +136,16 @@ export class CarnivalTarget {
   }
 
   get x(): number {
-    return this.m.x + (this.held ? 0 : this._knockX) + pullX(this);
+    return this.m.x + this._knockX * knockShown(this.struck, performance.now()) + pullX(this);
   }
 
   get y(): number {
-    return this.m.y + (this.held ? 0 : this._knockY) + pullY(this) + groundDy(this);
+    return (
+      this.m.y +
+      this._knockY * knockShown(this.struck, performance.now()) +
+      pullY(this) +
+      groundDy(this)
+    );
   }
 
   /** It stands still under a blow. */

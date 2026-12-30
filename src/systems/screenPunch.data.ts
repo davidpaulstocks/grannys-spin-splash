@@ -40,9 +40,9 @@ export interface PunchSpec {
 }
 
 export const PUNCHES: Readonly<Record<PunchKind, PunchSpec>> = {
-  hit: { kickPx: 3, kickMs: 90, flash: { size: 0.3, peak: 0.45, ms: 80 }, dim: 0 },
-  kill: { kickPx: 5, kickMs: 120, flash: { size: 0.46, peak: 0.6, ms: 80 }, dim: 0.12 },
-  bullseye: { kickPx: 8, kickMs: 140, flash: { size: 0.56, peak: 0.7, ms: 90 }, dim: 0.12 },
+  hit: { kickPx: 4.5, kickMs: 100, flash: { size: 0.44, peak: 0.66, ms: 80 }, dim: 0 },
+  kill: { kickPx: 5, kickMs: 120, flash: { size: 0.5, peak: 0.7, ms: 80 }, dim: 0.12 },
+  bullseye: { kickPx: 8, kickMs: 140, flash: { size: 0.58, peak: 0.75, ms: 90 }, dim: 0.12 },
   bossBody: { kickPx: 5, kickMs: 120, flash: { size: 0.4, peak: 0.45, ms: 80 }, dim: 0 },
   bossWeak: {
     kickPx: 9,
