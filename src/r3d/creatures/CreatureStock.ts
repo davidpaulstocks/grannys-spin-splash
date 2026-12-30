@@ -9,9 +9,12 @@ import { CREATURES, type CreatureId } from './cast.data';
 import { CreatureBatch } from './CreatureBatch';
 import type { CreatureShape } from './creatureShape';
 import { BODY_EVERY } from './creatures.data';
+import type { Actor } from './castList';
+import { beyondCap } from './crowd';
 import { loadCreature } from './loadCreatures';
 import { earlyIdsFor, splitModels } from './firstScreen';
 import { whenLoadingScreenGone } from '../../systems/loadingScreen';
+import { planNow } from '../quality/tierNow';
 import { RiggedPool } from '../rigged/RiggedPool';
 import { riggedAsked } from '../rigged/riggedFlag';
 
@@ -38,6 +41,7 @@ export class CreatureStock {
   readonly shapes = new Map<CreatureId, CreatureShape>();
   /** The few skinned bodies (`?rigged=0` leaves them out). */
   readonly rigs: RiggedPool | null;
+  private _beyond: ReadonlySet<Actor> = new Set();
   /** Settles when every model has arrived (or never will). */
   readonly arrived: Promise<unknown>;
   /** Settles when the models the first screen needs have arrived (the rest are fetched after them and stand up as they come). */
@@ -109,6 +113,18 @@ export class CreatureStock {
     this.shapes.set(id, shape);
     this.batches.set(id, new CreatureBatch(CREATURES[id], shape, this._stage, this._sharp));
     return true;
+  }
+
+  /** Once a frame, before anyone is stood up: who wears a skeleton, and (a middle tier) who is over the cap of bodies (a boss always has one). */
+  choose(actors: readonly Actor[]): void {
+    this.rigs?.choose(actors);
+    const model = (a: Actor): boolean => !!((a.body && this.batches.has(a.body.id)) || this.rigs?.kindOf(a));
+    this._beyond = beyondCap(actors, planNow().bodyCap, (a) => !a.target?.isBoss && model(a));
+  }
+
+  /** Whether this one is over the cap (drawn as its sticker). */
+  beyond(a: Actor): boolean {
+    return this._beyond.has(a);
   }
 
   destroy(): void {

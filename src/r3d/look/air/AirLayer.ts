@@ -23,6 +23,7 @@ import {
 } from 'three';
 
 import { LOW_POWER } from '../../../config';
+import { planNow } from '../../quality/tierNow';
 import { airGain } from '../../../scenes/carnival/farvisible/farVisibleRules';
 import { MOTION } from '../../diorama/props.data';
 import { seenAt, type Stage } from '../../diorama/dioramaRules';
@@ -267,6 +268,9 @@ export class AirLayer {
 
   /** The air's own clock (the stage's age, s). */
   step(timeS: number): void {
+    const on = planNow().air;
+    for (const m of [this._light, this._floaters, this._screen]) m.visible = on;
+    if (!on) return;
     if (v1LookOn()) driftLights(driftTint(gradePlace(), lookProgress()));
     for (const m of [this._lightMat, this._floatMat, this._screenMat]) {
       const t = m.uniforms.uTime;

@@ -2,6 +2,8 @@
 
 import { painted } from './paint/paintUniforms';
 import { LAYER } from './r3d.data';
+import { TIER } from './quality/quality.data';
+import { tiersOn } from './quality/tierNow';
 
 /** Averages the frame rate over the last few seconds; `slow` once a whole window averaged under the floor. */
 export class SlowWatch {
@@ -67,6 +69,7 @@ export class R3dPerf {
   private _tris = 0;
   private _maxCalls = 0;
   private _maxTris = 0;
+  private _crawls = 0;
   on = false;
   why = 'not started';
   sharp = false;
@@ -82,6 +85,13 @@ export class R3dPerf {
     this._tris = triangles;
     this._maxCalls = Math.max(this._maxCalls, calls);
     this._maxTris = Math.max(this._maxTris, triangles);
+  }
+
+  /** A slow window closed with nothing lighter left to try: true when the overlay should go. Only a crawl, `offWindows` windows in a row, does it (at once with the kill switch off). */
+  giveUp(): boolean {
+    if (!tiersOn()) return true;
+    this._crawls = this.watch.crawling ? this._crawls + 1 : 0;
+    return this._crawls >= TIER.offWindows;
   }
 
   /** The read-out since the last reset. */

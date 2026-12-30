@@ -47,6 +47,11 @@ export class Drifters {
     }
   }
 
+  /** Shown or not (a lower tier hides them and stops their steps). */
+  show(on: boolean): void {
+    if (!on) for (const o of this._all) o.mesh.visible = false;
+  }
+
   /** Once a frame. */
   step(s: Stage, dt: number): void {
     const R = this._row;

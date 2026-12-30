@@ -4,7 +4,7 @@ import { DirectionalLight, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRender
 
 import { LOW_POWER } from '../config';
 import { LAYER, LENS, TOON } from './r3d.data';
-import { tierNow } from './quality/tierNow';
+import { planNow, tiersOn } from './quality/tierNow';
 import { deviceSays, sharpWanted } from './sharpness';
 import { warmUp } from './warmUp';
 
@@ -17,7 +17,7 @@ export class R3dLayer {
   private readonly _watch: ResizeObserver | null;
   private _box = '';
   /** Full pixels and smoothed edges; a slow device gives the pixels up (`soften`). */
-  private _sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
+  private _sharp = planNow().sharp && sharpWanted(LOW_POWER, deviceSays());
 
   constructor(
     private readonly _under: HTMLCanvasElement,
@@ -65,7 +65,7 @@ export class R3dLayer {
     this._box = box;
     this._canvas.style.left = `${r.left}px`;
     this._canvas.style.top = `${r.top}px`;
-    const cap = this._sharp ? LAYER.pixelRatio : LAYER.pixelRatioLow;
+    const cap = tiersOn() ? planNow().ratio : this._sharp ? LAYER.pixelRatio : LAYER.pixelRatioLow;
     this._gl.setPixelRatio(Math.min(cap, window.devicePixelRatio || 1));
     this._gl.setSize(r.width, r.height);
     return true;

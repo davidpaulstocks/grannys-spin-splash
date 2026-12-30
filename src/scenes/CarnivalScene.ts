@@ -32,6 +32,7 @@ import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
 import { betweenWorlds, keepFreed } from './carnival/resume';
 import { nextPlaceId } from './carnival/freed/freedRules';
 import { dropStage, stageOf } from './carnival/setpiece/stageOf';
+import { lagMaxMs } from '../systems/lagClamp';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
@@ -49,7 +50,7 @@ export class CarnivalScene extends CarnivalBase {
     if (!this._built) return;
     const s = this.state;
     this._bt?.frame(delta, !document.hidden);
-    const dtReal = Math.min(delta, 50) / 1000;
+    const dtReal = Math.min(delta, lagMaxMs()) / 1000;
     let dtW = dtReal;
     if (s.freezeMs > 0) {
       s.freezeMs -= delta;
@@ -292,9 +293,8 @@ export class CarnivalScene extends CarnivalBase {
     this._cage?.destroy();
     this._extras?.destroy();
     this._gong?.destroy();
-    this._gong = null;
     this._rails?.destroy();
-    this._rails = null;
+    this._gong = this._rails = null;
     dropStage(this);
   }
 }

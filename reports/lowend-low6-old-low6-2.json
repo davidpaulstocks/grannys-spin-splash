@@ -1,0 +1,339 @@
+{
+  "profile": "low6",
+  "tag": "old-low6-2",
+  "url": "http://localhost:5443/?verb=carnival&arm=world3d:on&r3d=1&diorama=1&creatures3d=1&tiers=0",
+  "viewport": {
+    "w": 390,
+    "h": 844,
+    "scale": 3,
+    "cpu": 6,
+    "touch": true
+  },
+  "firstPlayableS": 8.21,
+  "pulls": 15,
+  "windows": {
+    "0-10": {
+      "frames": 89,
+      "fps": 8.9,
+      "median": 16.8,
+      "p95": 550.1
+    },
+    "10-20": {
+      "frames": 61,
+      "fps": 6.1,
+      "median": 116.7,
+      "p95": 433.3
+    },
+    "20-30": {
+      "frames": 118,
+      "fps": 11.8,
+      "median": 66.7,
+      "p95": 133.3
+    }
+  },
+  "all": {
+    "frames": 527,
+    "fps": 13.2,
+    "median": 49.9,
+    "p95": 200
+  },
+  "off": {
+    "atS": 32.9,
+    "why": "slow"
+  },
+  "tierEnd": null,
+  "last": {
+    "t": 38.8,
+    "scene": true,
+    "why": "slow",
+    "on": false,
+    "sharp": true,
+    "calls": 17,
+    "tris": 5141,
+    "ms": 2.1,
+    "fps": 17.7,
+    "frames": 497,
+    "tier": null,
+    "tw": {
+      "tier": "full",
+      "fps": 0,
+      "target": "full",
+      "age": 0,
+      "ms": 0,
+      "frames": 0
+    }
+  },
+  "timeline": [
+    [
+      0,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      1,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      1.9,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      2.9,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      3.8,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      5.3,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      8.2,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      10.2,
+      0,
+      28,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      14.8,
+      0,
+      28,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      18.5,
+      8.2,
+      28,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      20.8,
+      8.2,
+      39,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      23.3,
+      0,
+      16,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      25.7,
+      0,
+      16,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      27.7,
+      0,
+      17,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      29.3,
+      0,
+      16,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      31,
+      0,
+      17,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      32.9,
+      17.7,
+      17,
+      "slow",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      34.3,
+      17.7,
+      17,
+      "slow",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      35.7,
+      17.7,
+      17,
+      "slow",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      37.4,
+      17.7,
+      17,
+      "slow",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ],
+    [
+      38.8,
+      17.7,
+      17,
+      "slow",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        0,
+        0
+      ]
+    ]
+  ],
+  "phaser": {
+    "update": {
+      "median": 0,
+      "p95": 0,
+      "max": 0,
+      "mean": 0
+    },
+    "render": {
+      "median": 0,
+      "p95": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  "errors": [],
+  "logs": [
+    "%cPOKI:%c PokiSDK.measure(r3d, late, start) background-color: green; border-radius: 3px; color: white; padding: 1px 5px ",
+    "%cPOKI:%c PokiSDK.measure(r3d, off, auto) background-color: green; border-radius: 3px; color: white; padding: 1px 5px "
+  ]
+}

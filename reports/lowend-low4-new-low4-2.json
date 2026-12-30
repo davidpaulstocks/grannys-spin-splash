@@ -1,0 +1,341 @@
+{
+  "profile": "low4",
+  "tag": "new-low4-2",
+  "url": "http://localhost:5443/?verb=carnival&arm=world3d:on&r3d=1&diorama=1&creatures3d=1",
+  "viewport": {
+    "w": 390,
+    "h": 844,
+    "scale": 2,
+    "cpu": 4,
+    "touch": true
+  },
+  "firstPlayableS": 7.11,
+  "pulls": 16,
+  "windows": {
+    "0-10": {
+      "frames": 80,
+      "fps": 8,
+      "median": 16.7,
+      "p95": 766.8
+    },
+    "10-20": {
+      "frames": 129,
+      "fps": 12.9,
+      "median": 66.7,
+      "p95": 133.4
+    },
+    "20-30": {
+      "frames": 147,
+      "fps": 14.7,
+      "median": 66.7,
+      "p95": 83.4
+    }
+  },
+  "all": {
+    "frames": 498,
+    "fps": 12.4,
+    "median": 66.7,
+    "p95": 150
+  },
+  "off": null,
+  "tierEnd": "reduced",
+  "last": {
+    "t": 38.3,
+    "scene": true,
+    "why": "playing",
+    "on": true,
+    "sharp": true,
+    "calls": 12,
+    "tris": 5084,
+    "ms": 0.9,
+    "fps": 14.6,
+    "frames": 472,
+    "tier": "reduced",
+    "tw": {
+      "tier": "reduced",
+      "fps": 14.261827481066184,
+      "target": "reduced",
+      "age": 27582,
+      "ms": 1967,
+      "frames": 30
+    }
+  },
+  "timeline": [
+    [
+      0,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      1,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      2,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      2.9,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      4.3,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      7.1,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      8.7,
+      0,
+      22,
+      "playing",
+      null,
+      [
+        "full",
+        0,
+        "full",
+        917,
+        0
+      ]
+    ],
+    [
+      12.9,
+      0,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        2.4794208072994146,
+        "reduced",
+        2083,
+        12
+      ]
+    ],
+    [
+      15.3,
+      0,
+      13,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        13,
+        "reduced",
+        4500,
+        21
+      ]
+    ],
+    [
+      17.1,
+      14.2,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.876524843796487,
+        "reduced",
+        6383,
+        18
+      ]
+    ],
+    [
+      19.3,
+      14.3,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.381353830895115,
+        "reduced",
+        8616,
+        22
+      ]
+    ],
+    [
+      21.3,
+      14.3,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.999758068418245,
+        "reduced",
+        10533,
+        21
+      ]
+    ],
+    [
+      23.1,
+      16.2,
+      10,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        16.452939753205904,
+        "reduced",
+        12333,
+        16
+      ]
+    ],
+    [
+      24.8,
+      14.8,
+      10,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        15.246151576255354,
+        "reduced",
+        14100,
+        10
+      ]
+    ],
+    [
+      26.8,
+      14.8,
+      10,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        13.38887235941685,
+        "reduced",
+        16066,
+        10
+      ]
+    ],
+    [
+      28.6,
+      13.8,
+      10,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.032710732604263,
+        "reduced",
+        17849,
+        6
+      ]
+    ],
+    [
+      30.3,
+      13.8,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.14703156251526,
+        "reduced",
+        19533,
+        1
+      ]
+    ],
+    [
+      33.1,
+      12.2,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        12.097749818533753,
+        "reduced",
+        22349,
+        12
+      ]
+    ],
+    [
+      34.8,
+      14.9,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.634860237084752,
+        "reduced",
+        24066,
+        7
+      ]
+    ],
+    [
+      36.6,
+      14.9,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.261827481066184,
+        "reduced",
+        25882,
+        4
+      ]
+    ],
+    [
+      38.3,
+      14.6,
+      12,
+      "playing",
+      "reduced",
+      [
+        "reduced",
+        14.261827481066184,
+        "reduced",
+        27582,
+        30
+      ]
+    ]
+  ],
+  "phaser": {
+    "update": {
+      "median": 0,
+      "p95": 0,
+      "max": 0,
+      "mean": 0
+    },
+    "render": {
+      "median": 0,
+      "p95": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  "errors": [],
+  "logs": [
+    "%cPOKI:%c PokiSDK.measure(r3d, late, start) background-color: green; border-radius: 3px; color: white; padding: 1px 5px "
+  ]
+}

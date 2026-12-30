@@ -106,7 +106,7 @@ export class Creatures3d {
     this._quads.begin();
 
     actors.sort((a, b) => Number(a.behind) - Number(b.behind) || b.y - a.y);
-    this._stock.rigs?.choose(actors);
+    this._stock.choose(actors);
     const lives = actors.map((a) => this._follow(a, aim, dt));
     const front = actors.filter((a) => !a.behind).length;
     const sizes = actors.map((a) => (this._kindOf(a) ? a.size * Math.max(a.sx, a.sy) : 4));
@@ -140,7 +140,7 @@ export class Creatures3d {
 
   /** How it holds itself: its model's, or its skeleton's where it has no model (the gang). */
   private _kindOf(a: Actor): CreatureKind | null {
-    return this._batchOf(a)?.kind ?? this._stock.rigs?.kindOf(a) ?? null;
+    return this._stock.beyond(a) ? null : (this._batchOf(a)?.kind ?? this._stock.rigs?.kindOf(a) ?? null);
   }
 
   private _follow(a: Actor, aim: Aim | null, dt: number): Life {

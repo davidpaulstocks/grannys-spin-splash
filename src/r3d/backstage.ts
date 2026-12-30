@@ -27,7 +27,7 @@ import { loadModelFor } from './models/loadModel';
 import { lightPlace, painted } from './paint/paintUniforms';
 import { MID, eyeDistance } from './project';
 import { R3dLayer } from './R3dLayer';
-import { tierNow } from './quality/tierNow';
+import { planNow } from './quality/tierNow';
 import { deviceSays, sharpWanted } from './sharpness';
 
 export interface Wanted {
@@ -75,8 +75,8 @@ async function launcherReady(game: Phaser.Game, w: Wanted): Promise<void> {
 
 async function stageReady(game: Phaser.Game, place: string): Promise<void> {
   enterPlace(place);
-  const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
-  const bodies = sharp && creaturesAsked();
+  const sharp = planNow().sharp && sharpWanted(LOW_POWER, deviceSays());
+  const bodies = planNow().bodies && creaturesAsked();
   // The first screen's models download while the stage's pictures do, not after them (WP4).
   if (bodies) prefetchFirstScreen(place);
   const art = await stageArt(place);

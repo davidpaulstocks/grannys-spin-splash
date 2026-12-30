@@ -14,6 +14,7 @@ import { MOTION } from './props.data';
 import type { Stage } from './dioramaRules';
 import type { StageArt } from './stageArt';
 import { stageMaterial } from './stageMaterial';
+import { planNow, tiersOn } from '../quality/tierNow';
 import { Builder, blob, stageGeometry } from './stageMesh';
 
 export class StageLayer {
@@ -107,6 +108,11 @@ export class StageLayer {
     return true;
   }
 
+  /** The tier changed: the pixels are counted again at the next fit. */
+  rescale(): void {
+    this._box = '';
+  }
+
   /** Lays the canvas exactly under the game's. */
   fit(): void {
     const r = this._under.getBoundingClientRect();
@@ -115,7 +121,7 @@ export class StageLayer {
     this._box = box;
     this._canvas.style.left = `${r.left}px`;
     this._canvas.style.top = `${r.top}px`;
-    const cap = this._sharp ? STAGE_LAYER.pixelRatio : STAGE_LAYER.pixelRatioLow;
+    const cap = tiersOn() ? planNow().ratio : this._sharp ? STAGE_LAYER.pixelRatio : STAGE_LAYER.pixelRatioLow;
     this._gl.setPixelRatio(Math.min(cap, window.devicePixelRatio || 1));
     this._gl.setSize(r.width, r.height);
   }

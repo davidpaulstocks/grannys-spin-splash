@@ -35,6 +35,7 @@ import { throwTell } from '../hitlayer/throwTell';
 import { registerThreats } from '../hitlayer/threatRegistry';
 import { rushHit } from './rushFunnel';
 import { readRushScene, type RushScene } from './rushScene';
+import { lagMaxMs } from '../../../systems/lagClamp';
 
 const SHOT_R_PX = 40;
 const SIDE = [1, -1] as const;
@@ -114,7 +115,7 @@ export class RushDirector {
   update(deltaMs: number): void {
     const j = activeJeopardy();
     const s = this._p.state;
-    const dt = s.freezeMs > 0 ? 0 : (Math.min(deltaMs, 50) / 1000) * (s.slowMs > 0 ? 0.4 : 1);
+    const dt = s.freezeMs > 0 ? 0 : (Math.min(deltaMs, lagMaxMs()) / 1000) * (s.slowMs > 0 ? 0.4 : 1);
     this._frameMs = dt * 1000;
     this._clockMs += this._frameMs;
     if (!j) return this._pool.clear(() => undefined);

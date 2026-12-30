@@ -8,7 +8,7 @@ import { rustleFor, tellDelayMs } from '../../src/audio/garden/rustleRules';
 import { LIGHT_ROWS } from '../../src/r3d/light/lightRows.data';
 import { PLAIN_STAGE, lightRow, mulTint, stageLight } from '../../src/r3d/light/lightRules';
 import { TIER } from '../../src/r3d/quality/quality.data';
-import { keepTier, probe, resetTier, tierNow } from '../../src/r3d/quality/tierNow';
+import { keepTier, resetTier, tierNow } from '../../src/r3d/quality/tierNow';
 import { asTier, lowerOf, tierFor } from '../../src/r3d/quality/tierRules';
 import { cutoutWobble, paperFor } from '../../src/r3d/theatre/paperRules';
 import { PAPER } from '../../src/r3d/theatre/theatre.data';
@@ -115,22 +115,24 @@ describe('the tier', () => {
   it('is chosen by the frame rate', () => {
     expect(tierFor(60)).toBe('full');
     expect(tierFor(TIER.fullFps)).toBe('full');
-    expect(tierFor(TIER.fullFps - 0.1)).toBe('reduced');
-    expect(tierFor(TIER.reducedFps - 0.1)).toBe('flat');
+    expect(tierFor(TIER.fullFps - 0.1)).toBe('mid');
+    expect(tierFor(TIER.midFps - 0.1)).toBe('reduced');
+    expect(tierFor(1)).toBe('reduced');
     expect(tierFor(0)).toBe('full');
     expect(tierFor(NaN)).toBe('full');
   });
   it('only steps down, and reads nothing but its own words', () => {
     expect(lowerOf('full', 'reduced')).toBe('reduced');
     expect(lowerOf('flat', 'full')).toBe('flat');
+    expect(lowerOf('full', 'mid')).toBe('mid');
     expect(asTier('reduced')).toBe('reduced');
+    expect(asTier('mid')).toBe('mid');
     expect(asTier('best')).toBeNull();
     expect(asTier(null)).toBeNull();
   });
-  it('is probed once and remembered', () => {
+  it('is remembered and never goes back up', () => {
     expect(tierNow()).toBe('full');
-    expect(probe(20)).toBe('reduced');
-    expect(probe(5)).toBeNull();
+    keepTier('reduced');
     expect(tierNow()).toBe('reduced');
     keepTier('full');
     expect(tierNow()).toBe('reduced');

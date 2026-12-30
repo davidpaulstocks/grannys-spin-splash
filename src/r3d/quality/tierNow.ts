@@ -1,17 +1,21 @@
-/** The session's tier: measured once, kept in the page's session, read wherever the 3D decides how much of itself to be. `?tier=full|reduced|flat` holds one in a test link. */
+/** The session's tier: started from what the device says, stepped down by the watch, kept in the page's session, read wherever the 3D decides how much of itself to be. `?tier=full|mid|reduced|flat` holds one in a test link. */
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { featureOn } from '../../systems/featureSwitch';
-import { TIER, TIERS_ON, type Tier } from './quality.data';
-import { asTier, lowerOf, tierFor } from './tierRules';
+import { deviceSays } from '../sharpness';
+import { TIER, TIERS_ON, TIER_PLANS, type Tier, type TierPlan } from './quality.data';
+import { asTier, lowerOf, startTier } from './tierRules';
 
 let kept: Tier | null = null;
-let probed = false;
+/** The link's words are read once: these are asked for many times a frame. */
+let on: boolean | null = null;
+let hold: Tier | null | undefined;
 
-export const tiersOn = (): boolean => featureOn('tier', TIERS_ON);
+export const tiersOn = (): boolean => (on ??= featureOn('tier', TIERS_ON) && featureOn('tiers', TIERS_ON));
 
 function held(): Tier | null {
-  return TEST_LINKS_ENABLED ? asTier(new URLSearchParams(pageSearch()).get('tier')) : null;
+  hold ??= TEST_LINKS_ENABLED ? asTier(new URLSearchParams(pageSearch()).get('tier')) : null;
+  return hold;
 }
 
 /** The browser may refuse storage (a private window, a blocked frame): then the page alone remembers. */
@@ -31,23 +35,26 @@ function store(t: Tier): void {
   }
 }
 
-/** What to draw now: full until something has been measured. */
+/** Where this device starts: by what it says it has (a computer and an iPhone, full). */
+function started(): Tier {
+  const d = deviceSays();
+  const ios = /iPhone|iPad|iPod/.test(d.agent) || (/Macintosh/.test(d.agent) && d.touchPoints > 1);
+  // The game's own light-device test (config.ts: a touchscreen whose main pointer is a finger), kept here so this file stays free of Phaser.
+  const handheld = d.touchPoints > 0 && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+  return startTier({ handheld, ios, memory: d.memory, cores: d.cores });
+}
+
+/** What to draw now: the start tier until something has been measured; full with the switch off. */
 export function tierNow(): Tier {
   if (!tiersOn()) return 'full';
-  kept ??= recall();
-  return held() ?? kept ?? 'full';
+  kept ??= recall() ?? started();
+  return held() ?? kept;
 }
 
-/** The watch's first window closed at `fps`: the probe's answer, or null when the probe has been (or a link holds the tier). */
-export function probe(fps: number): Tier | null {
-  if (!tiersOn() || probed || held()) return null;
-  probed = true;
-  const t = lowerOf(tierNow(), tierFor(fps));
-  keepTier(t);
-  return t;
-}
+/** What the tier draws now. */
+export const planNow = (): TierPlan => TIER_PLANS[tierNow()];
 
-/** The old watch stepped the picture down later on: remembered too, so the next world starts there. */
+/** The session stepped down to `t` (never up): remembered, so the next world starts there. */
 export function keepTier(t: Tier): void {
   if (!tiersOn() || held()) return;
   kept = lowerOf(tierNow(), t);
@@ -57,7 +64,8 @@ export function keepTier(t: Tier): void {
 /** Forgets the session (tests). */
 export function resetTier(): void {
   kept = null;
-  probed = false;
+  on = null;
+  hold = undefined;
   try {
     sessionStorage.removeItem(TIER.key);
   } catch {

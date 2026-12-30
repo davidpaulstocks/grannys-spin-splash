@@ -28,6 +28,11 @@ export class Weather {
     _scene.add(this._sparks.points);
   }
 
+  /** Shown or not (a lower tier hides it and stops its steps). */
+  show(on: boolean): void {
+    this._sparks.points.visible = on;
+  }
+
   /** Once a frame. */
   step(s: Stage, dt: number, px: number): void {
     this._sparks.setView(px, s.d);

@@ -7,9 +7,7 @@
 
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../config';
-import { tierNow } from '../quality/tierNow';
-import { deviceSays, sharpWanted } from '../sharpness';
+import { planNow } from '../quality/tierNow';
 import { creaturesAsked } from './creaturesFlag';
 import { bodyHoldOn, holdsBack } from './holdRules';
 import { bodyOf } from './pictures';
@@ -63,7 +61,7 @@ const held = new WeakMap<Phaser.Scene, PendingBodies>();
 
 /** Whether this device will stand the creatures up as bodies (the stage's own test). */
 export const bodiesExpected = (): boolean =>
-  tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays()) && creaturesAsked();
+  planNow().bodies && creaturesAsked();
 
 /** Starts holding the pictures back in `scene` (once); called the moment the scene is built, before any 3D module is fetched. */
 export function holdBodies(scene: Phaser.Scene): void {

@@ -11,6 +11,7 @@ import {
   type Scene,
 } from 'three';
 
+import { planNow } from '../quality/tierNow';
 import { STREAK, v4camOn } from '../stage/shot.data';
 import { streakLength } from './streakRules';
 
@@ -60,7 +61,7 @@ export class SpeedStreaks {
     move: { x: number; y: number; z: number },
     tint: number,
   ): number {
-    if (!v4camOn() || this._n >= this._max) return 0;
+    if (!v4camOn() || !planNow().streaks || this._n >= this._max) return 0;
     this._dir.set(move.x, move.y, move.z);
     const len = streakLength(this._dir.length() / Math.max(1e-6, r), this._low);
     if (len <= 0) return 0;

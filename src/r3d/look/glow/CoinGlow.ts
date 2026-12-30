@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
+import { planNow } from '../../quality/tierNow';
 import { GLOW } from './glow.data';
 import { bakeGlow } from './glowArt';
 import { coinLightCap, coinLightScale, glowsAsCoin } from './glowRules';
@@ -22,6 +23,10 @@ export class CoinGlow {
   /** Once a frame, after the scene has moved its coins. */
   step(): void {
     let used = 0;
+    if (!planNow().glow) {
+      for (const g of this._pool) g.setVisible(false);
+      return;
+    }
     for (const o of this._scene.children.list) {
       if (used >= this._cap) break;
       if (!(o instanceof Phaser.GameObjects.Image) || !o.visible || o.alpha <= 0.05) continue;

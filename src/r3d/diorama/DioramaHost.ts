@@ -15,9 +15,8 @@ import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
 import { dollyNow, seenBy } from '../CamRig';
 import { MID, eyeDistance } from '../project';
-import { keepTier, probe, tierNow } from '../quality/tierNow';
-import { LAYER } from '../r3d.data';
-import { R3dPerf, SlowWatch } from '../r3dPerf';
+import { planNow } from '../quality/tierNow';
+import { R3dPerf } from '../r3dPerf';
 import { deviceSays, sharpWanted } from '../sharpness';
 import { StageDrama } from '../stage/StageDrama';
 import { stage3dOn } from '../stage/stage3d.data';
@@ -27,6 +26,7 @@ import { CameraLife } from '../look/air/cameraLife';
 import { Life } from '../look/life/Life';
 import { lifeOn } from '../look/life/life.data';
 import { ActorDress } from './ActorDress';
+import { TierGovernor } from './TierGovernor';
 import { DIORAMA_PLACE, EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
@@ -41,7 +41,6 @@ import { enterPlace } from '../worlds/placeStages';
 import { aimStage } from './stageLens';
 
 /** The longest a slow device keeps the villain's model before it gives the models up, ms. */
-const DEFER_MS = 4000;
 
 interface Inside {
   readonly _placeId?: string;
@@ -67,7 +66,19 @@ export class DioramaHost {
   private _back: Phaser.GameObjects.Image | null = null;
   private _fill: Phaser.Display.Color | null = null;
   private _over = false;
-  private _deferMs = 0;
+  private readonly _tiers = new TierGovernor(
+    {
+      unstand: (why) => this._unstand(why),
+      soften: () => this._layer?.soften() ?? false,
+      changed: () => {
+        this._layer?.rescale();
+        this._shape = '';
+      },
+      villain: () => !!this._cast?.villain,
+      leave: (why) => this._leave(why),
+    },
+    this.perf,
+  );
 
   constructor(private readonly _scene: Phaser.Scene) {
     const e = Phaser.Scenes.Events;
@@ -90,9 +101,9 @@ export class DioramaHost {
     stageArt(place).then(
       (a) => {
         if (this._over) return;
-        const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
+        const sharp = planNow().sharp && sharpWanted(LOW_POWER, deviceSays());
         // A weak phone keeps the stickers: bodies would cost it more than it has.
-        const bodies = sharp && creaturesAsked();
+        const bodies = planNow().bodies && creaturesAsked();
         const layer = new StageLayer(_scene.game.canvas, a, sharp, () => undefined, bodies, place);
         this._set({
           place,
@@ -156,7 +167,7 @@ export class DioramaHost {
     this.perf.on = true;
     this.perf.why = 'playing';
     this.perf.sharp = !!this._layer?.sharp;
-    this.perf.watch = new SlowWatch(LAYER.minFps);
+    this._tiers.reset();
   }
 
   /** On a clear canvas an added glow must add and nothing more: Phaser's own sum also wipes out what is half clear under it. */
@@ -186,25 +197,7 @@ export class DioramaHost {
       return this._leave('error');
     }
     this.perf.frame(performance.now() - t0);
-    const slow = this.perf.watch.frame(this._scene.game.loop.rawDelta);
-    // The first window is the probe: it goes straight to the picture this device can carry.
-    const said = this.perf.watch.fps > 0 ? probe(this.perf.watch.fps) : null;
-    if (!slow) return;
-    // Never swap a villain from his model to his sticker in front of the player: wait until he is gone (a few seconds at most).
-    if (this._cast?.villain && (this._deferMs += dt) < DEFER_MS) return;
-    this._deferMs = 0;
-    if (this.perf.watch.crawling || said === 'flat') return this._tooSlow();
-    const stood = this._unstand('slow');
-    if (stood && said !== 'reduced') return this._watch();
-    if (!layer.soften() && !stood) return this._tooSlow();
-    keepTier('reduced');
-    this._shape = '';
-    this._watch();
-  }
-
-  private _tooSlow(): void {
-    keepTier('flat');
-    this._leave('slow');
+    this._tiers.frame(this._scene.game.loop.rawDelta, dt);
   }
 
   private _frame(layer: StageLayer, dt: number): void {

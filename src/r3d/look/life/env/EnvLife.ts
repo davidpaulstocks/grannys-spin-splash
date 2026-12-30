@@ -4,6 +4,7 @@ import type { Scene } from 'three';
 
 import type { Stage } from '../../../diorama/dioramaRules';
 import { setDebugHook } from '../../../../utils/debugHook';
+import { planNow } from '../../../quality/tierNow';
 import { DRIFT, WEATHER, envOn } from './env.data';
 import { Drifters } from './Drifters';
 import { Landmark } from './Landmark';
@@ -31,6 +32,10 @@ export class EnvLife {
   step(s: Stage, dtMs: number): void {
     const dt = Math.min(dtMs, 50) / 1000;
     this._landmark?.step(s, dt);
+    const more = planNow().env;
+    this._weather?.show(more);
+    this._drift?.show(more);
+    if (!more) return;
     this._weather?.step(s, dt, this._px());
     this._drift?.step(s, dt);
   }

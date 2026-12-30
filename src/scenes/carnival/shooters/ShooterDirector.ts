@@ -40,6 +40,7 @@ import {
   THREAT_CAP_LIGHT,
 } from './shooters.data';
 import { angerAllowed, attackRoom, isAngry, nextGapMs, seeded, shooterTier } from './shooterRules';
+import { lagMaxMs } from '../../../systems/lagClamp';
 
 interface Angry {
   t: CarnivalTarget;
@@ -135,7 +136,7 @@ export class ShooterDirector {
   update(deltaMs: number): void {
     const j = activeJeopardy();
     const s = this._p.state;
-    const dt = s.freezeMs > 0 ? 0 : (Math.min(deltaMs, 50) / 1000) * (s.slowMs > 0 ? 0.4 : 1);
+    const dt = s.freezeMs > 0 ? 0 : (Math.min(deltaMs, lagMaxMs()) / 1000) * (s.slowMs > 0 ? 0.4 : 1);
     this._clockMs += dt * 1000;
     const ageS = this._clockMs / 1000;
     if (!j) return this._clearAll();

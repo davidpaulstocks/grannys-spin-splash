@@ -52,3 +52,11 @@ export function inkFor(bodies: number, sharp: boolean): number {
   const { near, crowd } = CREATURE_INK_PX;
   return near + (crowd - near) * Math.min(1, Math.max(0, k));
 }
+
+/** The ones of `list` (nearest first) over the first `cap` that `counts`: a middle tier draws no body for them (they are stickers). */
+export function beyondCap<T>(list: readonly T[], cap: number, counts: (t: T) => boolean): Set<T> {
+  const out = new Set<T>();
+  let n = 0;
+  for (const t of list) if (counts(t) && ++n > cap) out.add(t);
+  return out;
+}
