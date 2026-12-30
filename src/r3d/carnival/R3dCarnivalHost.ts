@@ -24,6 +24,7 @@ import { BAND, LAYER, LEAN } from '../r3d.data';
 import { keepLayer, takeLayer } from '../keptLayer';
 import type { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
+import { r3dLeft } from '../world3d/world3dFunnel';
 import { BandLoose } from './BandLoose';
 import { BombsInAir } from './bombsInAir';
 import { Hidden2d } from './Hidden2d';
@@ -31,8 +32,7 @@ import { SpareBackdrop, demoPull, mouseAim } from './readAim';
 import { picturesIn, rigInside, sceneInside, slingOf, type RigInside } from './sceneProbe';
 import { Wardrobe } from './Wardrobe';
 
-/** Once taken away for being slow or broken it stays away for the session. */
-let gone = '';
+let gone = ''; // once taken away for being slow or broken it stays away for the session
 
 export class R3dCarnivalHost {
   private readonly _layer: R3dLayer;
@@ -104,7 +104,7 @@ export class R3dCarnivalHost {
   }
 
   private _leave(why: string): void {
-    gone = why;
+    gone = r3dLeft(why);
     this.perf.why = why;
     this.destroy();
   }

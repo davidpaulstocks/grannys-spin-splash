@@ -15,7 +15,7 @@ import {
   type BossStage,
 } from '../../src/scenes/carnival/bosses/moves/bossMoveRules';
 import { finalScale, homeSpot } from '../../src/scenes/carnival/cageLayout';
-import { AIM_CUE, HUD_LEAN_SHARE } from '../../src/scenes/carnival/hud/hudLean.data';
+import { AIM_CUE, HUD_LEAN_SHARE, HUD_REPORTED } from '../../src/scenes/carnival/hud/hudLean.data';
 import * as fhud from '../../src/scenes/carnival/hud/hudLeanFunnel';
 import {
   cueDue,
@@ -74,11 +74,10 @@ describe('the hud arm', () => {
         fhud.hudDealt(arm);
         fhud.hudAlive(arm);
       }
-    expect(measure.mock.calls.map((c) => c.join('/'))).toEqual([
-      'hud/lean/start',
-      'hud/lean-60/start',
-      'hud/full-60/start',
-    ]);
+    // Silent while the dealt 3D game forces the lean HUD on (HUD_REPORTED, the name budget).
+    expect(measure.mock.calls.map((c) => c.join('/'))).toEqual(
+      HUD_REPORTED ? ['hud/lean/start', 'hud/lean-60/start', 'hud/full-60/start'] : [],
+    );
   });
 });
 
