@@ -332,3 +332,28 @@ Route P (procedural): our own Blender scripts, no AI service, no network, no bou
 | `public/r3d/props/cage.glb` | `tools/r3d/models/p_cage.py, prop.py` | 2436 | 18748 | 66a6c32e13bb02aa |
 | `public/r3d/props/padlock.glb` | `tools/r3d/models/p_padlock.py, prop.py` | 1936 | 16404 | abb00b8c1c2a461d |
 | `public/r3d/props/chest.glb` | `tools/r3d/models/p_chest.py, prop.py` | 3596 | 33260 | 97c4675f46d4b81a |
+
+
+## The Office's gang and Mr Shred (2026-12-30, branch `w_office`, docs/WORLD_OFFICE_2026-12-30.md)
+
+Route K (keyed rigs): our own Blender scripts in `tools/r3d/rig/` (shared kit `office_plan.py` over `rigkit.py`; the boss over `bosskit_b.py`), vertex colours and bones only, no texture. No AI service, no network, no bought or downloaded part; modelled by eye (Mr Shred on his own painting). Licence: ours. Packed by `node tools/r3d/rig/build-rig.mjs of_<id>` and `node tools/r3d/rig/build-boss-b.mjs shred_rig`. The Office's stage has no asset file: its atlas, carpet and wall are painted on a canvas at load (`src/r3d/worlds/office/`).
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/of_mouse.glb` | `tools/r3d/rig/of_mouse.py` | 2068 | 8 | 51028 | 9b0c5c5958f8bcb9 |
+| `public/r3d/creatures/of_stapler.glb` | `tools/r3d/rig/of_stapler.py` | 1330 | 5 | 35004 | 643fc31675c58ec9 |
+| `public/r3d/creatures/of_plane.glb` | `tools/r3d/rig/of_plane.py` | 672 | 6 | 31344 | 63691367312de4e3 |
+| `public/r3d/creatures/of_tape.glb` | `tools/r3d/rig/of_tape.py` | 2164 | 8 | 46580 | efb2b3cc7b2c0e70 |
+| `public/r3d/creatures/of_cash.glb` | `tools/r3d/rig/of_cash.py` | 1908 | 7 | 50968 | f71822cd46bc78cd |
+| `public/r3d/creatures/of_pencil.glb` | `tools/r3d/rig/of_pencil.py` | 1482 | 6 | 38276 | d5ae60af406f4c55 |
+| `public/r3d/creatures/of_lamp.glb` | `tools/r3d/rig/of_lamp.py` | 2258 | 9 | 54244 | 85f2d5a686e36298 |
+| `public/r3d/creatures/of_chair.glb` | `tools/r3d/rig/of_chair.py` | 1900 | 6 | 41020 | 07383ce7262a9e51 |
+| `public/r3d/creatures/of_cabinet.glb` | `tools/r3d/rig/of_cabinet.py` | 1858 | 8 | 51752 | 0f214a8a175f2a93 |
+| `public/r3d/creatures/of_copier.glb` | `tools/r3d/rig/of_copier.py` | 2408 | 10 | 59812 | 4b0dd1b43b69dcd0 |
+| `public/r3d/creatures/shred_rig.glb` | `tools/r3d/rig/shred_rig.py` | 5107 | 20 | 116028 | f9c846980f55be33 |
+
+Route P (procedural), packed by `node tools/r3d/build-models.mjs c_doughnut`: the Office's big surprise, by eye on its painting.
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- |
+| `public/r3d/creatures/doughnut.glb` | `tools/r3d/models/c_doughnut.py` | 1384 | 12400 | be8dbbf37212218f |

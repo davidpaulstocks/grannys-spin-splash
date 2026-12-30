@@ -8,6 +8,7 @@
 
 import { airOn } from '../look/air/air.data';
 import type { PlaceLight } from '../paint/paint.data';
+import { OFFICE_LIGHT } from '../worlds/office/office.light.data';
 
 /** The kill switch: false (or `?light=0` in a test link) gives every world the plain Garden light of before. */
 export const LIGHT_ROWS_ON = true;
@@ -200,4 +201,5 @@ export const LIGHT_ROWS: Readonly<Record<string, LightRow>> = {
   toyshop: TOYSHOP,
   funfair: FUNFAIR,
   disco: DISCO,
+  office: OFFICE_LIGHT,
 };

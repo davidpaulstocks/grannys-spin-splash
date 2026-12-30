@@ -9,7 +9,7 @@
 export const GROUNDED_ON = true;
 export const GROUNDED_PARAM = 'grounded';
 /** Where it plays (a place joins by its id; it needs the depth stage's lawn there). */
-export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair'];
+export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair', 'office'];
 
 /**
  * ground: walks, scuttles or hops along the lawn, its feet on the row it stands on.
@@ -98,6 +98,17 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_ff_hen: 'fly',
   gang_ff_toucan: 'fly',
   gang_ff_pin: 'hover',
+  // The Office's gang (`worlds/office.gang.ts`).
+  gang_of_mouse: 'ground',
+  gang_of_stapler: 'ground',
+  gang_of_plane: 'fly',
+  gang_of_tape: 'ground',
+  gang_of_cash: 'ground',
+  gang_of_pencil: 'ground',
+  gang_of_lamp: 'ground',
+  gang_of_chair: 'ground',
+  gang_of_cabinet: 'ground',
+  gang_of_copier: 'hover',
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',

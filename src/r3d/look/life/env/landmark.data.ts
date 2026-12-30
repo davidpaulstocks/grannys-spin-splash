@@ -36,7 +36,7 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   antarctica: { kit: 'iceberg', nx: -0.62, w: 0.36, tint: '#a9cce0' },
   desert: { kit: 'pyramid', nx: 0.62, w: 0.34, tint: '#d4a870' },
   speedboat: { kit: 'bridge', nx: -0.6, w: 0.4, tint: '#9fb3c4' },
-  office: { kit: 'skyline', nx: 0.6, w: 0.36, tint: '#9aa6bc' },
+  // The Office has none on purpose: its city is painted in its windows, and a skyline stood in front of the wall.
   cricket: { kit: 'pavilion', nx: -0.64, w: 0.32, tint: '#9cb89a' },
   bowling: { kit: 'pin', nx: 0.66, w: 0.2, tint: '#d99aa0' },
   car: { kit: 'billboard', nx: -0.64, w: 0.3, tint: '#b0a49a' },

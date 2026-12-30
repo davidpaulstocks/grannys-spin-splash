@@ -20,6 +20,8 @@ export const LOOT_CREATURES = {
   trophy: thing('plain', 1, [0.95, 1, 1.3]),
   crown: thing('plain', 1, [0.95, 1, 1.3]),
   cupcake: thing('plain', 1.1, [0.95, 0.95, 1.1]),
+  // The Office's big surprise: it keeps its icing to the front.
+  doughnut: { ...thing('plain', 1.1, [0.95, 0.95, 1.1]), turn: 0.4, spin: 0 },
 } satisfies Readonly<Record<string, CreatureKind>>;
 
 /** Whether `id` is loot: never waited for by a first screen, and a painting again when the switch is off. */

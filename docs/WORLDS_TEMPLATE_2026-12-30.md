@@ -38,7 +38,7 @@ Files for a place live in `src/r3d/worlds/<place>/` (data, stage) and `src/scene
 
 ## Kill switches (test-link builds: `?name=0`)
 
-`diorama`, `creatures3d`, `gang` (every gang), `grounded`, `cast2` (Garden's second cast pass), `stage3d` (Garden stage extras), `kitchen`, `workshop`, `toystage`, `stageworlds` (the Funfair overlay). Each world's switch only takes that world's 3D stage away; it then plays as the painted picture.
+`diorama`, `creatures3d`, `gang` (every gang), `grounded`, `cast2` (Garden's second cast pass), `stage3d` (Garden stage extras), `kitchen`, `workshop`, `toystage`, `officestage`, `stageworlds` (the Funfair overlay). Each world's switch only takes that world's 3D stage away; it then plays as the painted picture.
 
 ## Not changed on purpose
 
