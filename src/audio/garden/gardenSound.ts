@@ -12,6 +12,7 @@ import { RELEASE } from '../../scenes/carnival/onebomb/onebomb.weight.data';
 import { oneBombNow } from '../../scenes/carnival/onebomb/onebombRules';
 import { thumpFor, whooshPitch } from '../../scenes/carnival/onebomb/weightRules';
 import { audioBus } from '../AudioBus';
+import { hitSoundOn } from '../hits/hitSound.flag';
 import { HIT_BUS } from '../hits/hitVoices.data';
 import { AmbienceBed } from './AmbienceBed';
 import {
@@ -145,7 +146,7 @@ class GardenSound {
     this._bed?.setCrickets(cricketShare(this._hits), g.ctx.currentTime);
     const u = this._landings.take(g.ctx.currentTime);
     if (u === null) return null;
-    const mix = depthMix(u);
+    const mix = depthMix(u, hitSoundOn());
     if (!mix.far) return null;
     const t = g.ctx.currentTime;
     g.farIn.frequency.setValueAtTime(mix.lowpassHz, t);

@@ -141,22 +141,27 @@ export function planHit(ask: HitAsk): HitLayer[] {
   return capPeak(layers, HIT_PEAK_CAP);
 }
 
-/** The voices as the cap reads them, drawn once (a few ms; the warm-up asks for them before the first hit). */
-let voices: Readonly<Record<HitVoiceId, Float32Array>> | null = null;
-export function capVoices(): Readonly<Record<HitVoiceId, Float32Array>> {
-  voices ??= Object.fromEntries(
-    HIT_VOICE_IDS.map((id) => [id, voiceSamples(id, PEAK_RATE)]),
-  ) as Record<HitVoiceId, Float32Array>;
-  return voices;
+/** The voices as the cap reads them, drawn once a sample rate (a few ms; the warm-up asks for them before the first hit). */
+const voices = new Map<number, Readonly<Record<HitVoiceId, Float32Array>>>();
+export function capVoices(rate = PEAK_RATE): Readonly<Record<HitVoiceId, Float32Array>> {
+  let v = voices.get(rate);
+  if (!v) {
+    v = Object.fromEntries(HIT_VOICE_IDS.map((id) => [id, voiceSamples(id, rate)])) as Record<
+      HitVoiceId,
+      Float32Array
+    >;
+    voices.set(rate, v);
+  }
+  return v;
 }
 
-/** The loudest sample of a hit's layers mixed (read over its first moments, where they all peak). */
-export function mixedPeak(layers: readonly HitLayer[]): number {
-  const v = capVoices();
+/** The loudest sample of a hit's layers mixed (read over its first moments, where they all peak), as drawn at `rate`. */
+export function mixedPeak(layers: readonly HitLayer[], rate = PEAK_RATE): number {
+  const v = capVoices(rate);
   return peakOf(
     mixLayers(
       layers.map((l) => ({ samples: v[l.voice], rate: l.rate, gain: l.gain, delayS: l.delayS })),
-      PEAK_RATE,
+      rate,
       PEAK_SPAN_S,
     ),
   );

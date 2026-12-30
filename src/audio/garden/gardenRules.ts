@@ -1,6 +1,13 @@
 /** The Garden's sound as pure rules (unit-tested): depth to filter, gain and reverb, the whoosh's length, the creature's voice, the voice budget, the cricket count. */
 
-import { AMBIENCE, CREATURE_VOICES, DEPTH_MIX, WHOOSH, type CreatureVoice } from './garden.data';
+import {
+  AMBIENCE,
+  CREATURE_VOICES,
+  DEPTH_CLEAR,
+  DEPTH_MIX,
+  WHOOSH,
+  type CreatureVoice,
+} from './garden.data';
 
 export type ArcBand = 'lob' | 'throw' | 'zinger';
 
@@ -24,18 +31,19 @@ export interface DepthMix {
   readonly far: boolean;
 }
 
-/** How a bomb landing at depth `u` (0 near, 1 the back fence) sounds. */
-export function depthMix(u: number): DepthMix {
+/** How a bomb landing at depth `u` (0 near, 1 the back fence) sounds; `clear` keeps the re-voiced hits' click and level. */
+export function depthMix(u: number, clear = false): DepthMix {
+  const m = clear ? DEPTH_CLEAR : DEPTH_MIX;
   const d = clamp01(u);
   const back = d >= DEPTH_MIX.backFrom;
   const far = d >= DEPTH_MIX.dryBelow;
   const k = far ? (d - DEPTH_MIX.dryBelow) / (1 - DEPTH_MIX.dryBelow) : 0;
-  const gain = 1 + (DEPTH_MIX.farGain - 1) * d;
-  const hz = DEPTH_MIX.nearHz * Math.pow(DEPTH_MIX.farHz / DEPTH_MIX.nearHz, d);
+  const gain = 1 + (m.farGain - 1) * d;
+  const hz = DEPTH_MIX.nearHz * Math.pow(m.farHz / DEPTH_MIX.nearHz, d);
   return {
-    gain: back ? gain * DEPTH_MIX.backGain : gain,
+    gain: back ? gain * m.backGain : gain,
     lowpassHz: far ? hz : DEPTH_MIX.nearHz,
-    wet: far ? DEPTH_MIX.farWet * k : 0,
+    wet: far ? m.farWet * k : 0,
     thump: back,
     far,
   };

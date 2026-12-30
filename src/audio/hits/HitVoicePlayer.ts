@@ -7,9 +7,11 @@
 
 import { audioBus } from '../AudioBus';
 import { HitGate } from './HitGate';
+import { hitSoundOn } from './hitSound.flag';
 import { voiceSamples } from './hitSynth';
 import {
   HIT_BUS,
+  HIT_GATE,
   HIT_LEAD_S,
   HIT_LEVEL,
   HIT_RECIPES,
@@ -88,7 +90,7 @@ export class HitVoicePlayer {
   private readonly _gate: HitGate;
 
   constructor(maxVoices?: number) {
-    this._gate = new HitGate(maxVoices);
+    this._gate = new HitGate(maxVoices, hitSoundOn() ? HIT_GATE.busyS : undefined);
   }
 
   /** Draws the voices now if sound is up, so the first hit does not pay for them. */

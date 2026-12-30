@@ -12,7 +12,11 @@ export class HitGate {
   /** Audio times at which the hits now sounding end. */
   private _ends: number[] = [];
 
-  constructor(private readonly _maxVoices: number = HIT_GATE.maxVoices) {}
+  constructor(
+    private readonly _maxVoices: number = HIT_GATE.maxVoices,
+    /** The longest a hit counts as sounding, seconds. */
+    private readonly _busyS: number = Number.POSITIVE_INFINITY,
+  ) {}
 
   /** How many hits are sounding at `nowS`. */
   sounding(nowS: number): number {
@@ -28,7 +32,7 @@ export class HitGate {
     if (nowS - this._last < HIT_GATE.minGapS) return null;
     if (this._ends.length >= this._maxVoices) return null;
     const gain = 1 / Math.sqrt(1 + HIT_GATE.stack * this._ends.length);
-    this._ends.push(nowS + lengthS);
+    this._ends.push(nowS + Math.min(lengthS, this._busyS));
     this._last = nowS;
     return gain;
   }

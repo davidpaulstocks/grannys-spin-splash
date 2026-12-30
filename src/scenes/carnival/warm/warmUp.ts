@@ -13,6 +13,7 @@ import { bakeGlyphs } from '../../../ui/GlyphRow';
 import { TYPE_SCALE } from '../../../utils/typography';
 import { audioBus } from '../../../audio/AudioBus';
 import { voiceSamples } from '../../../audio/hits/hitSynth';
+import { hitSoundOn } from '../../../audio/hits/hitSound.flag';
 import { HIT_VOICE_IDS } from '../../../audio/hits/hitVoices.data';
 import { primeHitVoices } from '../CarnivalAudio';
 import { PEAK_RATE, capVoices } from '../hitsound/hitPlan';
@@ -68,7 +69,7 @@ function jobs(scene: Phaser.Scene): WarmJob[] {
     // The hits' voices are drawn one a job (a slow phone takes several ms each), then put in buffers.
     ...HIT_VOICE_IDS.map((id) => ({ name: `hit ${id}`, run: () => voiceSamples(id, hitRate()) })),
     { name: 'hit voices', run: () => primeHitVoices() },
-    { name: 'hit cap', run: () => capVoices() },
+    { name: 'hit cap', run: () => capVoices(hitSoundOn() ? hitRate() : undefined) },
     { name: 'swooper', run: () => bakeSwoopArt(scene) },
     { name: 'gong ring', run: () => bakeShockRing(scene) },
     { name: 'freed', run: () => bakeFreedArt(scene) },

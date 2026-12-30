@@ -8,7 +8,9 @@
  * which loses everything low, still carries it. Every number is here.
  */
 
-export type HitVoiceId = 'splat' | 'tock' | 'pop' | 'thump' | 'ting' | 'clang';
+import { SMACK_RECIPES, SMACK_VOICE_IDS, type SmackVoiceId } from './smackVoices.data';
+
+export type HitVoiceId = 'splat' | 'tock' | 'pop' | 'thump' | 'ting' | 'clang' | SmackVoiceId;
 
 export const HIT_VOICE_IDS: readonly HitVoiceId[] = [
   'splat',
@@ -17,6 +19,7 @@ export const HIT_VOICE_IDS: readonly HitVoiceId[] = [
   'thump',
   'ting',
   'clang',
+  ...SMACK_VOICE_IDS,
 ];
 
 /** One sine partial: its frequency (gliding from `fromHz` over `glideS`), level, decay, attack and start. */
@@ -52,6 +55,7 @@ export interface HitRecipe {
 }
 
 export const HIT_RECIPES: Readonly<Record<HitVoiceId, HitRecipe>> = {
+  ...SMACK_RECIPES,
   // "Tsh-plip": a bright burst whose band falls from 4.2 to 1.3 kHz, a soft low body, and a rising drip after it.
   splat: {
     lengthS: 0.18,
@@ -138,4 +142,6 @@ export const HIT_GATE = {
   maxVoices: 5,
   maxVoicesLowPower: 3,
   stack: 0.6,
+  /** A hit takes a place for at most this long: its wet tail rings on without keeping the next hit out. */
+  busyS: 0.22,
 } as const;

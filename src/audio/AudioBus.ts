@@ -9,6 +9,8 @@
  * AudioContext creation before that.
  */
 
+import { ringerQuiet } from './ringer/ringer';
+
 declare global {
   interface Window {
     webkitAudioContext?: typeof AudioContext;
@@ -25,6 +27,7 @@ export class AudioBus {
   /** The player's own mute (the pause card's toggle, session only): an ad's unmute must not undo it. */
   private _playerMuted = false;
   private readonly _buses = new Map<string, GainNode>();
+  private readonly _trims = new Map<string, GainNode>();
 
   /** Creates the AudioContext + master gain. Safe to call more than once — only the first call does anything. */
   init(): void {
@@ -87,6 +90,20 @@ export class AudioBus {
     return node;
   }
 
+  /** A second gain behind the sub-bus `name` (made on first use), for a short duck that multiplies with the bus's own level. */
+  trimAfter(name: string): GainNode | null {
+    const made = this._trims.get(name);
+    if (made) return made;
+    const bus = this.bus(name);
+    if (!bus || !this._ctx || !this._master) return null;
+    const trim = this._ctx.createGain();
+    trim.connect(this._master);
+    bus.disconnect();
+    bus.connect(trim);
+    this._trims.set(name, trim);
+    return trim;
+  }
+
   /** Moves a sub-bus to `level` (0 silent, 1 normal) with a time constant of a third of `ms`; at once when `ms` is 0. */
   setBusLevel(name: string, level: number, ms: number): void {
     const node = this.bus(name);
@@ -98,6 +115,7 @@ export class AudioBus {
 
   mute(): void {
     this._muted = true;
+    ringerQuiet(true);
     if (this._master) this._master.gain.value = 0;
   }
 
@@ -116,11 +134,13 @@ export class AudioBus {
   unmute(): void {
     if (this._playerMuted) return;
     this._muted = false;
+    ringerQuiet(false);
     if (this._master) this._master.gain.value = BASE_VOLUME;
   }
 
   /** Linear fade to silent over `durationMs` — call before a commercial/rewarded break (CLAUDE.md §3 must-fix 6: within 100ms). */
   fadeOut(durationMs: number): void {
+    ringerQuiet(true);
     if (!this._ctx || !this._master) return;
     const t = this._ctx.currentTime;
     this._master.gain.setValueAtTime(this._master.gain.value, t);
@@ -130,6 +150,7 @@ export class AudioBus {
   /** Linear fade back to normal volume over `durationMs` — call after an ad break resolves. A fade-out still under way is dropped (a break that showed no ad must not dip to silence on its way back). */
   fadeIn(durationMs: number): void {
     if (!this._ctx || !this._master || this._muted) return;
+    ringerQuiet(false);
     const t = this._ctx.currentTime;
     this._master.gain.cancelScheduledValues(t);
     this._master.gain.setValueAtTime(this._master.gain.value, t);
