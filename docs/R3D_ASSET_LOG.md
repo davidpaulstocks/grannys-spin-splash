@@ -192,3 +192,20 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
+
+### The Garden gang's skeletons (2026-12-30, branch `rigall`, docs/GARDEN_RIGALL_2026-12-30.md)
+
+Same route K, same licence and tools; `rigkit.py` gained `key`, `cycle`, `once` and `sw` for the clip tables. New clips: `run`, `dizzy`, and `pop` (mole, rat). Body plans: `a_biped.py` (gnome_rig, sergeant), `a_pip.py`, `a_slug.py` (slug, snail), `a_rodent.py` (mole, rat), `wasp.py`; `magpie.py` re-skins `crowling.py`. `gnome_rig.glb` is a new file: the static `gnome.glb` is untouched.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|
+| crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py` | 1564 | 8 | 44368 | 083015325f20edf5 |
+| magpie.glb | `tools/r3d/rig/magpie.py (over crowling.py)`, kit `rigkit.py` | 1644 | 8 | 44852 | 2db5c7a4f6ae237c |
+| pip.glb | `tools/r3d/rig/pip.py, a_pip.py`, kit `rigkit.py` | 1172 | 7 | 42556 | ae6d6dacb38b8e2b |
+| slug.glb | `tools/r3d/rig/slug.py, a_slug.py`, kit `rigkit.py` | 1322 | 7 | 40304 | f2f0b626c7dcfdba |
+| snail.glb | `tools/r3d/rig/snail.py, a_slug.py`, kit `rigkit.py` | 1444 | 7 | 40644 | a2751f740edd3215 |
+| mole.glb | `tools/r3d/rig/mole.py, a_rodent.py`, kit `rigkit.py` | 1534 | 7 | 46548 | 3970a05e8869c8d1 |
+| rat.glb | `tools/r3d/rig/rat.py, a_rodent.py`, kit `rigkit.py` | 1608 | 7 | 47008 | 3b4681448c455c75 |
+| wasp.glb | `tools/r3d/rig/wasp.py`, kit `rigkit.py` | 1856 | 7 | 40584 | e8f725675bda5b94 |
+| gnome_rig.glb | `tools/r3d/rig/gnome_rig.py, a_biped.py`, kit `rigkit.py` | 1354 | 7 | 43668 | 61b127fd55e04972 |
+| sergeant.glb | `tools/r3d/rig/sergeant.py, a_biped.py`, kit `rigkit.py` | 1616 | 7 | 45300 | 5745b906a45beebd |

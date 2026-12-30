@@ -16,7 +16,7 @@ import { lookFor, NO_LOOK } from '../../scenes/carnival/grounded/groundedLook';
 import { view } from '../../utils/view';
 import { MID } from '../project';
 import { cutoutWobble } from '../theatre/paperRules';
-import type { Rgb } from './cast.data';
+import type { CreatureKind, Rgb } from './cast.data';
 import { gather, type Actor, type Img } from './castList';
 import type { CreatureBatch, CreatureView } from './CreatureBatch';
 import { live, newLife, poseIn, type Aim, type Life } from './creatureLife';
@@ -27,6 +27,7 @@ import { easeCrowd, inkFor, type Eased } from './crowd';
 import { portraitFrame } from './portraitRules';
 import { Portraits, Worn } from './Portraits';
 import { StickerQuads } from './StickerQuads';
+import { isAiming } from '../rigged/aimSeam';
 
 interface Eye {
   readonly x: number;
@@ -106,7 +107,7 @@ export class Creatures3d {
     this._stock.rigs?.choose(actors);
     const lives = actors.map((a) => this._follow(a, aim, dt));
     const front = actors.filter((a) => !a.behind).length;
-    const sizes = actors.map((a) => (this._batchOf(a) ? a.size * Math.max(a.sx, a.sy) : 4));
+    const sizes = actors.map((a) => (this._kindOf(a) ? a.size * Math.max(a.sx, a.sy) : 4));
     sizes.splice(front, 0, 0);
     const slots = slotsFor(sizes, eye.z);
     const eased = easeCrowd(actors);
@@ -136,10 +137,15 @@ export class Creatures3d {
     return a.body ? this._stock.batches.get(a.body.id) : undefined;
   }
 
+  /** How it holds itself: its model's, or its skeleton's where it has no model (the gang). */
+  private _kindOf(a: Actor): CreatureKind | null {
+    return this._batchOf(a)?.kind ?? this._stock.rigs?.kindOf(a) ?? null;
+  }
+
   private _follow(a: Actor, aim: Aim | null, dt: number): Life {
     let l = this._life.get(a.img);
     if (!l) this._life.set(a.img, (l = newLife(a, (this._born++ * 0.37) % 1)));
-    live(l, a, this._batchOf(a)?.kind ?? null, aim, dt);
+    live(l, a, this._kindOf(a), aim, dt);
     return l;
   }
 
@@ -208,24 +214,12 @@ export class Creatures3d {
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
     const tint = img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const);
     const b = this._batchOf(a);
+    const kind = this._kindOf(a);
     const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
     const rock = cutoutWobble(a.squash, l.flungS);
-    if (!b || !body) {
-      if (!a.target) return false;
-      const grow = (a.size / a.target.size) * shy;
-      this._lay(
-        img,
-        eye,
-        slot,
-        a.x + e.dx,
-        a.y + e.dy - look.lift,
-        grow,
-        shaded([1, 1, 1], e.crowd),
-        rock,
-      );
-      return true;
-    }
-    const p = holdPose(poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face), a, l);
+    const face = body?.face ?? (isAiming(a.target) ? 'wind' : 'ok');
+    if (!kind) return this._sticker(a, l, e, eye, slot, look.lift, rock);
+    const p = holdPose(poseFor(kind, poseIn(a, l, aim), l.yaw, face), a, l);
     const size = a.size * slot.k * shy;
     const wide = size * a.sx * look.sx;
     const tall = size * a.sy * look.sy;
@@ -240,13 +234,31 @@ export class Creatures3d {
       pitch: p.pitch,
       roll: p.roll - img.rotation - look.rot - rock,
       swing: p.swing,
-      face: body.face,
+      face,
       solid: img.alpha,
-      tint: shaded(a.flung ? b.kind.wet : dyed(tint, b.kind.dye), e.crowd),
+      tint: shaded(a.flung ? kind.wet : dyed(tint, kind.dye), e.crowd),
     };
-    const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || b.add(v);
+    const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || (b?.add(v) ?? false);
     if (drawn) this.shown++;
-    return drawn;
+    // A creature with no body of its own and no skeleton yet stays the picture it was.
+    return drawn || (!b && this._sticker(a, l, e, eye, slot, look.lift, rock));
+  }
+
+  /** A creature with no model: its own picture, laid on the stage at its own depth. */
+  private _sticker(
+    a: Actor,
+    l: Life,
+    e: Eased,
+    eye: Eye,
+    slot: Slot,
+    lift: number,
+    rock: number,
+  ): boolean {
+    if (!a.target) return false;
+    const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
+    const grow = (a.size / a.target.size) * shy;
+    this._lay(a.img, eye, slot, a.x + e.dx, a.y + e.dy - lift, grow, shaded([1, 1, 1], e.crowd), rock);
+    return true;
   }
 
   private _hide(): void {

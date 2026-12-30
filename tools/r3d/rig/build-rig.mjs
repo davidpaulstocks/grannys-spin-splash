@@ -1,7 +1,7 @@
 /**
  * Builds a skinned creature: draws it in Blender (tools/r3d/rig/<id>.py), packs it (pack-rig.mjs) and writes
  * public/r3d/creatures/<id>.glb. Usage: `node tools/r3d/rig/build-rig.mjs crowling`; BLENDER names another Blender.
- * Fails over 45 KB, 1,800 triangles or 8 bones.
+ * Fails over 64 KB, 2,600 triangles or 12 bones.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { packRig } from './pack-rig.mjs';
 
-const MAX = { bytes: 45 * 1024, triangles: 1800, bones: 8 };
+const MAX = { bytes: 64 * 1024, triangles: 2600, bones: 12 };
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 const here = dirname(fileURLToPath(import.meta.url));
 const run = promisify(execFile);

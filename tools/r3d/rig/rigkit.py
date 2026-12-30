@@ -139,3 +139,27 @@ class RigModel(Creature):
                 scene.render.filepath = os.path.join(folder, f'{self.id}-{clip}-{frame:02d}.png')
                 bpy.ops.render.render(write_still=True)
         arm.animation_data.action = None
+
+
+# -- helpers shared by the rigged body plans (2026-12-30) ---------------------------------------------------
+def key(**bones):
+    """One pose: bone=(rx, ry, rz[, dx, dy, dz]); degrees, and shifts in hundredths of the box (world axes)."""
+    return {n: ((v[0], v[1], v[2]), (v[3], v[4], v[5]) if len(v) > 3 else (0, 0, 0)) for n, v in bones.items()}
+
+
+def cycle(length, step, fn):
+    """A looping clip of `length` frames: `fn(p)` (p from 0 to 1, last key = first) gives each bone's pose as a dict."""
+    frames = {}
+    for f in range(0, length + 1, step):
+        frames[f] = key(**fn((f % length) / length))
+    return (length, frames)
+
+
+def once(length, poses):
+    """A clip from (frame, pose dict) pairs."""
+    return (length, {f: key(**p) for f, p in poses})
+
+
+def sw(p, k=1.0, off=0.0):
+    """sin of a turn p (0..1) times k."""
+    return math.sin((p + off) * 2 * math.pi) * k

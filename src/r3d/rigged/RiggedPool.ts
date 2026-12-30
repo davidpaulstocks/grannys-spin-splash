@@ -1,7 +1,9 @@
 /**
- * The few skinned bodies of the stage (the prototype gate of docs/STRATEGY_VILLAINS_2026-12-29.md). three.js
- * cannot instance a skinned mesh, so a rig is a fixed handful of bodies, each with its own skeleton; whoever is
- * in the best seats this frame (`chooseRigged`) wears one, and everyone else stays the instanced model.
+ * The skinned and baked bodies of the stage (docs/GARDEN_RIGALL_2026-12-30.md). three.js cannot instance a skinned
+ * mesh, so the few biggest bodies on the wall (`RIGGED_CAP`) wear a real skeleton and everyone else of a rig plays
+ * the same clips baked into a bone texture, many to one draw (`baked/`). Anyone neither keeps the model or the
+ * sticker they had. Each body is posed on top of its clip by `rigPose`: it turns, banks, faces the camera to
+ * attack and tumbles when flung.
  */
 
 import type { Scene } from 'three';
@@ -9,81 +11,98 @@ import type { Scene } from 'three';
 import { LOW_POWER } from '../../config';
 import { setDebugHook } from '../../utils/debugHook';
 import { stateOf } from '../../scenes/carnival/grounded/groundedState';
+import type { CreatureKind } from '../creatures/cast.data';
 import type { Actor } from '../creatures/castList';
 import type { CreatureView } from '../creatures/CreatureBatch';
 import type { Life } from '../creatures/creatureLife';
 import { inkShare, toonUniforms } from '../toon';
+import { isAiming, setModelled } from './aimSeam';
+import { BakedAnim } from './baked/BakedAnim';
+import { RigAssets } from './RigAssets';
 import { chooseRigged } from './riggedCap';
-import { loadRig, type RigTemplate } from './loadRig';
 import { RiggedSlot } from './RiggedSlot';
-import { CLIPS, RIGGED_CAP, RIGGED_CAP_LOW, RIGGED_KINDS, type RigId } from './rigged.data';
-import { riggedGone } from './riggedFlag';
+import { rigPose, type PoseIn, type PoseOut } from './rigPose';
+import { HOPPERS, RIG_KINDS } from './rigArt.data';
+import { specOf } from './rigSpec';
+import { CLIPS, RIGGED_CAP, RIGGED_CAP_LOW, type RigId } from './rigged.data';
+import { bakedAsked, rigallAsked } from './riggedFlag';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
+interface Hero {
+  readonly rig: RigId;
+  readonly slot: RiggedSlot;
+}
+
 export class RiggedPool {
-  /** How many skinned bodies were drawn last frame (the test hook reads it). */
+  /** How many skinned and how many baked bodies were drawn last frame (the test hook reads them). */
   shown = 0;
+  baked = 0;
   private readonly _uni = toonUniforms();
-  private readonly _slots: RiggedSlot[] = [];
-  private readonly _cap = LOW_POWER ? RIGGED_CAP_LOW : RIGGED_CAP;
-  private _tpl: RigTemplate | null = null;
-  private _built = false;
+  private readonly _assets: RigAssets;
+  private readonly _heroes: Hero[] = [];
+  private _cap = LOW_POWER ? RIGGED_CAP_LOW : RIGGED_CAP;
+  private readonly _gang = rigallAsked();
   private _chosen = new Set<number>();
   private _held = new Set<number>();
   private readonly _keys = new WeakMap<object, number>();
+  private readonly _anims = new WeakMap<object, BakedAnim>();
+  private readonly _pose: PoseOut = { yaw: 0, pitch: 0, roll: 0, sx: 1, sy: 1, sz: 1 };
   private _next = 0;
   private _dt = 0;
-  private _over = false;
+  private _newBody = false;
   /** Test read-out: milliseconds the pool's own work took, and over how many frames. */
   private _spent = { ms: 0, frames: 0 };
 
-  constructor(
-    private readonly _scene: Scene,
-    rig: RigId = 'crowling',
-  ) {
+  constructor(private readonly _scene: Scene) {
+    this._assets = new RigAssets(_scene, bakedAsked());
     setDebugHook('__rigged', {
       shown: () => this.shown,
+      baked: () => this.baked,
       cap: this._cap,
-      built: () => this._built,
+      /** Test hook: how many skeleton bodies at most (0 draws the whole gang baked). */
+      setCap: (n: number) => {
+        this._cap = Math.max(0, n);
+      },
+      built: () => this._heroes.length > 0,
       cost: (reset?: boolean) => {
         const out = { ms: this._spent.ms, frames: this._spent.frames };
         if (reset) this._spent = { ms: 0, frames: 0 };
         return out;
       },
     });
-    void loadRig(rig).then((t) => {
-      if (this._over) return;
-      if (t) this._tpl = t;
-      else riggedGone('no rig');
-    });
   }
 
-  /** Stands the bodies up once the rig has arrived, all at once; true on the frame it does so its shaders can be made. */
+  /** Bakes a rig that has arrived, one a frame; true on the frame something new was made so its shaders can be warmed. */
   step(): boolean {
-    if (this._built || !this._tpl) return false;
-    this._built = true;
-    for (let i = 0; i < this._cap; i++)
-      this._slots.push(new RiggedSlot(this._tpl, this._scene, this._uni));
-    return true;
+    const made = this._assets.step() || this._newBody;
+    this._newBody = false;
+    return made;
   }
 
   begin(view: { readonly width: number; readonly height: number }, ink: number, dtS: number): void {
     inkShare(this._uni, ink, view);
+    for (const s of this._assets.all()) s.batch?.begin(view, ink);
     this._dt = dtS;
-    this.shown = 0;
+    this.shown = this.baked = 0;
   }
 
-  /** Decides who wears a body this frame, from those the stage is about to stand. */
+  /** Decides who wears a skeleton this frame, from those the stage is about to stand. */
   choose(actors: readonly Actor[]): void {
-    if (!this._built) return;
     const cands: { key: number; size: number }[] = [];
     for (const a of actors) {
-      if (!a.body || !RIGGED_KINDS[a.body.id]) continue;
-      cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
+      const spec = specOf(a, this._gang);
+      if (!spec) continue;
+      if (this._assets.want(spec.rig).tpl) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
     }
     this._chosen = chooseRigged(cands, this._held, this._cap);
     this._held = new Set<number>();
+  }
+
+  /** How a rigged creature with no model of its own holds itself (null: it is not rigged). */
+  kindOf(a: Actor): CreatureKind | null {
+    const spec = specOf(a, this._gang);
+    return spec ? RIG_KINDS[spec.rig] : null;
   }
 
   private _key(a: Actor): number {
@@ -92,56 +111,120 @@ export class RiggedPool {
     return k;
   }
 
-  /** Draws `a` skinned when it has a seat and the model is its kind: true, and its instanced model is not drawn. */
+  /** Draws `a` skinned (a seat) or baked (the rest of its kind) when it is rigged and its rig has arrived: true, and its model or sticker is not drawn. */
   put(a: Actor, l: Life, v: CreatureView): boolean {
     const t = performance.now();
     const drawn = this._put(a, l, v);
+    if (a.target) setModelled(a.target, drawn);
     this._spent.ms += performance.now() - t;
     return drawn;
   }
 
   private _put(a: Actor, l: Life, v: CreatureView): boolean {
-    const kind = a.body && RIGGED_KINDS[a.body.id];
-    if (!kind || !this._built) return false;
-    const key = this._key(a);
-    if (!this._chosen.has(key)) return false;
-    let slot = this._slots.find((s) => s.owner === a.img);
-    if (!slot) {
-      slot = this._slots.find((s) => s.owner === null);
-      if (!slot) return false;
-      slot.owner = a.img;
-    }
-    slot.used = true;
-    this._held.add(key);
+    const spec = specOf(a, this._gang);
+    if (!spec) return false;
+    const st = this._assets.want(spec.rig);
+    if (!st.tpl || st.failed) return false;
     const cls = a.target && stateOf(a.target)?.cls;
-    slot.place(v, clamp(v.yaw * CLIPS.turnBoost, -CLIPS.maxYaw, CLIPS.maxYaw));
-    slot.drive(
-      {
-        flung: a.flung,
-        squash: a.squash,
-        speed: Math.hypot(l.vx, l.vy),
-        motion: cls ? (cls === 'fly' ? 'fly' : 'ground') : kind.motion,
-        attacking: a.body?.face === 'wind',
-      },
-      this._dt,
-      l.phase,
-    );
-    this.shown++;
+    const drive = {
+      flung: a.flung,
+      squash: a.squash,
+      speed: Math.hypot(l.vx, l.vy),
+      motion: cls ? (cls === 'fly' ? ('fly' as const) : ('ground' as const)) : spec.motion,
+      attacking: a.body?.face === 'wind' || isAiming(a.target),
+      wounded: !!a.target && a.target.hits > 0 && a.target.hp < a.target.maxHp && a.target.maxHp > 1,
+    };
+    const key = this._key(a);
+    const hero = this._chosen.has(key) ? this._heroFor(a, spec.rig) : null;
+    if (hero) {
+      this._held.add(key);
+      hero.slot.used = true;
+      const speed = hero.slot.drive(drive, this._dt, l.phase);
+      hero.slot.place(this._posed(v, l, a, spec.rig, speed));
+      this.shown++;
+      return true;
+    }
+    if (!st.batch || !st.baked) return false;
+    let anim = this._anims.get(a.img);
+    if (!anim) this._anims.set(a.img, (anim = new BakedAnim(st.baked)));
+    const out = anim.step(drive, this._dt, l.phase);
+    if (!st.batch.add(this._posed(v, l, a, spec.rig, out), out)) return false;
+    this.baked++;
     return true;
+  }
+
+  /** The body's view with the drama of `rigPose` laid over what the stage worked out. */
+  private _posed(
+    v: CreatureView,
+    l: Life,
+    a: Actor,
+    rig: RigId,
+    play: { clip: PoseIn['clip']; clipS: number; phase: number },
+  ): CreatureView {
+    const p = rigPose(
+      {
+        yaw: clamp(v.yaw * CLIPS.turnBoost, -CLIPS.maxYaw, CLIPS.maxYaw),
+        turning: l.turn,
+        pitch: v.pitch,
+        roll: v.roll,
+        clip: play.clip,
+        clipS: play.clipS,
+        ageS: l.ageS,
+        flungS: l.flungS,
+        squash: a.squash,
+        dir: l.vx < 0 ? -1 : 1,
+        hops: HOPPERS.includes(rig),
+        phase: play.phase,
+        wind: play.clip === 'attack' ? clamp(play.clipS / CLIPS.attackS, 0, 1) : 0,
+      },
+      this._pose,
+    );
+    return {
+      ...v,
+      wide: v.wide * p.sx,
+      tall: v.tall * p.sy,
+      deep: v.deep * p.sz,
+      yaw: p.yaw,
+      pitch: p.pitch,
+      roll: p.roll,
+    };
+  }
+
+  /** The seat `a` already has, or a free one of its rig (made when none is: one skeleton clone, and its shaders warmed). */
+  private _heroFor(a: Actor, rig: RigId): Hero | null {
+    const mine = this._heroes.find((h) => h.slot.owner === a.img);
+    if (mine) return mine;
+    let h = this._heroes.find((x) => x.rig === rig && x.slot.owner === null);
+    if (!h) {
+      const idle = this._heroes.findIndex((x) => x.slot.owner === null && x.rig !== rig);
+      if (this._heroes.length >= this._cap) {
+        if (idle < 0) return null;
+        this._heroes[idle]?.slot.destroy();
+        this._heroes.splice(idle, 1);
+      }
+      const tpl = this._assets.want(rig).tpl;
+      if (!tpl) return null;
+      h = { rig, slot: new RiggedSlot(tpl, this._scene, this._uni) };
+      this._heroes.push(h);
+      this._newBody = true;
+    }
+    h.slot.owner = a.img;
+    return h;
   }
 
   /** Those nobody wore this frame go back to rest, ready for the next. */
   end(): void {
     this._spent.frames++;
-    for (const s of this._slots) {
-      if (s.used) s.used = false;
-      else if (s.owner !== null) s.free();
+    for (const { slot } of this._heroes) {
+      if (slot.used) slot.used = false;
+      else if (slot.owner !== null) slot.free();
     }
+    for (const s of this._assets.all()) s.batch?.end();
   }
 
   destroy(): void {
-    this._over = true;
-    for (const s of this._slots) s.destroy();
-    this._slots.length = 0;
+    for (const h of this._heroes) h.slot.destroy();
+    this._heroes.length = 0;
+    this._assets.destroy();
   }
 }
