@@ -9,7 +9,7 @@ Every new 3D world used to add 20 to 30 KB of code to the first download. Now it
 | Room under Poki's 8 MB | 245.6 KB | **377.0 KB** (131.4 KB recovered) |
 | `index` | 1.96 MB | 1.92 MB |
 | `backstage` | 146.9 KB | 74.2 KB |
-| Later worlds' code, fetched on demand | not separate (the Office's and Stadium's painters, 29 KB, were already files of their own) | 154.3 KB in 22 files |
+| Later worlds' code, fetched on demand | not separate (the Office's and Stadium's painters, 29 KB, were already files of their own) | 154.3 KB in 20 files |
 
 ## How it works
 
