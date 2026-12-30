@@ -10,6 +10,10 @@ import {
 } from '../../src/scenes/carnival/skill/bossFightModel';
 import { paceTimeline } from '../../src/scenes/carnival/waves/paceTimeline';
 import { afterBossS } from '../../src/dev/sessionModel';
+
+import { resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
+// The Garden's length is dealt (quick or long) in a plain build: these tests describe the long Garden, so say so.
+resetGardenLen('long');
 const SLOPPYLOB: PlayerProfile = {
   name: 'sloppy-lob',
   everyMs: 2200,

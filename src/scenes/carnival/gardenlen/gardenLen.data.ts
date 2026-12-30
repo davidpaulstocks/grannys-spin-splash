@@ -5,7 +5,7 @@ import type { PlacePace } from '../waves/placePace.data';
 /** Everyone plays the quick Garden (the long one is the default). */
 export const GARDEN_QUICK = false as boolean;
 /** Deal `gardenlen` 50/50 to every player and report it (one fit test's switch; off, nobody is dealt and nothing is sent). */
-export const GARDENLEN_DEALT = false as boolean;
+export const GARDENLEN_DEALT = true as boolean;
 
 export const GARDENLEN_PLACE = 'garden';
 
@@ -19,7 +19,7 @@ export const QUICK_PARAM = 'quick';
  * The crowds' sizes are `GARDEN_WAVES` in `swarm.data.ts`: `quotaScale` counts only with the swarm off.
  */
 export const QUICK_PACE: PlacePace = {
-  slots: [1, 2],
+  slots: [1, 2, 4],
   lockAfter: [1, 2],
   quotaScale: 0.7,
   shadowLooms: true,
@@ -47,15 +47,6 @@ export const QUICK_MARKS: LockMarks = {
   mercyFromMs: 22000,
   mercyPerS: 2,
   gateByWaves: false,
-  earliestMs: [6500, 12000, 25000],
+  earliestMs: [6500, 12000, 26000],
   holdMs: 1200,
 };
-
-/** The session's survival marks, s of live play (`gardenlen-quick|long/alive-<s>`). */
-export const QUICK_ALIVE_MARKS_S = [30, 60, 180] as const;
-/**
- * Whether the alive marks are sent to Poki. Off until WP1's name budget has the six names
- * (`gardenlen-quick/alive-30|60|180`, `gardenlen-long/alive-30|60|180`); WP1's helper can instead call
- * `plugQuickMarks` in `quickMarks.ts` to take them.
- */
-export const QUICK_MARKS_LIVE = false as boolean;

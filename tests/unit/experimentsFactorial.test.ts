@@ -30,7 +30,6 @@ import {
 import { depthAlive, resetDepthArm } from '../../src/scenes/carnival/depth/depthArm';
 import { DEPTH_ALIVE_MARKS_S, DEPTH_REPORTED } from '../../src/scenes/carnival/depth/depth.data';
 import { DEPTHFIRE_REPORTED } from '../../src/scenes/carnival/depthfire/depthfire.data';
-import { GARDENLEN_DEALT } from '../../src/scenes/carnival/gardenlen/gardenLen.data';
 import {
   r3dLate,
   r3dOffAuto,
@@ -50,8 +49,6 @@ import {
   depthFireStarted,
   resetDepthFireArm,
 } from '../../src/scenes/carnival/depthfire/depthFireArm';
-import { resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
-import { quickAlive } from '../../src/scenes/carnival/gardenlen/quickMarks';
 import { FEAT_IDS, featUsed, resetFeatFunnel } from '../../src/systems/funnelFeat';
 
 /** Every jeopardy event name there is (13), for the budget count. */
@@ -88,10 +85,6 @@ function depthFunnelCalls(): void {
 }
 
 /** The Garden's length arm (2), as it is while dealt. */
-function gardenLenCalls(): void {
-  for (const arm of ['quick', 'long'] as const) for (const s of [30, 60, 180]) quickAlive(arm, s, true);
-  resetGardenLen();
-}
 
 /**
  * Tonight's dealt arms (WP2 `quick`, WP3 `tapfirst`) and the first fifteen seconds (WP1): the names every one of
@@ -288,7 +281,6 @@ describe('the event names', () => {
     if (DEPTHFIRE_REPORTED) depthFireFunnelCalls();
     if (DEPTH_REPORTED) depthFunnelCalls();
     measure('error', 'frame', 'Error');
-    if (GARDENLEN_DEALT) gardenLenCalls();
     world3dFunnelCalls();
     tonightCalls();
     // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.

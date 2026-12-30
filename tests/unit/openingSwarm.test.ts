@@ -9,6 +9,10 @@ import { paceSetup } from '../../src/scenes/carnival/waves/paceSetup';
 import { SWARM, SWARM_ON } from '../../src/scenes/carnival/waves/swarm.data';
 import { WaveFlow } from '../../src/scenes/carnival/waves/WaveFlow';
 
+import { resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
+// The Garden's length is dealt (quick or long) in a plain build: these tests describe the long Garden, so say so.
+resetGardenLen('long');
+
 const SIDE = { portrait: false, light: false };
 const UP = { portrait: true, light: false };
 

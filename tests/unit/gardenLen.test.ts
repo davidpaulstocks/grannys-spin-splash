@@ -10,7 +10,6 @@ import { featureOn } from '../../src/systems/featureSwitch';
 import {
   GARDENLEN_DEALT,
   GARDEN_QUICK,
-  QUICK_ALIVE_MARKS_S,
   QUICK_MARKS,
   QUICK_PACE,
 } from '../../src/scenes/carnival/gardenlen/gardenLen.data';
@@ -24,11 +23,8 @@ import { bossDue, fullMark } from '../../src/scenes/carnival/barfull/barfullRule
 import { locksBroken, lockProgress } from '../../src/scenes/carnival/arcRules';
 import { gateLockProgress } from '../../src/scenes/carnival/waves/waveRules';
 import { lockMarks, PLAIN_MARKS, useMarksFor } from '../../src/scenes/carnival/gardenlen/lockMarks';
-import {
-  plugQuickMarks,
-  quickAlive,
-  resetQuickMarks,
-} from '../../src/scenes/carnival/gardenlen/quickMarks';
+import { armAlive, resetArmMarks } from '../../src/systems/armMarks';
+import { GARDENLEN_MARKS } from '../../src/systems/armMarks.data';
 import { CASUAL_LOB, CHILD_LOB, fightBoss } from '../../src/scenes/carnival/skill/bossFightModel';
 import { paceFor } from '../../src/scenes/carnival/waves/placePace';
 import { paceTimeline } from '../../src/scenes/carnival/waves/paceTimeline';
@@ -51,9 +47,9 @@ describe('the Garden length', () => {
     resetGardenLen();
   });
 
-  it('is the long path unless something says otherwise, and is not dealt', () => {
+  it('is the long path unless something says otherwise, and is dealt in a plain build', () => {
     expect(GARDEN_QUICK).toBe(false);
-    expect(GARDENLEN_DEALT).toBe(false);
+    expect(GARDENLEN_DEALT).toBe(true);
     expect(BT_EXPERIMENTS.map((e) => e.name)).not.toContain('gardenlen');
     expect(FORCEABLE_EXPERIMENTS.map((e) => e.name)).toContain('gardenlen');
     expect(lenFor(base)).toBe('long');
@@ -72,7 +68,7 @@ describe('the Garden length', () => {
     resetGardenLen('quick');
     expect(quickPace('garden')).toBe(QUICK_PACE);
     expect(quickPace('kitchen')).toBeNull();
-    expect(paceFor('garden').slots).toEqual([1, 2]);
+    expect(paceFor('garden').slots).toEqual([1, 2, 4]);
   });
   it('is walked by a casual player in about 100 to 120 s, and well under the long one', () => {
     const total = (lag: number, p: typeof CASUAL_LOB): number =>
@@ -90,23 +86,14 @@ describe('the Garden length', () => {
     expect(casual).toBeLessThan(long - 20);
     expect(child).toBeLessThan(190);
   });
-  it('is reported by its six alive marks, once each, only through a live sink or the data switch', () => {
-    const got: string[] = [];
-    resetQuickMarks();
-    quickAlive('quick', 30);
-    expect(measure).not.toHaveBeenCalled();
-    plugQuickMarks((c, w) => got.push(`${c}/${w}`));
-    for (let i = 0; i < 2; i++) for (const s of QUICK_ALIVE_MARKS_S) quickAlive('quick', s);
-    quickAlive('long', 60);
-    expect(got).toEqual([
-      'gardenlen-quick/alive-30',
-      'gardenlen-quick/alive-60',
-      'gardenlen-quick/alive-180',
-      'gardenlen-long/alive-60',
-    ]);
-    resetQuickMarks();
-    quickAlive('quick', 30, true);
-    expect(measure.mock.calls).toEqual([['gardenlen-quick', 'alive-30', 'start']]);
+  it('is reported by its six alive marks (through armMarks), once each', () => {
+    resetArmMarks();
+    for (let i = 0; i < 2; i++)
+      for (const arm of ['quick', 'long'])
+        for (const s of GARDENLEN_MARKS.marksS) armAlive(GARDENLEN_MARKS, arm, s);
+    expect(measure.mock.calls.map((c) => c.join('/'))).toEqual(
+      ['quick', 'long'].flatMap((a) => [30, 60, 180].map((s) => `gardenlen-${a}/alive-${s}/start`)),
+    );
   });
 });
 
@@ -132,12 +119,12 @@ describe("the quick Garden's padlocks", () => {
     expect(gateLockProgress(7, 0, 0, QUICK_PACE.lockAfter)).toBe(7);
     expect(lockProgress(0, 0, 22000)).toBe(0);
     expect(lockProgress(0, 0, 32000)).toBeCloseTo(20);
-    // a lucky first splash cannot skip the story: no padlock before its time, the bar not before 25 s
+    // a lucky first splash cannot skip the story: no padlock before its time, the bar not before 26 s
     expect(lockProgress(60, 0, 3000)).toBeLessThan(7);
     expect(locksBroken(lockProgress(60, 0, 8000), 0)).toBe(1);
     expect(locksBroken(lockProgress(60, 0, 13000), 0)).toBe(2);
-    expect(locksBroken(lockProgress(60, 0, 24000), 0)).toBe(2);
-    expect(locksBroken(lockProgress(60, 0, 25000), 0)).toBe(3);
+    expect(locksBroken(lockProgress(60, 0, 25000), 0)).toBe(2);
+    expect(locksBroken(lockProgress(60, 0, 26000), 0)).toBe(3);
     expect(PLAIN_MARKS.earliestMs).toEqual([]);
   });
   it('are exactly the plain game elsewhere, in the long arm and with ?quick=0', () => {
