@@ -95,7 +95,7 @@ const FIRST_VILLAINS: readonly Villain[] = [
       hurt: 'jack_hurt',
       defeated: 'jack_defeated',
     },
-    weak: { x: 0, y: -0.3, r: 0.12 },
+    weak: { x: 0, y: -0.24, r: 0.12 },
     sizePx: 520,
   },
   {

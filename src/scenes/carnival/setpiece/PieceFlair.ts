@@ -15,6 +15,7 @@ import type { CarnivalHits } from '../CarnivalHits';
 import type { CarnivalHud } from '../CarnivalHud';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { TargetField } from '../TargetField';
+import { afterSeen } from '../hitfeel/hitState';
 import { loomNearness } from './setPieceMotion';
 import { bitId, pinataTreatId } from './setPieceTargets';
 import { lateBonus, setPieceOf } from './setPieceRules';
@@ -55,8 +56,11 @@ export function balloonDown(
 ): void {
   tally.popped++;
   const step = paradeStep(tally.popped, place);
-  const got = h.hits().pay(step, t.x, t.y);
-  h.fx().float(t.x, t.y - t.size * 0.6, `+${fmt(got)}`, '#FFC93C', true);
+  const { x, y, size } = t;
+  afterSeen(h.fx(), () => {
+    const got = h.hits().pay(step, x, y);
+    h.fx().float(x, y - size * 0.6, `+${fmt(got)}`, '#FFC93C', true);
+  });
   sfxPop(tally.popped - 1, pan(t.x));
   if (tally.settled && paradeWon(tally.popped, tally.gone, tally.count) && !tally.paid) {
     tally.paid = true;
@@ -75,12 +79,15 @@ export function balloonDown(
 /** The pinata burst: coins, confetti, a bonus and a fan of treats that bounce about, to be splashed for more. */
 export function pinataDown(h: FlairHost, t: CarnivalTarget, place: number): void {
   const fx = h.fx();
-  const bonus = h.hits().pay(pinataBonus(place), t.x, t.y);
-  fx.coinRain(PINATA.rainCoins);
+  const { x, y, size } = t;
+  afterSeen(fx, () => {
+    const bonus = h.hits().pay(pinataBonus(place), x, y);
+    fx.coinRain(PINATA.rainCoins);
+    fx.float(x, y - size * 0.5, `+${fmt(bonus)}`, '#FFC93C', true);
+  });
   fx.confetti(t.x, t.y, PINATA.confetti);
   fx.ring(t.x, t.y, 1.5, COLOUR.grannyPink);
   fx.kick(true);
-  fx.float(t.x, t.y - t.size * 0.5, `+${fmt(bonus)}`, '#FFC93C', true);
   h.hud().shout('PINATA!', '#FF6BA8', 900);
   sfxBurst(pan(t.x));
   for (const b of pinataBurst()) {
@@ -104,16 +111,13 @@ export function pieceDown(h: FlairHost, t: CarnivalTarget): void {
   if (p.move === 'loom') {
     const near = loomNearness(t.m.age);
     const extra = lateBonus(p.gold, near);
-    if (extra > 0) {
-      const got = h.hits().pay(extra, t.x, t.y, false);
-      h.fx().float(
-        t.x,
-        t.y - t.size * 0.7,
-        near > 0.8 ? `CLOSE ONE! +${fmt(got)}` : `+${fmt(got)}`,
-        '#FFC93C',
-        true,
-      );
-    }
+    const { x, y, size } = t;
+    if (extra > 0)
+      afterSeen(h.fx(), () => {
+        const got = h.hits().pay(extra, x, y, false);
+        const say = near > 0.8 ? `CLOSE ONE! +${fmt(got)}` : `+${fmt(got)}`;
+        h.fx().float(x, y - size * 0.7, say, '#FFC93C', true);
+      });
   }
   const s = p.extras.split;
   if (!s) return;

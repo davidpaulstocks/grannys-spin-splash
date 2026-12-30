@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { HITFEEL, HIT_SPLAT } from '../../src/scenes/carnival/hitfeel/hitfeel.data';
 import { afterBlow, asHit, forceHitfeel, inHit } from '../../src/scenes/carnival/hitfeel/hitState';
-import { isHeld, poseAt, struck } from '../../src/scenes/carnival/hitfeel/strikeRules';
+import {
+  isHeld,
+  knockShown,
+  lightLeft,
+  poseAt,
+  struck,
+} from '../../src/scenes/carnival/hitfeel/strikeRules';
 
 const { kill, hit, bullseye } = HITFEEL.kinds;
 const FRAME = 1000 / 60;
@@ -29,6 +35,29 @@ describe('a blow on a body', () => {
     const s = struck(kill, 0, -1, 0, null, FRAME);
     expect(poseAt(s, 70)?.sy).toBeCloseTo(HITFEEL.spring);
     expect(poseAt(s, 70 + HITFEEL.springMs)).toBeNull();
+  });
+});
+
+describe('the knock-back of a body that stands again', () => {
+  it('waits for the hold to end, then goes out bit by bit', () => {
+    const s = struck(hit, 0, -1, 1000, null, FRAME);
+    expect(s.until - 1000).toBeGreaterThan(4 * FRAME);
+    const shown = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((f) => knockShown(s, 1000 + f * FRAME));
+    expect(shown.slice(0, 5)).toEqual([0, 0, 0, 0, 0]);
+    shown.forEach((v, i) => expect(v - (shown[i - 1] ?? 0)).toBeLessThan(0.5));
+    expect(shown[9]).toBe(1);
+    expect(knockShown(null, 0)).toBe(1);
+  });
+});
+
+describe('the light a finished body stood in', () => {
+  it('stays through the hold and goes out with the blow', () => {
+    const s = struck(kill, 0, -1, 0, null, FRAME);
+    expect(lightLeft(s, 0)).toBe(1);
+    expect(lightLeft(s, 70)).toBe(1);
+    expect(lightLeft(s, 100)).toBeGreaterThan(0.75);
+    expect(lightLeft(s, 70 + HITFEEL.lightMs)).toBe(0);
+    expect(lightLeft(null, 0)).toBe(0);
   });
 });
 

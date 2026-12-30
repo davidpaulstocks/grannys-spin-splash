@@ -54,6 +54,11 @@ export class StreakPill {
       .setScale((0.8 + 0.2 * this._out) * (1 + S.swell * this._swell * this._swell));
   }
 
+  /** Where the pill is drawn now (null: it is not up). */
+  get at(): { x: number; y: number } | null {
+    return this._out > 0 ? { x: this._pill.root.x, y: this._pill.root.y } : null;
+  }
+
   destroy(): void {
     this._pill.destroy();
   }

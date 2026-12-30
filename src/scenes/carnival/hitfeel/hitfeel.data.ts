@@ -24,7 +24,7 @@ export const HITFEEL = {
   /** Each part can be stood down by itself. */
   parts: { order: true, flash: true, hold: true },
   kinds: {
-    hit: { holdMs: 40, flashMs: 33, squash: 0.72, punch: 'hit' },
+    hit: { holdMs: 70, flashMs: 50, squash: 0.72, punch: 'hit' },
     kill: { holdMs: 70, flashMs: 50, squash: 0.6, punch: 'kill' },
     bullseye: { holdMs: 90, flashMs: 66, squash: 0.6, punch: 'bullseye' },
     bossBody: { holdMs: 50, flashMs: 50, squash: 0.88, punch: 'bossBody' },
@@ -39,6 +39,10 @@ export const HITFEEL = {
   /** Let go, it springs to `spring` along the bomb's way and is itself again after `springMs`. */
   spring: 1.25,
   springMs: 160,
+  /** Let go, it is knocked back over this long: it goes there, it does not appear there. */
+  knockMs: 70,
+  /** The soft light behind a finished body goes out over this long once it is let go. */
+  lightMs: 320,
   /** The squash the rest of the game reads off a held body (its wobble, its shadow). */
   held: 0.5,
 } as const;

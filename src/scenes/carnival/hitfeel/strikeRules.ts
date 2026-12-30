@@ -48,6 +48,17 @@ export function struck(
 /** True while it stands still. */
 export const isHeld = (s: Strike | null, now: number): boolean => s !== null && now < s.until;
 
+/** How much of its knock-back a body shows: none while it stands under the blow, then out over `knockMs`; all of it with no blow on it. */
+export function knockShown(s: Strike | null, now: number): number {
+  if (!s) return 1;
+  const k = Math.max(0, Math.min(1, (now - s.until) / HITFEEL.knockMs));
+  return k * (2 - k);
+}
+
+/** What is left of the light a finished body stood in: whole while it is held, then slowly out. */
+export const lightLeft = (s: Strike | null, now: number): number =>
+  s ? Math.max(0, Math.min(1, 1 - (now - s.until) / HITFEEL.lightMs)) : 0;
+
 /** Stretched `along` its way and as much narrower across it, so it keeps its bulk, as the picture's own two scales. */
 function shaped(along: number, s: Strike, white: boolean): Pose {
   const across = 1 / Math.sqrt(along);

@@ -12,10 +12,11 @@ scale = float(sys.argv[8]) if len(sys.argv) > 8 else 0.5
 crop = [int(v) for v in sys.argv[9].split(',')] if len(sys.argv) > 9 else None
 d = json.load(open(f'{BASE}/{tag}/frames.json'))
 marks = [m for m in d['marks'] if m['sc'] == sc]
+MS = d.get('stepMs', 1000 / 60)
 rel = next((m['f'] for m in marks if m['what'] == 'release'), None)
 fs = [f for f in d['frames'] if f['sc'] == sc and f['file']]
 if rel is None: rel = fs[0]['f']
-sel = [f for f in fs if lo <= round((f['f'] - rel) * 1000 / 60) <= hi][::every]
+sel = [f for f in fs if lo <= round((f['f'] - rel) * MS) <= hi][::every]
 try: font = ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', 13)
 except Exception: font = ImageFont.load_default()
 tiles = []
@@ -23,7 +24,7 @@ for f in sel:
     im = Image.open(f'{BASE}/{tag}/{f["file"]}').convert('RGB')
     if crop: im = im.crop(crop)
     im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
-    t = round((f['f'] - rel) * 1000 / 60)
+    t = round((f['f'] - rel) * MS)
     notes = []
     for e in f['log']:
         w = e['what']
