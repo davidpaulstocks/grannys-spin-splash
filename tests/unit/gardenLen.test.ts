@@ -64,6 +64,7 @@ describe('the Garden length', () => {
     expect(lenFor({ ...base, search: '?garden=huh' })).toBe('long');
   });
   it('shapes the Garden only', () => {
+    resetGardenLen('long');
     expect(quickPace('garden')).toBeNull();
     resetGardenLen('quick');
     expect(quickPace('garden')).toBe(QUICK_PACE);
