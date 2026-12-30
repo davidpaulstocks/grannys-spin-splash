@@ -359,3 +359,48 @@ Route P (procedural): our own Blender scripts, no AI service, no network, no bou
 | `public/r3d/props/cage.glb` | `tools/r3d/models/p_cage.py, prop.py` | 2436 | 18748 | 66a6c32e13bb02aa |
 | `public/r3d/props/padlock.glb` | `tools/r3d/models/p_padlock.py, prop.py` | 1936 | 16404 | abb00b8c1c2a461d |
 | `public/r3d/props/chest.glb` | `tools/r3d/models/p_chest.py, prop.py` | 3596 | 33260 | 97c4675f46d4b81a |
+
+## The Disco (2026-12-30, branch `w_disco`, docs/WORLD_DISCO_2026-12-30.md)
+
+Route K (our own rig scripts, as the Garden's gang and the two villains above): every vertex, bone and key is written by our Python and run through Blender 5.2 (`blender -b -P tools/r3d/rig/<id>.py`, kits `rigkit.py`, `disco_kit.py`, `bosskit_b.py`). No AI-generated 3D, no AI image output, no texture, nothing bought or downloaded. The painted villain (`visitor_glitter_*`) was looked at as the design and is not in the file.
+
+| asset | who | script | triangles | bones | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|---|
+| d_lava.glb | Lava Lout | `tools/r3d/rig/d_lava.py` | 1538 | 8 | 59628 | 87844f86c8335546 |
+| d_vinyl.glb | Scratch | `tools/r3d/rig/d_vinyl.py` | 1268 | 6 | 43540 | 38191b9dd2389da6 |
+| d_moth.glb | Strobe Moth | `tools/r3d/rig/d_moth.py` | 1772 | 7 | 41516 | dcf3b0c6090af3c2 |
+| d_tape.glb | Tangle | `tools/r3d/rig/d_tape.py` | 1380 | 7 | 39372 | da624b16640763bb |
+| d_mic.glb | Hiss | `tools/r3d/rig/d_mic.py` | 1654 | 6 | 42176 | 6c43b0e04340abf8 |
+| d_lizard.glb | Lounge Lizard | `tools/r3d/rig/d_lizard.py` | 1998 | 8 | 54020 | 9868a65721086aa5 |
+| d_skate.glb | Skate Shark | `tools/r3d/rig/d_skate.py` | 1890 | 8 | 52388 | e7779a91fff5a75a |
+| d_peacock.glb | Strutter | `tools/r3d/rig/d_peacock.py` | 2530 | 10 | 63968 | 00931c7d5a19ee89 |
+| d_boombox.glb | Boomer | `tools/r3d/rig/d_boombox.py` | 1808 | 9 | 61164 | a05427fd181e97c2 |
+| d_gorilla.glb | King Groove | `tools/r3d/rig/d_gorilla.py` | 2432 | 9 | 58976 | 9ce10a50d80e2a29 |
+| glitter_rig.glb | Count Glitterball | `tools/r3d/rig/glitter_rig.py` | 4966 | 18 | 115896 | 9b0c45b2984ed777 |
+
+Pictures: stills of those same ten models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Disco is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| disco_lava.webp | 10258 | 88e4316c77520f4c |
+| disco_lava_flung.webp | 10402 | 267a76a7f8b89001 |
+| disco_vinyl.webp | 12130 | 3c328a7481c2dbab |
+| disco_vinyl_flung.webp | 11742 | 96930098afb214e0 |
+| disco_moth.webp | 15180 | 929ea7a739e69650 |
+| disco_moth_flung.webp | 10450 | 6394529af6215bdf |
+| disco_tape.webp | 11060 | 95b6e999240727e4 |
+| disco_tape_flung.webp | 11314 | e18cdb89bf6c4012 |
+| disco_mic.webp | 11872 | 918c79f24e812707 |
+| disco_mic_flung.webp | 12724 | 527a43438f98bf57 |
+| disco_lizard.webp | 12468 | 893c6f52ff5f5b62 |
+| disco_lizard_flung.webp | 12568 | 33881e1c943033d1 |
+| disco_skate.webp | 9688 | eafccbf3737024f8 |
+| disco_skate_flung.webp | 9128 | 4f70d7b5107514ff |
+| disco_peacock.webp | 17534 | 715ea753e03475c2 |
+| disco_peacock_flung.webp | 13504 | 8390364831996650 |
+| disco_boombox.webp | 12910 | 68a81a6d83b5a5ec |
+| disco_boombox_flung.webp | 10312 | a7805ae7a9b76a20 |
+| disco_gorilla.webp | 13698 | 778cb3d5466563c4 |
+| disco_gorilla_flung.webp | 9788 | 13efcfe514912c7e |
+
+The stage (curtain, dance floor, speakers, booth, jukebox, light rig, mirror ball and its light) is drawn in code at load (`src/r3d/worlds/disco/`): no file.
