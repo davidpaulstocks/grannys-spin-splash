@@ -127,6 +127,8 @@ export const GHOST = { rise: 110, sway: 26, wide: 0.5 } as const;
 export const EXIT_AREA = { inset: 0.3, clearS: 0.25 } as const;
 /** The least feel plays exits this much shorter and without their marks. */
 export const EXIT_MIN_SCALE = 0.75;
+/** A flung body leaves puffs for this share of its exit. */
+export const TRAIL_SHARE = 0.3;
 
 /** The glint where one vanishes, and the spark of a drop lost: sizes against the creature, ms, how many at once. */
 export const SPARKS = {

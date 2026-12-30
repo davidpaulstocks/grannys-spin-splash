@@ -24,7 +24,15 @@ import { exitClassOf } from './exitClass';
 import { exitLook, planExit, type ExitPlan } from './exitPaths';
 import { letGo } from './exitSound';
 import { splatsNow } from './glassRules';
-import { EXITS, EXITS_ON, EXIT_MIN_SCALE, SPARKS, SPLAT_ON, type ExitSpec } from './reactions.data';
+import {
+  EXITS,
+  EXITS_ON,
+  EXIT_MIN_SCALE,
+  SPARKS,
+  SPLAT_ON,
+  TRAIL_SHARE,
+  type ExitSpec,
+} from './reactions.data';
 import { ScreenSplat } from './ScreenSplat';
 import { Sparks } from './Sparks';
 
@@ -163,7 +171,12 @@ export class Exits {
     const trail = t.onTrail;
     let went = false;
     let marked = glass || feelTier() === 'min';
-    t.onTrail = trail && !glass && spec.tumble ? () => trail(t.image.x, t.image.y) : null;
+    // Puffs only as it sets off: further on they would hide a body that is getting smaller.
+    const puffs = seconds * TRAIL_SHARE;
+    t.onTrail =
+      trail && !glass && spec.tumble
+        ? () => (t.flightVelocity?.t ?? puffs) < puffs && trail(t.image.x, t.image.y)
+        : null;
     t.onPlace = (img) => {
       own?.(img);
       const at = t.flightVelocity?.t ?? 0;
