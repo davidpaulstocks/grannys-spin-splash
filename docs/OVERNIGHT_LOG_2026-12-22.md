@@ -100,3 +100,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 07:15 UTC 2026-12-30 (heartbeat): morning briefing written (docs/MORNING_BRIEFING_2026-12-30.md). 30b fit test Running 212/500, avg 1m36s. No unmerged branches.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 08:45 UTC 2026-12-30: owner feedback from iPhone (near targets awkward, 3-hit plinth chest, too few characters). Merged depthchest (near floor 50% up the lawn, one-hit sliding chest with countdown) and spectacle (6-9 creatures live, bigger, old fun characters back alongside gang, chain bursts). Tests 6671, budget ok. Phone perf cost unmeasured on a real device.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
