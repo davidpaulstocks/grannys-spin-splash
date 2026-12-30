@@ -17,7 +17,7 @@ const MAX_BYTES = 60 * 1024;
 const MAX_TRIANGLES = 4000;
 /** The most a launcher's own shot may have. */
 const MAX_SHOT = 600;
-const HELPERS = new Set(['common.py', 'kit.py', 'parts.py', 'preview.py', 'creature.py', 'singer.py', 'crow.py']);
+const HELPERS = new Set(['common.py', 'kit.py', 'parts.py', 'preview.py', 'creature.py', 'singer.py', 'crow.py', 'prop.py']);
 /** Models that are not launchers, and where they go. */
 const ELSEWHERE = { garden_stage: '../../public/r3d/diorama', funfair_stage: '../../public/r3d/diorama' };
 /** A creature's script is `c_<id>.py`; it goes to `public/r3d/creatures/<id>.glb` and is held to fewer triangles (many stand on the wall at once). */
@@ -29,6 +29,8 @@ const BOSS = /^c_crow_bar$/;
 const BOSS_TRIANGLES = 9500;
 const BOSS_BYTES = 130 * 1024;
 const STAR_TRIANGLES = 3600;
+/** A prop's script is `p_<id>.py` (the cage, the padlock, the chest: `src/r3d/props3d/`); it goes to `public/r3d/props/<id>.glb`. */
+const PROP = /^p_/;
 const AT_ONCE = 4;
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -78,11 +80,11 @@ async function build(id) {
   );
   const { glb, triangles, inked, shot, faults } = await pack(await readFile(raw), id);
   const creature = CREATURE.test(id);
-  const elsewhere = creature ? '../../public/r3d/creatures' : ELSEWHERE[id];
+  const elsewhere = creature ? '../../public/r3d/creatures' : PROP.test(id) ? '../../public/r3d/props' : ELSEWHERE[id];
   const dir = elsewhere ? join(here, elsewhere) : outDir;
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, `${id.replace(CREATURE, '')}.glb`), glb);
-  const most = BOSS.test(id) ? BOSS_TRIANGLES : STAR.test(id) ? STAR_TRIANGLES : creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
+  await writeFile(join(dir, `${id.replace(CREATURE, '').replace(PROP, '')}.glb`), glb);
+  const most = BOSS.test(id) ? BOSS_TRIANGLES : STAR.test(id) || PROP.test(id) ? STAR_TRIANGLES : creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
   const over = glb.length > (BOSS.test(id) ? BOSS_BYTES : MAX_BYTES) || triangles > most || shot > MAX_SHOT || faults.bad > 0;
   if (over) failed = true;
   const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);

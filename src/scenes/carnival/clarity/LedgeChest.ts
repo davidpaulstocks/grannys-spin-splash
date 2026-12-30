@@ -5,14 +5,13 @@
 
 import Phaser from 'phaser';
 
-import type { Hittable } from '../controls/fire.types';
-
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
 import { formatCount } from '../../../utils/formatCount';
 import { view } from '../../../utils/view';
+import { openGold, turnGold } from '../../../r3d/props3d/goldSheets';
 import { waterSound } from '../../../audio/WaterSound';
-import type { Bolt } from '../controls/fire.types';
+import type { Bolt, Hittable } from '../controls/fire.types';
 import { pickLight } from '../moments/MomentFx';
 import { activeMoments } from '../moments/momentSeam';
 import { momentSound } from '../moments/momentSound';
@@ -180,6 +179,7 @@ export class LedgeChest {
       )
       .setScale(base)
       .setRotation(Math.sin(this._shakeMs * 0.045) * 0.16 * k);
+    turnGold(this._chest, PURSE_ART.chest1.key, L.gold, Math.sin(this._ms / 330) + k);
     this._cue(x, y, this._chest.y);
   }
 
@@ -249,11 +249,13 @@ export class LedgeChest {
       momentSound.chestRattle();
     } else if (this._stage === 'rattle') {
       const k = t / L.rattleMs;
+      turnGold(this._chest, PURSE_ART.chest1.key, L.gold, Math.sin(t * 0.045) * k);
       this._chest
         .setRotation(Math.sin(t * 0.09) * 0.13 * k)
         .setScale((this._h / this._chest.height) * (1 + 0.45 * k));
       if (k >= 1) this._open();
     } else {
+      openGold(this._chest, PURSE_ART.chest3.key, L.gold, t);
       const fade = Math.max(0, (t - L.standMs) / L.fadeMs);
       const jolt = 1 + 0.2 * Math.exp(-t / 90) * Math.cos(t / 34);
       const base = (this._h * 1.6) / this._chest.height;
@@ -275,8 +277,6 @@ export class LedgeChest {
     const p = this._p();
     takeFromWorld(this._chest);
     this._chest.setRotation(0).setDepth(OPEN_DEPTH);
-    const wide = PURSE_ART.chest3.key;
-    if (p.scene.textures.exists(wide)) this._chest.setTexture(goldChestKey(p.scene, wide, L.gold));
     const { x, y } = this._chest;
     this.paid = p.hits().pay(Math.max(100, this._gold() * L.pay), x, y, false);
     const fx = activeMoments()?.fx;
