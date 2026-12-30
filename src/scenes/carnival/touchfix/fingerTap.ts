@@ -17,6 +17,7 @@ import { SHOT } from '../skill/skill.data';
 import { skillOn } from '../skill/currentShot';
 import { depthAt } from '../depthfire/depthFireRules';
 import { depthFire } from '../depthfire/DepthFire';
+import { tapDepthLimit } from '../tapfirst/tapfirstArm';
 import { TOUCHFIX } from './touchfix.data';
 import { fixing } from './touchfixRules';
 import { tapPick } from './tapRules';
@@ -36,7 +37,7 @@ export function fingerTap(
   const at = picked.spot;
   // Near the fence and above it the old tap lob (a line through whatever flies there) still reaches best.
   const span = depthFire.live?.place.span;
-  if (!aimsAtStage(at, m) || (span && depthAt(at.y, span) > TOUCHFIX.tapExactMaxDepth)) return false;
+  if (!aimsAtStage(at, m) || (span && depthAt(at.y, span) > tapDepthLimit(TOUCHFIX.tapExactMaxDepth))) return false;
   fire.aimAt(at.x, at.y, true);
   fire.reload.request(() => {
     const dist = Math.hypot(at.x - m.x, at.y - m.y);
