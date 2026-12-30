@@ -6,6 +6,8 @@
  */
 
 import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
+import { msSinceFirstGameplayStart } from '../../poki';
+import { earlyBreakBlocked } from '../../systems/breakGate';
 import { adManager } from '../../systems/AdManager';
 import { nextPlace, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
@@ -34,7 +36,8 @@ let busy = false;
 /**
  * The one natural stop in the Carnival: a world is won, its wrap-up has played, and the next world
  * is about to load. A world finished counts as a run for `AdManager`, so no break is asked for
- * before the first world is complete; Poki decides itself whether a break actually shows. Never
+ * before the first world is complete, nor (the early gate, `breakGate.ts`) before two worlds are finished and
+ * three minutes have passed since the first play; Poki decides itself whether a break actually shows. Never
  * called mid-fight, after a loss or on a retry. Audio is muted and keys swallowed for the break by
  * `AdManager`; Poki's gameplay is already stopped at the win. Runs `go` (load the next world)
  * afterwards, one call at a time.
@@ -44,7 +47,9 @@ export async function betweenWorlds(go: () => void): Promise<void> {
   busy = true;
   adManager.recordRunCompleted();
   try {
-    if (adManager.shouldShowCommercialBreak()) await adManager.playCommercialBreak(AD_MUTE_HOOKS);
+    const early = earlyBreakBlocked(adManager.runsCompleted, msSinceFirstGameplayStart());
+    if (!early && adManager.shouldShowCommercialBreak())
+      await adManager.playCommercialBreak(AD_MUTE_HOOKS);
   } catch {
     // A failed break never gates play.
   } finally {

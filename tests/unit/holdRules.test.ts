@@ -7,7 +7,7 @@ import { gentleFor, keepsLastHeart } from '../../src/scenes/carnival/jeopardy/je
 import { KEEP_LAST_HEART_UP_TO, KNOCK_OUT } from '../../src/scenes/carnival/jeopardy/jeopardy.data';
 import { autoRetryMs, koStart, koTick } from '../../src/scenes/carnival/jeopardy/knockoutRules';
 import {
-  HOLD_ALIVE_MARKS_S,
+  HOLD_ON,
   HOLD_TIERS,
   KO_RETRY_MS,
   MIN_WARNING_S,
@@ -15,12 +15,7 @@ import {
   type HoldTier,
 } from '../../src/scenes/carnival/hold/hold.data';
 import { holdArm } from '../../src/scenes/carnival/hold/holdArm';
-import {
-  HOLD_EVENTS,
-  holdAlive,
-  holdEvent,
-  resetHoldFunnel,
-} from '../../src/scenes/carnival/hold/holdFunnel';
+import { HOLD_EVENTS, holdEvent, resetHoldFunnel } from '../../src/scenes/carnival/hold/holdFunnel';
 import {
   canDive,
   dealHold,
@@ -170,16 +165,13 @@ describe('the arm', () => {
     expect(on / 10000).toBeGreaterThan(0.48);
     expect(on / 10000).toBeLessThan(0.52);
   });
-  it('is forced by the link and kept for the session; holdOn is false until dealt', () => {
+  it('is off for everyone while the kill switch is off: a link cannot deal it (WP1)', () => {
+    expect(HOLD_ON).toBe(false);
     expect(holdOn()).toBe(false);
     window.history.replaceState({}, '', '/?arm=hold:on');
-    expect(holdArm()).toBe('on');
-    window.history.replaceState({}, '', '/?arm=hold:off');
-    expect(holdArm()).toBe('on');
-    expect(holdOn()).toBe(true);
-    resetHoldState();
     expect(holdArm()).toBe('off');
     expect(holdOn()).toBe(false);
+    resetHoldState();
   });
 });
 
@@ -203,13 +195,10 @@ describe('what the arm changes in the jeopardy', () => {
 });
 
 describe('the events', () => {
-  it('six names, each once', () => {
-    for (let n = 0; n < 2; n++) {
-      for (const arm of ['on', 'off'] as const)
-        for (const s of HOLD_ALIVE_MARKS_S) holdAlive(arm, s);
-      for (const e of HOLD_EVENTS) holdEvent(e);
-    }
-    expect(measure).toHaveBeenCalledTimes(6);
+  it('sends no name: HOLD is off and its six names are retired (WP1)', () => {
+    for (let n = 0; n < 2; n++) for (const e of HOLD_EVENTS) holdEvent(e);
+    expect(measure).toHaveBeenCalledTimes(0);
+    expect(HOLD_ON).toBe(false);
   });
   it('the session facts go once, the sound a second after the first press', () => {
     const env = new EnvMarks();

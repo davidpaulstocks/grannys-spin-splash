@@ -1,25 +1,18 @@
 /**
- * Which surprises a player met (playtest 26a's read could not tell): `feat/<id>/start`, each once a page
- * session, the first time the player pops a golden creature, a present, a conga line or a rainbow, banks a
- * shot off a wall, or shoots down a shooter's bomb. Six names in the 120-name budget, taken from the
- * retired `lend/...`, `seam/...` and `loop/...` names (never sent).
+ * Which surprises a player met: the six `feat/<id>/start` names are RETIRED (2026-12-30,
+ * docs/WP1_SYSTEMS_2026-12-30.md) to make room for the dealt arms' marks. `featUsed` stays so the six
+ * directors that call it compile; it sends nothing.
  */
-
-import * as poki from '../poki';
 
 export const FEAT_IDS = ['golden', 'gift', 'conga', 'rainbow', 'bounce', 'shooter'] as const;
 export type FeatId = (typeof FEAT_IDS)[number];
 
-const sent = new Set<FeatId>();
-
-/** The player used `id`: the first time this session, the event goes. */
-export function featUsed(id: FeatId): void {
-  if (sent.has(id)) return;
-  sent.add(id);
-  poki.measure('feat', id, 'start');
+/** The player used `id`; nothing is sent (retired). */
+export function featUsed(_id: FeatId): void {
+  // Retired: no event name is spent on it.
 }
 
-/** Tests: forget what was sent. */
+/** Tests: nothing is remembered. */
 export function resetFeatFunnel(): void {
-  sent.clear();
+  // Nothing to forget.
 }

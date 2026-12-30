@@ -52,13 +52,13 @@ describe('the live boss entrance (playtest 26a)', () => {
 });
 
 describe('feat events', () => {
-  it('sends each surprise once a session', () => {
+  it('sends nothing: the six feat names are retired (WP1, 2026-12-30)', () => {
     measure.mockClear();
     resetFeatFunnel();
     for (const id of FEAT_IDS) {
       featUsed(id);
       featUsed(id);
     }
-    expect(measure.mock.calls).toEqual(FEAT_IDS.map((id) => ['feat', id, 'start']));
+    expect(measure.mock.calls).toEqual([]);
   });
 });

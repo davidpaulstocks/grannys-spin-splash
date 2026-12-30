@@ -5,18 +5,15 @@
 
 import Phaser from 'phaser';
 
-import { breakthroughSession } from '../../../systems/btSession';
 import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
 import { setDebugHook } from '../../../utils/debugHook';
 import type { Hittable } from '../controls/fire.types';
 import { jeopOn } from '../jeopardy/jeopardyArm';
-import { marksCrossed } from '../rush/rushRules';
 import { setShooterCalm } from '../shooters/shooterCalm';
 import type { TargetField } from '../TargetField';
-import { HOLD_ALIVE_MARKS_S, HOLD_ON } from './hold.data';
+import { HOLD_ON } from './hold.data';
 import { HoldDirector } from './HoldDirector';
 import { holdArm } from './holdArm';
-import { holdAlive } from './holdFunnel';
 import { setDiveThreats, setEscaperSink } from './holdState';
 
 let active: HoldDirector | null = null;
@@ -40,8 +37,6 @@ export function dealHoldArm(): void {
 export function attachHold(scene: Phaser.Scene): void {
   if (!HOLD_ON || !jeopOn()) return;
   const arm = holdArm();
-  const session = breakthroughSession();
-  let seen = session.liveMs;
   const director = arm === 'on' ? new HoldDirector(scene) : null;
   active = director;
   if (director) {
@@ -51,9 +46,6 @@ export function attachHold(scene: Phaser.Scene): void {
   }
   if (TEST_LINKS_ENABLED) installDebug(scene, arm, director);
   const onUpdate = (_time: number, delta: number): void => {
-    const now = session.liveMs;
-    for (const s of marksCrossed(HOLD_ALIVE_MARKS_S, seen, now)) holdAlive(arm, s);
-    seen = now;
     director?.update(delta);
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);

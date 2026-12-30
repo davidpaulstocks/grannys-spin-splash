@@ -5,6 +5,7 @@
 
 import { audioBus } from '../audio/AudioBus';
 import { AliveMarks } from './aliveMarks';
+import { firstFifteenFrame } from './firstFifteen';
 import { installArmsReadout } from './btFactors';
 import { EnvMarks } from './funnelEnv';
 import { installLeaveMarker } from './phaseWatch';
@@ -34,6 +35,7 @@ export class BreakthroughSession {
   frame(deltaMs: number, live: boolean): void {
     const dt = Math.min(deltaMs, MAX_FRAME_MS);
     for (const mark of this._alive.advance(dt, live)) aliveMark(mark);
+    firstFifteenFrame(this._alive.liveMs);
     this._env.frame(dt, () => audioBus.context?.state);
   }
 

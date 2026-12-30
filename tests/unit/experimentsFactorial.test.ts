@@ -19,7 +19,14 @@ import * as fr from '../../src/systems/funnelRoad';
 import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
 import * as fh from '../../src/scenes/carnival/hold/holdFunnel';
 import * as fhud from '../../src/scenes/carnival/hud/hudLeanFunnel';
-import { HOLD_ALIVE_MARKS_S } from '../../src/scenes/carnival/hold/hold.data';
+import { ARM_MARK_SPECS, FIRST_FIFTEEN } from '../../src/systems/armMarks.data';
+import { armAlive, resetArmMarks } from '../../src/systems/armMarks';
+import {
+  firstFifteenFrame,
+  noteOwnHit,
+  noteThrow,
+  resetFirstFifteen,
+} from '../../src/systems/firstFifteen';
 import { depthAlive, resetDepthArm } from '../../src/scenes/carnival/depth/depthArm';
 import { DEPTH_ALIVE_MARKS_S, DEPTH_REPORTED } from '../../src/scenes/carnival/depth/depth.data';
 import { DEPTHFIRE_REPORTED } from '../../src/scenes/carnival/depthfire/depthfire.data';
@@ -53,7 +60,7 @@ function jeopardyFunnelCalls(): void {
   fj.heartsLow();
   for (const b of fj.KO_NAMES) fj.knockedOut(b);
   fj.reviveFree();
-  fj.reviveByAd();
+  fj.reviveByAd(); // retired: sends nothing
   fj.gentleStarted();
   fj.heartGot();
 }
@@ -87,6 +94,25 @@ function gardenLenCalls(): void {
   resetGardenLen();
 }
 
+/**
+ * Tonight's dealt arms (WP2 `quick`, WP3 `tapfirst`) and the first fifteen seconds (WP1): the names every one of
+ * them can send, counted whether or not its scene is dealt in this build. 6 + 8 + 2 + 2 = 18.
+ */
+function tonightCalls(): void {
+  resetArmMarks();
+  for (const spec of ARM_MARK_SPECS)
+    for (const arm of spec.arms) for (const s of spec.marksS) armAlive(spec, arm, s);
+  resetFirstFifteen();
+  firstFifteenFrame(FIRST_FIFTEEN.atS * 1000); // no own hits: low
+  resetFirstFifteen();
+  for (let n = 0; n < FIRST_FIFTEEN.okFrom; n++) noteOwnHit();
+  firstFifteenFrame(FIRST_FIFTEEN.atS * 1000); // ok
+  resetFirstFifteen();
+  noteThrow({ kind: 'lob' });
+  resetFirstFifteen();
+  noteThrow({ kind: 'pull' });
+}
+
 /** Depth firing's one event name. */
 /** The dealt 3D arm's names: dealt and two survival marks in each arm, the frame-rate buckets of the 3D arm, and two plain r3d names (12). */
 function world3dFunnelCalls(): void {
@@ -112,11 +138,9 @@ function rushFunnelCalls(): void {
   frush.rushHit();
 }
 
-/** HOLD's names (10) and the session facts (7: orientation, device, sound), all of them by hand for the facts. */
+/** HOLD's names are retired (it sends nothing); the session facts are 7 (orientation, device, sound), by hand. */
 function holdFunnelCalls(): void {
   fh.resetHoldFunnel();
-  for (const arm of ['on', 'off'] as const)
-    for (const s of HOLD_ALIVE_MARKS_S) fh.holdAlive(arm, s);
   for (const e of fh.HOLD_EVENTS) fh.holdEvent(e);
   for (const o of ['portrait', 'landscape']) measure('env', 'orient', o);
   for (const d of ['phone', 'tablet', 'desktop']) measure('env', 'device', d);
@@ -267,6 +291,7 @@ describe('the event names', () => {
     measure('error', 'frame', 'Error');
     if (GARDENLEN_DEALT) gardenLenCalls();
     world3dFunnelCalls();
+    tonightCalls();
     // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.
     const plain = new Set(
       (measure.mock.calls as string[][])

@@ -4,14 +4,15 @@
  * limit, and a knock-out costs the place. Dealt to half the sessions (`holdArm.ts`).
  */
 
-/** The kill switch: false deals nobody in and sends no tagged mark. */
-export const HOLD_ON = true;
+/**
+ * The kill switch: false deals nobody in and sends no tagged mark. Off since 2026-12-30 (docs/WP1_SYSTEMS_2026-12-30.md):
+ * on 28a the arm measured worse at 180 s than its absence, and its six funnel names are retired.
+ */
+export const HOLD_ON = false;
 /** The factor's name in `?arm=hold:on|off`. */
 export const HOLD_FACTOR = 'hold';
 /** The share of sessions dealt the arm. */
 export const HOLD_SHARE = 0.5;
-/** The session's survival marks tagged with the arm, seconds of live play. */
-export const HOLD_ALIVE_MARKS_S = [60, 180] as const;
 
 /** How dives behave in one stretch of the journey. */
 export interface HoldTier {

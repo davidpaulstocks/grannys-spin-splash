@@ -33,6 +33,7 @@ import { ReloadGate } from './skill/ReloadGate';
 import { LOB, type Shot } from './skill/shotRules';
 import { placeOf, withShot } from './impact/hitFreeze';
 import { depthFire } from './depthfire/DepthFire';
+import { noteOwnHit, noteThrow } from '../../systems/firstFifteen';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
@@ -171,6 +172,7 @@ export class CarnivalFire {
     const bolt = this._bolts.find((b) => !b.alive);
     if (!bolt) return;
     const first = this._shots === 0;
+    noteThrow(o.shot);
     if (first) this._host.beforeFirstShot(this.aimX, this.aimY);
     const settled = settleAim(this._host, this.aimX, this.aimY, o, first, this.touch);
     const { x: ax, y: ay } = settled;
@@ -219,6 +221,7 @@ export class CarnivalFire {
         const px = b.x + dx * best.t;
         const py = b.y + dy * best.t;
         b.hits.add(best.h.id);
+        noteOwnHit();
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
         setCurrentShot(b.shot);
