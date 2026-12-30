@@ -295,3 +295,18 @@ No file was added and nothing was fetched. The 25 landmark silhouettes (`src/r3d
 
 ## Boss ammo extras (2026-12-30)
 Source: Flow (Nano Banana 3, 2K) sheet `Cartoon_game_assets_sheet_7a6f5147.jpg`, kept in `_art_inbox/ammo/sheet-01.jpg` (ignored). Edited: cut from white, matte fringe tightened, cropped, scaled to 256 px, WebP under 30 KB, by `tools/cut-ammo.py`. Files in `public/sprites/ammo/`: `bomb` (the baked-bomb stand-in, used by every boss with no row of its own), `alien` (Space Station's Captain Zorp throws this), `bomb_tumble` and `alien_tumble` (second pose, not wired yet), `landing` (red landing decal), `warn` (warning sign). Not yet seen by the owner.
+
+## Painted hit effects, WP-C5 (2026-12-30, branch `fxart`)
+
+Source: Flow (Nano Banana 3, 2K, 1:1), three sheets, reference picture attached for style only (the 26 December key art in the same project); kept in `_art_inbox/fx/` (ignored). Edited by `tools/cut-fx.py` (places in `tools/fx-sheets.json`): cut from white, pale fringe shaved, specks removed, a new outline drawn round every shape, scaled, packed as strips, WebP. Files in `public/sprites/fx/`, keys in `src/scenes/carnival/hitfeel/fxArt.data.ts`, contact sheet `reports/fx-art-sheet.jpg`. Not yet seen by the owner.
+
+| asset | sheet | cells | bytes | further edits |
+|---|---|---|---|---|
+| splat | `sheet-01-splash.jpg` | 5 of 256x256 | 56616 | colour dropped, greys levelled for tinting, core brightened, frames centred at one scale |
+| splat_core | `sheet-01-splash.jpg` | 3 of 128x128 | 5732 | only the glints and core of splat frames 1 to 3, made white on clear |
+| spark | `sheet-01-splash.jpg` | 1 of 192x192 | 9522 | colour dropped, greys levelled, centre brightened |
+| muzzle | `sheet-01-splash.jpg` | 3 of 256x256 | 28430 | painted nozzle cut off, colour dropped, greys levelled |
+| mark | `sheet-02-marks-pieces.jpg` | 3 of 192x112 | 17626 | painted shadow removed, colour dropped, greys levelled |
+| impact | `sheet-03-impact.jpg` | 1 of 512x512 | 27944 | every pixel snapped to Ink, white or Sunny Gold; stray gold hairlines removed |
+| pieces_garden | `sheet-02-marks-pieces.jpg` | 3 of 128x128 | 16204 | Baron Crow-Bar's hat, button, straw; three button holes cut through |
+| pieces_kitchen | `sheet-02-marks-pieces.jpg` | 3 of 128x128 | 15316 | Chef Chop-Chop's hat, pan lid, apron string |
