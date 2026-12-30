@@ -3,7 +3,8 @@
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { featureOn } from '../../systems/featureSwitch';
 import { deviceSays } from '../sharpness';
-import { TIER, TIERS_ON, TIER_PLANS, type Tier, type TierPlan } from './quality.data';
+import { leanNow } from '../lean/leanNow';
+import { LEAN_REDUCED, TIER, TIERS_ON, TIER_PLANS, type Tier, type TierPlan } from './quality.data';
 import { asTier, lowerOf, startTier } from './tierRules';
 
 let kept: Tier | null = null;
@@ -51,8 +52,12 @@ export function tierNow(): Tier {
   return held() ?? kept;
 }
 
+/** What a tier draws on this device. */
+export const planOf = (t: Tier): TierPlan =>
+  t === 'reduced' && leanNow() ? LEAN_REDUCED : TIER_PLANS[t];
+
 /** What the tier draws now. */
-export const planNow = (): TierPlan => TIER_PLANS[tierNow()];
+export const planNow = (): TierPlan => planOf(tierNow());
 
 /** The session stepped down to `t` (never up): remembered, so the next world starts there. */
 export function keepTier(t: Tier): void {

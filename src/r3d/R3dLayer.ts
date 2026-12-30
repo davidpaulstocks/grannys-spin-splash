@@ -114,7 +114,7 @@ export class R3dLayer {
     if (!this._lean) return;
     const mine = this._lean.over?.camera === this.camera;
     if (this._on && this._fade >= BLINK_FROM && !this._gone)
-      this._lean.over = { scene: this.scene, camera: this.camera };
+      this._lean.over = { scene: this.scene, camera: this.camera, failed: this._lost };
     else if (mine) this._lean.over = null;
   }
 

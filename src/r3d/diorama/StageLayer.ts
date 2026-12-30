@@ -118,11 +118,8 @@ export class StageLayer {
   /** Shows or hides the canvas (hidden until the game's own picture is up: phone1). */
   show(on: boolean): void {
     this._canvas.style.visibility = on ? 'visible' : 'hidden';
-    if (this._lean) this._lean.under = on ? this._part : null;
-  }
-
-  private get _part(): { scene: Scene; camera: PerspectiveCamera } {
-    return { scene: this.world, camera: this.camera };
+    if (this._lean)
+      this._lean.under = on ? { scene: this.world, camera: this.camera, failed: this._lost } : null;
   }
 
   /** The still stage is a plate that takes the game's dark sheets too, so nothing see-through covers the whole canvas. */

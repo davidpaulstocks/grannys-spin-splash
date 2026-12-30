@@ -27,7 +27,13 @@ export const PLATE = {
   /** ... or when what is nearer or farther has slid by this much (the eye leaning with the aim: a pixel or two late is not seen), but not more often than `slideMs`. */
   depthShare: 0.003,
   slideMs: 60,
+  /** On a slow device a painting is a frame's worth of work: never more often than every so many frames (at rest, sliding). */
+  restFrames: 5,
+  slideFrames: 2,
 } as const;
+
+/** ... and of that at the lowest tier. */
+export const PLATE_REDUCED = 0.8;
 
 /** The launcher blinks after a hit: under this much of itself it is simply not drawn (the one canvas has no see-through layer to fade). */
 export const BLINK_FROM = 0.75;

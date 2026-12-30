@@ -15,6 +15,8 @@ import { oneCanvas } from './oneCanvas';
 export interface Part {
   readonly scene: Scene;
   readonly camera: Camera;
+  /** Told, after the frame, that it could not be drawn and has been taken down. */
+  readonly failed?: () => void;
 }
 export interface Took {
   calls: number;
@@ -93,14 +95,22 @@ export class SharedGl {
 
   private _draw(part: Part | null, took: Took): void {
     if (!part || this._ctx.isContextLost()) return;
-    this.borrow((real) => {
-      real.autoClear = false;
-      real.clearDepth();
-      real.render(part.scene, part.camera);
-      real.autoClear = true;
-      took.calls = real.info.render.calls;
-      took.triangles = real.info.render.triangles;
-    });
+    try {
+      this.borrow((real) => {
+        real.autoClear = false;
+        real.clearDepth();
+        real.render(part.scene, part.camera);
+        real.autoClear = true;
+        took.calls = real.info.render.calls;
+        took.triangles = real.info.render.triangles;
+      });
+    } catch (err) {
+      // The game's own picture must not go with it: whoever put this up takes it down.
+      console.error('[lean3d]', err);
+      if (this.under === part) this.under = null;
+      if (this.over === part) this.over = null;
+      setTimeout(() => part.failed?.(), 0);
+    }
   }
 
   /** The canvas may have been given another size since. */

@@ -11,6 +11,7 @@ import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { clearCanvas, dioramaAsked } from '../diorama/dioramaFlag';
 import { tierNow } from '../quality/tierNow';
 import { LEAN3D_ON, LEAN3D_PARAM, LEAN_CONTEXT } from './lean.data';
+import { setLean } from './leanNow';
 import { leanFor } from './leanRules';
 
 let gl: WebGL2RenderingContext | null = null;
@@ -28,6 +29,7 @@ export function canvasConfig(): Phaser.Types.Core.GameConfig {
   const canvas = document.createElement('canvas');
   gl = canvas.getContext('webgl2', LEAN_CONTEXT) as WebGL2RenderingContext | null;
   if (!gl) return { ...clearCanvas(), ...noFx };
+  setLean(true);
   return {
     type: Phaser.WEBGL,
     canvas,

@@ -1,13 +1,15 @@
 /**
  * What a frame costs a graphics chip (docs/LEAN3D_2026-12-30.md). Headless Chrome over the DevTools protocol on a built site.
  *
- *   node tools/r3d/lean-probe.mjs --dir <built site> --tag <name> --query "&tier=mid" --mode count|over|fps [--gl swiftshader|metal]
+ *   node tools/r3d/lean-probe.mjs --dir <built site> --tag <name> --query "&tier=mid" --mode count|over|fps|cost [--gl swiftshader|metal]
  *        [--dpr 2.75] [--cpu 4] [--from 14] [--to 24] [--shots 12,18] [--w 390 --h 844] [--free 1]
  *
  * count  draw calls, triangles, target and program changes, uploads a frame, for each WebGL canvas.
  * over   every fragment shader's colour is replaced by one step of light, added up: the mean is how many times each pixel is drawn
  *        (what the depth test rejects is not counted, what is drawn fully see-through is).
  * fps    animation frames a second between `from` and `to` seconds of play; `--free 1` takes the display's cap off.
+ * cost   one moment (at `from` s) is held and drawn 60 times over, the chip made to finish each time: the fastest and the middle ms of the
+ *        2D, the stage, the launcher and (lean) the plate. Another program's load only ever makes a time longer, so the fastest is the steady one.
  * Writes <out>/<tag>.json and .jpg. One Chrome at a time (.claude/chrome.lock); `--nolock` for counts, which another Chrome does not disturb.
  */
 import { spawn, execSync } from 'node:child_process';
@@ -51,7 +53,7 @@ const PROBE = `(() => {
   requestAnimationFrame(tick);
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, attrs) {
-    if (${MODE === 'fps'} || !/webgl/.test(kind)) return get.call(this, kind, attrs);
+    if (${MODE === 'fps' || MODE === 'cost'} || !/webgl/.test(kind)) return get.call(this, kind, attrs);
     const gl = get.call(this, kind, OVER ? { ...attrs, preserveDrawingBuffer: true, antialias: false } : attrs);
     if (!gl || gl.__wrapped) return gl;
     gl.__wrapped = true;
@@ -128,6 +130,26 @@ const site = () => createServer((q, r) => {
   r.end(readFileSync(f));
 });
 
+/** In the page: what each part of one held frame takes, ms. */
+const COST = `(() => {
+  const scene = window.__carnivalScene, game = scene.game, r = game.renderer, d = window.__diorama && window.__diorama._layer, l = window.__r3d && window.__r3d._layer;
+  const px = new Uint8Array(4);
+  const done = (gl) => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+  const time = (f, gl, n = 60) => { const ts = []; for (let i = 0; i < n; i++) { const t = performance.now(); f(); done(gl); ts.push(performance.now() - t); } ts.sort((a, b) => a - b); return { min: +ts[0].toFixed(2), median: +ts[n >> 1].toFixed(2) }; };
+  const phaser = () => { r.preRender(); game.scene.render(r); r.postRender(); };
+  const age = window.__diorama ? window.__diorama._ageS : 0;
+  if (d && d._lean) {
+    const s = d._lean, under = s.under, over = s.over, out = {};
+    out.frame = time(phaser, r.gl); s.under = s.over = null; out.game2d = time(phaser, r.gl); s.under = under; s.over = over;
+    out.plate = time(() => { d._plate.stale(); d._plate.step(d.camera, d._eye, age * 1000); }, r.gl); return out;
+  }
+  const out = { game2d: time(phaser, r.gl) };
+  if (d) out.stage = time(() => d.render(age), d._gl.getContext());
+  if (l) out.launcher = time(() => l.render(), l._gl.getContext());
+  out.frame = { min: +Object.values(out).reduce((a, x) => a + x.min, 0).toFixed(2), median: +Object.values(out).reduce((a, x) => a + x.median, 0).toFixed(2) };
+  return out;
+})()`;
+
 async function connect(url) {
   const ws = new WebSocket(url);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
@@ -186,11 +208,13 @@ async function main() {
     await touch('touchEnd', px, py); pulls++;
     await sleep(700);
   }
+  const cost = MODE === 'cost' ? await ev(COST) : null;
   const res = await ev(`(() => { const t = window.__lf.ts.slice(${a0}); const g = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b); const at = (q) => +(g[Math.min(g.length - 1, Math.floor(g.length * q))] || 0).toFixed(1);
     return { fps: +(g.length * 1000 / (t[t.length - 1] - t[0])).toFixed(2), medianMs: at(.5), p95Ms: at(.95), canvases: window.__gpuReport ? window.__gpuReport() : [], shownCanvases: [...document.querySelectorAll('canvas')].filter((c) => getComputedStyle(c).display !== 'none' && getComputedStyle(c).visibility !== 'hidden').map((c) => [c.width, c.height, getComputedStyle(c).zIndex]), tier: window.__tierWatch ? window.__tierWatch() : null, diorama: window.__dioramaPerf ? window.__dioramaPerf() : null, r3d: window.__r3dPerf ? window.__r3dPerf() : null }; })()`);
-  const out = { tag: TAG, mode: MODE, gl: GL, url, view: [W, H, DPR], cpu: CPU, sceneAtS: up, pulls, ...res, errors: [...new Set(errors)].filter((e) => !/GPU stall|sandboxed|vibrate|tcfapi|Handler scope/.test(e)).slice(0, 12) };
+  const out = { tag: TAG, mode: MODE, gl: GL, url, view: [W, H, DPR], cpu: CPU, sceneAtS: up, pulls, cost, ...res, errors: [...new Set(errors)].filter((e) => !/GPU stall|sandboxed|vibrate|tcfapi|Handler scope/.test(e)).slice(0, 12) };
   writeFileSync(join(OUT, `${TAG}.json`), JSON.stringify(out, null, 1) + '\n');
-  if (MODE === 'fps') console.log(TAG, JSON.stringify({ fps: out.fps, med: out.medianMs, p95: out.p95Ms, tier: out.tier?.tier, why: out.diorama?.why, canvases: out.shownCanvases, scene: up, errors: out.errors }));
+  if (MODE === 'cost') console.log(TAG, out.tier?.tier, JSON.stringify(cost));
+  else if (MODE === 'fps') console.log(TAG, JSON.stringify({ fps: out.fps, med: out.medianMs, p95: out.p95Ms, tier: out.tier?.tier, why: out.diorama?.why, canvases: out.shownCanvases, scene: up, errors: out.errors }));
   else { console.log(TAG, JSON.stringify({ fps: out.fps, tier: out.tier?.tier, why: out.diorama?.why, errors: out.errors })); for (const c of out.canvases) console.log('  ', JSON.stringify(c)); }
   await b.send('Browser.close').catch(() => undefined);
   srv.close(); cleanup(); await sleep(300); rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); process.exit(0);

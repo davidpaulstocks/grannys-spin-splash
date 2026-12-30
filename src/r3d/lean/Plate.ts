@@ -14,7 +14,8 @@ import {
 } from 'three';
 
 import { COLOUR } from '../../utils/colour';
-import { PLATE_PROBE } from './lean.data';
+import { tierNow } from '../quality/tierNow';
+import { PLATE, PLATE_PROBE, PLATE_REDUCED } from './lean.data';
 import { moved, plateDue, plateSize } from './leanRules';
 import type { SharedGl } from './SharedGl';
 
@@ -63,6 +64,7 @@ export class Plate {
   private readonly _p = new Vector3();
   private _seen: Look = { plane: [], depth: [] };
   private _at = -1;
+  private _frames = 0;
   /** Paintings so far (read by the dev checks). */
   painted = 0;
 
@@ -115,7 +117,11 @@ export class Plate {
     eye: number,
     nowMs: number,
   ): { calls: number; triangles: number } | null {
-    const [w, h] = plateSize(this._gl.width, this._gl.height);
+    const [w, h] = plateSize(
+      this._gl.width,
+      this._gl.height,
+      PLATE.scale * (tierNow() === 'mid' ? 1 : PLATE_REDUCED),
+    );
     if (w !== this._target.width || h !== this._target.height) {
       this._target.setSize(w, h);
       this.stale();
@@ -124,8 +130,11 @@ export class Plate {
     const seen = this._look(camera, eye);
     const was = this._seen;
     const slid = { plane: moved(seen.plane, was.plane), depth: moved(seen.depth, was.depth) };
-    if (!plateDue(this._at < 0 ? -1 : nowMs - this._at, slid)) return null;
+    this._frames++;
+    const since = this._at < 0 ? null : { ms: nowMs - this._at, frames: this._frames };
+    if (!plateDue(since, slid)) return null;
     this._at = nowMs;
+    this._frames = 0;
     this._seen = seen;
     this.painted++;
     this._sheets.visible = this._dark.x + this._dark.y > 0;

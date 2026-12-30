@@ -25,12 +25,20 @@ export function moved(a: readonly number[], b: readonly number[]): number {
   return most;
 }
 
-/** Whether the plate must be painted again: never painted (`sinceMs` below 0), its rest is over, or the camera has moved it. */
+/** How long ago the plate was painted; null: never, or something on it changed. */
+export interface Since {
+  readonly ms: number;
+  readonly frames: number;
+}
+
+/** Whether the plate must be painted again: never painted, its rest is over, or the camera has moved it. */
 export function plateDue(
-  sinceMs: number,
+  since: Since | null,
   slid: { readonly plane: number; readonly depth: number },
 ): boolean {
-  if (sinceMs < 0 || sinceMs >= PLATE.restMs) return true;
-  if (slid.plane >= PLATE.planeShare) return true;
-  return slid.depth >= PLATE.depthShare && sinceMs >= PLATE.slideMs;
+  if (!since || slid.plane >= PLATE.planeShare) return true;
+  if (since.ms >= PLATE.restMs && since.frames >= PLATE.restFrames) return true;
+  return (
+    slid.depth >= PLATE.depthShare && since.ms >= PLATE.slideMs && since.frames >= PLATE.slideFrames
+  );
 }
