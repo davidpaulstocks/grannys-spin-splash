@@ -11,7 +11,8 @@ import {
   MOMENT_WAVE,
   type MomentKind,
 } from '../bigmoment/bigMoment.data';
-import { momentFor, momentIds } from '../bigmoment/bigMomentRules';
+import { GANG_SETS } from '../worlds/gangSets';
+import { momentIds, momentIn } from '../bigmoment/bigMomentRules';
 import { WAVES_PER_ROUND } from '../carnival.data';
 import type { BehaviourId, TargetArt } from '../targets.data';
 import { paceFor, playsSlot } from '../waves/placePace';
@@ -146,7 +147,7 @@ export function featurePlan(placeId: string, round: number): Feature[] {
     if (t.lead) taken.add(i + 1);
   });
   const out: Feature[] = [];
-  const kind = momentFor(journeyIndex(placeId), round);
+  const kind = momentIn(journeyIndex(placeId), round, placeId !== 'garden' && Object.hasOwn(GANG_SETS, placeId));
   const wave = [pace.momentIn ?? MOMENT_WAVE[kind], MOMENT_WAVE[kind], 3, 4].find(
     (w) => w > 1 && !taken.has(w),
   );
