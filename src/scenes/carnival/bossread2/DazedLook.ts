@@ -1,11 +1,13 @@
 /**
  * How a worn villain shows it, the same for every boss, painted or 3D: he sways and sinks under one ring of
  * gold stars (in front of him and behind him), and rings close in on his weak point while a shot counts.
+ * A villain whose 3D body has a dazed clip and stars of its own keeps those and gets only the rings.
  * It only looks: the fight's own numbers say when.
  */
 
 import type Phaser from 'phaser';
 
+import { wearsOwnDaze } from '../../../r3d/rigged/boss/bossSeam';
 import { lightFx } from '../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
@@ -31,6 +33,8 @@ export class DazedLook {
   private readonly _rings: Img[];
   private _boss: CarnivalBoss | null = null;
   private _guards = false;
+  /** His own body shows it: no stars and no sway from here. */
+  private _own = false;
   private _t = 0;
   /** How dazed he looks, and how strongly the shot is called, 0 to 1. */
   private _daze = 0;
@@ -57,6 +61,7 @@ export class DazedLook {
     if (boss !== this._boss) this._adopt(boss);
     const dt = Math.min(ms, 100) / 1000;
     this._t += dt;
+    this._own = !!boss && wearsOwnDaze(boss.target);
     const now = boss ? this._read(boss) : null;
     const ease = (v: number, on: boolean): number =>
       Math.min(1, Math.max(0, v + (on ? dt : -dt) * DAZE.easePerS));
@@ -81,7 +86,7 @@ export class DazedLook {
   }
 
   private _drawStars(w: { x: number; y: number; r: number }, y: number, size: number): void {
-    const on = this._daze > 0;
+    const on = this._daze > 0 && !this._own;
     const bar = bossBarLayout(view.left, view.right, view.top, view.portrait);
     const at = orbitAt(w, y, size, bar.rimBottom);
     const half = size * DAZE.orbit * (0.7 + 0.3 * this._daze);
@@ -133,7 +138,7 @@ export class DazedLook {
   private _pose(img: Img, size: number, poses?: { idle: string; hurt: string }): void {
     if (img.isTinted && img.tintTopLeft === BOSS_LOOK.wetTint) img.setTint(WET_TINT);
     const k = this._daze;
-    if (k <= 0) return;
+    if (k <= 0 || this._own) return;
     if (poses && k > 0.5 && img.texture.key === poses.idle && img.scene.textures.exists(poses.hurt))
       img.setTexture(poses.hurt);
     img.rotation += Math.sin(this._t * Math.PI * 2 * DAZE.swayHz) * DAZE.swayRad * k;

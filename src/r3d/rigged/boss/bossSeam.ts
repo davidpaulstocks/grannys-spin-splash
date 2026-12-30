@@ -49,6 +49,10 @@ export function carriesOwn(who: object, leftMs: number, now: number = performanc
 export const showsDaze = (who: object, now: number = performance.now()): boolean =>
   heard(who, now)?.dazed ?? false;
 
+/** Whether he has a body that shows his daze itself, dazed this frame or not (a hit plays another clip): nobody else's stars are wanted, not even between. */
+export const wearsOwnDaze = (who: object, now: number = performance.now()): boolean =>
+  heard(who, now) !== null;
+
 const worn = new WeakMap<object, number>();
 
 /** The fight says, each frame, that he is nearly beaten; gives back whether his body shows it itself. */

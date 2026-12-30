@@ -88,8 +88,9 @@ export class BossFinishLook {
         .setAlpha(near ? 1 : 0.65)
         .setRotation(this._t * 3);
     });
-    // A model that is dazed wears stars of its own.
-    if (dazes(t)) for (const s of this._stars) s.setVisible(false);
+    // A model that is dazed wears stars of its own; in the clear look's bubble he is himself again.
+    if (!(bossClearOn() && boss.dmg.pace.stand.up) && dazes(t))
+      for (const s of this._stars) s.setVisible(false);
     this._sweat -= delta;
     if (this._sweat <= 0 && !LOW_POWER && !bossClearOn()) {
       this._sweat = FINISH.sweatEveryMs;

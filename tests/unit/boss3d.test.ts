@@ -22,6 +22,7 @@ import {
   isWorn,
   onHead,
   showsDaze,
+  wearsOwnDaze,
   struck,
   wasStruck,
   stillTaunts,
@@ -178,6 +179,8 @@ describe('what the fight and the body tell each other', () => {
     expect(loadLeft(who)).toBe(200);
     expect(showsDaze(who, 1016)).toBe(true);
     expect(showsDaze({}, 1016)).toBe(false);
+    expect(wearsOwnDaze(who, 1016)).toBe(true);
+    expect(wearsOwnDaze({}, 1016)).toBe(false);
     bodySays(who, { carries: false, dazed: false, head: { x: 0, y: 0 } }, 1032);
     expect(carriesOwn(who, 200, 1040)).toBe(false);
   });
