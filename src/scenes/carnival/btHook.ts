@@ -2,6 +2,7 @@
 
 import { attachOneBomb } from './onebomb/attachOneBomb';
 import { attachLastShot } from './hitfeel/miss/LastShot';
+import { attachThrowFeel } from './hitfeel/throw/attachThrowFeel';
 import { attachRapid } from './rapidfire/attachRapid';
 import { attachGrounded } from './grounded/attachGrounded';
 import { attachGang } from './gang/attachGang';
@@ -107,6 +108,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachPeek(scene);
   attachOneBomb(scene);
   attachLastShot(scene);
+  attachThrowFeel(scene);
   attachRapid(scene);
   attachGrounded(scene);
   attachGang(scene);

@@ -3,7 +3,10 @@
 import { ONE_FX } from '../../scenes/carnival/onebomb/onebomb.data';
 import { oneBombNow, oneOr } from '../../scenes/carnival/onebomb/onebombRules';
 import type { Bolt } from '../../scenes/carnival/controls/fire.types';
+import { shownBomb } from '../../scenes/carnival/hitfeel/throw/shownBomb';
+import { bombFeelOn } from '../../scenes/carnival/hitfeel/throw/throwRules';
 import { drawRadius } from '../../scenes/carnival/projlook/lookRules';
+import { feelTier } from '../../systems/feelTier';
 import type { Bomb3d } from '../bomb/Bomb3d';
 import { bombAt, legOf } from '../bomb/bombPath';
 import { sub } from '../launcher/vec';
@@ -22,6 +25,8 @@ interface Flight {
 export class BombsInAir {
   private readonly _flights = new Map<Bolt, Flight>();
 
+  /** A fast shot is drawn longer, but at the least feel. */
+  private readonly _smear = bombFeelOn() && feelTier() !== 'min';
   private _last = 0;
   /** What the launcher in play throws (null: round balloons), and the colour laid on it (none: its own). */
   shots: ProjectileBatch | null = null;
@@ -64,9 +69,10 @@ export class BombsInAir {
     const at = leg.bounced ? f.from : bombAt(leg.progress, f.from, shown, d);
     const along = b.img.scaleX / Math.max(1e-6, b.img.scaleY);
     const stretch = Math.min(1.7, Math.max(0.7, Math.pow(Math.abs(along), 2 / 3)));
-    const r = drawRadius(b.size) * (depthFire.live?.scale(b) ?? 1);
+    const r = shownBomb(drawRadius(b.size) * (depthFire.live?.scale(b) ?? 1));
     const dir = sub(at, f.at);
-    if (this.shots) this.shots.shot({ id: f.id, at, r, dir, stretch, tint: this.tint });
+    if (this.shots)
+      this.shots.shot({ id: f.id, at, r, dir, stretch, tint: this.tint, smear: this._smear });
     else this._bombs.ball(at, r, dir, stretch, tint, d);
     f.at = at;
   }

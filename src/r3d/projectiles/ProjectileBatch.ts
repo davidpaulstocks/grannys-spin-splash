@@ -17,7 +17,7 @@ import {
 
 import type { P3 } from '../project';
 import { SpeedStreaks } from '../bomb/SpeedStreaks';
-import { STREAK_TINT } from '../stage/shot.data';
+import { STREAK, STREAK_TINT } from '../stage/shot.data';
 import { inkShare, outlineMaterial, toonMaterial, toonUniforms } from '../toon';
 import { BIT, SHOT_INK_PX } from './projectile.data';
 import type { ProjectileSpec } from './projectile.types';
@@ -52,6 +52,8 @@ export interface ShotView {
   readonly tint?: number | undefined;
   /** Still in the launcher: it leaves no trail. */
   readonly held?: boolean;
+  /** A fast one is drawn longer along its way. */
+  readonly smear?: boolean;
 }
 
 /** A shot's shape, and the part of it that is outlined. */
@@ -59,6 +61,9 @@ export interface ShotShape {
   readonly body: BufferGeometry;
   readonly ink: BufferGeometry;
 }
+
+/** How much longer than its shape a shot with a streak `len` radii long is drawn. */
+const smearOf = (len: number): number => 1 + STREAK.smear * Math.min(1, len / STREAK.maxLen);
 
 interface Flight {
   at: P3;
@@ -148,8 +153,12 @@ export class ProjectileBatch {
   shot(s: ShotView): void {
     if (this._n >= this._caps.shots) return;
     const f = this._fly(s);
-    const { along, across } = wobbleAt(this.spec, f.ageS, s.stretch ?? 1);
-    if (!s.held) this._streaks.add(s.at, s.r, s.dir, s.tint ?? STREAK_TINT);
+    const len = s.held ? 0 : this._streaks.add(s.at, s.r, s.dir, s.tint ?? STREAK_TINT);
+    const { along, across } = wobbleAt(
+      this.spec,
+      f.ageS,
+      (s.stretch ?? 1) * (s.smear ? smearOf(len) : 1),
+    );
     this._aim(s.dir);
     this._q.multiply(this._turn.setFromAxisAngle(UP, f.ageS * this.spec.spin));
     this._at.set(s.at.x, s.at.y, s.at.z);

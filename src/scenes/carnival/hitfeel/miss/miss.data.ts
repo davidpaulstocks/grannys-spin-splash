@@ -11,10 +11,10 @@ export const LAST_SHOT = {
   stayMs: 1500,
   goneMs: 1680,
   /** Half a dot's width at the launcher and at the landing, px. */
-  nearPx: 6,
-  farPx: 3.5,
+  nearPx: 9,
+  farPx: 6,
   /** Fainter than the aim's own dots, so the two are never confused. */
-  alpha: 0.5,
+  alpha: 0.72,
   depth: 44.5,
   /** No dots over the launcher or the landing's splash: the shares of the way they stand between. */
   from: 0.14,
