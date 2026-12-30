@@ -25,4 +25,14 @@ export const TOUCHFIX = {
   snapReleaseCssPx: 52,
   /** A creature within this many CSS px (past its body) of the landing is the target for a finger. */
   padCssPx: 26,
+  /** A pulled bomb follows the creature whose body is this near (CSS px past it) its landing. */
+  pullPadCssPx: 40,
+  /** A bomb that came down this near (CSS px past the body) a creature it missed catches it; twice as near for the one it chased. */
+  catchCssPx: 22,
+  catchChasedMul: 2,
+  /** A finger's chasing bomb turns this many times as fast, and may stretch or cut its way this many times as far. */
+  /** The lightest pull of a finger lands this far above the play line (negative: below it), px. */
+  nearAbovePx: -100,
+  homingTurnMul: 3,
+  homingStretchMul: 2.4,
 } as const;

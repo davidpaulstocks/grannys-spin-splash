@@ -1,0 +1,1752 @@
+{
+ "info": {
+  "top": -419,
+  "bottom": 1139,
+  "left": 280,
+  "right": 1000,
+  "m": {
+   "x": 638.7845359513275,
+   "y": 743.7669911504424
+  },
+  "span": {
+   "nearY": 515.8,
+   "backY": -122.06807547169814,
+   "sides": [
+    310,
+    970
+   ]
+  },
+  "k": 57.5
+ },
+ "summ": {
+  "pull/top": {
+   "n": 10,
+   "hit": 6,
+   "thrown": 10,
+   "timedOut": 4
+  },
+  "pull/mid": {
+   "n": 10,
+   "hit": 4,
+   "thrown": 10,
+   "timedOut": 2
+  },
+  "pull/bottom": {
+   "n": 10,
+   "hit": 8,
+   "thrown": 10,
+   "timedOut": 1
+  },
+  "tap/top": {
+   "n": 9,
+   "hit": 8,
+   "thrown": 9,
+   "timedOut": 0
+  },
+  "tap/mid": {
+   "n": 10,
+   "hit": 10,
+   "thrown": 10,
+   "timedOut": 0
+  },
+  "tap/bottom": {
+   "n": 10,
+   "hit": 8,
+   "thrown": 10,
+   "timedOut": 0
+  }
+ },
+ "rows": [
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 8,
+   "r": 57.39130434782609,
+   "ty": -91,
+   "tx": 781,
+   "steps": 53,
+   "clamped": 0,
+   "fingerDx": -49,
+   "fingerDy": 115,
+   "timedOut": false,
+   "ringErrLogical": 15,
+   "plan": {
+    "active": true,
+    "power": 0.9642446712040824
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 20,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 875,
+   "landX": 771,
+   "landY": -108,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 5,
+   "r": 57.39130434782609,
+   "ty": 248,
+   "tx": 523,
+   "steps": 147,
+   "clamped": 0,
+   "fingerDx": 63,
+   "fingerDy": 79,
+   "timedOut": false,
+   "ringErrLogical": 4,
+   "plan": {
+    "active": true,
+    "power": 0.5257628335011258
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 31,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 547,
+   "landX": 512,
+   "landY": 219,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 11,
+   "r": 57.39130434782609,
+   "ty": 508,
+   "tx": 538,
+   "steps": 6,
+   "clamped": 0,
+   "fingerDx": 4,
+   "fingerDy": 13,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.026035797103125737
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 69,
+   "tgAtLand": {
+    "x": 543,
+    "y": 501
+   },
+   "tgAtThrow": {
+    "x": 539,
+    "y": 502
+   },
+   "way": 255,
+   "landX": 561,
+   "landY": 573,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 24,
+   "r": 144.66816,
+   "ty": -325,
+   "tx": 646,
+   "steps": 150,
+   "clamped": 28,
+   "fingerDx": -53,
+   "fingerDy": 146,
+   "timedOut": true,
+   "ringErrLogical": 338,
+   "plan": {
+    "active": true,
+    "power": 1
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 281,
+   "tgAtLand": {
+    "x": 498,
+    "y": -132
+   },
+   "tgAtThrow": {
+    "x": 461,
+    "y": -157
+   },
+   "way": 893,
+   "landX": 648,
+   "landY": -44,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 26,
+   "r": 57.39130434782609,
+   "ty": 156,
+   "tx": 538,
+   "steps": 137,
+   "clamped": 23,
+   "fingerDx": 50,
+   "fingerDy": 90,
+   "timedOut": false,
+   "ringErrLogical": 7,
+   "plan": {
+    "active": true,
+    "power": 0.5894858801401697
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 10,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 598,
+   "landX": 536,
+   "landY": 165,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 28,
+   "r": 57.39130434782609,
+   "ty": 357,
+   "tx": 475,
+   "steps": 150,
+   "clamped": 37,
+   "fingerDx": 218,
+   "fingerDy": 3,
+   "timedOut": true,
+   "ringErrLogical": 145,
+   "plan": {
+    "active": true,
+    "power": 0.442321564409458
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 193,
+   "tgAtLand": {
+    "x": 422,
+    "y": 473
+   },
+   "tgAtThrow": {
+    "x": 269,
+    "y": 473
+   },
+   "way": 322,
+   "landX": 463,
+   "landY": 550,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "steps": 16,
+   "clamped": 0,
+   "fingerDx": -43,
+   "fingerDy": 119,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.7196293772767398
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 65,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 885,
+   "landX": 740,
+   "landY": -49,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 4,
+   "r": 57.39130434782609,
+   "ty": 265,
+   "tx": 760,
+   "steps": 20,
+   "clamped": 0,
+   "fingerDx": -57,
+   "fingerDy": 81,
+   "timedOut": false,
+   "ringErrLogical": 3,
+   "plan": {
+    "active": true,
+    "power": 0.49812314569426924
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": true,
+   "landErr": 128,
+   "tgAtLand": {
+    "x": 567,
+    "y": 177
+   },
+   "tgAtThrow": null,
+   "way": 508,
+   "landX": 645,
+   "landY": 322,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 12,
+   "r": 57.39130434782609,
+   "ty": 550,
+   "tx": 524,
+   "steps": 16,
+   "clamped": 0,
+   "fingerDx": 82,
+   "fingerDy": -31,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.13042404405025493
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 61,
+   "tgAtLand": {
+    "x": 533,
+    "y": 546
+   },
+   "tgAtThrow": {
+    "x": 525,
+    "y": 545
+   },
+   "way": 221,
+   "landX": 551,
+   "landY": 605,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 23,
+   "r": 144.66816,
+   "ty": -318,
+   "tx": 565,
+   "steps": 150,
+   "clamped": 43,
+   "fingerDx": 61,
+   "fingerDy": 150,
+   "timedOut": true,
+   "ringErrLogical": 369,
+   "plan": {
+    "active": true,
+    "power": 1
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 242,
+   "tgAtLand": {
+    "x": 648,
+    "y": -107
+   },
+   "tgAtThrow": {
+    "x": 770,
+    "y": -162
+   },
+   "way": 901,
+   "landX": 424,
+   "landY": -122,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 26,
+   "r": 57.39130434782609,
+   "ty": 236,
+   "tx": 504,
+   "steps": 10,
+   "clamped": 0,
+   "fingerDx": 43,
+   "fingerDy": 59,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.3699025157270887
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 109,
+   "tgAtLand": {
+    "x": 547,
+    "y": 251
+   },
+   "tgAtThrow": {
+    "x": 541,
+    "y": 281
+   },
+   "way": 479,
+   "landX": 554,
+   "landY": 333,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 29,
+   "r": 57.39130434782609,
+   "ty": 367,
+   "tx": 380,
+   "steps": 14,
+   "clamped": 0,
+   "fingerDx": 83,
+   "fingerDy": 42,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.31013241700358873
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 95,
+   "tgAtLand": {
+    "x": 396,
+    "y": 372
+   },
+   "tgAtThrow": {
+    "x": 380,
+    "y": 369
+   },
+   "way": 435,
+   "landX": 431,
+   "landY": 447,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "steps": 17,
+   "clamped": 0,
+   "fingerDx": -49,
+   "fingerDy": 135,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.8831745096628281
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 68,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 886,
+   "landX": 740,
+   "landY": -46,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 4,
+   "r": 57.39130434782609,
+   "ty": 274,
+   "tx": 476,
+   "steps": 13,
+   "clamped": 0,
+   "fingerDx": 82,
+   "fingerDy": 47,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.33026222110096687
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 140,
+   "tgAtLand": {
+    "x": 641,
+    "y": 288
+   },
+   "tgAtThrow": null,
+   "way": 452,
+   "landX": 462,
+   "landY": 135,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 6,
+   "r": 57.39130434782609,
+   "ty": 348,
+   "tx": 555,
+   "steps": 31,
+   "clamped": 0,
+   "fingerDx": 53,
+   "fingerDy": 56,
+   "timedOut": false,
+   "ringErrLogical": 7,
+   "plan": {
+    "active": true,
+    "power": 0.3512268768362926
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": true,
+   "landErr": 122,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 508,
+   "landX": 675,
+   "landY": 322,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 16,
+   "r": 57.39130434782609,
+   "ty": 80,
+   "tx": 415,
+   "steps": 104,
+   "clamped": 15,
+   "fingerDx": 69,
+   "fingerDy": 109,
+   "timedOut": false,
+   "ringErrLogical": 12,
+   "plan": {
+    "active": true,
+    "power": 0.7367356679034962
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 38,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 741,
+   "landX": 393,
+   "landY": 49,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 17,
+   "r": 57.39130434782609,
+   "ty": 324,
+   "tx": 646,
+   "steps": 9,
+   "clamped": 0,
+   "fingerDx": -17,
+   "fingerDy": 50,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.2858587751902409
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 80,
+   "tgAtLand": {
+    "x": 645,
+    "y": 323
+   },
+   "tgAtThrow": {
+    "x": 645,
+    "y": 322
+   },
+   "way": 430,
+   "landX": 644,
+   "landY": 405,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 21,
+   "r": 57.39130434782609,
+   "ty": 346,
+   "tx": 374,
+   "steps": 14,
+   "clamped": 0,
+   "fingerDx": 85,
+   "fingerDy": 60,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.37355119278057386
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 68,
+   "tgAtLand": {
+    "x": 394,
+    "y": 343
+   },
+   "tgAtThrow": {
+    "x": 377,
+    "y": 340
+   },
+   "way": 457,
+   "landX": 440,
+   "landY": 363,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "steps": 18,
+   "clamped": 0,
+   "fingerDx": -46,
+   "fingerDy": 141,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.8958688518611739
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 68,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 886,
+   "landX": 740,
+   "landY": -46,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 9,
+   "r": 57.39130434782609,
+   "ty": 248,
+   "tx": 418,
+   "steps": 150,
+   "clamped": 0,
+   "fingerDx": 56,
+   "fingerDy": 68,
+   "timedOut": true,
+   "ringErrLogical": 99,
+   "plan": {
+    "active": true,
+    "power": 0.4969261011840865
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 71,
+   "tgAtLand": {
+    "x": 456,
+    "y": 248
+   },
+   "tgAtThrow": {
+    "x": 445,
+    "y": 248
+   },
+   "way": 556,
+   "landX": 415,
+   "landY": 318,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 10,
+   "r": 57.39130434782609,
+   "ty": 364,
+   "tx": 649,
+   "steps": 7,
+   "clamped": 0,
+   "fingerDx": 2,
+   "fingerDy": 28,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.12729067324057572
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 81,
+   "tgAtLand": {
+    "x": 639,
+    "y": 363
+   },
+   "tgAtThrow": {
+    "x": 641,
+    "y": 363
+   },
+   "way": 386,
+   "landX": 639,
+   "landY": 445,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 23,
+   "r": 144.66816,
+   "ty": -311,
+   "tx": 687,
+   "steps": 150,
+   "clamped": 42,
+   "fingerDx": -56,
+   "fingerDy": 168,
+   "timedOut": true,
+   "ringErrLogical": 405,
+   "plan": {
+    "active": true,
+    "power": 1
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 262,
+   "tgAtLand": {
+    "x": 492,
+    "y": -145
+   },
+   "tgAtThrow": {
+    "x": 457,
+    "y": -173
+   },
+   "way": 978,
+   "landX": 642,
+   "landY": -52,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 25,
+   "r": 57.39130434782609,
+   "ty": 246,
+   "tx": 723,
+   "steps": 65,
+   "clamped": 0,
+   "fingerDx": -50,
+   "fingerDy": 48,
+   "timedOut": false,
+   "ringErrLogical": 24,
+   "plan": {
+    "active": true,
+    "power": 0.32394381811109735
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": true,
+   "landErr": 72,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 574,
+   "landX": 667,
+   "landY": 201,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 28,
+   "r": 57.39130434782609,
+   "ty": 427,
+   "tx": 379,
+   "steps": 15,
+   "clamped": 0,
+   "fingerDx": 97,
+   "fingerDy": 31,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.22505083600813697
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 45,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 421,
+   "landX": 382,
+   "landY": 382,
+   "gone": true
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "steps": 16,
+   "clamped": 0,
+   "fingerDx": -45,
+   "fingerDy": 128,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 1
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 68,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 886,
+   "landX": 740,
+   "landY": -46,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 9,
+   "r": 57.39130434782609,
+   "ty": 248,
+   "tx": 418,
+   "steps": 150,
+   "clamped": 0,
+   "fingerDx": 57,
+   "fingerDy": 84,
+   "timedOut": true,
+   "ringErrLogical": 176,
+   "plan": {
+    "active": true,
+    "power": 0.6941785594777102
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 168,
+   "tgAtLand": {
+    "x": 509,
+    "y": 248
+   },
+   "tgAtThrow": {
+    "x": 445,
+    "y": 248
+   },
+   "way": 658,
+   "landX": 511,
+   "landY": 108,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 12,
+   "r": 57.39130434782609,
+   "ty": 449,
+   "tx": 393,
+   "steps": 14,
+   "clamped": 0,
+   "fingerDx": 95,
+   "fingerDy": 20,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.21804074525539074
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 71,
+   "tgAtLand": {
+    "x": 386,
+    "y": 445
+   },
+   "tgAtThrow": {
+    "x": 380,
+    "y": 442
+   },
+   "way": 370,
+   "landX": 425,
+   "landY": 512,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "top",
+   "id": 23,
+   "r": 144.66816,
+   "ty": -314,
+   "tx": 709,
+   "steps": 150,
+   "clamped": 43,
+   "fingerDx": -44,
+   "fingerDy": 164,
+   "timedOut": true,
+   "ringErrLogical": 262,
+   "plan": {
+    "active": true,
+    "power": 1
+   },
+   "thrown": true,
+   "hit": false,
+   "anyHit": true,
+   "landErr": 372,
+   "tgAtLand": {
+    "x": 558,
+    "y": -124
+   },
+   "tgAtThrow": {
+    "x": 486,
+    "y": -173
+   },
+   "way": 975,
+   "landX": 589,
+   "landY": 38,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "mid",
+   "id": 24,
+   "r": 57.39130434782609,
+   "ty": 111,
+   "tx": 627,
+   "steps": 12,
+   "clamped": 0,
+   "fingerDx": 22,
+   "fingerDy": 84,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.6410070847258057
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 116,
+   "tgAtLand": {
+    "x": 541,
+    "y": 128
+   },
+   "tgAtThrow": {
+    "x": 583,
+    "y": 155
+   },
+   "way": 605,
+   "landX": 558,
+   "landY": 205,
+   "gone": false
+  },
+  {
+   "mode": "pull",
+   "band": "bottom",
+   "id": 26,
+   "r": 57.39130434782609,
+   "ty": 358,
+   "tx": 421,
+   "steps": 12,
+   "clamped": 0,
+   "fingerDx": 66,
+   "fingerDy": 43,
+   "timedOut": false,
+   "ringErrLogical": 0,
+   "plan": {
+    "active": true,
+    "power": 0.24479095036333595
+   },
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 117,
+   "tgAtLand": {
+    "x": 456,
+    "y": 385
+   },
+   "tgAtThrow": {
+    "x": 465,
+    "y": 397
+   },
+   "way": 379,
+   "landX": 483,
+   "landY": 457,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "aimErrCss": 25,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 51,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 873,
+   "landX": 741,
+   "landY": -63,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 4,
+   "r": 57.39130434782609,
+   "ty": 168,
+   "tx": 815,
+   "aimErrCss": 31,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 75,
+   "tgAtLand": {
+    "x": 815,
+    "y": 175
+   },
+   "tgAtThrow": {
+    "x": 816,
+    "y": 173
+   },
+   "way": 598,
+   "landX": 795,
+   "landY": 240,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 2,
+   "r": 57.39130434782609,
+   "ty": 472,
+   "tx": 378,
+   "aimErrCss": 36,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 86,
+   "tgAtLand": {
+    "x": 405,
+    "y": 469
+   },
+   "tgAtThrow": {
+    "x": 378,
+    "y": 473
+   },
+   "way": 375,
+   "landX": 447,
+   "landY": 522,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 15,
+   "r": 57.39130434782609,
+   "ty": 92,
+   "tx": 439,
+   "aimErrCss": 35,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 421,
+   "tgAtLand": {
+    "x": 552,
+    "y": 420
+   },
+   "tgAtThrow": {
+    "x": 459,
+    "y": 101
+   },
+   "way": 350,
+   "landX": 571,
+   "landY": 491,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 11,
+   "r": 57.39130434782609,
+   "ty": 284,
+   "tx": 710,
+   "aimErrCss": 23,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 60,
+   "tgAtLand": {
+    "x": 790,
+    "y": 280
+   },
+   "tgAtThrow": {
+    "x": 713,
+    "y": 283
+   },
+   "way": 467,
+   "landX": 742,
+   "landY": 334,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 20,
+   "r": 57.39130434782609,
+   "ty": 508,
+   "tx": 533,
+   "aimErrCss": 18,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 75,
+   "tgAtLand": {
+    "x": 562,
+    "y": 493
+   },
+   "tgAtThrow": {
+    "x": 536,
+    "y": 508
+   },
+   "way": 257,
+   "landX": 576,
+   "landY": 570,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -114,
+   "tx": 746,
+   "aimErrCss": 33,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 51,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 873,
+   "landX": 741,
+   "landY": -63,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 6,
+   "r": 57.39130434782609,
+   "ty": 168,
+   "tx": 658,
+   "aimErrCss": 29,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 86,
+   "tgAtLand": {
+    "x": 606,
+    "y": 175
+   },
+   "tgAtThrow": {
+    "x": 655,
+    "y": 173
+   },
+   "way": 571,
+   "landX": 619,
+   "landY": 245,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 10,
+   "r": 57.39130434782609,
+   "ty": 477,
+   "tx": 389,
+   "aimErrCss": 33,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 84,
+   "tgAtLand": {
+    "x": 403,
+    "y": 473
+   },
+   "tgAtThrow": {
+    "x": 388,
+    "y": 479
+   },
+   "way": 364,
+   "landX": 452,
+   "landY": 532,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 19,
+   "r": 57.39130434782609,
+   "ty": 81,
+   "tx": 934,
+   "aimErrCss": 25,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 297,
+   "tgAtLand": {
+    "x": 771,
+    "y": 245
+   },
+   "tgAtThrow": {
+    "x": 909,
+    "y": 42
+   },
+   "way": 517,
+   "landX": 753,
+   "landY": 316,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 17,
+   "r": 57.39130434782609,
+   "ty": 323,
+   "tx": 474,
+   "aimErrCss": 27,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 61,
+   "tgAtLand": {
+    "x": 417,
+    "y": 330
+   },
+   "tgAtThrow": {
+    "x": 477,
+    "y": 324
+   },
+   "way": 450,
+   "landX": 466,
+   "landY": 383,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 21,
+   "r": 57.39130434782609,
+   "ty": 345,
+   "tx": 429,
+   "aimErrCss": 11,
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 336,
+   "tgAtLand": null,
+   "tgAtThrow": {
+    "x": 348,
+    "y": 345
+   },
+   "way": 380,
+   "landX": 167,
+   "landY": 555,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "aimErrCss": 12,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 51,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 873,
+   "landX": 741,
+   "landY": -63,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 7,
+   "r": 57.39130434782609,
+   "ty": 248,
+   "tx": 420,
+   "aimErrCss": 21,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 124,
+   "tgAtLand": {
+    "x": 515,
+    "y": 248
+   },
+   "tgAtThrow": {
+    "x": 431,
+    "y": 248
+   },
+   "way": 518,
+   "landX": 527,
+   "landY": 310,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 6,
+   "r": 57.39130434782609,
+   "ty": 351,
+   "tx": 539,
+   "aimErrCss": 30,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 164,
+   "tgAtLand": {
+    "x": 394,
+    "y": 180
+   },
+   "tgAtThrow": {
+    "x": 521,
+    "y": 463
+   },
+   "way": 667,
+   "landX": 425,
+   "landY": 234,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 8,
+   "r": 57.39130434782609,
+   "ty": 102,
+   "tx": 399,
+   "aimErrCss": 14,
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 770,
+   "tgAtLand": null,
+   "tgAtThrow": {
+    "x": 492,
+    "y": 102
+   },
+   "way": 505,
+   "landX": 1151,
+   "landY": 266,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 9,
+   "r": 57.39130434782609,
+   "ty": 164,
+   "tx": 816,
+   "aimErrCss": 35,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 73,
+   "tgAtLand": {
+    "x": 818,
+    "y": 164
+   },
+   "tgAtThrow": {
+    "x": 816,
+    "y": 162
+   },
+   "way": 608,
+   "landX": 796,
+   "landY": 234,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 11,
+   "r": 57.39130434782609,
+   "ty": 403,
+   "tx": 373,
+   "aimErrCss": 30,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 85,
+   "tgAtLand": {
+    "x": 393,
+    "y": 402
+   },
+   "tgAtThrow": {
+    "x": 372,
+    "y": 401
+   },
+   "way": 435,
+   "landX": 434,
+   "landY": 462,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "aimErrCss": 33,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 51,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 873,
+   "landX": 740,
+   "landY": -63,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 6,
+   "r": 57.39130434782609,
+   "ty": 251,
+   "tx": 519,
+   "aimErrCss": 14,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 55,
+   "tgAtLand": {
+    "x": 413,
+    "y": 262
+   },
+   "tgAtThrow": {
+    "x": 516,
+    "y": 255
+   },
+   "way": 504,
+   "landX": 476,
+   "landY": 285,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 10,
+   "r": 57.39130434782609,
+   "ty": 364,
+   "tx": 645,
+   "aimErrCss": 29,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 75,
+   "tgAtLand": {
+    "x": 644,
+    "y": 361
+   },
+   "tgAtThrow": {
+    "x": 647,
+    "y": 364
+   },
+   "way": 380,
+   "landX": 644,
+   "landY": 439,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "skipped": true
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 21,
+   "r": 57.39130434782609,
+   "ty": 239,
+   "tx": 780,
+   "aimErrCss": 31,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 70,
+   "tgAtLand": {
+    "x": 832,
+    "y": 238
+   },
+   "tgAtThrow": {
+    "x": 780,
+    "y": 240
+   },
+   "way": 523,
+   "landX": 801,
+   "landY": 306,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 20,
+   "r": 57.39130434782609,
+   "ty": 491,
+   "tx": 533,
+   "aimErrCss": 35,
+   "thrown": true,
+   "hit": false,
+   "anyHit": false,
+   "landErr": 37,
+   "tgAtLand": null,
+   "tgAtThrow": null,
+   "way": 246,
+   "landX": 524,
+   "landY": 526,
+   "gone": true
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 3,
+   "r": 57.39130434782609,
+   "ty": -113,
+   "tx": 747,
+   "aimErrCss": 18,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 51,
+   "tgAtLand": {
+    "x": 748,
+    "y": -122
+   },
+   "tgAtThrow": {
+    "x": 748,
+    "y": -122
+   },
+   "way": 873,
+   "landX": 741,
+   "landY": -63,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 4,
+   "r": 57.39130434782609,
+   "ty": 278,
+   "tx": 513,
+   "aimErrCss": 31,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 55,
+   "tgAtLand": {
+    "x": 413,
+    "y": 291
+   },
+   "tgAtThrow": {
+    "x": 511,
+    "y": 280
+   },
+   "way": 481,
+   "landX": 479,
+   "landY": 321,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 12,
+   "r": 57.39130434782609,
+   "ty": 550,
+   "tx": 531,
+   "aimErrCss": 23,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 66,
+   "tgAtLand": {
+    "x": 529,
+    "y": 544
+   },
+   "tgAtThrow": {
+    "x": 528,
+    "y": 550
+   },
+   "way": 223,
+   "landX": 563,
+   "landY": 608,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "top",
+   "id": 14,
+   "r": 57.39130434782609,
+   "ty": 92,
+   "tx": 435,
+   "aimErrCss": 19,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 311,
+   "tgAtLand": {
+    "x": 587,
+    "y": 281
+   },
+   "tgAtThrow": {
+    "x": 457,
+    "y": 65
+   },
+   "way": 465,
+   "landX": 595,
+   "landY": 358,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "mid",
+   "id": 10,
+   "r": 57.39130434782609,
+   "ty": 211,
+   "tx": 822,
+   "aimErrCss": 22,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 72,
+   "tgAtLand": {
+    "x": 813,
+    "y": 211
+   },
+   "tgAtThrow": {
+    "x": 821,
+    "y": 209
+   },
+   "way": 565,
+   "landX": 793,
+   "landY": 277,
+   "gone": false
+  },
+  {
+   "mode": "tap",
+   "band": "bottom",
+   "id": 13,
+   "r": 57.39130434782609,
+   "ty": 494,
+   "tx": 362,
+   "aimErrCss": 37,
+   "thrown": true,
+   "hit": true,
+   "anyHit": true,
+   "landErr": 92,
+   "tgAtLand": {
+    "x": 390,
+    "y": 491
+   },
+   "tgAtThrow": {
+    "x": 362,
+    "y": 496
+   },
+   "way": 371,
+   "landX": 439,
+   "landY": 545,
+   "gone": false
+  }
+ ],
+ "errors": []
+}

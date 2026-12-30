@@ -18,3 +18,8 @@ export const snapFor = (s: { core: number; release: number; wmax: number }): typ
 
 /** How near the landing a creature must be to be the target. */
 export const padFor = (pad: number): number => (fixing() ? fingerPad(pad) : pad);
+
+/** How far above the play line the lightest pull lands: for a finger it may land below it, so a creature near Granny can be reached. */
+export function fingerNearAbove(plain: number): number {
+  return fixing() ? Math.min(plain, TOUCHFIX.nearAbovePx) : plain;
+}

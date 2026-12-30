@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { fingerNearAbove } from '../../src/scenes/carnival/touchfix/fingerWiden';
+import { homing } from '../../src/scenes/carnival/touchfix/homing';
+import { forceFinger } from '../../src/scenes/carnival/touchfix/touchState';
+import { forceTouchFix } from '../../src/scenes/carnival/touchfix/touchfixRules';
 import { pullLength } from '../../src/scenes/carnival/touchfix/pullLength';
 import { pullFrom } from '../../src/scenes/carnival/controls/slingRules';
 import { tapSpot } from '../../src/scenes/carnival/touchfix/tapRules';
@@ -71,5 +75,59 @@ describe('tap spot', () => {
     expect(tapSpot({ x: 310, y: 330 }, [e], PHONE)).toEqual({ x: 300, y: 300 });
     const far = tapSpot({ x: 700, y: 700 }, [e], PHONE);
     expect(far.x).toBe(700);
+  });
+});
+
+import { caughtBy } from '../../src/scenes/carnival/touchfix/landCatch';
+import { pulledTarget } from '../../src/scenes/carnival/touchfix/chaseLand';
+import { tapPick } from '../../src/scenes/carnival/touchfix/tapRules';
+import type { Hittable } from '../../src/scenes/carnival/controls/fire.types';
+
+const thing = (id: number, x: number, y: number, r = 40): Hittable => ({ id, x, y, r, kind: 'target', ref: {} }) as unknown as Hittable;
+
+describe('catching a near miss', () => {
+  it('catches the nearest body within the pad, and more for the one it chased', () => {
+    const ts = [thing(1, 100, 100), thing(2, 300, 100)];
+    expect(caughtBy({ x: 160, y: 100 }, ts, 30)?.id).toBe(1);
+    expect(caughtBy({ x: 200, y: 100 }, ts, 30)).toBeNull();
+    expect(caughtBy({ x: 170, y: 100 }, ts, 20, 1)?.id).toBe(1); // 30 px past the edge, chased: reach 40
+    expect(caughtBy({ x: 170, y: 100 }, ts, 20)).toBeNull();
+  });
+  it('follows the creature a pulled bomb lands beside', () => {
+    const ts = [thing(1, 100, 100), thing(2, 400, 100)];
+    expect(pulledTarget({ x: 170, y: 100 }, 0.5, ts, (h) => h, 40)).toBe(1);
+    expect(pulledTarget({ x: 250, y: 100 }, 0.5, ts, (h) => h, 40)).toBeNull();
+    // a mover is found where it will be
+    expect(pulledTarget({ x: 400, y: 100 }, 0.5, [thing(3, 100, 100)], (h) => ({ x: h.x + 300, y: h.y }), 10)).toBe(3);
+  });
+  it('names the creature a tap was drawn onto', () => {
+    const e = { id: 7, t: { x: 300, y: 300, r: 41, body: 41, boss: false, prize: false } } as unknown as AimEntry;
+    expect(tapPick({ x: 310, y: 330 }, [e], 0.575).id).toBe(7);
+    expect(tapPick({ x: 900, y: 900 }, [e], 0.575).id).toBeNull();
+  });
+});
+
+describe('finger-only hooks leave the mouse as it was', () => {
+  afterEach(() => {
+    forceFinger(null);
+    forceTouchFix(null);
+  });
+  it('a mouse gets the plain landing floor and homing', () => {
+    forceTouchFix(true);
+    forceFinger(false);
+    expect(fingerNearAbove(14)).toBe(14);
+    expect(homing()).toEqual({ turn: 1, stretch: 1 });
+  });
+  it('a finger may land below the play line and its bomb homes harder', () => {
+    forceTouchFix(true);
+    forceFinger(true);
+    expect(fingerNearAbove(14)).toBe(TOUCHFIX.nearAbovePx);
+    expect(homing().turn).toBe(TOUCHFIX.homingTurnMul);
+  });
+  it('the kill switch restores the old numbers for a finger', () => {
+    forceTouchFix(false);
+    forceFinger(true);
+    expect(fingerNearAbove(14)).toBe(14);
+    expect(homing()).toEqual({ turn: 1, stretch: 1 });
   });
 });

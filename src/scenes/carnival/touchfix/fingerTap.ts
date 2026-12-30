@@ -19,7 +19,8 @@ import { depthAt } from '../depthfire/depthFireRules';
 import { depthFire } from '../depthfire/DepthFire';
 import { TOUCHFIX } from './touchfix.data';
 import { fixing } from './touchfixRules';
-import { tapSpot } from './tapRules';
+import { tapPick } from './tapRules';
+import { touchChase } from './chaseLand';
 
 /** True when the tap was thrown here (false: the caller keeps its own tap lob). */
 export function fingerTap(
@@ -31,7 +32,8 @@ export function fingerTap(
   if (!p.wasTouch || !fixing()) return false;
   const host = fire.host;
   const m = host.muzzle();
-  const at = tapSpot({ x: p.worldX, y: p.worldY }, host.assistTargets());
+  const picked = tapPick({ x: p.worldX, y: p.worldY }, host.assistTargets());
+  const at = picked.spot;
   // Near the fence and above it the old tap lob (a line through whatever flies there) still reaches best.
   const span = depthFire.live?.place.span;
   if (!aimsAtStage(at, m) || (span && depthAt(at.y, span) > TOUCHFIX.tapExactMaxDepth)) return false;
@@ -49,12 +51,14 @@ export function fingerTap(
       dist,
     );
     const skill = skillOn();
+    touchChase.id = picked.id;
     throwRelease(scene, fire, lp, fire.launcher, power, {
       forgiving: fire.shots < CTL.forgivingShots,
       size: skill ? SHOT.lobSize : clickSize(power),
       shot: LOB,
       burstPower: skill ? SHOT.lobPower : power,
     });
+    touchChase.id = null;
     twang(lp.plan.angle, power);
   }, true);
   return true;

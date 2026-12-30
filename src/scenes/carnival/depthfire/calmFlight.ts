@@ -14,6 +14,7 @@ import { ONE_LIVE_PX } from '../onebomb/onebomb.weight.data';
 import { oneBombNow, oneOr } from '../onebomb/onebombRules';
 import type { DepthFlight } from './DepthFire';
 import { feel } from '../pullfeel/depthFeelHook';
+import { homing } from '../touchfix/homing';
 
 /** Where thing `h` will be in `seconds` (where it is, when nobody can say). */
 export type Foresee = (h: Hittable, seconds: number) => { x: number; y: number };
@@ -81,11 +82,11 @@ export function chaseStep(
   const h = c.id === null ? undefined : things.find((t) => t.id === c.id);
   if (h) {
     const at = foresee(h, comesIn(f.meet, c, pace));
-    b.angle = turn(b.angle, Math.atan2(at.y - b.y, at.x - b.x), (feel()?.turnPerS ?? CALM_FLIGHT.turnPerS) * dt);
+    b.angle = turn(b.angle, Math.atan2(at.y - b.y, at.x - b.x), (feel()?.turnPerS ?? CALM_FLIGHT.turnPerS) * dt * homing().turn);
     const reach = (h.r + BOLT_RADIUS * b.size) * 0.9;
     const want = c.flown + Math.max(1, Math.hypot(at.x - b.x, at.y - b.y) - reach);
-    const lo = c.first * (1 - CALM_FLIGHT.stretch);
-    const hi = c.first * (1 + CALM_FLIGHT.stretch);
+    const lo = c.first * (1 - CALM_FLIGHT.stretch * homing().stretch);
+    const hi = c.first * (1 + CALM_FLIGHT.stretch * homing().stretch);
     // Never more than half a step a frame, so its way only ever shortens.
     const by = Math.max(-step / 2, Math.min(step / 2, Math.max(lo, Math.min(hi, want)) - f.meet));
     f.meet += by;

@@ -41,6 +41,7 @@ import { pullFeelOn } from '../pullfeel/pullFeelRules';
 import { attachMeter } from '../powermeter/attachMeter';
 import { attachFreeAim } from '../freeaim/attachFreeAim';
 import { attachLandAt } from '../freeaim/attachLandAt';
+import { attachChaseLand } from '../touchfix/chaseLand';
 
 /** The scene's own fields this reads (protected there). */
 interface Probe {
@@ -102,6 +103,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   });
   depthFire.live = live;
   attachLandAt(live);
+  attachChaseLand(live, p._fire);
   feelState.on = pullFeelOn();
   feelState.place = live.place;
   const joined = depthCueOn() && aim2On() ? new AimMark2(scene, () => live._power) : null;
