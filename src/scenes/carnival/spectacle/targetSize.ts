@@ -3,7 +3,15 @@
 import { view } from '../../../utils/view';
 import { PORTRAIT_SIZE_SCALE } from '../carnival.data';
 import type { TargetDef } from '../targets.data';
+import { memberOf } from '../worlds/gangSets';
+import { minionSize } from '../minions/minionRules';
 import { spectacleSize } from './spectacleRules';
 
-export const targetSize = (def: TargetDef): number =>
-  spectacleSize(def.size * (view.portrait ? PORTRAIT_SIZE_SCALE : 1), view.portrait, def);
+export function targetSize(def: TargetDef): number {
+  const raw = def.size * (view.portrait ? PORTRAIT_SIZE_SCALE : 1);
+  const now = spectacleSize(raw, view.portrait, def);
+  const m = memberOf(def.id);
+  if (!m || def.boss || def.kind === 'singer' || m.role === 'miniboss' || m.role === 'bruiser')
+    return now;
+  return minionSize(raw, now, view.portrait);
+}

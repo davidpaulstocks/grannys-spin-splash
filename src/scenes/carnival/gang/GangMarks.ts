@@ -11,6 +11,7 @@ import { gangArtKeys } from './gangArtKeys';
 import { behindCover, browSquash } from '../cast2/browRules';
 import { markIdOf } from '../cast2/markAlias';
 import { marksFor } from './marksRules';
+import { minionsNow, popScale } from '../minions/minionRules';
 
 interface Pair {
   readonly brow: Phaser.GameObjects.Image;
@@ -35,6 +36,13 @@ export class GangMarks {
   update(list: readonly CarnivalTarget[]): void {
     let n = 0;
     for (const t of list) {
+      if (minionsNow()) {
+        // Painted creatures wear nothing stuck on; they only pop in.
+        const pop = popScale(t.m.age);
+        if (pop !== 1 && t.alive && t.state === 'live' && markIdOf(t.def.id) && !isModelled(t))
+          t.image.setScale(t.image.scaleX * pop, t.image.scaleY * pop);
+        continue;
+      }
       if (!t.alive || !t.solid || !markIdOf(t.def.id) || behindCover(t.image.depth)) continue;
       if (isModelled(t)) continue;
       const pair = this._pairs[n];
