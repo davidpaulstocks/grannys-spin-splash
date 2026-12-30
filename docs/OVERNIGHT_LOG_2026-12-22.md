@@ -103,3 +103,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 08:45 UTC 2026-12-30: owner feedback from iPhone (near targets awkward, 3-hit plinth chest, too few characters). Merged depthchest (near floor 50% up the lawn, one-hit sliding chest with countdown) and spectacle (6-9 creatures live, bigger, old fun characters back alongside gang, chain bursts). Tests 6671, budget ok. Phone perf cost unmeasured on a real device.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 10:40 UTC 2026-12-30: build 30c (main 0c147a15, depthchest + spectacle + v1look/v4cam/v5env) uploaded as granny-spin-splash-poki-2026-12-30c.zip (58,183,853 bytes, SHA-256 51d47487600f351783f143c0533545d7e773766a7d4cca1f5d4378571fd5e9e8, joined checksum verified in page), version id e0146fe3-f6f7-4713-9bce-9f22bd8987bd, types Bug Fixes + Content Update. Initial download 7.54 MB (468.7 KB headroom). Inspector: SDK Basics 7/7 ticked; Escape paused (Gameplay stop) and Escape resumed (Gameplay start), no duplicates. Playtest of ten started 10:39 (Desktop+Mobile+Tablet, both orientations). No Player Fit Test started; 30b fit test still Running (500 gameplays, avg 1m 46s, pass/fail blank).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
