@@ -10,7 +10,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { VISITOR_ART_READY } from '../../../entities/visitor/visitorArt.data';
 import { VISITOR_DEFS } from '../../../entities/visitor/visitor.data';
-import { castFor } from '../../../entities/visitor/visitorSchedule';
+import { hiddenCast } from '../cast2/hiddenCast';
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
 import { findFound } from '../../../systems/funnelBreakthrough';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
@@ -134,7 +134,7 @@ export class Hidden {
 
   private _place(): void {
     const b = this._h.bounds;
-    const cast = castFor(this._h.placeId).filter((id) => VISITOR_DEFS[id].kind !== 'blocker');
+    const cast = hiddenCast(this._h.placeId).filter((id) => VISITOR_DEFS[id].kind !== 'blocker');
     const ids = crittersFor(cast, VISITOR_ART_READY) as VisitorId[];
     const spots = spotsFor(this._h.placeId);
     ids.forEach((id, i) => {

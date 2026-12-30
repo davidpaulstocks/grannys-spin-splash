@@ -4,6 +4,7 @@ import { BANDLEADERS } from '../../../entities/bandleader/bandleader.data';
 import { DIORAMA_PLACE } from '../../../r3d/diorama/diorama.data';
 import { MODELLED_SINGERS } from '../../../r3d/creatures/cast.data';
 import { creaturesAsked } from '../../../r3d/creatures/creaturesFlag';
+import { cast2For } from '../cast2/castGuard';
 import { railIcons } from './railIcons';
 import { CAST_STEP, SWOOP_CAST_COUNT } from './swoop.data';
 
@@ -29,6 +30,8 @@ export function swoopCast(
   count: number = SWOOP_CAST_COUNT,
   among: readonly string[] | null = modelledOnly(placeId),
 ): SwoopCharacter[] {
+  // A gang place throws no friend: another world's bandleader never swoops over its lawn (cast2).
+  if (cast2For(placeId)) return [];
   const n = BANDLEADERS.length;
   const seats = railIcons(placeId, count).map((i) => i.seat);
   const out: SwoopCharacter[] = [];

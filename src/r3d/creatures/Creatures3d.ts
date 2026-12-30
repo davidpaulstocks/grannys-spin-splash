@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import type { Scene, WebGLRenderer } from 'three';
 
 import type { TargetField } from '../../scenes/carnival/TargetField';
+import { lifted } from '../../scenes/carnival/cast2/castLift';
 import { worldPictures } from '../../scenes/carnival/clarity/inWorld';
 import { holdPose } from '../../scenes/carnival/grounded/heading';
 import { lookFor, NO_LOOK } from '../../scenes/carnival/grounded/groundedLook';
@@ -208,7 +209,10 @@ export class Creatures3d {
   private _stand(a: Actor, l: Life, e: Eased, eye: Eye, slot: Slot, aim: Aim | null): boolean {
     const { img, body } = a;
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
-    const tint = img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const);
+    const tint = lifted(
+      a.target?.def.id,
+      img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const),
+    );
     const b = this._batchOf(a);
     const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
     const rock = cutoutWobble(a.squash, l.flungS);
@@ -222,7 +226,7 @@ export class Creatures3d {
         a.x + e.dx,
         a.y + e.dy - look.lift,
         grow,
-        shaded([1, 1, 1], e.crowd),
+        shaded(lifted(a.target?.def.id, [1, 1, 1]), e.crowd),
         rock,
       );
       return true;

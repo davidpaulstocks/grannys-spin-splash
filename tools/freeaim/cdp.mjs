@@ -48,7 +48,7 @@ async function connect(url) {
 
 /** Runs `body(browser, port)` with the lock held, a dev server and a Chrome up; everything is torn down after. */
 export async function withBrowser(tag, port, body) {
-  for (let i = 0; existsSync(lockFile); i++) { if (i > 1800) throw new Error('lock'); await sleep(1000); }
+  for (let i = 0; existsSync(lockFile); i++) { if (i > 12000) throw new Error("lock"); await sleep(150); }
   mkdirSync(dirname(lockFile), { recursive: true });
   writeFileSync(lockFile, `${tag} pid ${process.pid}\n`, { flag: 'wx' }); locked = true;
   const tmp = mkdtempSync(join(tmpdir(), tag + '-'));
