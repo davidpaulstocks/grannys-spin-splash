@@ -1,0 +1,21 @@
+{
+  "sheet-01-splash.jpg": [
+    { "id": "splat", "grey": true, "cell": 256, "window": 600, "core": [1, 1, 0.75, 0, 0],
+      "centres": [[342, 360], [1024, 364], [1710, 356], [340, 1032], [1016, 1040]], "maxKb": 56 },
+    { "id": "splat_core", "shine": true, "cell": 128, "window": 600, "core": [1, 1, 0.75],
+      "centres": [[342, 360], [1024, 364], [1710, 356]], "maxKb": 10 },
+    { "id": "spark", "grey": true, "cell": 192, "window": 470, "core": [1],
+      "centres": [[1696, 1024]], "maxKb": 12 },
+    { "id": "muzzle", "grey": true, "cell": 256, "window": 520,
+      "centres": [[340, 1658], [1024, 1658], [1706, 1658]], "maxKb": 28 }
+  ],
+  "sheet-02-marks-pieces.jpg": [
+    { "id": "mark", "grey": true, "white": 165, "cell": 192, "cellH": 112, "window": 560, "ring": 5,
+      "centres": [[360, 372], [1024, 378], [1690, 370]], "maxKb": 20 },
+    { "id": "pieces_garden", "ring": 5, "holes": [[984, 962], [1064, 998], [946, 1038]], "cell": 128, "window": 580,
+      "centres": [[362, 1024], [1020, 1038], [1696, 1026]], "maxKb": 20 },
+    { "id": "pieces_kitchen", "ring": 5, "cell": 128, "window": 580,
+      "centres": [[358, 1700], [1024, 1700], [1692, 1700]], "maxKb": 20 }
+  ],
+  "sheet-03-impact.jpg": [{ "id": "impact", "poster": true, "cell": 512, "maxKb": 28 }]
+}
