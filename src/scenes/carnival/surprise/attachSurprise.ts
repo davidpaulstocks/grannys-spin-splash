@@ -12,6 +12,7 @@ import { withClarity } from '../clarity/claritySeam';
 import type { Hittable } from '../controls/fire.types';
 import { withMoments } from '../moments/momentSeam';
 import type { ScenePieces } from '../sceneHosts';
+import type { WaveStage } from '../waves/waveSpec';
 import { chestSeam } from '../chest/chestSeam';
 import { lessonPackOut } from '../charge/packGuard';
 import { first10Live } from '../first10/first10State';
@@ -21,14 +22,17 @@ import { activeGolden, withGolden } from '../golden/attachGolden';
 import type { GoldenMoment } from '../golden/goldenRules';
 import { SurpriseDirector } from './SurpriseDirector';
 import { CONGA_ON, RAINBOW_ON } from './surprise.data';
+import { attachBig, activeBig } from './attachBig';
 
 let active: SurpriseDirector | null = null;
 
 /** What the blaster may hit: `base` with the golden creature and the surprise alive. */
 export function withExtras(base: Hittable[]): Hittable[] {
-  const withG = withGolden(withMoments(withClarity(base)));
-  const extra = active?.hittables();
-  return extra && extra.length > 0 ? [...withG, ...extra] : withG;
+  const big = activeBig();
+  const kept = big?.busy ? base.filter((h) => h.kind !== 'target' || !big.shadows(h.x, h.y)) : base;
+  const withG = withGolden(withMoments(withClarity(kept)));
+  const extra = [...(active?.hittables() ?? []), ...(big?.hittables() ?? [])];
+  return extra.length > 0 ? [...withG, ...extra] : withG;
 }
 
 /** The live director (debug), or null. */
@@ -40,7 +44,7 @@ export function activeSurprise(): SurpriseDirector | null {
 interface Probe {
   _pieces(): ScenePieces;
   _placeId: string;
-  _director: { phase: string };
+  _director: { phase: string; stage: WaveStage };
   _freed: { active: boolean } | null;
 }
 
@@ -67,13 +71,21 @@ const goldenBusy = (): boolean => {
 };
 
 export function attachSurprise(scene: Phaser.Scene): void {
-  if (!CONGA_ON && !RAINBOW_ON) return;
   const probe = scene as unknown as Probe;
+  attachBig(
+    scene,
+    () => probe._pieces(),
+    () => momentOf(probe),
+    () => !!active?.busy || goldenBusy(),
+    probe._placeId ?? 'garden',
+    () => probe._director.stage,
+  );
+  if (!CONGA_ON && !RAINBOW_ON) return;
   const director = new SurpriseDirector(
     scene,
     () => probe._pieces(),
     () => momentOf(probe),
-    goldenBusy,
+    () => goldenBusy() || !!activeBig()?.busy,
     probe._placeId ?? 'garden',
   );
   active = director;
