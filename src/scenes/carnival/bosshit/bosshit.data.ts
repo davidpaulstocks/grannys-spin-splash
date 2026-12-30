@@ -9,6 +9,9 @@
 export const BOSSHIT_ON = true;
 /** Kill switch for the boss's row of hearts in place of its bar (`?bossheart=0` brings the bar back). */
 export const BOSSHEARTS_ON = true;
+/** Kill switch for the new throw (the boss hurls its own painted thing on a dotted arc, no pole or glove); off brings the glove back (`?bossatk=0` where test links work). */
+export const BOSSATK_ON = true;
+export const BOSSATK_PARAM = 'bossatk';
 export const BOSSHIT_PARAM = 'bosshit';
 export const BOSSHEART_PARAM = 'bossheart';
 

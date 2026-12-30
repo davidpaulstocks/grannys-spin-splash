@@ -26,6 +26,8 @@ import {
   SMEAR_HALF_H,
 } from './bossHitArt';
 import { blowShare, ringLook, smearAlpha } from './bossHitRules';
+import { AttackArc } from './AttackArc';
+import { bossAtkOn } from './bossHitRuntime';
 import { BlowBurst } from './BlowBurst';
 import { BLOW, FIST, WARN } from './bosshit.data';
 import { HeartPop } from './HeartPop';
@@ -52,6 +54,10 @@ export class BossBlow {
   private readonly _rings: Phaser.GameObjects.Image;
   private readonly _pop: HeartPop;
   private readonly _burst: BlowBurst;
+  private readonly _arc: AttackArc;
+  /** Old look (a glove on a pole) when `?bossatk=0` or the switch is off. */
+  private readonly _glove = !bossAtkOn();
+  private _from: { x: number; y: number } | null = null;
   private _prev = new Map<object, { x: number; y: number }>();
   private _warnMs = 0;
   private _warnLen = 1;
@@ -72,6 +78,7 @@ export class BossBlow {
     }));
     this._rings = mk(HIT_ART.ring, WARN.depth);
     this._burst = new BlowBurst(s);
+    this._arc = new AttackArc(s);
     this._pop = new HeartPop(s, _h);
   }
 
@@ -89,7 +96,7 @@ export class BossBlow {
 
   /** What MinionSlam shows in place of a thrown thing: the fist while a villain fights, else its own picture (null). */
   skin(boss: CarnivalBoss | null): { key: string; px: number } | null {
-    return boss?.state === 'fight'
+    return this._glove && boss?.state === 'fight'
       ? { key: HIT_ART.fist, px: (FIST.px * FIST_TEX_W) / FIST_GLOVE_W }
       : null;
   }
@@ -119,6 +126,7 @@ export class BossBlow {
     const k = blowShare(fromBoss) * (ko ? 1.2 : 1);
     this._warnMs = Infinity;
     this._rings.setVisible(false);
+    this._arc.hide();
     this._burst.impact(at, k, fromBoss ? 'POW!' : 'BONK!');
     const s = this._h.state;
     s.slowMs = Math.max(s.slowMs, BLOW.slowMs * k);
@@ -138,6 +146,7 @@ export class BossBlow {
     lineY: number,
   ): void {
     this._clock += dtMs;
+    this._from = from;
     const spots: FistSpot[] = [];
     const startY = from?.y ?? 0;
     let closest = 0;
@@ -148,10 +157,12 @@ export class BossBlow {
       if (m.y > lineY) continue;
       const k = Math.min(1, Math.max(0, (m.y - startY) / Math.max(1, lineY - startY)));
       closest = Math.max(closest, from ? k : Math.min(1, m.y / Math.max(1, lineY)));
-      if (from) spots.push({ key: m, x: m.x, y: m.y, w: FIST.px * lerp(0.5, 1, k) });
+      if (from && (this._glove || m.y > startY))
+        spots.push({ key: m, x: m.x, y: m.y, w: FIST.px * lerp(0.5, 1, k) });
     }
     // Only the boss's blow is a fist; every other thing that can hurt keeps its own picture and gets the ring.
-    if (from) for (const b of below) spots.push({ ...b, w: (b.w * FIST_GLOVE_W) / FIST_TEX_W });
+    if (from && this._glove)
+      for (const b of below) spots.push({ ...b, w: (b.w * FIST_GLOVE_W) / FIST_TEX_W });
     if (threats > 0 && this._warnMs === Infinity) this._beginRing(1500);
     const next = new Map<object, { x: number; y: number }>();
     this._slots.forEach((slot, i) => {
@@ -179,7 +190,7 @@ export class BossBlow {
     const angle = Math.atan2(dy, dx) - Math.PI / 2;
     const sc = (sp.w * BAKED_SCALE) / FIST_GLOVE_W;
     slot.fist
-      .setVisible(true)
+      .setVisible(this._glove)
       .setPosition(sp.x, sp.y)
       .setScale(sc * 1.0)
       .setRotation(angle * 0.35);
@@ -187,14 +198,14 @@ export class BossBlow {
     const wrist = sp.w * 0.5;
     const len = Math.max(0, dist - wrist);
     slot.sleeve
-      .setVisible(len > 6)
+      .setVisible(this._glove && len > 6)
       .setPosition(from.x + (dx / dist) * (len / 2), from.y + (dy / dist) * (len / 2))
       .setRotation(angle)
       .setScale(
         (sp.w * FIST.sleeveShare * BAKED_SCALE) / 80,
         (len * BAKED_SCALE) / (2 * SLEEVE_HALF_H),
       );
-    const a = smearAlpha(speed);
+    const a = smearAlpha(speed) * (this._glove ? 1 : 1.1);
     slot.smear
       .setVisible(a > 0.05)
       .setAlpha(a)
@@ -213,6 +224,7 @@ export class BossBlow {
     if (over || this._warnMs > 7000) {
       this._warnMs = Infinity;
       this._rings.setVisible(false);
+      this._arc.hide();
       return;
     }
     const k = haveMissile
@@ -224,6 +236,8 @@ export class BossBlow {
       .setPosition(this._ringAt.x, this._ringAt.y)
       .setAlpha(look.alpha)
       .setScale((BAKED_SCALE * look.scale * 1.15 * 230) / (2 * RING_HALF_W));
+    if (this._from && !this._glove) this._arc.show(this._from, this._ringAt, this._clock, k);
+    else this._arc.hide();
   }
 
   private _step(dtMs: number): void {
@@ -235,6 +249,7 @@ export class BossBlow {
   cancel(): void {
     this._warnMs = Infinity;
     this._rings.setVisible(false);
+    this._arc.hide();
     for (const s of this._slots) for (const o of [s.fist, s.sleeve, s.smear]) o.setVisible(false);
   }
 
@@ -244,5 +259,6 @@ export class BossBlow {
     for (const s of this._slots) for (const o of [s.fist, s.sleeve, s.smear]) o.destroy();
     this._burst.destroy();
     this._rings.destroy();
+    this._arc.destroy();
   }
 }

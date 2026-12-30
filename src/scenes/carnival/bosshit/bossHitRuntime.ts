@@ -3,9 +3,17 @@
 import { setDebugHook } from '../../../utils/debugHook';
 import { featureOn } from '../../../systems/featureSwitch';
 import type { BossBlow } from './BossBlow';
-import { BOSSHEART_PARAM, BOSSHEARTS_ON, BOSSHIT_ON, BOSSHIT_PARAM } from './bosshit.data';
+import {
+  BOSSATK_ON,
+  BOSSATK_PARAM,
+  BOSSHEART_PARAM,
+  BOSSHEARTS_ON,
+  BOSSHIT_ON,
+  BOSSHIT_PARAM,
+} from './bosshit.data';
 
 export const bossHitOn = (): boolean => featureOn(BOSSHIT_PARAM, BOSSHIT_ON);
+export const bossAtkOn = (): boolean => featureOn(BOSSATK_PARAM, BOSSATK_ON);
 export const bossHeartsOn = (): boolean => featureOn(BOSSHEART_PARAM, BOSSHEARTS_ON);
 
 let active: BossBlow | null = null;
