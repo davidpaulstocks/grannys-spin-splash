@@ -6,6 +6,7 @@
 import type { CreatureKind } from '../creatures/cast.data';
 import { BOSS_KINDS_B } from '../bossrig/bossB.data';
 import type { RigId, RigMotion } from './rigged.data';
+import { DISCO_RIG_KINDS, DISCO_RIG_OF } from './rigs.disco.data';
 
 /** The kill switch of the whole gang's skeletons (`?rigall=0` in a test-link build leaves only the crows as they were). */
 export const RIGALL_ON = true;
@@ -28,6 +29,7 @@ export const RIG_OF_GANG: Readonly<Record<string, RigSpec>> = {
   gang_gnome: { rig: 'gnome_rig', motion: 'ground' },
   gang_snail: { rig: 'snail', motion: 'ground' },
   gang_sergeant: { rig: 'sergeant', motion: 'ground' },
+  ...DISCO_RIG_OF,
 };
 
 const kind = (hz: number, turn: number, rest: number, wet: CreatureKind['wet']): CreatureKind => ({
@@ -51,11 +53,12 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   wasp: kind(6, 0.75, 0.4, [0.9, 1, 1.3]),
   gnome_rig: kind(1.2, 0.7, 0.3, [0.9, 1, 1.3]),
   sergeant: kind(0.9, 0.6, 0.3, [0.9, 1, 1.3]),
+  ...DISCO_RIG_KINDS,
   ...BOSS_KINDS_B,
 };
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */
-export const HOPPERS: readonly RigId[] = ['pip'];
+export const HOPPERS: readonly RigId[] = ['pip', 'd_lava'];
 
 /** How the gang is thrown about on the stage. Angles are radians, rates radians a second. */
 export const DRAMA = {

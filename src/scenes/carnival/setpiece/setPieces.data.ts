@@ -60,8 +60,8 @@ export const PIECE_ROWS: readonly PieceRow[] = [
   ['funfair', 'star', v('dodgem'), 'zoom', 2.0, 2, ['thieves', 'knights']],
   ['funfair', 'costar', v('seagull'), 'boomerang', 1.7, 2, ['flyers']],
   ['funfair', 'critter', v('trophy'), 'dart', 0.75, 1, ['treats']],
-  ['disco', 'star', v('flamingo'), 'hop', 2.3, 3, ['bouncy']],
-  ['disco', 'costar', v('pigeon'), 'sidestep', 1.8, 2, ['flyers']],
+  ['disco', 'star', r('disco_peacock'), 'hop', 2.3, 3, ['bouncy']],
+  ['disco', 'costar', r('disco_tape'), 'figure8', 1.8, 2, ['flyers']],
   ['disco', 'critter', v('crown'), 'boomerang', 0.8, 1, ['treats'], { spin: 7 }],
   [
     'bowling',

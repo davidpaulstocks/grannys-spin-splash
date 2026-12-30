@@ -27,6 +27,7 @@ const EXTRA: Readonly<Record<string, readonly BigEntry[]>> = {
   kitchen: [{ file: 'cheese', role: 'bounce', shout: 'CHEESE ON THE RUN!' }],
   toyshop: [{ file: 'balloon_dog', role: 'bounce', shout: 'BALLOON DOG!' }],
   workshop: [{ file: 'dust_sheet', role: 'block' }],
+  disco: [{ file: 'disco_gorilla', role: 'bounce', shout: 'KING GROOVE!' }],
   beach: [{ file: 'beach_towel', role: 'block', shout: 'FLYING TOWEL!' }],
   ship: [{ file: 'crab_king', role: 'bounce', shout: 'CRAB KING!' }],
 };

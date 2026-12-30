@@ -15,6 +15,8 @@ const TOY_CREATURES: readonly string[] = [
 const OWNED: Readonly<Record<string, readonly string[]>> = {
   // The Funfair's own model, and the pictures it shares with the Kitchen, the Toy Shop and the Workshop.
   funfair: [...Object.keys(FUNFAIR_CREATURES), 'chatter_teeth', 'windup_mouse', 'rubber_chicken', 'plug_imp', 'bandit_teddy', 'penny_pincher'],
+  // The Disco's gang are all skeletons; it borrows only the Toy Shop's spinning top (its big one).
+  disco: ['spinning_top'],
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Toy Shop also wears the Kitchen's chattering teeth, robot vacuum and rubber chicken and the Workshop's robot (one model a picture).
   toyshop: [...TOY_CREATURES, 'chatter_teeth', 'robot_vacuum', 'rubber_chicken', 'robot'],

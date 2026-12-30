@@ -6,6 +6,7 @@
  */
 
 import { featureOn } from '../../systems/featureSwitch';
+import { DISCO_STAGE_PARAM } from './disco/disco.data';
 import { KITCHEN_PARAM } from './kitchen/kitchen.data';
 import { TOYSTAGE_PARAM } from './toyshop/toyshop.data';
 import { STAGE_WORLDS_PARAM } from './stageWorlds.data';
@@ -18,6 +19,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   toyshop: TOYSTAGE_PARAM,
   workshop: WORKSHOP_PARAM,
   funfair: STAGE_WORLDS_PARAM,
+  disco: DISCO_STAGE_PARAM,
 };
 
 export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);
