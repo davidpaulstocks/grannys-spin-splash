@@ -12,6 +12,7 @@ import { adManager } from '../../systems/AdManager';
 import { nextPlace, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import type { SaveData } from '../../types/save';
+import { raiseWorldCurtain } from '../../worldflash/worldCurtain';
 
 /** The stars a freed world is kept at (all of its padlocks). */
 export const FREED_STARS = 3;
@@ -42,7 +43,7 @@ let busy = false;
  * `AdManager`; Poki's gameplay is already stopped at the win. Runs `go` (load the next world)
  * afterwards, one call at a time.
  */
-export async function betweenWorlds(go: () => void): Promise<void> {
+export async function betweenWorlds(go: () => void, nextId?: string): Promise<void> {
   if (busy) return;
   busy = true;
   adManager.recordRunCompleted();
@@ -55,5 +56,6 @@ export async function betweenWorlds(go: () => void): Promise<void> {
   } finally {
     busy = false;
   }
+  raiseWorldCurtain(nextId);
   go();
 }
