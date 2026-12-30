@@ -19,6 +19,8 @@ import { keepTier, probe, tierNow } from '../quality/tierNow';
 import { LAYER } from '../r3d.data';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { deviceSays, sharpWanted } from '../sharpness';
+import { StageDrama } from '../stage/StageDrama';
+import { stage3dOn } from '../stage/stage3d.data';
 import { Creatures3d } from '../creatures/Creatures3d';
 import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
 import { CameraLife } from '../look/air/cameraLife';
@@ -51,6 +53,7 @@ export class DioramaHost {
   private _life: Life | null = null;
   private readonly _pushIn: PushIn;
   private readonly _camLife = new CameraLife();
+  private readonly _drama: StageDrama | null;
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
@@ -62,6 +65,7 @@ export class DioramaHost {
   constructor(private readonly _scene: Phaser.Scene) {
     const e = Phaser.Scenes.Events;
     this._pushIn = new PushIn(_scene);
+    this._drama = stage3dOn() ? new StageDrama(_scene) : null;
     _scene.events.on(e.POST_UPDATE, this._tick, this);
     _scene.events.once(e.SHUTDOWN, this.destroy, this);
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
@@ -204,7 +208,13 @@ export class DioramaHost {
     const lean = clarityEye.lean;
     const life = this._camLife.step(this._ageS, dt, dollyNow());
     const slide = { x: this._slide.x + lean.x + life.x, y: this._slide.y + lean.y + life.y };
-    const dolly = dollyNow() + this._pushIn.step(dt) + lean.dolly;
+    let dolly = dollyNow() + this._pushIn.step(dt) + lean.dolly;
+    const more = this._drama?.step(dt, { x: slide.x, y: slide.y, dolly });
+    if (more) {
+      slide.x += more.x;
+      slide.y += more.y;
+      dolly += more.dolly;
+    }
     aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, slide);
     this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);

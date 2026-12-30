@@ -15,6 +15,8 @@ import { holdPose } from '../../scenes/carnival/grounded/heading';
 import { lookFor, NO_LOOK } from '../../scenes/carnival/grounded/groundedLook';
 import { view } from '../../utils/view';
 import { MID } from '../project';
+import { arrival, loomOf } from '../stage/dramaRules';
+import { ARRIVE, stage3dOn } from '../stage/stage3d.data';
 import { cutoutWobble } from '../theatre/paperRules';
 import type { Rgb } from './cast.data';
 import { gather, type Actor, type Img } from './castList';
@@ -226,13 +228,21 @@ export class Creatures3d {
       return true;
     }
     const p = holdPose(poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face), a, l);
-    const size = a.size * slot.k * shy;
+    const come =
+      stage3dOn() && !a.flung
+        ? arrival(l.ageS, a.target?.isBoss ? ARRIVE.boss : ARRIVE.small, ARRIVE.overshoot)
+        : null;
+    // Coming in from far it stands back, so the eye's slide parts it from the lawn, and it is drawn smaller to match.
+    const zb = come ? slot.z - come.back * a.size * ARRIVE.depth : slot.z;
+    const kk = come ? (eye.z - zb) / eye.z : slot.k;
+    const loom = stage3dOn() && !a.flung && a.target && !a.target.isBoss ? loomOf(l.vy) : 1;
+    const size = a.size * kk * shy * (come?.scale ?? 1) * loom;
     const wide = size * a.sx * look.sx;
     const tall = size * a.sy * look.sy;
     const x = a.x + e.dx - MID.x;
     const y = MID.y - a.y - e.dy + p.rise * a.size * look.riseMul + look.lift;
     const v: CreatureView = {
-      at: { x: eye.x + (x - eye.x) * slot.k, y: eye.y + (y - eye.y) * slot.k, z: slot.z },
+      at: { x: eye.x + (x - eye.x) * kk, y: eye.y + (y - eye.y) * kk, z: zb },
       wide,
       tall,
       deep: Math.min(wide, tall) * p.deep,
@@ -241,7 +251,7 @@ export class Creatures3d {
       roll: p.roll - img.rotation - look.rot - rock,
       swing: p.swing,
       face: body.face,
-      solid: img.alpha,
+      solid: img.alpha * (come?.solid ?? 1),
       tint: shaded(a.flung ? b.kind.wet : dyed(tint, b.kind.dye), e.crowd),
     };
     const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || b.add(v);

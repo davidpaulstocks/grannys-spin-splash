@@ -1,7 +1,7 @@
 /** The still ground of the stage: sky, lawn, the rails behind the boards and the sunbeams. */
 
 import { AIR, ATLAS_PX, FENCE, FLOOR, SKY_BOX } from './diorama.data';
-import { seenAt, type Stage, type Stand } from './dioramaRules';
+import { seenAt, slideReach, type Stage, type Stand } from './dioramaRules';
 import { Builder, hazeAt } from './stageBuilder';
 import { skyStops, skyTint } from '../look/air/gradeRules';
 import { KIND } from './stageMaterial';
@@ -45,7 +45,7 @@ export function lawn(b: Builder, s: Stage): void {
   const ids: number[][] = [];
   for (let r = 0; r <= rows; r++) {
     const z = far + (FLOOR.near - far) * (r / rows);
-    const half = s.width / 2 / seenAt(z) + s.d * Math.max(0.16, -z * 0.14);
+    const half = s.width / 2 / seenAt(z) + s.d * Math.max(0.16, -z * 0.14, slideReach() * 1.25);
     ids.push([]);
     for (let c = 0; c <= cols; c++) {
       const x = (c / cols) * 2 - 1;
