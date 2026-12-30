@@ -85,3 +85,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 02:05 UTC 2026-12-30: main 9a4be41d = 3D worlds (kitchen/workshop/toyshop/funfair), rigged gang, stage drama, cast2, touchfix v1, ship3d (dealt arm world3d 50/50). Uploaded granny-spin-splash-poki-2026-12-30a.zip (version 5c04ee9b-6cef-483d-bafc-489a8380602e), Inspector 4/7 SDK Basics ticked (stop/pause/no-dups not verified), playtest of 10 started ~01:59. Funnel names now exactly 115 (8 old hud/depth/depthfire names silenced). Initial 7.49 MB (521 KB headroom). Touchfix round 2 running. PFT waits for best build.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 03:20 UTC 2026-12-30 (heartbeat): no new branches to merge (touchfix round 2 still running). Playtest of 10 on 30a finished (ten recordings, 6 to 59 s each); helper launched to read them from data files and frames -> docs/PLAYTEST_30A_READ_2026-12-30.md. Usage 5h 11%, weekly 27%. Fit test waits for touchfix merge + new upload.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
