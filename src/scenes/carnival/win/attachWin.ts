@@ -4,12 +4,14 @@ import type Phaser from 'phaser';
 
 import { winOn } from '../../../systems/btFactors';
 import { LossGloat } from './loss/LossGloat';
+import { attachWheelWorld } from '../wheel/wheelWorld';
 import { winHost } from './winHost';
 import { prefetchWinArt } from './winPrefetch';
 
 export function attachWin(scene: Phaser.Scene): void {
   if (!winOn()) return;
   const host = winHost(scene);
+  attachWheelWorld(host);
   prefetchWinArt(scene, host.placeId);
   new LossGloat(host);
 }

@@ -183,6 +183,7 @@ export class WheelCard {
 
   /** Per frame; `to` and `baseY` are the painted card's flight targets (unused: the map ends on the destination). */
   update(p: CardFrame, _to: { x: number; y: number }, baseY: number = this._rect.y): void {
+    const seg = (Math.PI * 2) / this._n;
     const wt = this._wt(p.tMs);
     const { phase, k } = phaseAt(Math.max(0, wt), this._times);
     const ended = p.dive > 0;
@@ -202,6 +203,14 @@ export class WheelCard {
       this._landed = true;
       this._hooks.land(this._choice.gold);
     }
+    // The near miss: the golden segment the pointer just missed shudders as the wheel comes to rest.
+    const miss = this._seg[(this._winner + 1) % this._n];
+    const missGold = !this._choice.gold && !!this._choice.ring[(this._winner + 1) % this._n]?.gold;
+    if (missGold && miss)
+      miss.setRotation(
+        ((this._winner + 1) % this._n) * seg +
+          (phase === 'land' ? Math.sin(k * 40) * 0.12 * (1 - k) : 0),
+      );
     const win = this._seg[this._winner];
     const swell = phase === 'land' ? landSwell(k) : phase === 'fly' ? 1 : 1;
     win?.setScale(this._landed ? swell : 1);
