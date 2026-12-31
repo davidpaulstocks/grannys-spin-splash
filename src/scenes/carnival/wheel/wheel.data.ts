@@ -24,7 +24,7 @@ export const WHEEL_TIME = {
   idleMs: 700,
   spinMs: 1200,
   landMs: 350,
-  /** The map flight after the landing (the bus swoops to the world; a press skips). */
+  /** The map flight after the landing (the jet swoops to the world; a press skips). */
   flightMs: 1000,
 };
 
@@ -162,7 +162,8 @@ export const CONTRAST_WEIGHT = 1;
 export const WHEEL_PICTURES = {
   rim: { key: 'wheel_rim', path: 'sprites/wheel/wheel_rim.webp' },
   hub: { key: 'wheel_hub', path: 'sprites/wheel/wheel_hub.webp' },
-  pointer: { key: 'wheel_pointer', path: 'sprites/wheel/wheel_pointer.webp' },
+  /** Granny's jet the right way up over a gold needle that points down (`tools/make-jet-pointer.py`). */
+  pointer: { key: 'wheel_jet_pointer', path: 'sprites/wheel/jet_pointer.webp' },
   jet: { key: 'wheel_jet', path: 'sprites/wheel/jet.webp' },
   peg: { key: 'wheel_peg', path: 'sprites/wheel/wheel_peg.webp' },
   segFrame: { key: 'wheel_seg_frame', path: 'sprites/wheel/wheel_seg_frame.webp' },

@@ -1,8 +1,8 @@
 /**
  * The wheel as the end-of-place card (the wheel arm's replacement of the painted `JourneyCard`; the same
- * surface the win moment reads). Eight world pictures in frames on a turning rim, a bus for a pointer,
+ * surface the win moment reads). Eight world pictures in frames on a turning rim, Granny's jet for a pointer,
  * pegs that tick in the band's key; it spins, lands with the winner swelling (a golden one bursts),
- * then the card becomes a paper map: the bus swoops from the world just freed to the one landed on,
+ * then the card becomes a paper map: the jet swoops from the world just freed to the one landed on,
  * a dotted trail behind it, the camera pulled back for a far hop and zoomed onto the destination.
  * Every shape is baked; painted pictures replace the baked ones where they are in.
  */
@@ -153,9 +153,9 @@ export class WheelCard {
       -R + ph * 0.1,
       pictureOr(_scene, 'pointer', () => bakePointer(_scene, ph)),
     );
-    if (painted(_scene, 'pointer')) this._pointer.setDisplaySize(ph, ph).setRotation(Math.PI);
+    if (painted(_scene, 'pointer')) this._pointer.setDisplaySize(ph, ph);
     else this._pointer.setScale(BAKED_SCALE);
-    this._pointer.setOrigin(0.5, 0.2);
+    this._pointer.setOrigin(0.5, 0.8);
     this._burst = _scene.add.image(
       0,
       0,
@@ -163,7 +163,7 @@ export class WheelCard {
     );
     this._burst.setDisplaySize(d * 1.35, d * 1.35).setAlpha(0);
     this._box.add([rim, hub, this._burst, this._pointer]);
-    // The map: the paper board, a dotted trail and the bus.
+    // The map: the paper board, a dotted trail and the jet.
     const done = doneIds(saveManager.load());
     done.add(fromId);
     this._flight = new WheelFlight(

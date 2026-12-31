@@ -24,7 +24,6 @@ QUALITY = 80
 SPECS = {
     "wheel_rim": ("rim.jpg", 1024, True, 1.06, 1.04),
     "wheel_hub": ("hub.jpg", 512, False, 1.06, 1.04),
-    "wheel_pointer": ("bus.jpg", 512, False, 1.08, 1.04),
     "jet": ("jet.jpg", 512, False, 1.14, 1.06),
     "wheel_peg": ("peg.jpg", 128, False, 1.06, 1.04),
     "wheel_seg_frame": ("seg_frame.jpg", 512, True, 1.06, 1.04),

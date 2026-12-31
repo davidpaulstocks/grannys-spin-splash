@@ -1,26 +1,31 @@
 /**
- * The wheel card's map flight: the paper board of the 25 worlds with a dotted trail and the bus, the
+ * The wheel card's map flight: the paper board of the 25 worlds with a dotted trail and Granny's jet, the
  * camera pulled back for a far hop and zoomed onto the destination, the world's picture popping there.
  */
 
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
-import { bakeDot, bakePointer, bakeTile, painted, pictureOr } from './wheelArt';
+import { fetchJet } from './jetArt';
+import { jetTilt } from './jetTilt';
+import { WHEEL_PICTURES } from './wheel.data';
+import { bakeDot, bakeTile, painted } from './wheelArt';
 import { PITCH, squareThumb, WheelBoard } from './WheelBoard';
 import { flightAt, type Tile } from './wheelFrame';
 
 const TRAIL_DOTS = 22;
+/** The jet's side, in tiles of the board. */
+const JET_SHARE = 0.8;
 
 export class WheelFlight {
   readonly root: Phaser.GameObjects.Container;
   private readonly _board: WheelBoard;
-  private readonly _busImg: Phaser.GameObjects.Image;
+  private readonly _jet: Phaser.GameObjects.Image;
   private readonly _dots: Phaser.GameObjects.Image[] = [];
   private readonly _pop: Phaser.GameObjects.Image | null;
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly _scene: Phaser.Scene,
     done: ReadonlySet<string>,
     toId: string,
     private readonly _from: Tile,
@@ -28,6 +33,7 @@ export class WheelFlight {
     private readonly _view: number,
     winAt: { x: number; y: number },
   ) {
+    const scene = _scene;
     this._board = new WheelBoard(scene, done);
     this.root = scene.add.container(0, 0).setVisible(false);
     // Paper under the board (the camera may look past its edge), all clipped to the card's window.
@@ -42,14 +48,10 @@ export class WheelFlight {
       this._dots.push(dot.setVisible(false));
       this._board.root.add(dot);
     }
-    this._busImg = scene.add.image(
-      0,
-      0,
-      pictureOr(scene, 'pointer', () => bakePointer(scene, 60)),
-    );
-    if (painted(scene, 'pointer')) this._busImg.setDisplaySize(PITCH * 0.62, PITCH * 0.62);
-    else this._busImg.setScale(BAKED_SCALE);
-    this._board.root.add(this._busImg);
+    this._jet = scene.add.image(0, 0, painted(scene, 'jet') ? WHEEL_PICTURES.jet.key : '__DEFAULT');
+    this._jet.setVisible(false);
+    if (!painted(scene, 'jet')) fetchJet(scene);
+    this._board.root.add(this._jet);
     this._pop = squareThumb(scene, toId, PITCH * 0.9);
     if (this._pop) this._board.root.add(this._pop.setVisible(false));
   }
@@ -61,8 +63,16 @@ export class WheelFlight {
     const cam = this._board.at(f.camX, f.camY);
     this._board.root.setScale(s).setPosition(-cam.x * s, -cam.y * s);
     this.root.setAlpha(alpha);
-    const bus = this._board.at(f.busX, f.busY);
-    this._busImg.setPosition(bus.x, bus.y).setRotation(f.heading);
+    // Nothing is drawn until the jet's picture is in: it has no stand-in.
+    if (!this._jet.visible && painted(this._scene, 'jet'))
+      this._jet
+        .setTexture(WHEEL_PICTURES.jet.key)
+        .setDisplaySize(PITCH * JET_SHARE, PITCH * JET_SHARE)
+        .setVisible(true);
+    const jet = this._board.at(f.busX, f.busY);
+    this._jet
+      .setPosition(jet.x, jet.y)
+      .setRotation(jetTilt(f.heading, this._to.col - this._from.col));
     const laid = Math.floor(f.trail * TRAIL_DOTS);
     this._dots.forEach((dot, i) => {
       dot.setVisible(i < laid);

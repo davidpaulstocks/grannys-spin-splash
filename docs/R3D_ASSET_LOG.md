@@ -975,7 +975,7 @@ Painted by Claude in the owner's Google Flow project (Nano Banana 3, 2K, 0 credi
 |---|---|---|---|---|
 | wheel_rim | hollow ornate circular wood-and-brass prize wheel ring with bulbs | rim.jpg 4a0e024b1a39098c | 1024 px | 111352 |
 | wheel_hub | domed brass centre cap with a water-drop splash emblem | hub.jpg 5eda58e348bf297e | 512 px | 46660 |
-| wheel_pointer | cute chunky pink and cream tour bus from above, nose down | bus.jpg de8558362e92d9b7 | 512 px | 39124 |
+| wheel_pointer | cute chunky pink and cream tour bus from above, nose down | bus.jpg de8558362e92d9b7 | 512 px | 39124; replaced 2026-12-31 by `jet_pointer.webp` (the jet over a gold needle, `tools/make-jet-pointer.py`) |
 | wheel_peg | single brass peg | peg.jpg dd1cf73e07f8dc52 | 128 px | 3914 |
 | wheel_seg_frame | square gold and cream frame, empty centre | seg_frame.jpg a87279d61940510c | 512 px | 28516 |
 | wheel_seg_gold | jewelled glowing gold jackpot frame, empty centre | seg_gold.jpg ce9b13dff7b222d1 | 512 px | 58216 |

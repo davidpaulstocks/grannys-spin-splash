@@ -1,7 +1,7 @@
 /**
  * The uplifted wheel's small baked drawings, each drawn once into a texture (never per frame): the name
- * plate, the spokes and the disc of the big wheel, and for the fly-over the plane's wings and propeller,
- * clouds, the vignette, the pins and the dotted trail. Painted pictures (the rim, hub, bus, frames) are
+ * plate, the spokes and the disc of the big wheel, and for the fly-over the jet's
+ * flames and vapour, clouds, the vignette, the pins and the dotted trail. Painted pictures (the rim, hub, pointer, frames) are
  * used where they are in; these are the stand-ins and the extras.
  */
 
@@ -85,51 +85,6 @@ export function bakeCloud(scene: Phaser.Scene, variant: number): string {
       g.fillStyle(0xffffff, 0.9);
       g.fillCircle(dx, y as number, r as number);
     }
-  });
-  return k;
-}
-
-/** The toy plane's wings (seen from above): one wide cream wing with pink tips and an ink outline, 300 by 64. */
-export function bakeWings(scene: Phaser.Scene): string {
-  const k = 'uplift-wings';
-  bakeGraphicsRect(scene, k, 150, 34, (g) => {
-    g.fillStyle(INK, 1);
-    g.fillRoundedRect(-148, -30, 296, 60, 26);
-    g.fillStyle(WHEEL_LOOK.paperColour, 1);
-    g.fillRoundedRect(-143, -25, 286, 50, 22);
-    g.fillStyle(WHEEL_LOOK.rimColour, 1);
-    g.fillRoundedRect(-143, -25, 46, 50, 20);
-    g.fillRoundedRect(97, -25, 46, 50, 20);
-    g.fillStyle(0xffffff, 0.55);
-    g.fillRoundedRect(-92, -19, 184, 10, 5);
-  });
-  return k;
-}
-
-/** The tail plane, a smaller wing, 150 by 40. */
-export function bakeTail(scene: Phaser.Scene): string {
-  const k = 'uplift-tail';
-  bakeGraphicsRect(scene, k, 75, 22, (g) => {
-    g.fillStyle(INK, 1);
-    g.fillRoundedRect(-73, -18, 146, 36, 16);
-    g.fillStyle(WHEEL_LOOK.rimColour, 1);
-    g.fillRoundedRect(-69, -14, 138, 28, 13);
-  });
-  return k;
-}
-
-/** A propeller: two blades and a hub, 140 across. */
-export function bakeProp(scene: Phaser.Scene): string {
-  const k = 'uplift-prop';
-  bakeGraphics(scene, k, 70, (g) => {
-    g.fillStyle(INK, 1);
-    g.fillRoundedRect(-66, -9, 132, 18, 9);
-    g.fillStyle(0xffe27a, 1);
-    g.fillRoundedRect(-62, -6, 124, 12, 6);
-    g.fillStyle(INK, 1);
-    g.fillCircle(0, 0, 13);
-    g.fillStyle(0xff6ba8, 1);
-    g.fillCircle(0, 0, 8);
   });
   return k;
 }

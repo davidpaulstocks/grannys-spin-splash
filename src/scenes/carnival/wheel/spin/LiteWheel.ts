@@ -37,7 +37,7 @@ export class LiteWheel implements DeckLike {
   private _upAt = -1e9;
 
   constructor(
-    private readonly _scene: Phaser.Scene,
+    _scene: Phaser.Scene,
     screen: Screen,
     private readonly _choice: WheelNext,
   ) {
@@ -59,7 +59,7 @@ export class LiteWheel implements DeckLike {
         l.busY - l.busSize * 0.38,
         pictureOr(_scene, 'pointer', () => bakePointer(_scene, l.busSize)),
       )
-      .setOrigin(0.5, 0.88);
+      .setOrigin(0.5, 0.12);
     if (painted(_scene, 'pointer')) this.pointer.setDisplaySize(l.busSize, l.busSize);
     else this.pointer.setScale(BAKED_SCALE);
     this.root.add(this.pointer);
@@ -100,9 +100,7 @@ export class LiteWheel implements DeckLike {
       .setScale(swell, swell * flip);
     if (c) this._parts.light(c, true, 0xffffff, true);
     this._parts.title(fast ? null : (c?.shown ?? null), landed ? 1.05 : 1, alpha);
-    this.pointer.setRotation(
-      (painted(this._scene, 'pointer') ? Math.PI : 0) - 0.42 * pointerBend(angle, n),
-    );
+    this.pointer.setRotation(-0.42 * pointerBend(angle, n));
   }
 
   handOver(): void {

@@ -193,3 +193,5 @@ export const WIN_PREFETCH_MS = 5200;
 
 /** A press on the band's pip during the end of a place opens the Band screen (off since playtest 25f: the moment is short and a throw must never open a screen). */
 export const WIN_PIP_OPENS_BAND = false;
+/** The wheel's jet and pointer come sooner (85 KB the two), ms. */
+export const JET_PREFETCH_MS = 2000;

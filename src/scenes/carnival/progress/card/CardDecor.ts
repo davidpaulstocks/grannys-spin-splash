@@ -81,7 +81,7 @@ export class CardDecorView implements CardDecor {
     console.info(`[progress] card stars=${ctx.stars} riders=${this._faces.length}`);
   }
 
-  /** The faces in the bus's windows, from the singers' pictures already loaded (a missing one is left out). */
+  /** The faces behind the jet, from the singers' pictures already loaded (a missing one is left out). */
   private _buildFaces(ctx: CardContext): void {
     const px = Math.max(8, Math.round(this._h * CARD_LOOK.faceShare));
     for (const i of bandFaces(ctx.index, ctx.freed)) {
@@ -141,7 +141,7 @@ export class CardDecorView implements CardDecor {
     this._tag?.update(16, 1);
   }
 
-  /** The faces follow the bus along its length, upright; the one just freed hops in. */
+  /** The faces follow the jet in a line behind it, upright; the one just freed hops in. */
   private _rideBus(f: WinFrame, hopIn: number): void {
     const bus = this._card.bus;
     const n = this._faces.length;
@@ -150,10 +150,9 @@ export class CardDecorView implements CardDecor {
       return;
     }
     this._ride.setVisible(true).setPosition(bus.x, bus.y).setRotation(bus.rotation);
-    const len = bus.displayHeight * CARD_LOOK.faceSpan;
     this._faces.forEach((img, i) => {
-      // Nose up in the picture: the newest at the front.
-      const y = n === 1 ? 0 : len / 2 - (i / (n - 1)) * len;
+      // Nose up in the picture, Granny at the controls: they are towed behind, the newest at the front.
+      const y = bus.displayHeight * 0.5 + (n - 0.5 - i) * this._h * CARD_LOOK.faceShare;
       const fresh = img.getData('fresh') === true;
       const s = fresh ? stampScale(f.skipped ? 1 : hopIn) : 1;
       const hop = fresh && hopIn > 0 && hopIn < 1 ? Math.sin(hopIn * Math.PI) * this._h * 0.03 : 0;

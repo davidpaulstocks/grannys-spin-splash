@@ -12,6 +12,7 @@ import {
   MAP_PLACES_WIDE,
   type MapPlace,
 } from '../../../entities/world/mapPlaces.data';
+import { jetTilt } from './jetTilt';
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const smooth = (k: number): number => k * k * (3 - 2 * k);
@@ -95,7 +96,7 @@ export interface FlyFrame {
   readonly camX: number;
   readonly camY: number;
   readonly scale: number;
-  /** The plane in map px, its heading (radians, 0 is up), its bank, its size (0 to 1) and opacity, and how high it is (the shadow's offset). */
+  /** The plane in map px, the way it leans (radians, 0 is nose up; `jetTilt`), its bank, its size (0 to 1) and opacity, and how high it is (the shadow's offset). */
   readonly planeX: number;
   readonly planeY: number;
   readonly heading: number;
@@ -199,7 +200,7 @@ export function flyAt(k: number, g: MapGeo, a: Pt, b: Pt, w: number, h: number):
   // The heading is the arc's own direction, looked at a little back from its end so the nose never snaps round on arrival.
   const from = arcAt(g, a, b, Math.min(0.985, t));
   const ahead = arcAt(g, a, b, Math.min(1, t + 0.015));
-  const heading = Math.atan2(ahead.x - from.x, -(ahead.y - from.y));
+  const heading = jetTilt(Math.atan2(ahead.x - from.x, -(ahead.y - from.y)), b.x - a.x);
   const lift = smooth(clamp01((c - FLY_HOLD * 0.7) / 0.14));
   const dive = clamp01((c - FLY_LAND) / (1 - FLY_LAND));
   const diveE = dive * dive * dive;

@@ -4,12 +4,13 @@ import { SPRITE_KEYS } from '../../../assets/keys';
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { asVisitorId, villainOf } from '../bosses/villains.data';
 import { CAGE_PICTURES } from '../../show/cageArt';
+import { WHEEL_PICTURES } from '../wheel/wheel.data';
 
 export { journeyPicture, pencilPicture, type Picture } from './journeyRules';
 import type { Picture } from './journeyRules';
 
-/** The bus seen from above, nose up (the Concert's tour bus picture, under its own key). */
-export const BUS_PICTURE: Picture = { key: 'bus_top', path: 'sprites/bus/bus_top.webp' };
+/** Granny's jet, nose up (the wheel's own picture). */
+export const JET_PICTURE: Picture = WHEEL_PICTURES.jet;
 
 /** A singer's picture, and its sad one (keys shared with the carnival's own loader). */
 export const singerPicture = (placeId: string): Picture => ({

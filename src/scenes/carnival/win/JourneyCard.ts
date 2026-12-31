@@ -1,6 +1,6 @@
 /**
  * The tour card: a window of the painted map on paper. What has been freed is in colour and the rest
- * is a pencil drawing; colour floods the place just freed, Granny's bus drives the road to the next
+ * is a pencil drawing; colour floods the place just freed, Granny's jet flies the road to the next
  * place leaving colour behind it, and the next villain hangs over that place with the next singer in
  * a rattling cage; a gold record (or the crown) marks it when it completes a band of five. At the end
  * the card is flown into, toward that place. Pure looks; the rules are in `journeyRules.ts` and the
@@ -13,11 +13,12 @@ import { BAKED_SCALE, textureIsLive } from '../../../utils/bake';
 import { RENDER_SCALE } from '../../../config';
 import { BLOT_BODY_PX, BLOT_KEY_PREFIX, bakeBlots } from '../../show/blotArt';
 import { bakeCrown, bakeRecord } from '../progress/progressArt';
+import { jetTilt } from '../wheel/jetTilt';
 import { cardColour, roadAt, roadHeading, villainSpot, type Pt } from './journeyRules';
 import { WIN_DEPTH, WIN_LOOK } from './win.data';
 import { bakeCard } from './winArt';
 import {
-  BUS_PICTURE,
+  JET_PICTURE,
   CAGE_BACK,
   CAGE_FRONT,
   journeyPicture,
@@ -97,8 +98,8 @@ export class JourneyCard {
         for (let i = 0; i <= ROAD_STEPS; i++)
           this._erase(roadAt(r.a, r.b, i / ROAD_STEPS, w / h), w * WIN_LOOK.trailShare);
     }
-    this._bus = _scene.textures.exists(BUS_PICTURE.key)
-      ? _scene.add.image(0, 0, BUS_PICTURE.key)
+    this._bus = _scene.textures.exists(JET_PICTURE.key)
+      ? _scene.add.image(0, 0, JET_PICTURE.key)
       : null;
     if (this._bus) {
       this._bus.setScale((h * WIN_LOOK.busShare) / this._bus.height);
@@ -201,10 +202,12 @@ export class JourneyCard {
     }
     if (this._bus) {
       const at = this._local(roadAt(this._a, this._b, along, aspect));
+      const heading = roadHeading(this._a, this._b, along, aspect) + Math.PI / 2;
+      const tilt = jetTilt(heading, this._b.x - this._a.x);
       const wobble = p.bus > 0 && p.bus < 1 ? Math.sin(p.tMs / 45) * 0.05 : 0;
       this._bus
         .setPosition(at.x, at.y + (p.bus <= 0 ? Math.sin(p.tMs / 130) * 2 : 0))
-        .setRotation(roadHeading(this._a, this._b, along, aspect) + Math.PI / 2 + wobble);
+        .setRotation(tilt + wobble);
     }
     const spot = this._local(villainSpot(this._b));
     // He laughs over the place he holds; when the bus arrives he bolts up and off the top of the card.
@@ -248,7 +251,7 @@ export class JourneyCard {
     };
   }
 
-  /** The bus on the card (null when its picture is not in). */
+  /** The jet on the card (null when its picture is not in). */
   get bus(): Phaser.GameObjects.Image | null {
     return this._bus;
   }

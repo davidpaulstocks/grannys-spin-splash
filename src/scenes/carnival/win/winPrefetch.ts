@@ -22,15 +22,16 @@ import { keptChoice } from '../wheel/wheelState';
 import { ALL_WORLDS } from '../wheel/chooser';
 import { queueThumbs, queueWheelArt } from '../wheel/wheelArt';
 import { WHEEL_CARD_ART } from '../wheel/wheel.data';
+import { fetchJet } from '../wheel/jetArt';
 import { queueFlightPanels } from '../wheel/flyPanels';
 import { upliftOn } from '../wheel/wheelUplift';
 import { view } from '../../../utils/view';
-import { WIN_PREFETCH_MS } from './win.data';
+import { JET_PREFETCH_MS, WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import { runWarm } from '../warm/warmRun';
 import { prefetchNextStage } from './winCurtain';
 import {
-  BUS_PICTURE,
+  JET_PICTURE,
   journeyPicture,
   pencilPicture,
   placeAt,
@@ -66,7 +67,7 @@ export function winPictures(placeId: string): Picture[] {
   const out: Picture[] = [
     journeyPicture(i),
     pencilPicture(i),
-    BUS_PICTURE,
+    JET_PICTURE,
     singerPicture(next),
     sadPicture(next),
   ];
@@ -77,6 +78,11 @@ export function winPictures(placeId: string): Picture[] {
 
 /** Schedules the fetch for the world `scene` has just built. */
 export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
+  // The jet goes ahead of the rest: it is the first thing the map shows, and it has no stand-in.
+  if (wheelOn())
+    scene.time.delayedCall(JET_PREFETCH_MS, () => {
+      if (scene.sys.isActive()) fetchJet(scene);
+    });
   scene.time.delayedCall(WIN_PREFETCH_MS, () => {
     if (!scene.sys.isActive()) return;
     const next = wheelOn() ? nextPlaceId(placeId) : placeAt(journeyIndex(placeId) + 1);
@@ -86,11 +92,11 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
       { name: 'freed art', run: () => bakeFreedArt(scene) },
       { name: 'blots', run: () => bakeBlots(scene) },
     ]);
-    // The wheel's pictures: every world's small one (the ring, and the board the bus flies over).
+    // The wheel's pictures: every world's small one (the ring, and the board the jet flies over).
     if (wheelOn()) {
       queueThumbs(scene, ALL_WORLDS);
       queueWheelArt(scene, WHEEL_CARD_ART);
-      // The uplifted wheel flies a plane over the painted map to the world it landed on: those panels, a while before they show.
+      // The uplifted wheel flies the jet over the painted map to the world it landed on: those panels, a while before they show.
       const landed = keptChoice(placeId)?.id;
       if (upliftOn() && landed) queueFlightPanels(scene, placeId, landed, view.width, view.height);
       if (!scene.load.isLoading()) scene.load.start();

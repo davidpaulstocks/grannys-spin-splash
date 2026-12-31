@@ -10,7 +10,7 @@ import type Phaser from 'phaser';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
 import { queuePicture } from '../../../utils/onDemandArt';
 import {
-  BUS_PICTURE,
+  JET_PICTURE,
   journeyPicture,
   pencilPicture,
   placeAt,
@@ -52,7 +52,7 @@ export function roadPictures(index: number, ahead: number): Picture[] {
 /** What the welcome back into world `index` draws besides: the card of the hop into it, and the bus. */
 export function welcomePictures(index: number): Picture[] {
   if (index <= 0) return [];
-  return [journeyPicture(index - 1), pencilPicture(index - 1), BUS_PICTURE];
+  return [journeyPicture(index - 1), pencilPicture(index - 1), JET_PICTURE];
 }
 
 /** Fetches pictures behind the play, decoded off the game's thread (the loader's way where it cannot). */

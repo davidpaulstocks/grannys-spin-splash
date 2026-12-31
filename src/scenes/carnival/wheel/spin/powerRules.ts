@@ -90,14 +90,14 @@ export interface GaugeSpot {
 export const GAUGE_SPAN = GAUGE.lengthPx + GAUGE.boltPx * 2 + 12;
 
 /** Half the pointer's width, against its height. */
-const POINTER_HALF = 0.36;
+const POINTER_HALF = 0.38;
 
 /** Where the gauge stands: to the right of the pointer, level with it, clear of it and of the screen's edge, drawn smaller where the screen is narrow. */
 export function gaugeSpot(
   s: Screen,
   pointer: { readonly cx: number; readonly busY: number; readonly busSize: number },
 ): GaugeSpot {
-  // The pointer's car is a little over half as wide as it is tall.
+  // The jet's wings are three quarters as wide as the pointer is tall.
   const from = pointer.cx + pointer.busSize * POINTER_HALF + WHEEL_GAUGE.clearPx;
   const scale = Math.min(1, (s.right - WHEEL_GAUGE.edgePx - from) / GAUGE_SPAN);
   // The bolt is always at the right end: the bar's own middle is left of the pair's.

@@ -1,7 +1,7 @@
 /**
  * What the map card gains at a win, as pure rules (docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md section 3;
  * unit-tested in `tests/unit/cardDecor.test.ts`): Granny's flag planted as the place's colour floods
- * in, its stars stamped on it one by one, the band's faces riding the bus, and the next villain's hoard
+ * in, its stars stamped on it one by one, the band's faces riding behind the jet, and the next villain's hoard
  * with its gold on a tag. Every cue lies inside the moment's second beat: no beat or cue grows.
  */
 
@@ -15,7 +15,7 @@ export const CARD_CUES = {
   star1: { beat: 'next', at: 520, ms: 200 },
   star2: { beat: 'next', at: 640, ms: 200 },
   star3: { beat: 'next', at: 760, ms: 200 },
-  /** The singer just freed hops into the bus as it sets off (the card's `bus` cue starts at 440). */
+  /** The singer just freed hops in behind the jet as it sets off (the card's `bus` cue starts at 440). */
   hopIn: { beat: 'next', at: 440, ms: 260 },
   /** The next hoard and its tag come with the next villain. */
   hoard: { beat: 'next', at: 160, ms: 300 },
@@ -31,15 +31,13 @@ export const CARD_LOOK = {
   starLift: 0.27,
   starSpread: 0.11,
   faceShare: 0.09,
-  /** The faces sit along this share of the bus's length. */
-  faceSpan: 0.7,
   hoardShare: 0.17,
   tagShare: 0.07,
-  /** Faces riding the bus besides the one just freed. */
+  /** Faces riding behind the jet besides the one just freed. */
   riders: 4,
 } as const;
 
-/** The faces in the bus: up to `riders` of the singers freed before (the latest on the journey first), then the one just freed. */
+/** The faces behind the jet: up to `riders` of the singers freed before (the latest on the journey first), then the one just freed. */
 export function bandFaces(
   index: number,
   freed: ReadonlySet<number>,

@@ -1,7 +1,7 @@
 /**
  * The uplifted wheel: a very big wheel of which only the top arc shows on a phone, so each of its
  * world pictures is large, with the world's name on a plate beneath it. The card under the pointer
- * (the painted bus) swells and its name pops big at the top; as the wheel spins, other worlds pass
+ * (Granny's jet on a gold needle) swells and its name pops big at the top; as the wheel spins, other worlds pass
  * by out of sight so the player sees many different worlds go past, then the ring's own eight settle
  * and the winner lands enlarged with a burst. Every shape is baked; cards ride the rim upright so
  * their names always read.
@@ -81,7 +81,7 @@ export class WheelDeck implements DeckLike {
   private _lastTickAt = 0;
 
   constructor(
-    private readonly _scene: Phaser.Scene,
+    _scene: Phaser.Scene,
     private readonly _screen: Screen,
     private readonly _choice: WheelNext,
     private readonly _tick: (n: number) => void,
@@ -131,9 +131,9 @@ export class WheelDeck implements DeckLike {
       this._cards.push(c);
     }
     this.pointer = scene.add.image(l.cx, l.busY, pictureOr(scene, 'pointer', () => bakePointer(scene, l.busSize)));
-    if (painted(scene, 'pointer')) this.pointer.setDisplaySize(l.busSize, l.busSize).setRotation(Math.PI);
+    if (painted(scene, 'pointer')) this.pointer.setDisplaySize(l.busSize, l.busSize);
     else this.pointer.setScale(BAKED_SCALE);
-    if (_look.earned) this.pointer.setOrigin(0.5, 0.88).setY(l.busY - l.busSize * 0.38); // hung from its top, so it swings on a peg
+    if (_look.earned) this.pointer.setOrigin(0.5, 0.12).setY(l.busY - l.busSize * 0.38); // hung from its top, so it swings on a peg
     this.root.add(this.pointer);
     this._parts.names(_choice.ring.map((c) => c.id));
     this.update(0, 0, 'idle', 0);
@@ -195,9 +195,9 @@ export class WheelDeck implements DeckLike {
     // Names that fly past cannot be read: the earned wheel keeps the place empty until they can.
     const blur = earned && !landed && speed > SPIN.readablePerS;
     this._parts.title(blur ? null : label, swell, flying ? Math.max(0, 1 - landK) : 1);
-    // The bus flicks as a peg goes by.
-    if (earned) this.pointer.setRotation((painted(this._scene, 'pointer') ? Math.PI : 0) - 0.42 * pointerBend(angle, n));
-    else if (phase === 'spin') this.pointer.setRotation((painted(this._scene, 'pointer') ? Math.PI : 0) + pointerFlick(angle, n) * -0.3);
+    // The pointer flicks as a peg goes by.
+    if (earned) this.pointer.setRotation(-0.42 * pointerBend(angle, n));
+    else if (phase === 'spin') this.pointer.setRotation(pointerFlick(angle, n) * -0.3);
     // Pegs tick (the band's scale).
     const pegs = pegsPassed(angle, n);
     if (phase === 'spin' && pegs > this._pegs && nowMs - this._lastTickAt >= 0) {
