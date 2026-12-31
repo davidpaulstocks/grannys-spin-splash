@@ -5,6 +5,7 @@ import type { OfficeRigId } from '../worlds/office/office.rigs.data';
 import type { BowlRig } from '../worlds/bowling/bowlingRigs.data';
 import type { DiscoRig } from './rigs.disco.data';
 import type { CarRigId } from '../worlds/car/car.rigs.data';
+import type { DesertRigId } from '../worlds/desert/desert.rigs.data';
 import type { JungleRigId } from '../worlds/jungle/jungle.rigs.data';
 import type { SaloonRigId } from '../worlds/saloon/saloon.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
@@ -49,6 +50,8 @@ export type RigId =
   | CarRigId
   | 'cinder_rig'
   | TrainRigId
+  | 'sultan_rig'
+  | DesertRigId
   | 'bart_rig'
   | SaloonRigId
   | 'grumbo_rig'
@@ -78,6 +81,7 @@ export const RIG_IDS: readonly RigId[] = [
   'rev_rig',
   'cinder_rig',
   'bart_rig',
+  'sultan_rig',
   'grumbo_rig',
 ];
 export type RigMotion = 'fly' | 'ground';

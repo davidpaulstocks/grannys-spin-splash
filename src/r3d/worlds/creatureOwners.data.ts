@@ -2,6 +2,7 @@
 
 import { KITCHEN_CREATURES } from '../creatures/cast.kitchen.data';
 import { FUNFAIR_CREATURES } from '../creatures/cast.funfair.data';
+import { DESERT_CREATURES } from '../creatures/cast.desert.data';
 import { SALOON_CREATURES } from '../creatures/cast.saloon.data';
 import { JUNGLE_CREATURES } from '../creatures/cast.jungle.data';
 import { STADIUM_CREATURES } from '../creatures/cast.stadium.data';
@@ -24,6 +25,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   stadium: Object.keys(STADIUM_CREATURES),
   cricket: Object.keys(CRICKET_CREATURES),
   saloon: Object.keys(SALOON_CREATURES),
+  desert: Object.keys(DESERT_CREATURES),
   jungle: Object.keys(JUNGLE_CREATURES),
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Office's gang wear their own skeletons; these two are the painted stand-ins' models with the skeletons off.

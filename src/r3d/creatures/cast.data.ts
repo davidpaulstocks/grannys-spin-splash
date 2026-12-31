@@ -6,6 +6,7 @@ import { BOSS_CREATURES } from './cast.bossa.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
 import { FUNFAIR_CREATURES } from './cast.funfair.data';
 import { LOOT_CREATURES } from './cast.loot.data';
+import { DESERT_CREATURES } from './cast.desert.data';
 import { SALOON_CREATURES } from './cast.saloon.data';
 import { JUNGLE_CREATURES } from './cast.jungle.data';
 import { STADIUM_CREATURES } from './cast.stadium.data';
@@ -271,6 +272,7 @@ export const CREATURES = {
   ...STADIUM_CREATURES,
   ...CRICKET_CREATURES,
   ...SALOON_CREATURES,
+  ...DESERT_CREATURES,
   ...JUNGLE_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,

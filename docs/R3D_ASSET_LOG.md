@@ -538,6 +538,42 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | saloon_sock.webp | 12398 | 31b6a25f59f84192 |
 | saloon_sock_flung.webp | 11896 | c8e4d47ee6a3113f |
 
+## The Desert (2026-12-31, branch `w_desert`, docs/WORLD_DESERT_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/desert/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/de_scarab.glb` | `tools/r3d/rig/de_scarab.py, desert_plan.py` | 2552 | 9 | 57004 | 3cae3852615357f1 |
+| `public/r3d/creatures/de_melon.glb` | `tools/r3d/rig/de_melon.py, desert_plan.py` | 1690 | 8 | 49484 | c42b3edc5f6b248a |
+| `public/r3d/creatures/de_rug.glb` | `tools/r3d/rig/de_rug.py, desert_plan.py` | 1836 | 8 | 45248 | 646b1b5ae981abae |
+| `public/r3d/creatures/de_devil.glb` | `tools/r3d/rig/de_devil.py, desert_plan.py` | 2462 | 9 | 56588 | d030645678163054 |
+| `public/r3d/creatures/de_meerkat.glb` | `tools/r3d/rig/de_meerkat.py, desert_plan.py` | 2566 | 8 | 52716 | e18d612181e0c77e |
+| `public/r3d/creatures/de_cat.glb` | `tools/r3d/rig/de_cat.py, desert_plan.py` | 2600 | 9 | 56988 | 932af9552c3e54b3 |
+| `public/r3d/creatures/de_cobra.glb` | `tools/r3d/rig/de_cobra.py, desert_plan.py` | 2568 | 8 | 57320 | fd109367b49e3a08 |
+| `public/r3d/creatures/de_mummy.glb` | `tools/r3d/rig/de_mummy.py, desert_plan.py` | 2466 | 9 | 57100 | 426a3d43ec6fd47e |
+| `public/r3d/creatures/de_tomb.glb` | `tools/r3d/rig/de_tomb.py, desert_plan.py` | 2414 | 8 | 54544 | ba909bd1c7aec13e |
+| `public/r3d/creatures/de_pyramid.glb` | `tools/r3d/rig/de_pyramid.py, desert_plan.py` | 2452 | 10 | 60736 | ba427e5b12ef32ec |
+| `public/r3d/creatures/sultan_rig.glb` | `tools/r3d/rig/sultan_rig.py, bosskit_b.py` | 5112 | 23 | 123724 | b2526678d39d59e1 |
+| `public/r3d/creatures/golden_lamp.glb` | `tools/r3d/models/c_golden_lamp.py` | 1294 | - | 12232 | f892b0beac53978c |
+
+Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Desert is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| desert_cat.webp | 12730 | 59ec10f0b81cc62e |
+| desert_cat_flung.webp | 13056 | 86c3411f9855ca42 |
+| desert_cobra.webp | 12216 | 46e7d7d06a17505b |
+| desert_cobra_flung.webp | 11748 | e8ee51dd384728fe |
+| desert_mummy.webp | 12688 | 265203e5482e8a10 |
+| desert_mummy_flung.webp | 10476 | b96dbd8d9762edfa |
+| desert_pyramid.webp | 16024 | c20e9148a68edf0d |
+| desert_pyramid_flung.webp | 11108 | ffc4c5469f06dc60 |
+| desert_scarab.webp | 16092 | 3fec111cfc490d7c |
+| desert_scarab_flung.webp | 13620 | 8c400e60500e3585 |
+| desert_tomb.webp | 16312 | 19881fb9f8c5dad3 |
+| desert_tomb_flung.webp | 11130 | 1dd37bb83c526807 |
+
 ## The Jungle (2026-12-31, branch `w_jungle`, docs/WORLD_JUNGLE_2026-12-30.md)
 
 Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/jungle/`) and has no file.
