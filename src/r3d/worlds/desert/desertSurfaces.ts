@@ -71,7 +71,7 @@ export function rock(c: Ctx, x: number, y: number, w: number, h: number): void {
   c.lineCap = 'round';
   for (let k = 0; k < 22; k++) {
     const [px, py, l] = [x + r() * w, y + r() * h, 10 + r() * 26];
-    c.strokeStyle = k % 2 ? 'rgba(255,220,176,0.5)' : 'rgba(110,40,68,0.4)';
+    c.strokeStyle = k % 2 ? 'rgba(255,200,150,0.22)' : 'rgba(110,40,68,0.4)';
     c.lineWidth = 3;
     c.beginPath();
     c.moveTo(px, py);

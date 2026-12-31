@@ -113,8 +113,8 @@ export function bakeSand(scale: number): Texture {
       g.translate(x, y);
       g.rotate(tilt);
       for (const [dy, thick, col] of [
-        [4, 7, 'rgba(204,112,110,0.26)'],
-        [0, 4.4, 'rgba(255,238,206,0.72)'],
+        [4, 7, 'rgba(204,112,110,0.2)'],
+        [0, 4.4, 'rgba(255,236,204,0.5)'],
       ] as const) {
         g.fillStyle = col;
         g.beginPath();

@@ -108,8 +108,8 @@ export const PYRAMID = { half: 0.86, out: 0.8, corner: 0.18 } as const;
 
 /** The rock arch: `w` half its width and `thick` its depth back, shares of its height; the hole is a little off its middle. */
 export const ARCH = {
-  tall: { x: 0.24, z: -2.25, h: 0.17 },
-  wide: { x: 0.07, z: -2.2, h: 0.31 },
+  tall: { x: 0.24, z: -2.05, h: 0.17 },
+  wide: { x: 0.07, z: -2.05, h: 0.31 },
   w: 0.72,
   thick: 0.42,
   steps: 16,
@@ -153,7 +153,8 @@ export const SAND = { tile: 700, tilePx: 512, far: -4.2 } as const;
 
 /** What moves by itself: the caravan on the skyline, the shimmer over the hot sand, a ripple on the pool. */
 export const LIFE = {
-  caravan: { camels: 3, crossS: 46, waitS: [3, 9], z: -2.3, size: { tall: 0.03, wide: 0.058 }, gap: 0.17, bob: 0.05, hz: 1.1 },
-  shimmer: { z: -2.28, h: { tall: 0.042, wide: 0.07 }, alpha: 0.5 },
+  /** Its depth lies between the sky's (-2.2) and the arch's: the stage is cut in two there to let it pass behind the arch. */
+  caravan: { camels: 3, crossS: 46, waitS: [3, 9], z: -2.19, size: { tall: 0.032, wide: 0.058 }, gap: 0.17, bob: 0.05, hz: 1.1 },
+  shimmer: { z: -2.18, h: { tall: 0.042, wide: 0.07 }, alpha: 0.5 },
   ripple: { everyS: [2, 5], forS: 2.2, wakeNear: 150, rings: 2 },
 } as const;

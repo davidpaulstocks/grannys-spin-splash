@@ -22,6 +22,7 @@ import { archAt, roofAt } from '../../src/r3d/worlds/desert/desertCamp';
 import { crest, flank, trackAt } from '../../src/r3d/worlds/desert/desertLand';
 import { camelAt, crossed, ringAt, shimmerAt } from '../../src/r3d/worlds/desert/desertLifeRules';
 import { desertGeometry } from '../../src/r3d/worlds/desert/desertSet';
+import { splitIndex } from '../../src/r3d/look/life/env/envRules';
 import { stageFor } from '../../src/r3d/diorama/dioramaRules';
 import { DESERT_RIG_IDS } from '../../src/r3d/worlds/desert/desert.rigs.data';
 import { PLACE_STAGES } from '../../src/r3d/worlds/placeStages';
@@ -123,6 +124,24 @@ describe("the Desert's stage", () => {
     for (let t = 0; t < 20; t += 0.3) {
       expect(shimmerAt(t).alpha).toBeLessThan(1);
       expect(shimmerAt(t).tall).toBeGreaterThan(0.7);
+    }
+  });
+
+  it('lets the caravan pass behind the arch and before the sky', () => {
+    for (const [w, h] of [
+      [390, 844],
+      [820, 1180],
+      [1280, 720],
+    ] as const) {
+      const s = stageFor(w, h, 900, -h * 0.1);
+      const g = desertGeometry(s, true);
+      const pos = g.getAttribute('position').array;
+      const index = [...(g.getIndex()?.array ?? [])];
+      const cut = splitIndex(pos, index, s.floorY, s.d, LIFE.caravan.z);
+      const zOf = (i: number): number => (pos[(index[i] ?? 0) * 3 + 2] ?? 0) / s.d;
+      expect(cut).toBeGreaterThan(index.length * 0.2);
+      expect(zOf(cut)).toBeGreaterThan(ARCH.tall.z - 0.4);
+      expect(zOf(cut)).toBeLessThan(ARCH.tall.z + 0.01);
     }
   });
 
