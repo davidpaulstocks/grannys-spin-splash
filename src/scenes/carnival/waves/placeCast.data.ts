@@ -49,7 +49,7 @@ export const BOUNCY_PICTURE: Readonly<Record<string, VisitorId>> = {
   stadium: 'fox_cub',
   cricket: 'mole',
   car: 'bumblebee',
-  train: 'jackdaw',
+  train: 'pigeon',
   saloon: 'magpie',
   desert: 'meerkat',
   jungle: 'bananas',

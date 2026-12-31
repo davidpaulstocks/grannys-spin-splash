@@ -11,6 +11,7 @@ import { BOWLING_LIGHT } from '../worlds/bowling/bowling.light.data';
 import type { PlaceLight } from '../paint/paint.data';
 import { OFFICE_LIGHT } from '../worlds/office/office.light.data';
 import { STADIUM_LIGHT } from '../worlds/stadium/stadiumLight.data';
+import { TRAIN_LIGHT } from '../worlds/train/train.light.data';
 
 /** The kill switch: false (or `?light=0` in a test link) gives every world the plain Garden light of before. */
 export const LIGHT_ROWS_ON = true;
@@ -206,4 +207,5 @@ export const LIGHT_ROWS: Readonly<Record<string, LightRow>> = {
   office: OFFICE_LIGHT,
   bowling: BOWLING_LIGHT,
   stadium: STADIUM_LIGHT,
+  train: TRAIN_LIGHT,
 };
