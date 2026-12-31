@@ -1,11 +1,11 @@
 /**
- * The Big Win (docs/WIN_AND_WHEEL_PLAN_2026-12-31.md, section 4): everything a world is won with, on the
- * killing blow. The villain cracks with light and bursts into gold; in the same frame the cage
- * flies from its corner to the middle, shakes, explodes, and the friend lands front and centre; then the blaster he held hangs in the air
- * with its price under it; the gold counts up until the bank covers it and the one BUY button lights, which
- * presses itself if nobody does; the money drains into the blaster and it drops into Granny's hands; the friend
- * flies to the band. Nothing waits for a press. It runs on the sequence's wall clock, hands the round over (`done`) while its tail still
- * plays, and a press buys at once (a second lands everything). Built by `chest/Chest.ts`, which has the shop and the prize.
+ * The Big Win (docs/WIN_AND_WHEEL_PLAN_2026-12-31.md, section 4): everything a world is won with, on the killing blow. The
+ * villain cracks with light and bursts into gold; in the same frame the cage flies from its corner to the middle, shakes,
+ * explodes, and the friend lands front and centre; then the blaster he held hangs in the air with its price under it; the
+ * gold counts up until the bank covers it and the one BUY button lights and waits for a press (after `WAIT.buyMs` it
+ * presses itself); the money drains into the blaster and it drops into Granny's hands; the friend flies to the band. It
+ * runs on the sequence's wall clock and hands the round over (`done`) while its tail still plays; a press buys at once
+ * (a second lands everything; a held key is one press). Built by `chest/Chest.ts`, which has the shop and the prize.
  */
 
 import Phaser from 'phaser';
@@ -26,7 +26,7 @@ import { bankGold } from '../../shop/bank';
 import { reducedMotion } from '../../unlock/CatchFx';
 import { winHost } from '../../win/winHost';
 import { goalLauncher } from '../../shop/prizePrice';
-import { liteFor, pressAct, type RewardMode } from '../rewardRules';
+import { liteFor, type RewardMode } from '../rewardRules';
 import { rewardSeam, type BigWinHost } from '../rewardSeam';
 import { bakeBigWinArt } from './bigwinArt';
 import { bigWinLayout } from './bigwinLayout';
@@ -34,6 +34,7 @@ import { payBigWin, type BigWinPay } from './bigwinPay';
 import {
   BIG_WIN,
   drawnMs,
+  pressCounts,
   pressTo,
   winMarks,
   type Deal,
@@ -75,7 +76,8 @@ export class BigWin {
   private readonly _start = (host: BigWinHost, done: () => void): boolean =>
     this._begin(host, done);
   private readonly _frame = (_t: number, dt: number): void => this._step(dt);
-  private readonly _press = (): void => this._hurry();
+  private _pressedAt = -Infinity;
+  private readonly _press = (e: { repeat?: boolean }): void => void (e.repeat || this._hurry());
 
   constructor(
     private readonly _h: ExtrasHost,
@@ -127,7 +129,7 @@ export class BigWin {
     if (this._run) return false;
     const { pieces: p } = host;
     const { scene } = this._h;
-    [this._wall0, this._log] = [performance.now(), []];
+    [this._wall0, this._log, this._pressedAt] = [performance.now(), [], -Infinity];
     const mode = liteFor(scene.game.loop.actualFps, lightFx(), reducedMotion());
     // The other creatures leave, the water stops, and any word on the wall goes: this has the stage.
     sweepField(p.field(), p.fire());
@@ -192,8 +194,10 @@ export class BigWin {
     const r = this._run;
     if (!r || r.handed) return;
     const at = r.host.win.clock.ms;
-    if (pressAct('win', at) !== 'hurryWin') return;
-    const to = pressTo(drawnMs(at, r.hurry), r.marks, r.deal);
+    const t = drawnMs(at, r.hurry);
+    const since = at - this._pressedAt;
+    this._pressedAt = at;
+    const to = pressCounts(t, since, r.marks) ? pressTo(t, r.marks, r.deal) : null;
     if (to === null) return;
     r.hurry = { at, to };
     this._note(r.deal === 'buy' && to === r.marks.spendMs ? 'BUY pressed' : 'hurried');

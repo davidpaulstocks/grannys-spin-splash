@@ -38,8 +38,10 @@ export const PULL = {
   tapShare: 0.12,
   /** The knob draws itself down over the last of the ready window. */
   selfMs: 280,
-  /** A press still held this long after it is full lets go by itself (once the ready window is over). */
-  overMs: 400,
+  /** A press still held this long after it is full lets go by itself. */
+  overMs: 1600,
+  /** The invitation while the wheel waits: the hand's stroke, over and over, and how far the knob and the gauge go with it (short of MAX, which is the player's to find). */
+  invite: { strokeMs: 1400, drawn: 0.55, downShare: 0.6, offFrom: 0.8 },
   /** How far the knob travels on screen, px. */
   travelPx: 66,
   knobPx: 118,

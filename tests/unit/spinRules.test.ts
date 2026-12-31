@@ -20,6 +20,7 @@ import {
   chargeFor,
   drawnK,
   planSpin,
+  inviteK,
   windOf,
 } from '../../src/scenes/carnival/wheel/spin/pullRules';
 import {
@@ -185,6 +186,13 @@ describe('the pull', () => {
     expect(chargeFor(60, PULL.dragPx)).toBe(1);
     expect(drawnK(0, PULL.dragPx / 2)).toBeCloseTo(0.5);
   });
+  it('invites with the hand: the knob goes down with it, short of MAX, and springs back', () => {
+    expect(inviteK(null)).toBe(0);
+    expect(inviteK(0)).toBe(0);
+    expect(inviteK(PULL.invite.downShare)).toBeCloseTo(PULL.invite.drawn);
+    expect(inviteK(0.95)).toBe(0);
+    expect(PULL.invite.drawn).toBeLessThan(CHARGE.tap);
+  });
   it('winds back no further than forty degrees', () => {
     expect(windOf(0)).toBeCloseTo(0);
     expect(windOf(1)).toBeCloseTo((40 * Math.PI) / 180);
@@ -238,6 +246,31 @@ describe('the run', () => {
     expect(nearest(8, r.angle)).toBe(3);
   });
 
+  it('a press that came as the wheel swung up, still held when it is up, is the pull; one let go is not', () => {
+    const held = new SpinRun(input());
+    held.step(2300);
+    held.press();
+    held.step(2650);
+    expect(held.pulling).toBe(true);
+    held.step(3300);
+    expect(held.release()).toBe(true);
+    const tapped = new SpinRun(input());
+    tapped.step(2300);
+    tapped.press();
+    tapped.release();
+    tapped.step(2650);
+    expect(tapped.pulling).toBe(false);
+  });
+
+  it('a hold is the player’s for the whole window, however early it began', () => {
+    const r = new SpinRun(input());
+    r.step(2700);
+    r.press();
+    r.step(4600);
+    expect(r.pulling).toBe(true);
+    expect(r.drawn).toBe(1);
+  });
+
   it('shows only the ring from a turn before the end, long before any card is last seen', () => {
     const r = new SpinRun(input({ finish: 'breath' }));
     r.step(2700);
@@ -256,7 +289,7 @@ describe('the run', () => {
     const r = new SpinRun(input());
     r.step(2700);
     r.press();
-    expect(toEnd(r, 2700)).toBeLessThan(2700 + 4000);
+    expect(toEnd(r, 2700)).toBeLessThan(2700 + 4500);
   });
 
   it('the angle never jumps when it is let go or hurried', () => {

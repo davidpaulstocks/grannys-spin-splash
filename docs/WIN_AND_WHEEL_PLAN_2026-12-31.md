@@ -2,6 +2,14 @@
 
 Design only. No source was changed and nothing was run. Timings of the game as it stands are added up from the data files named beside them, not measured; the inventory in section 2 comes from reading the callers of the banner and the cage code, not from playing; every target and effect size is judgement. Builders start from section 14.
 
+**Changed later on 2026-12-31: the two presses are the player's, and the sequence waits for them.** The owner, on his iPhone: "there wasn't really any time at all to actually buy the gun. It auto-pressed very quickly. I thought that we were going to let the player press the button." This wins over sections 3, 5 and 12 where they say nothing waits.
+
+- **BUY** lights as the gold stamps (1,760 ms) and waits, swelling, with the painted hand tapping it, inside a fuse that burns for **5.0 s (first win 6.5 s)**; only then does it buy by itself. A press buys at once and the money is still seen going in.
+- **The wheel** waits for the pull for **4.0 s (first win 5.0 s)**: the hand draws the knob down over and over and the gauge fills with it to a little over half, never to MAX. Then it pulls itself as before (a first win to MAX, once). A press that came while the wheel swung up and is still held is the pull; a hold lets go by itself 2.2 s after it began. Where the wheel lands is chosen before, as it was.
+- **Stray taps:** no press counts before the button is on the screen (`PRESS.winGuardMs` 1,550). A tap within 300 ms of the one before it is drumming, not a choice: it does not buy until 2.5 s, and never cuts the money short. A key held down is one press.
+- **Untouched totals:** 15.9 s (cap 16.13) and 20.4 s (cap 20.78) on a first win, up by exactly the added waits. Pressed (`tools/bigwin/waits.mjs`, phone, later win): 9.5 s to the next world with BUY pressed 0.8 s after it lit and a full pull let go 1.4 s after the wheel was ready. About 2.2 s of that is the player's own time, so about 7.3 s of sequence; the old build was not timed with the same presses.
+- Numbers: `WAIT`, `PRESS` in `reward/reward.data.ts`; `PULL.invite`, `PULL.overMs` in `wheel/spin/spin.data.ts`.
+
 ## 0. The plan in twelve lines
 
 1. **One goal a world, shown without a word: "he took my friend; beat him."** The villain snatches the creature at the start (the cold open, as now). One bar at the top leads to his face, with the caged friend and the blaster he is holding drawn at its end. Nothing else on screen is a goal.

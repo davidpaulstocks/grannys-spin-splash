@@ -1,7 +1,8 @@
 /**
  * The earned spin from the wheel's arrival to its landing, on the sequence's clock (no Phaser,
  * unit-tested): the waiting wheel turns, a press winds it back, letting go spins it, and with no press it
- * pulls itself at the end of the ready window. A press during the spin runs a last short easing. Nothing
+ * pulls itself at the end of the ready window (`WAIT.pullMs`). A press that came as the wheel swung up and is
+ * still held when it is up is the pull. A press during the spin runs a last short easing. Nothing
  * here can change the winner.
  */
 
@@ -43,6 +44,7 @@ export class SpinRun {
   private _plan: SpinPlan | null = null;
   private _pullAt: number | null = null;
   private _self = false;
+  private _early = false;
   private _hold = 0;
   private _drag = 0;
 
@@ -126,13 +128,14 @@ export class SpinRun {
     if (this._plan) return false;
     const end = this._readyEnd;
     const own = selfPull(this._i.first);
+    if (this._early && this.beat === 'ready') this._grab();
     if (this._pullAt === null && this._ms >= end - own.ms) {
       this._hold = (SPIN.idleSpeed * (end - own.ms - this._i.startMs)) / 1000;
       this._pullAt = end - own.ms;
       this._self = true;
     }
     if (this._pullAt === null) return false;
-    const due = this._self ? end : Math.max(end, this._pullAt + CHARGE.fullMs + PULL.overMs);
+    const due = this._self ? end : this._pullAt + CHARGE.fullMs + PULL.overMs;
     if (this._ms < due) return false;
     this._letGo(this._self ? own.charge : 1, this._ms);
     return true;
@@ -141,15 +144,19 @@ export class SpinRun {
   /** A press at the last step's time; what it did. */
   press(): PressAct {
     const beat = this.beat;
+    this._early = beat === 'arrive';
     if (beat === 'arrive' || beat === 'landed' || this.pulling) return 'nothing';
     const act = pressAct(beat, beat === 'spin' ? this._ms - this.spunAt : 0);
-    if (act === 'pull') {
-      this._hold = this.angle;
-      this._pullAt = this._ms;
-      this._self = false;
-      this._drag = 0;
-    } else if (act === 'landWheel') return this._hurry() ? act : 'nothing';
+    if (act === 'pull') this._grab();
+    else if (act === 'landWheel') return this._hurry() ? act : 'nothing';
     return act;
+  }
+
+  private _grab(): void {
+    this._hold = this.angle;
+    this._pullAt = this._ms;
+    this._self = this._early = false;
+    this._drag = 0;
   }
 
   /** The finger is `px` below where it went down. */
@@ -159,6 +166,7 @@ export class SpinRun {
 
   /** The press is let go; true when that spins the wheel. */
   release(): boolean {
+    this._early = false;
     if (!this.pulling || this._pullAt === null) return false;
     this._letGo(chargeFor(this._ms - this._pullAt, this._drag), this._ms);
     return true;

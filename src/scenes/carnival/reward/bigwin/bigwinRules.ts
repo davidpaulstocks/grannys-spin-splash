@@ -9,6 +9,7 @@
 import { WON_FREEZE_MS } from '../../bossDefeatRules';
 import { PART_ORDER, type PayoutPart } from '../../payout/payout.data';
 import type { PayoutPlan } from '../../payout/payoutRules';
+import { PRESS, WAIT } from '../reward.data';
 import { timesFor } from '../rewardRules';
 
 /** The beats every win shares, ms from the killing blow. */
@@ -20,6 +21,8 @@ export const BIG_WIN = {
   /** The friend has leapt out of it and landed front and centre; it has the stage to itself until the blaster rises. */
   friendOutMs: 830,
   blasterFromMs: 1430,
+  /** The BUY button pops up: from here a press is it (`PRESS.winGuardMs`). */
+  buttonMs: 1550,
   /** The gold number: in, its base counted, then a part every `partGapMs`. */
   goldFromMs: 1430,
   goldInMs: 120,
@@ -40,8 +43,8 @@ export const BIG_WIN = {
 
 /** The spending, ms: how long the button waits to be pressed before it presses itself, then how long the money drains, when in that the blaster leaves for her hands, and how long it flies. */
 export const SPEND = {
-  later: { fuseMs: 650, drainMs: 360, flyFromMs: 200, flyMs: 260 },
-  first: { fuseMs: 1100, drainMs: 560, flyFromMs: 420, flyMs: 300 },
+  later: { fuseMs: WAIT.buyMs.later, drainMs: 360, flyFromMs: 200, flyMs: 260 },
+  first: { fuseMs: WAIT.buyMs.first, drainMs: 560, flyFromMs: 420, flyMs: 300 },
 } as const;
 /** A bank short of the price: how long the goal is held up with its bar, and its flight into the gold saved for it. */
 const SAVE = { holdMs: 750, flyMs: 300 } as const;
@@ -122,6 +125,12 @@ export function drawnMs(clockMs: number, h: Hurry | null): number {
 export function pressTo(t: number, m: WinMarks, deal: Deal): number | null {
   if (deal === 'buy' && t < m.spendMs) return m.spendMs;
   return t < m.landMs ? m.landMs : null;
+}
+
+/** Whether a press at `t` is the player's choice: not the fight's last throws, and not one of a drumming of fingers (`sinceMs`: since the press before it) while the button has only just come or the money is going in. */
+export function pressCounts(t: number, sinceMs: number, m: WinMarks): boolean {
+  if (t < PRESS.winGuardMs) return false;
+  return sinceMs >= PRESS.drumMs || (t >= PRESS.drumUntilMs && t < m.spendMs);
 }
 
 /** When the counter, climbing from `start`, first covers `price` (the blaster lights up): never before it hangs there, nor after the stamp. */
