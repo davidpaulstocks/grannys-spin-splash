@@ -3,6 +3,8 @@
  * Lengths are css px, times real ms, shares 0 to 1.
  */
 
+import { SCREEN_FLASH_GAP_MS } from './screenFlashGate';
+
 /** The kill switch; `?punch=0` in a test link does the same for one page load. */
 export const PUNCH_ON = true;
 
@@ -97,7 +99,7 @@ export const FLASH_LIMIT = {
   /** A second small flash this soon after the last is left out: the first one is still bright. */
   smallGapMs: 60,
   /** No whole-screen flash within this of the last. */
-  screenGapMs: 600,
+  screenGapMs: SCREEN_FLASH_GAP_MS,
   /** With reduced motion asked for a flash is this share as bright, and none covers the screen. */
   reduced: 0.5,
   /** A flash is at its peak for this share of its time, then fades. */

@@ -80,11 +80,24 @@ export const RETURN_FEEL = {
   holdMs: 80,
   perfectHoldMs: 140,
   perfectSlowMs: 250,
+  perfectSlowScale: 0.4,
   /** A perfect return's streak against a plain one's. */
   perfectStreak: 2,
   buzzMs: 25,
   perfectBuzzMs: 60,
 } as const;
+
+/** The white ring that opens where it is hit, px across at its end; `minPx` is the most on the slowest pages. */
+export const RETURN_RING = {
+  plainPx: 300,
+  perfectPx: 640,
+  minPx: 220,
+  ms: 320,
+  depth: 44,
+} as const;
+
+/** The one lesson (package D7): the first-ever gold throw of the Garden's boss comes at this share of its speed, with the hand tapping it. Kept in the save under `key`. */
+export const LESSON = { place: 'garden', key: 'carnivalGoldBack', slowScale: 0.35 } as const;
 
 /** Shut and open told apart by ear on a phone: the clang lives above, the thump inside, Hz. */
 export const DUEL_VOICE = { clangFromHz: 2000, thumpHz: [200, 800] } as const;

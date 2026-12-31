@@ -56,7 +56,9 @@ describe('the switch', () => {
 describe('the seam', () => {
   it('plays the old fight until the return and the open window are both built', () => {
     setDuelArm('on');
-    Object.assign(duelSeam, { returns: null, window: null, lunge: null });
+    // This host is only a stub: the packages' own parts have their own tests.
+    Object.assign(duelSeam, { returns: null, window: null, lunge: null, shield: null });
+    Object.assign(duelSeam, { juice: null, dressing: null });
     expect(startDuel(host().host, vi.fn())).toBeNull();
     duelSeam.returns = () => ({});
     expect(duelBuilt()).toBe(false);

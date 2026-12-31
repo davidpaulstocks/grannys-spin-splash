@@ -7,9 +7,11 @@ import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
 import { RETURN_FEEL } from './duel.data';
 import { FLY_BACK, GOLD } from './return.data';
 import type { GoldRim } from './goldRim';
-import { backAt } from './returnRules';
+import { backAt, squashAt } from './returnRules';
 
 const STREAK = 'duel_streak';
+/** How far along its way back its direction is read, 0 to 1. */
+const SQUASH_LOOK = 0.1;
 const HALF = { w: 100, h: 20 } as const;
 
 /** A tapering streak pointing right: wide at its head, nothing at its tail, bright down the middle. */
@@ -90,16 +92,25 @@ export class ReturnFlight {
     const tail = backAt(a.flight, a.t, Math.max(0, k - FLY_BACK.streakShare), face);
     const size = a.sizePx * (1 + (FLY_BACK.endScale - 1) * k);
     const scale = size * this._unit;
-    const rotation = a.rot - (FLY_BACK.spinPerS * this._ms) / 1000;
+    // It is squashed flat on the bomb, its face across the way it will go, then springs round and is off.
+    const flat = squashAt(this._ms);
+    const next = backAt(a.flight, a.t, SQUASH_LOOK, face);
+    const from = backAt(a.flight, a.t, 0, face);
+    const across = Math.atan2(next.y - from.y, next.x - from.x) + Math.PI / 2;
+    const rotation = across - (FLY_BACK.spinPerS * this._ms) / 1000;
     const { depth } = FLY_BACK;
     this._img
       .setVisible(true)
       .setPosition(at.x, at.y)
-      .setScale(scale)
+      .setScale(
+        scale * (1 + FLY_BACK.squash.wide * flat),
+        scale * (1 - FLY_BACK.squash.flat * flat),
+      )
       .setRotation(rotation)
       .setFlipX(a.flip)
       .setDepth(depth);
-    this._rim.show({ ...at, rotation, flipX: a.flip, scale, depth: depth - 0.1 });
+    if (flat > 0) this._rim.hide();
+    else this._rim.show({ ...at, rotation, flipX: a.flip, scale, depth: depth - 0.1 });
     const wide = size * FLY_BACK.streakWidth * (a.perfect ? RETURN_FEEL.perfectStreak : 1);
     this._streak
       .setVisible(k > 0)

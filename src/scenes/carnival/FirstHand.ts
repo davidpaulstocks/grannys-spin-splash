@@ -7,6 +7,7 @@ import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../../ui/hand.data';
 import { fromBottom, view } from '../../utils/view';
 import type { CtlVariant } from './controls/variant';
 import { FIRST_SHOT_GRACE_MS } from './carnival.data';
+import { soloHand } from './soloHand';
 
 const DEPTH = 80;
 const FADE_IN_MS = 300;
@@ -14,6 +15,8 @@ const FADE_DELAY_MS = 400;
 const PRESS_PX = 26;
 const PRESS_MS = 360;
 const PRESS_DELAY_MS = 700;
+/** The hand that follows a moving thing: how far it lifts between taps, a tap's length, and its way in. */
+const FOLLOW = { liftPx: 30, tapMs: 480, inMs: 140 } as const;
 
 /** Where the hand starts for each scheme. */
 function startFor(v: CtlVariant): [number, number] {
@@ -38,6 +41,37 @@ const MOVES: Record<
 export interface HintHand {
   dismiss(): void;
   update?(runMs: number): void;
+}
+
+/** The same hand pressing on something that moves: `step` puts its fingertip on it each frame. */
+export class FollowHand {
+  private readonly _img: Phaser.GameObjects.Image | null;
+  private _ms = 0;
+
+  constructor(scene: Phaser.Scene) {
+    this._img = scene.textures.exists(SPRITE_KEYS.hintHand)
+      ? scene.add
+          .image(0, 0, SPRITE_KEYS.hintHand)
+          .setDepth(DEPTH)
+          .setOrigin(HAND_TIP.x, HAND_TIP.y)
+          .setAlpha(0)
+      : null;
+    if (!this._img) return;
+    this._img.setScale(HAND_DISPLAY_HEIGHT / this._img.height);
+    // The sling's own hand may be up: one hand at a time.
+    soloHand(scene, this._img);
+  }
+
+  /** One frame, real ms, over (x, y): it comes in quickly and taps twice a second. */
+  step(x: number, y: number, dtMs: number): void {
+    this._ms += dtMs;
+    const off = FOLLOW.liftPx * (0.5 + 0.5 * Math.cos((this._ms / FOLLOW.tapMs) * Math.PI * 2));
+    this._img?.setPosition(x, y + off).setAlpha(Math.min(1, this._ms / FOLLOW.inMs));
+  }
+
+  destroy(): void {
+    this._img?.destroy();
+  }
 }
 
 export class FirstHand implements HintHand {

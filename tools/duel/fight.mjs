@@ -1,9 +1,9 @@
 /**
  * Whole boss fights with every part of the duel together, hand-stepped in headless Chrome with real touches or clicks, watched every frame.
- *   node tools/duel/fight.mjs <out dir> [place] [phone|desk] [stage] [port] [--play=all|none|idle|child] [--after=600] [--extra=&duel=0] [--shots=1] [--field=1]
+ *   node tools/duel/fight.mjs <out dir> [place] [phone|desk] [stage] [port] [--play=all|none|idle|child] [--after=600] [--extra=&duel=0] [--shots=1] [--field=1] [--one=1] [--bare=1]
  * all: sends back every question; none: only throws at him; idle: never throws; child: sends back every other one.
  * Prints the beats, the most gold things at once, what stood round him while he was open and shut (by picture), hearts, page errors and
- * the order of Poki's start and stop calls, and with --shots writes NN-<beat>.jpg. --after: frames watched after he falls; --field=1 leaves the creatures already out.
+ * the order of Poki's start and stop calls, and with --shots writes NN-<beat>.jpg. --after: frames watched after he falls; --field=1 leaves the creatures already out; --one=1 stops after the first throw sent back; --bare=1 leaves out the juice and the dressing (to compare the work a frame).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +15,7 @@ const [out, place = 'garden', who = 'phone', stage = '1', port = '5971'] = pos;
 const PLAY = flag('play', 'all');
 const AFTER = Number(flag('after', 600));
 const EXTRA = flag('extra', '');
+const ONE = flag('one', '0') !== '0';
 const SHOTS = flag('shots', '0') !== '0';
 const P = PROFILES[who];
 const KEY = 'grannySpinSplash.save.v1';
@@ -24,10 +25,10 @@ const INPAGE = `(async () => {
   const S = () => window.__carnivalScene; let clock = 0, taken = false; const real = performance.now.bind(performance);
   const seam = await import('/src/scenes/carnival/duel/duelSeam.ts'); await import('/src/scenes/carnival/duel/duelParts.ts');
   const live = await import('/src/scenes/carnival/duel/goldLive.ts'); const jr = await import('/src/scenes/carnival/jeopardy/jeopardyRuntime.ts');
-  const w = window.__f = { log: [], t: 0, poki: [], census: { open: {}, shut: {} }, frames: { open: 0, shut: 0 }, most: 0, trace: {}, met: [], struck: {}, bad: [], fight: () => seam.activeDuel(),
+  const w = window.__f = { log: [], said: [], work: [], t: 0, poki: [], census: { open: {}, shut: {} }, frames: { open: 0, shut: 0 }, most: 0, trace: {}, met: [], struck: {}, bad: [], fight: () => seam.activeDuel(),
     step(n) { const loop = S().game.loop;
       if (!taken) { loop.sleep(); clock = loop.time + 100; const d0 = Date.now() - clock, p0 = real() - clock; Date.now = () => Math.round(d0 + clock); performance.now = () => p0 + clock; taken = true; }
-      for (let i = 0; i < n; i++) { clock += 16.6667; this.t += 16.6667; loop.step(clock); this.look(); } return this.now(); },
+      for (let i = 0; i < n; i++) { clock += 16.6667; this.t += 16.6667; const c0 = real(); loop.step(clock); if (this.fight()) this.work.push(real() - c0); this.look(); } return this.now(); },
     look() { const s = S(), b = s?._boss, f = this.fight(); if (!b || !f || b.state !== 'fight') return;
       const gold = b.missiles.filter((m) => m.on && m.dress).length; this.most = Math.max(this.most, gold + (f.question?.kind === 'lunge' && f.gold ? 1 : 0));
       const q0 = f.question; if (q0 && f.gold) { const R = Math.round, m = b.missiles.find((q) => q.on && q.dress) ?? b.target; (this.trace[q0.id] ??= []).push([R(f.goldLeftMs), [R(m.x), R(m.y)], s._fire.shots, (s._fire._bolts ?? []).filter((q) => q.alive).map((q) => [R(q.x), R(q.y), R(q.left), q.high ? 'high' : '', q.hits.size].join(' ')), this.met.splice(0).join(';')]); }
@@ -40,7 +41,9 @@ const INPAGE = `(async () => {
     now() { const s = S(), b = s?._boss, f = this.fight(); const st = s?.debug?.().state(); const o = { mode: st?.mode, state: b?.state, beaten: b?.beaten, n: this.log.length };
       if (!b) return o; const r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView; const at = (p) => ({ x: r.left + (p.x - v.x) / v.width * r.width, y: r.top + (p.y - v.y) / v.height * r.height });
       const g = live.goldThing(), m = g && b.missiles.find((q) => q.id === g.id); return { ...o, hp: +(b.hp / b.maxHp).toFixed(3), beat: f?.state.beat, kind: f?.state.q?.kind, id: f?.state.q?.id, ms: f?.state.ms, gold: m ? at(m) : null, isGold: !!f?.gold, left: f?.goldLeftMs, weak: at(b.weakNow()), hearts: jr.activeJeopardy()?.health.hearts, stage: f?.stage, shield: f?.state.shield, card: !!jr.activeJeopardy()?.ko.cardUp }; } };
-  seam.duelSeam.dressing = (h, f) => ({ on: (e) => { w.log.push({ t: Math.round(w.t), hp: +(h.boss.hp / h.boss.maxHp).toFixed(3), hearts: jr.activeJeopardy()?.health.hearts, type: e.type, id: e.q?.id, kind: e.q?.kind, perfect: e.perfect, why: e.why, ms: e.ms, open: e.open, weak: e.weak, change: e.change, stalled: e.stalled, spent: e.spent, damage: e.damage }); } });
+  if (${flag('bare', '0') !== '0'}) seam.duelSeam.juice = seam.duelSeam.dressing = null;
+  const say = console.info; console.info = (...a) => { if (String(a[0]).startsWith('[pft] duel')) w.said.push(a[0]); say(...a); };
+  const own = seam.duelSeam.dressing; seam.duelSeam.dressing = (h, f) => { const p = own?.(h, f); return { update: (dt) => p?.update?.(dt), destroy: () => p?.destroy?.(), on: (e) => { p?.on?.(e); w.log.push({ t: Math.round(w.t), hp: +(h.boss.hp / h.boss.maxHp).toFixed(3), hearts: jr.activeJeopardy()?.health.hearts, type: e.type, id: e.q?.id, kind: e.q?.kind, perfect: e.perfect, why: e.why, ms: e.ms, open: e.open, weak: e.weak, change: e.change, stalled: e.stalled, spent: e.spent, damage: e.damage }); } }; };
   const host = S()._fire._host, oh = host.onHit.bind(host); host.onHit = (q, ...a) => { w.met.push('hit ' + q.kind + ' ' + q.id); const at = q.isBoss || q.id === S()._boss?.target.id ? 'boss' : live.isGoldThing(q.id) ? 'gold' : q.kind; w.struck[at] = (w.struck[at] ?? 0) + 1; return oh(q, ...a); };
   if (host.deflect) { const od = host.deflect.bind(host); host.deflect = (q, ...a) => { const v = od(q, ...a); if (v !== 'no') w.met.push('shield ' + v); return v; }; }
   const sdk = window.PokiSDK ??= {}; for (const k of ['gameplayStart', 'gameplayStop']) { const o = sdk[k]?.bind(sdk); sdk[k] = () => { w.poki.push((k === 'gameplayStart' ? '+' : '-') + (w.t / 1000).toFixed(1)); return o?.(); }; }
@@ -74,8 +77,9 @@ await withBrowser('duel-fight', Number(port), async (browser) => {
   for (let f = 0; f < 9000; f++) {
     n = await g.ev('__f.step(1)');
     if (n.beaten || n.state === 'done' || !n.state) break;
+    if (ONE && took['open-throw'] && pending.every((q) => q[0] < f)) break;
     const beat = `${n.beat}-${n.kind ?? ''}`;
-    if (beat !== last) { last = beat; took[beat] = (took[beat] ?? 0) + 1; if (took[beat] <= 2) for (const d of { open: [6, 40, 75], windup: [20, 45], flight: [15, 45], returned: [6, 16], recover: [10], rest: [30] }[n.beat] ?? []) pending.push([f + d, `${beat}${took[beat]}-${d}`]); }
+    if (beat !== last) { last = beat; took[beat] = (took[beat] ?? 0) + 1; if (took[beat] <= 2) for (const d of { open: [2, 9, 16, 40, 75], windup: [20, 45], flight: [15, 45], returned: [1, 6, 16], recover: [10], rest: [30] }[n.beat] ?? []) pending.push([f + d, `${beat}${took[beat]}-${d}`]); }
     for (const p of pending.filter((q) => q[0] === f)) await shot(p[1]);
     if (!P.touch && f % 10 === 0 && PLAY !== 'idle') { const at = n.gold ?? n.weak; await g.s('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at, button: 'none' }); }
     since++;
@@ -111,6 +115,7 @@ await withBrowser('duel-fight', Number(port), async (browser) => {
   const poki = await g.ev('__f.poki');
   const signs = poki.map((p) => p[0]).join('');
   console.log('poki', poki.join(' '), /\+\+|--/.test(signs) ? 'NOT ALTERNATING' : 'alternating');
+  console.log(await g.ev('__f.said.join("\\n") + "\\nwork a frame, ms: middle " + __f.work.sort((a, b) => a - b)[__f.work.length >> 1].toFixed(2) + ", 95th of 100 " + __f.work[Math.floor(__f.work.length * 0.95)].toFixed(2)'));
   console.log('errors', g.errors.length, g.errors.slice(0, 3));
   writeFileSync(join(out, `${place}-${who}-${PLAY}.json`), JSON.stringify(d.log));
   await g.close();

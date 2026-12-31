@@ -15,6 +15,7 @@ import { tierNow } from '../r3d/quality/tierNow';
 import { view } from '../utils/view';
 import { featureOn } from './featureSwitch';
 import { lightTripped } from './lightFx';
+import { takeScreenFlash } from './screenFlashGate';
 import {
   DIM,
   FLASH_LIMIT,
@@ -191,7 +192,8 @@ const placed = (p: Pt, px: number): string =>
 const coverPx = (): number => 2.2 * Math.hypot(window.innerWidth, window.innerHeight);
 
 function flash(asked: FlashSpec, at: Pt, bright: number, screenOk: boolean): void {
-  const f = flashes.take(asked, performance.now(), screenOk);
+  const now = performance.now();
+  const f = flashes.take(asked, now, screenOk && (asked.size > 0 || takeScreenFlash(now)));
   if (!f || !flashEl) return;
   const r = pictureBox();
   const px = f.size > 0 ? f.size * Math.min(r.width, r.height) : coverPx();

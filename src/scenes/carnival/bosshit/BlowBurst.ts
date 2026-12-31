@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 
 import { lowFeel } from '../../../systems/feelTier';
+import { takeScreenFlash } from '../../../systems/screenFlashGate';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
@@ -84,7 +85,7 @@ export class BlowBurst {
     this._powMs = 0;
     this._powScale = k;
     this._pow.setPosition(at.x, at.y - 20).setRotation((Math.random() - 0.5) * 0.4);
-    this._flashMs = 0;
+    this._flashMs = takeScreenFlash(performance.now()) ? 0 : Infinity;
     this._flashPeak = (lowFeel() ? BLOW.flashLowAlpha : BLOW.flashAlpha) * Math.min(1, k);
     this._bits.forEach((b, i) => {
       const a =

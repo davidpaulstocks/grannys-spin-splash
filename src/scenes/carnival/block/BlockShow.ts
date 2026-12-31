@@ -47,6 +47,8 @@ export interface Block {
   readonly small?: boolean;
   /** What stopped it: the outline goes with it (none: it stays where the throw landed). */
   readonly on?: () => Stopper;
+  /** Its own sound in place of the clang, and no buzz: a duel's shield must not feel like a hit (false: nothing was heard). */
+  readonly sound?: () => boolean;
 }
 
 const SHOWS = new WeakMap<Phaser.Scene, BlockShow>();
@@ -103,9 +105,12 @@ export class BlockShow {
     this.played++;
     const pan = (b.x - view.centreX) / (view.width / 2);
     const loud = b.small ? 0.6 : 1;
-    playBlockClang(pan, loud);
-    waterSound.impact('metal', pan, 0.9 * loud);
-    buzzBlock();
+    if (b.sound) b.sound();
+    else {
+      playBlockClang(pan, loud);
+      waterSound.impact('metal', pan, 0.9 * loud);
+      buzzBlock();
+    }
     // The oldest gives way when every one is busy.
     const p = this._bursts.reduce((a, c) => (c.ms > a.ms ? c : a));
     Object.assign(p, { x: b.x, y: b.y, dx: b.dx, dy: b.dy, on: b.on });

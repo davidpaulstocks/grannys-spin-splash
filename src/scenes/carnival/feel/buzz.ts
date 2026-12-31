@@ -66,6 +66,11 @@ export function buzzBlock(): void {
   buzz(BUZZ.block);
 }
 
+/** The duel's gold throw is batted back (`ms`: longer for a perfect one). */
+export function buzzReturn(ms: number): void {
+  buzz(ms, 0);
+}
+
 /** The boss's last hit. */
 export function buzzBossDown(): void {
   buzz(BUZZ.bossDown, 0);

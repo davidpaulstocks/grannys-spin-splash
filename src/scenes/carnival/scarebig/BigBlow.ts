@@ -10,6 +10,8 @@ import type { CarnivalState } from '../carnivalState';
 import { HITFEEL } from '../hitfeel/hitfeel.data';
 import { frameNow } from '../hitfeel/hitState';
 import { playThump, vibrate } from '../jeopardy/damageAudio';
+import { playWindowThump } from '../duel/returnAudio';
+import { blowNow } from '../duel/window/openNow';
 import { STAMP } from '../bossread/bossread.data';
 import { BIG_BLOW as B } from './scareBig.data';
 
@@ -35,7 +37,8 @@ export class BigBlow {
       .setVisible(true);
     this._at = now;
     this.update(now);
-    playThump(B.thump);
+    // In a duel the open window has its own thump, one a phone's speaker can play.
+    if (blowNow() !== 'heavy' || !playWindowThump(h.px, gold)) playThump(B.thump);
     vibrate([B.buzzMs]);
     if (last || lowFeel() || frameNow() >= HITFEEL.slowFrameMs) return;
     this._state.freezeMs = Math.max(this._state.freezeMs, B.freezeMs);

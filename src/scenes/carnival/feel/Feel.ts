@@ -11,6 +11,7 @@ import Phaser from 'phaser';
 
 import { lowFeel } from '../../../systems/feelTier';
 import { lightFx } from '../../../systems/lightFx';
+import { takeScreenFlash } from '../../../systems/screenFlashGate';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
@@ -95,7 +96,7 @@ export class Feel {
         outMs: FINISH_BLOW.zoomOutMs,
         holdMs: Math.max(0, hold.freezeMs + hold.slowMs - FINISH_BLOW.zoomInMs),
       });
-      this._washFlash();
+      if (takeScreenFlash(performance.now())) this._washFlash();
     }
     this._bloomAt(t.x, t.y, t.size, light);
     finishStinger();

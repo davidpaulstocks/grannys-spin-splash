@@ -14,6 +14,7 @@ import { bottomSafeBand } from '../bottomsafe/bottomSafe';
 import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
+import { goldThing } from '../duel/goldLive';
 import { lessonHand, lessonHurry, lessonPull } from '../first30/first30State';
 import { winHeld } from '../reward/winPlay';
 import { TAP_TEACH } from '../tapfirst/tapfirst.data';
@@ -167,13 +168,16 @@ export class SlingTeach {
       this._state.mode === 'play' &&
       !winHeld() &&
       !this._state.coldOpenHolds &&
-      (pullNow || shouldTeach({
-        shots: this._fire.shots,
-        idleMs: this._idle * lessonHurry(),
-        pressing: this._pressing,
-        cageWaiting: !!this._fire.host.cageTarget?.(),
-        reminders: this._reminders,
-      }));
+      // A duel's gold throw is the one thing to do while it is in the air.
+      !goldThing() &&
+      (pullNow ||
+        shouldTeach({
+          shots: this._fire.shots,
+          idleMs: this._idle * lessonHurry(),
+          pressing: this._pressing,
+          cageWaiting: !!this._fire.host.cageTarget?.(),
+          reminders: this._reminders,
+        }));
     if (!want) {
       if (this._showing) this._stop();
       return;

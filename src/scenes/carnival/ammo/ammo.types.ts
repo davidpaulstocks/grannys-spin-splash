@@ -50,6 +50,9 @@ export type PopId =
   | 'bonk'
   | 'paper';
 
+/** What a thrown thing does on the face it came back to: bursts all over him, sticks to it, bounces off his head, drops over him, or flies round his head. */
+export type CameBackId = 'splat' | 'stick' | 'bounce' | 'drop' | 'orbit';
+
 export interface TrailSpec {
   readonly bit: BitId;
   readonly tints: readonly number[];

@@ -72,6 +72,9 @@ export function rimBeat(
   return { phase: next, scale: 1 + GOLD.swell * up, alpha: lerp(GOLD.alpha[0], GOLD.alpha[1], up) };
 }
 
+/** How flat it is `ms` after the hit, 1 (squashed on the bomb) to 0. */
+export const squashAt = (ms: number): number => (1 - clamp01(ms / FLY_BACK.squash.ms)) ** 2;
+
 /**
  * Where it is `k` (0 to 1) of the way back: along the path it came by, bent at the end onto his face
  * where that is now. `t` is how long it had flown when it was hit.

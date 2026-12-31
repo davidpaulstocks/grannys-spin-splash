@@ -11,6 +11,7 @@
 import type {
   AmmoDef,
   BitId,
+  CameBackId,
   DriftId,
   MotionId,
   PopId,
@@ -198,6 +199,35 @@ export const AMMO_FEEL: Readonly<Record<AmmoId, Feel>> = {
   grizzle: ['pump', 'poof', 'flake', [0xffffff, 0xbfe6ff], 0xbfe6ff],
   fang: ['aim', 'boing', 'chunk', [0xbfe6ff, 0xffffff], 0xf5a030],
   zorp: ['conjure', 'tinkle', 'ring', [0xff6fb0, 0xffd23c], 0xff6fb0],
+};
+
+/** What his own thing does to him when it comes back (`duel/cameBack.ts`): how it lands on his face, and its sound under the bonk. */
+export const AMMO_BACK: Readonly<Record<AmmoId, readonly [CameBackId, PopId]>> = {
+  crow_bar: ['splat', 'squash'],
+  chef: ['stick', 'splat'],
+  rivet: ['bounce', 'clang'],
+  jack: ['stick', 'boing'],
+  grimm: ['drop', 'poof'],
+  glitter: ['orbit', 'tinkle'],
+  gutter: ['bounce', 'bonk'],
+  shred: ['splat', 'paper'],
+  referee: ['bounce', 'pfff'],
+  howzat: ['bounce', 'crack'],
+  rev: ['drop', 'pfff'],
+  cinder: ['splat', 'crack'],
+  bart: ['drop', 'clang'],
+  sultan: ['stick', 'splat'],
+  grumbo: ['bounce', 'squash'],
+  rumble: ['stick', 'bonk'],
+  baronfin: ['stick', 'splat'],
+  madmine: ['orbit', 'poof'],
+  cutlass: ['drop', 'clang'],
+  gloom: ['orbit', 'poof'],
+  clank: ['bounce', 'clang'],
+  boohoo: ['orbit', 'poof'],
+  grizzle: ['splat', 'poof'],
+  fang: ['bounce', 'boing'],
+  zorp: ['orbit', 'tinkle'],
 };
 
 /** The baked bomb a boss with no painted missile throws (today's look, kept as the fallback). */

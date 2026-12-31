@@ -15,6 +15,8 @@ import { blockShow } from '../block/BlockShow';
 import { shiverAt } from '../block/blockRules';
 import { shieldKnocked } from '../charge/shieldKnock';
 import type { DuelEvent, DuelHost, DuelPart } from '../duel/duel.types';
+import { SHIELD_HITS } from '../duel/duel.data';
+import { playShieldClang } from '../duel/returnAudio';
 import type { DuelFight } from '../duel/DuelFight';
 import { playBottom } from '../playArea';
 import {
@@ -145,7 +147,9 @@ export class DuelShield implements DuelPart, LiveShield {
     // The outline goes with the shield while he has it, and stays where it broke.
     const on = (): { x: number; y: number; hh: number } =>
       this._mode === 'held' ? { x: i.x, y: i.y, hh } : { x: px, y: py, hh };
-    blockShow(this._d.h.scene).play({ x, y, dx: out.dx, dy: out.dy, on });
+    const last = this._fight.state.shield.cracks + 1 >= SHIELD_HITS;
+    const sound = (): boolean => playShieldClang(x, last);
+    blockShow(this._d.h.scene).play({ x, y, dx: out.dx, dy: out.dy, on, sound });
     this._fight.hitShield();
   }
 

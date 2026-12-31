@@ -149,7 +149,7 @@ describe('screen punch', () => {
     expect(l.take(big, 1000, true)?.size).toBe(0);
     expect(l.take(PUNCHES.kill.flash, 1030, true)).toBeNull();
     expect(l.take(big, 1500, true)?.size).toBeGreaterThan(0);
-    expect(l.take(big, 1600, true)?.size).toBe(0);
+    expect(l.take(big, 2000, true)?.size).toBe(0);
     expect(l.take(big, 9000, false)?.size).toBeGreaterThan(0);
   });
 

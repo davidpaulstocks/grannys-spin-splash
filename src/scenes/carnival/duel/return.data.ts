@@ -33,6 +33,8 @@ export const FLY_BACK = {
   /** Its size on arrival against the size it was hit at (it goes away from the camera), and never smaller than this share of its own. */
   endScale: 0.6,
   spinPerS: 16,
+  /** Hit, it is flattened on the bomb by this much (and this much wider), and has its shape again this soon after the hold, ms. */
+  squash: { flat: 0.55, wide: 0.4, ms: 110 },
   /** It leaves fast and eases a little. */
   easePower: 0.8,
   /** The streak behind it: how much of the way it covers, its width against the thing, its strength. */
