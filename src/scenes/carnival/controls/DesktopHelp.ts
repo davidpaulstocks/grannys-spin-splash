@@ -11,7 +11,7 @@
 
 import type Phaser from 'phaser';
 
-import { demoDue, hintDue, holdHintDue, HOLD_HINT_MS } from './desktopRules';
+import { DEMO_SHOT_ON, demoDue, hintDue, holdHintDue, HOLD_HINT_MS } from './desktopRules';
 import { MOUSE_HINT_ART, bakeMouseHintArt } from './cursor/mouseHintArt';
 
 const DEPTH = 93;
@@ -94,6 +94,7 @@ export class DesktopHelp {
     const hidden = typeof document !== 'undefined' && document.hidden;
     if (
       at &&
+      DEMO_SHOT_ON &&
       demoDue({
         done: demoDone,
         ownShots: this._h.ownShots(),

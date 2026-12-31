@@ -22,6 +22,7 @@ import type { TargetField } from '../TargetField';
 import {
   AFTER_SHOT_DRIFT_PX_S,
   CASCADE_GAP_MS,
+  IDLE_AUTO_SHOT,
   CHAIN_WATCH_MS,
   LURE_MIN_PILE,
   LURE_PAY_HOLD_MS,
@@ -185,13 +186,13 @@ export class IdleShow {
   private _shoot(now: number): void {
     const h = this._h;
     const p = this._point();
-    h.hits.payScale = LURE_PAY_SCALE;
+    if (IDLE_AUTO_SHOT) h.hits.payScale = LURE_PAY_SCALE;
     this._payResetAt = now + LURE_PAY_HOLD_MS;
     this._watchUntil = now + CHAIN_WATCH_MS;
     this.lastLureChain = 0;
     h.fx().ring(p.x, p.y, 2, COLOUR.sunnyGold);
-    automaticShot(() => h.fire.fireNow(now));
-    this._cascade = this._actors.map((t, i) => {
+    if (IDLE_AUTO_SHOT) automaticShot(() => h.fire.fireNow(now));
+    this._cascade = (IDLE_AUTO_SHOT ? this._actors : []).map((t, i) => {
       const d = Math.hypot(t.x - p.x, t.y - p.y) || 1;
       return {
         t,
