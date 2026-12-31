@@ -53,5 +53,4 @@ Sheets: `reports/beach-stage.jpg` (second frame: the switch off), `beach-wide.jp
 - Not seen: a real phone, touch, sound, a person playing it, his gloat after a lost round in the game (only in Blender), the arrival from Dinosaur Valley.
 - With the 3D off, Stinger's painting is pink (her body is purple) and the beach ball's is red, blue and white (its body is blue, yellow and cream).
 - High on the stage, Baron Fin's fin goes behind the health plate, as every tall villain's hat does.
-- The boss, win and gang sheets were taken just before the last change to the sand's colour (warmer); `beach-stage`, `beach-wide` and `beach-surprises` show the final sand.
 - The picture tool waits for the word "dizzy" from a body of the older kind, so it times out on this one; his daze was caught by its painted twin's picture instead.
