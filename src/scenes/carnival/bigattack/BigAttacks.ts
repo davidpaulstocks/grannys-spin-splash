@@ -21,6 +21,7 @@ import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import { playBottom } from '../playArea';
 import { currentShot, skillOn } from '../skill/currentShot';
 import { BIG_STALE_MS, FAST, LUNGE, type BigKind } from './bigAttack.data';
+import { winHeld } from '../reward/winPlay';
 import { ARROW_R, BIG_ART, LANE_HALF, bakeBigArt } from './bigAttackArt';
 import {
   NO_BIG,
@@ -81,7 +82,8 @@ export class BigAttacks {
     // A boss that stops fighting mid-attack (beaten, gloating, gone) leaves nothing on screen.
     this._tick = () => {
       if (!this._target.isBoss) return this.destroy();
-      if (this._stage !== 'idle' && s.time.now - this._seenAt > BIG_STALE_MS) this.cancel();
+      const stale = winHeld() || s.time.now - this._seenAt > BIG_STALE_MS;
+      if (this._stage !== 'idle' && stale) this.cancel();
     };
     s.events.on('update', this._tick);
     s.events.once('shutdown', () => this.destroy());

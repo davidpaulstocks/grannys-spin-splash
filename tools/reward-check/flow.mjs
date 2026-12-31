@@ -97,7 +97,7 @@ await withBrowser('reward-flow', port, async (browser) => {
     const start = (await log()).length;
     for (let i = 0; i < 14; i++) { await tap(p.w * (0.25 + 0.5 * ((i * 0.37) % 1)), p.h * (0.2 + 0.2 * ((i * 0.61) % 1))); await sleep(350); }
     await shot(join(out, `play${w}.jpg`), 80);
-    await ev('(() => { const c = window.__carnivalScene; c._director.phase = "boss"; c.debug().startBoss(); })()');
+    await ev('(() => { const c = window.__carnivalScene; c._director.phase = "boss"; const w = Object.values(c).find((v) => v && v._shadow && v._row && v._meter); w?._shadow.end(true); c.debug().startBoss(); })()');
     await waitFor(() => ev('window.__carnivalScene._boss?.state === "fight"'), 60000, 'the fight');
     await sleep(600);
     for (let i = 0; i < 4; i++) { await tap(p.w * 0.5, p.h * 0.25); await sleep(300); }
