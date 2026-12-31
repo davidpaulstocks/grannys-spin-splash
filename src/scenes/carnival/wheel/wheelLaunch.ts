@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 import { saveManager } from '../../../systems/SaveManager';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import { SHOWCASE, WHEEL_FIRST_INTRO, WHEEL_LAUNCH_SCENE } from './wheel.data';
+import { rewardOn } from '../reward/rewardSwitch';
 import { wheelOn } from './wheelArm';
 import { launchPlan } from './wheelState';
 import type { WheelNext } from '../../../types/save';
@@ -43,7 +44,8 @@ export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
     return;
   }
   if (isFirstLaunch(save)) {
-    if (!WHEEL_FIRST_INTRO || introSwitchedOff(pageSearch())) return;
+    // Never with the new win and wheel: a spin answers a win.
+    if (!WHEEL_FIRST_INTRO || rewardOn() || introSwitchedOff(pageSearch())) return;
     scene.scene.launch(WHEEL_LAUNCH_SCENE, {
       choice: introChoice(),
       from: INTRO_FROM,
@@ -53,8 +55,13 @@ export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
   }
   const plan = launchPlan(save);
   const choice = plan.choice;
-  if (!plan.spin || plan.place !== place || !choice) return;
-  // Kept, so a reload cannot spin to somewhere else.
+  if (!(plan.spin || plan.reveal) || plan.place !== place || !choice) return;
+  // Kept, so a reload cannot land somewhere else.
   if (save.wheelNext?.id !== choice.id) saveManager.save({ ...save, wheelNext: choice });
-  scene.scene.launch(WHEEL_LAUNCH_SCENE, { choice, from: plan.from, intro: false });
+  scene.scene.launch(WHEEL_LAUNCH_SCENE, {
+    choice,
+    from: plan.from,
+    intro: false,
+    reveal: plan.reveal,
+  });
 }

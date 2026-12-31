@@ -53,6 +53,7 @@ export class MapFlyover {
   private readonly _label: Phaser.GameObjects.Text;
   private readonly _plate: Phaser.GameObjects.Image;
   private _fitScale = 1;
+  private _landing: Pt = { x: 0, y: 0 };
   private readonly _w: number;
   private readonly _h: number;
 
@@ -63,12 +64,14 @@ export class MapFlyover {
     fromId: string,
     toId: string,
     done: ReadonlySet<string>,
+    /** The reveal's flight: the name has been read on the card and the sequence has had its one flash, so neither shows. */
+    quiet = false,
   ): MapFlyover | null {
     const w = screen.right - screen.left;
     const h = screen.bottom - screen.top;
     const g = geoFor(w, h);
     if (!placePx(g, fromId) || !placePx(g, toId)) return null;
-    return new MapFlyover(scene, screen, g, fromId, toId, done);
+    return new MapFlyover(scene, screen, g, fromId, toId, done, quiet);
   }
 
   private constructor(
@@ -78,6 +81,7 @@ export class MapFlyover {
     fromId: string,
     toId: string,
     done: ReadonlySet<string>,
+    private readonly _quiet: boolean,
   ) {
     const scene = _scene;
     this._geo = g;
@@ -209,6 +213,13 @@ export class MapFlyover {
     this._label.setAlpha(f.label).setScale(this._fitScale * (0.6 + 0.5 * Math.min(1, f.label * 1.6) + 0.1 * Math.sin(f.label * 3)));
     this._flash.setAlpha(f.flash * 0.6);
     this._plate.setAlpha(f.label * 0.7).setScale(this._label.scaleX);
+    if (this._quiet) for (const o of [this._label, this._flash, this._plate]) o.setAlpha(0);
+    this._landing = { x: cx + (this._b.x - f.camX) * s, y: cy + (this._b.y - f.camY) * s };
+  }
+
+  /** Where the place it dives at is on the screen, as of the last update. */
+  get landing(): Pt {
+    return this._landing;
   }
 
   private _arc(t: number): Pt {

@@ -9,6 +9,8 @@ import { saveManager } from '../../../systems/SaveManager';
 import type { SaveData, WheelNext } from '../../../types/save';
 import { ALL_WORLDS, chooseNext, seededRng } from './chooser';
 import { GOLD, WHEELS_WORLDS } from './wheel.data';
+import { LAUNCH_REVEAL_ONLY } from '../reward/reward.data';
+import { rewardOn } from '../reward/rewardSwitch';
 import { doneIds } from './stage';
 import { wheelOn } from './wheelArm';
 
@@ -120,10 +122,11 @@ function withoutNext(save: SaveData): SaveData {
   return rest;
 }
 
-/** What a launch plays (pure over the save, so asking twice gives the same answer): the world, whether the wheel spins to it first (a returning player whose last world is freed; a world mid-way is resumed, a first-ever launch is the Garden), where the spin flies from, and its choice. */
+/** What a launch plays (pure over the save, so asking twice gives the same answer): the world, what is shown before it to a returning player whose last world is freed (`reveal`: the world's card and its claim; `spin`: the old overlay's spin, only with the new win and wheel switched off), where the way in starts, and the choice. A world mid-way is resumed and a first-ever launch is the Garden, both with nothing shown. */
 export interface LaunchPlan {
   readonly place: string;
   readonly spin: boolean;
+  readonly reveal: boolean;
   readonly from: string;
   readonly choice: WheelNext | null;
 }
@@ -131,13 +134,15 @@ export interface LaunchPlan {
 export function launchPlan(save: SaveData): LaunchPlan {
   const done = doneIds(save);
   const cur = save.wheelCurrent;
-  if (cur && !done.has(cur)) return { place: cur, spin: false, from: cur, choice: null };
-  if (done.size === 0) return { place: 'garden', spin: false, from: 'garden', choice: null };
-  const from = [...done].pop() ?? 'garden';
+  if (cur && !done.has(cur)) return { place: cur, spin: false, reveal: false, from: cur, choice: null };
+  if (done.size === 0) return { place: 'garden', spin: false, reveal: false, from: 'garden', choice: null };
   const kept = save.wheelNext && !done.has(save.wheelNext.id) ? save.wheelNext : null;
+  // From the world just won, which the kept choice names (the list of worlds done is in no order).
+  const from = kept && done.has(kept.from) ? kept.from : ([...done].pop() ?? 'garden');
   const seed = save.experimentSeed || 1;
   const choice = kept ?? chosenFor(withoutNext(save), from, seed);
-  return { place: choice.id, spin: true, from, choice };
+  const reveal = rewardOn() && LAUNCH_REVEAL_ONLY;
+  return { place: choice.id, spin: !reveal, reveal, from, choice };
 }
 
 /** Whether the wheel plays this session at all (the arm and the win moment it lives in). */

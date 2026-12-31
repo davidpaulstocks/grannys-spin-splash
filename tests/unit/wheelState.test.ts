@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { saveManager } from '../../src/systems/SaveManager';
+import { setReward } from '../../src/scenes/carnival/reward/rewardSwitch';
 import type { SaveData } from '../../src/types/save';
 import {
   chosenFor,
@@ -27,12 +28,12 @@ describe('the wheel save bookkeeping', () => {
   });
 
   it('a first-ever save plays the Garden with no spin; a reload mid-world resumes it with no spin', () => {
-    expect(launchPlan(base())).toMatchObject({ place: 'garden', spin: false });
+    expect(launchPlan(base())).toMatchObject({ place: 'garden', spin: false, reveal: false });
     const mid = { ...base(), wheelCurrent: 'sea', carnivalFreed: { garden: 3 } };
-    expect(launchPlan(mid)).toMatchObject({ place: 'sea', spin: false });
+    expect(launchPlan(mid)).toMatchObject({ place: 'sea', spin: false, reveal: false });
   });
 
-  it('a returning player with the last world freed gets a spin, and asking twice gives the same world', () => {
+  it('a returning player with the last world freed gets the reveal and no spin, and asking twice gives the same world', () => {
     const save = {
       ...base(),
       carnivalFreed: { garden: 3 },
@@ -41,9 +42,18 @@ describe('the wheel save bookkeeping', () => {
     };
     const a = launchPlan(save);
     const b = launchPlan(save);
-    expect(a.spin).toBe(true);
+    expect(a).toMatchObject({ spin: false, reveal: true });
     expect(a.place).toBe(b.place);
     expect(a.place).not.toBe('garden');
+    setReward(false);
+    expect(launchPlan(save)).toMatchObject({ spin: true, reveal: false, place: a.place });
+    setReward(null);
+  });
+
+  it('the way in at a launch starts from the world just won, whichever was won first', () => {
+    const next = { id: 'ship', from: 'garden', gold: false, ring: [], spin: 0 };
+    const save = { ...base(), carnivalFreed: { garden: 3, sea: 3 }, wheelNext: next };
+    expect(launchPlan(save)).toMatchObject({ place: 'ship', from: 'garden', reveal: true });
   });
 
   it('a win clears the current world, counts the spin and the clean streak; a loss in it breaks the streak', () => {

@@ -40,6 +40,7 @@ import {
   type Picture,
 } from './winKeys';
 import { LAUNCHER_DEFS, launcherDef } from '../launchers/launcherDefs';
+import '../reward/reveal/startRevealPart';
 import { loadPack } from '../worlds/worldPacks';
 
 /**

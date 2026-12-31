@@ -30,11 +30,11 @@ describe('the wheel at a launch', () => {
     startWheelOverlay(scene, 'garden');
     expect(launch).not.toHaveBeenCalled();
   });
-  it('still shows to a player back after winning the Garden', () => {
+  it('shows the card and the claim only, never a spin, to a player back after winning the Garden', () => {
     env.save = { showStars: { garden: 3 } };
     startWheelOverlay(scene, launchPlan(env.save as never).place);
     expect(launch).toHaveBeenCalledTimes(1);
-    expect(launch.mock.calls[0]?.[1]).toMatchObject({ intro: false });
+    expect(launch.mock.calls[0]?.[1]).toMatchObject({ intro: false, reveal: true });
   });
   it('still spins for ?wheeldemo=1', () => {
     env.save = { showStars: {} };
