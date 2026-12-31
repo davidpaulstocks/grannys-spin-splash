@@ -65,7 +65,7 @@ export const TRAIL_EVERY_S = 0.035;
 export const REACTION_WORDS: Readonly<Record<Reaction, readonly string[]>> = {
   pop: ['Pop!', 'Splat!', 'Boing!'],
   confetti: ['Ta-da!', 'Hooray!'],
-  coinburst: ['Cha-ching!', 'Jackpot!'],
+  coinburst: ['Cha-ching!', 'Gold galore!'],
   deflate: ['Pfffft!', 'Oh dear!'],
   flip: ['Wheee!', 'Whoops!'],
   fling: ['Yikes!', 'Zoom!'],

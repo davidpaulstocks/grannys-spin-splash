@@ -6,6 +6,7 @@
  * plays. Nothing when `ENCORE_ON` is false or the line-up is empty (then only the cues).
  */
 
+import { rewardOn } from '../reward/rewardSwitch';
 import Phaser from 'phaser';
 
 import { lightFx } from '../../../systems/lightFx';
@@ -49,7 +50,8 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
   const s = scene as unknown as EncoreParts;
   const light = lightFx();
   const cues = new PerkCues(scene, s._fx, ids, light);
-  const on = ENCORE_ON && ids.length > 0;
+  // Its meter lives on the band strip, which the new win and wheel keeps out of play.
+  const on = ENCORE_ON && !rewardOn() && ids.length > 0;
   if (on) bakeEncore(scene);
   const meter = on ? new EncoreMeter(scene, ids) : null;
   const clear = on && ENCORE_CLEAR_ON ? new EncoreCharge(scene, s._fx, ids, light) : null;

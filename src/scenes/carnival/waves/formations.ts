@@ -8,6 +8,8 @@ import { saveManager } from '../../../systems/SaveManager';
 import { view } from '../../../utils/view';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { launcherIdFor } from '../launchers/launcherRules';
+import { journeyIndexOf } from '../bosses/placeBossRules';
+import { heldFormationNow, setHeldWorld } from '../launchers/held/heldNow';
 import { payOn } from '../launchers/payArm';
 import type { SpawnOptions, TargetField } from '../TargetField';
 import { targetDef } from '../targets.data';
@@ -47,7 +49,8 @@ export function formationNow(): Formation {
   // A swarm wave: tight crowds of its own size, wherever the launcher would put a row.
   const sw = activeSwarm();
   if (sw) return { shape: 'cluster', size: sw.group, spacing: SWARM.spacing };
-  return formationFor(launcherIdFor(saveManager.load().selectedGunId, payOn()), view.portrait);
+  const f = formationFor(launcherIdFor(saveManager.load().selectedGunId, payOn()), view.portrait);
+  return heldFormationNow(f, view.portrait);
 }
 
 /** How many of a wave's throws arrive together (the director times them so). */
@@ -55,8 +58,9 @@ export function groupSize(): number {
   return formationNow().size;
 }
 
-/** A wave's count when its creatures come in groups (more of them, whole groups); the plain count otherwise. */
-export function groupQuota(quota: number): number {
+/** A wave's count when its creatures come in groups (more of them, whole groups); the plain count otherwise. `placeId`: the world whose waves these are. */
+export function groupQuota(quota: number, placeId?: string): number {
+  if (placeId !== undefined) setHeldWorld(journeyIndexOf(placeId));
   return groupedQuota(levelQuota(quota), groupSize());
 }
 

@@ -16,6 +16,8 @@ import { cageHeld } from '../purpose/signals';
 import { pulseIncoming, withFull } from '../barfull/incoming';
 import { GoalCount } from '../glasshud/GoalCount';
 import { GoalPieces } from './GoalPieces';
+import { BarEnd, FightEnd } from './BarEnd';
+import { wholeSegment } from './barEndRules';
 import { GB_KEYS, bakeBar, bakeParts, barKeys } from './goalbarArt';
 import { GOALBAR as G } from './goalbar.data';
 import { barLayout, type BarLayout } from './goalbarLayout';
@@ -44,6 +46,9 @@ export class GoalBar {
   private readonly _count: GoalCount;
   private readonly _pieces: GoalPieces;
   private readonly _chest: OnebarChest | null;
+  /** The new win's pictures at the bar's end, and under his health in the fight (null with the padlocks). */
+  private readonly _end: BarEnd | null;
+  private readonly _fight: FightEnd | null;
   private readonly _seen = new WeakSet<object>();
   private readonly _tint: number;
   private readonly _cx: number;
@@ -95,10 +100,13 @@ export class GoalBar {
     for (const m of lay.locks)
       this._locks.push(at(scene.add.image(0, 0, GB_KEYS.lockShut), m.x, m.y));
     this._count = new GoalCount(scene, rel(lay.count.x), lay.count.y - lay.bar.y, lay.count.px);
+    this._end = lay.end ? new BarEnd(_p, lay.end, this._cx, this._cy, lay.face.d) : null;
+    this._fight = lay.end ? new FightEnd(_p, lay.face.d) : null;
     this._root = scene.add
       .container(this._cx, this._cy, [
         back,
         fillImg,
+        ...(this._end?.parts ?? []),
         disc,
         ...(this._face ? [this._face] : []),
         this._bars,
@@ -141,12 +149,16 @@ export class GoalBar {
     const vis = this._alpha > 0.02;
     this._root.setVisible(vis).setAlpha(this._alpha);
     this._chest?.update(dtMs, this._chestPose(), this._alpha);
+    this._fight?.update(dtMs);
     if (!vis || !arc) {
       this._pieces.hide();
       return;
     }
     const { progress, round } = goalProgress();
-    const seg = withFull(segmentOf(progress, round, arc.broken), progress, round);
+    this._end?.update();
+    const seg = this._end
+      ? wholeSegment(progress, round)
+      : withFull(segmentOf(progress, round, arc.broken), progress, round);
     if (this._introOn && on) {
       this._intro(dtMs);
       return;
@@ -262,6 +274,7 @@ export class GoalBar {
 
   destroy(): void {
     this._chest?.destroy();
+    this._fight?.destroy();
     this._root.destroy();
     this._pieces.destroy();
   }

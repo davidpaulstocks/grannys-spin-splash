@@ -13,6 +13,7 @@ import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
 import type { DirectorOut, WaveDirector } from '../waveDirector';
 import { sendBandOff } from './bandOff';
+import { rewardOn } from '../reward/rewardSwitch';
 import { usherFormations } from './formations';
 import { tickWaveFlow } from './tickWaveFlow';
 import { BossShadow } from './BossShadow';
@@ -76,8 +77,7 @@ export class WaveShow {
       else if (ev === 'calm') {
         this._calm();
         waveBreak(this._p.scene, this._p.placeId); // the last break before the boss
-      }
-      else if (ev === 'boss') this._shadow.end();
+      } else if (ev === 'boss') this._shadow.end();
     }
     if (chainHeld(this.director.phase, st.phase, this._p.boss()?.state))
       this._p.combo.hold(this._p.scene.game.loop.delta);
@@ -158,9 +158,11 @@ export class WaveShow {
     p.state.wavesCleared = Math.max(p.state.wavesCleared, st.inRound);
     // The wave ends clean: what is left is washed away and paid, so the next one starts afresh.
     this._wash.start();
-    // Kept simple: no stamp, stars or bonus; the wave's prize is the padlock it lights.
-    if (simpleOn()) return;
     const word = clearWord(reason, hit);
+    // The one word of the waves: it is about what the player just did.
+    if (rewardOn() && word.earned) p.hud().shout(word.text, GOLD, CLEAR_SHOUT_MS);
+    // Kept simple: no stamp, stars or bonus.
+    if (simpleOn()) return;
     p.hud().shout(word.text, word.earned ? GOLD : CLOUD, CLEAR_SHOUT_MS);
     // A wave the clock ended with nothing splashed is not a clear: no stamp, no stars, no coins.
     if (!word.earned) return;

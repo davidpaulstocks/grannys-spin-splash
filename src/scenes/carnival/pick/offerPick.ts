@@ -15,6 +15,7 @@ import type { ExtrasHost } from '../CarnivalExtras';
 import { launcherDef } from '../launchers/launcherDefs';
 import { LADDER, rarityRank } from '../shop/launcherEconomy';
 import { isHandover } from '../shop/handover';
+import { pickAllowed as pickSwitch } from '../reward/rewardSwitch';
 import { saveManager } from '../../../systems/SaveManager';
 import { calmRush, holdRush } from '../rush/attachRush';
 import { POLISH_HOLD_S } from '../rush/rush.data';
@@ -140,20 +141,21 @@ export function offerPick(
   const p = h.pieces;
   const s = p.state;
   const handover = isHandover(next);
-  const two = PICK_ON && handover ? pickOffer(saveManager.load().unlockedGuns, LADDER) : null;
+  const two =
+    PICK_ON && pickSwitch() && handover ? pickOffer(saveManager.load().unlockedGuns, LADDER) : null;
   const before = _handovers;
   if (handover) _handovers++;
   const ok =
     two !== null &&
     (fromChest ||
       pickAllowed({
-      handoversBefore: before,
-      boss: !!p.boss(),
-      bossUp: false,
-      cardUp: s.mode !== 'play' || !s.live,
-      coldOpen: s.coldOpenHolds || s.freezeMs > 0,
-      finale: h.placeId === 'finale',
-      winMoment: !!p.cage()?.active,
+        handoversBefore: before,
+        boss: !!p.boss(),
+        bossUp: false,
+        cardUp: s.mode !== 'play' || !s.live,
+        coldOpen: s.coldOpenHolds || s.freezeMs > 0,
+        finale: h.placeId === 'finale',
+        winMoment: !!p.cage()?.active,
       }));
   if (!ok || !two) return buy(next);
   _active = new PickRun(h.scene, h, two, buy);

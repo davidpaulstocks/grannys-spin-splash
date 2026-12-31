@@ -4,6 +4,7 @@
  * which it whirls, corks or cartwheels straight off the stage (`impact/singerSendOff.ts`).
  */
 
+import { rewardOn } from './reward/rewardSwitch';
 import { afterBlow } from './hitfeel/hitState';
 import { COLOUR } from '../../utils/colour';
 import { DRENCH_BONUS } from './carnival.data';
@@ -47,7 +48,7 @@ export function singerHit(
   afterBlow(c.fx, () => {
     c.fx.confetti(x, y, 30);
     c.fx.ring(x, y, 2.5, COLOUR.sunnyGold);
-    c.fx.float(x, y - t.size * 0.6, 'SINGING!', '#FFC93C', true);
+    if (!rewardOn()) c.fx.float(x, y - t.size * 0.6, 'SINGING!', '#FFC93C', true);
   });
   c.audio.accent('cheer');
   bigFreeze();

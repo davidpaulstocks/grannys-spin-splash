@@ -1,7 +1,7 @@
 /**
  * The chest runner, the rare one with a prize: a golden bunny hops across the grass making off with a
  * treasure chest on its head. Each splash stops it with a squeak and shakes coins loose; the last one
- * sends it flying and the chest drops, rattles, and bursts open: JACKPOT!, the gold counting up over it.
+ * sends it flying and the chest drops, rattles, and bursts open, the gold counting up over it.
  * Nothing is lost if it gets away. A prop the water can reach, moved by the scene's update.
  */
 
@@ -18,7 +18,6 @@ import { playBottom } from '../playArea';
 import { RollingNumber } from '../purse/RollingNumber';
 import { PURSE_ART } from '../purse/purseArt.data';
 import type { ScenePieces } from '../sceneHosts';
-import type { CallWord } from './CallWord';
 import { pickLight, type MomentFx } from './MomentFx';
 import { chestGold, countTo, hopAt } from './momentRules';
 import { momentSound } from './momentSound';
@@ -54,7 +53,6 @@ export class ChestRunner {
   constructor(
     private readonly _p: () => ScenePieces,
     private readonly _fx: MomentFx,
-    private readonly _word: CallWord,
     private readonly _gold: number,
     fromLeft: boolean,
   ) {
@@ -249,9 +247,6 @@ export class ChestRunner {
     p.state.slowMs = Math.max(p.state.slowMs, 160);
     zoomKick(p.scene, this._x, cy, { zoom: 0.06, lean: 0.14, inMs: 80, outMs: 360 });
     momentSound.jackpot();
-    // A villain on the stage keeps the middle: the gold still counts up over the chest.
-    if (!p.boss())
-      this._word.show('JACKPOT!', this._x, cy - this._h * 0.75, 1.5, ['#FFC93C', '#FF8A3D']);
   }
 
   private _openStep(t: number): void {

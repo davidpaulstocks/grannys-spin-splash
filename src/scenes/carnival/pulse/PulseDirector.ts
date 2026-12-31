@@ -22,13 +22,12 @@ import {
   GIFT_SCHEDULE,
   MEDAL,
   MILESTONE_PAY,
-  MYSTERY_GIFTS_ON,
   SURPRISE_PAY,
-  TIME_MILESTONES_ON,
   GIFT_LOOK,
   type MilestoneGift,
   type Surprise,
 } from './pulse.data';
+import { giftsOn, milestonesOn } from './pulseSwitch';
 import { warmPulseArt, type Glyph } from './pulseArt';
 import {
   GiftClock,
@@ -93,7 +92,7 @@ export class PulseDirector {
   ) {
     warmPulseArt(_scene);
     this._gifts = new Gifts(_scene, _p);
-    this._medal = TIME_MILESTONES_ON && !hudLean() ? new Medal(_scene) : null;
+    this._medal = milestonesOn() && !hudLean() ? new Medal(_scene) : null;
     this._trail =
       FRIEND_TRAIL_ON && !hudLean() ? new FriendTrail(_scene, placeId, pipsOf(_trailView())) : null;
     this._clock = new GiftClock(seedOf(placeId));
@@ -147,7 +146,7 @@ export class PulseDirector {
       const v = this._trailView();
       this._trail.update(trailLit(v), v.visible);
     }
-    if (TIME_MILESTONES_ON) {
+    if (milestonesOn()) {
       const g = session.step(dt, m);
       if (g) this._owed.push([session.done - 1, g]);
       const next = mayStart('gift') ? this._owed.shift() : undefined;
@@ -156,7 +155,7 @@ export class PulseDirector {
         this.celebrate(...next);
       }
     }
-    if (!MYSTERY_GIFTS_ON || !this._clock.step(dt, giftAllowed(m) && mayStart('gift'))) return;
+    if (!giftsOn() || !this._clock.step(dt, giftAllowed(m) && mayStart('gift'))) return;
     this._retry -= dt;
     if (this._retry > 0) return;
     if (!this.spawnGift()) this._retry = GIFT_SCHEDULE.retryMs;

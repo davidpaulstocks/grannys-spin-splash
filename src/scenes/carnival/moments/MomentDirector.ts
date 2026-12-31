@@ -23,6 +23,7 @@ import { goldenAllowed, type GoldenMoment } from '../golden/goldenRules';
 import { badgeBlock } from '../level/levelBadgeGate';
 import { padlockReady } from '../goal/padlockPictures';
 import { PURSE_ART } from '../purse/purseArt.data';
+import { padlocksOn, rewardOn } from '../reward/rewardSwitch';
 import type { ScenePieces } from '../sceneHosts';
 import { CallWord } from './CallWord';
 import { ChestRunner } from './ChestRunner';
@@ -154,7 +155,7 @@ export class MomentDirector {
     const gold = Math.max(8, seen?.def.gold ?? 0);
     // It enters on the side away from the corner cage's story the first time.
     const fromLeft = (this.played.runner ?? 0) % 2 === 1;
-    this._runner = new ChestRunner(this._p, this.fx, this._word, gold, fromLeft);
+    this._runner = new ChestRunner(this._p, this.fx, gold, fromLeft);
     this._note('runner');
     bigStarted('runner');
     this._openMs = 0;
@@ -187,7 +188,7 @@ export class MomentDirector {
     if (ON.rainbow && bow && !busy && this._meter.due(p.combo.chain) && mayStart('rainbow'))
       if (this._rainbow.crowd() >= pick(RAINBOW_SPLASH.crowd, CALM_WAVES.rainbowCrowd))
         this.startRainbow();
-    this._padlock(p);
+    if (padlocksOn()) this._padlock(p);
     this._runnerStep(dt, m, open && !busy);
     // The chain's own big "x2" and a freed friend take the middle: one word at a time.
     if (m.freed || badgeBlock(p.scene) === 'stamp') this._word.hide();
@@ -219,7 +220,7 @@ export class MomentDirector {
     this._note('word');
     bigStarted('word');
     const { x, y } = this._last;
-    this._word.show(w.c.word, x, y, w.c.size, w.c.colours);
+    this._word.show(w.c.word, x, y, rewardOn() ? Math.min(1, w.c.size) : w.c.size, w.c.colours);
     const stars = fewer(w.c.stars, CALM_FX.confetti);
     this.fx.stars(x, y - CALLOUT.liftPx, lightFx() ? Math.ceil(stars / 2) : stars, {
       speed: 560,
@@ -257,7 +258,8 @@ export class MomentDirector {
         this._runner = null;
       }
     }
-    if (!ON.runner || this._runner) return;
+    // No chest before the killing blow.
+    if (!ON.runner || rewardOn() || this._runner) return;
     if (this._runnerIn >= 0) {
       this._runnerIn -= dt;
       // The first one fills the empty wall after the first padlock, opening or not.

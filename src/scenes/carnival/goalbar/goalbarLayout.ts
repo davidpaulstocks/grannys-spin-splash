@@ -4,6 +4,8 @@ import { heartRow, heartsRect, pauseRect, type HudView } from '../hud/hudLayout'
 import { GOALBAR as G } from './goalbar.data';
 import { milestones } from './goalbarRules';
 import { onebarActive } from './onebarActive';
+import { padlocksOn } from '../reward/rewardSwitch';
+import { endSpots, type EndSpots } from './barEndRules';
 import { slotOf, type Slot } from './onebarRules';
 
 export interface BarLayout {
@@ -17,12 +19,15 @@ export interface BarLayout {
   readonly count: { x: number; y: number; px: number };
   /** The prize slot at the right end (the one bar's chest and launcher ring), or null when the second bar is back. */
   readonly slot: Slot | null;
+  /** The new win's pictures at the bar's right end (the friend's is `face`), or null with the padlocks. */
+  readonly end: EndSpots | null;
   /** The whole thing as a box (for overlap checks). */
   readonly box: { x: number; y: number; w: number; h: number };
 }
 
 /** The bar's places in `v`'s top row. */
 export function barLayout(v: HudView, slots = 3): BarLayout {
+  if (!padlocksOn()) return goalLayout(v, slots);
   const k = v.portrait ? 'portrait' : 'landscape';
   const row = heartRow(v);
   const p = pauseRect(v);
@@ -42,7 +47,31 @@ export function barLayout(v: HudView, slots = 3): BarLayout {
     bar: { left: barLeft, w, y, h },
     locks: milestones().map((m) => ({ x: barLeft + w * m - (m === 1 ? px * 0.3 : 0), y, px })),
     slot,
+    end: null,
     count: { x: barLeft + w / 2, y: y + h / 2 + 3, px: G.countPx[k] },
     box: { x: left, y: y - Math.max(d, px) / 2, w: total, h: Math.max(d, px) },
+  };
+}
+
+/** With no padlocks: the bar runs from the pause button to the villain, his prisoner and his blaster at its end. */
+function goalLayout(v: HudView, slots: number): BarLayout {
+  const k = v.portrait ? 'portrait' : 'landscape';
+  const row = heartRow(v);
+  const p = pauseRect(v);
+  const left = p.x + p.w + G.gapPx;
+  const total = Math.max(120, Math.min(G.maxW, heartsRect(v, slots).x - G.gapPx - left));
+  const y = row.top + row.size / 2;
+  const d = G.faceD[k];
+  const end = endSpots(left + total, y, d);
+  const w = Math.max(80, total - end.w);
+  const h = G.barH[k];
+  return {
+    face: end.friend,
+    bar: { left, w, y, h },
+    locks: [],
+    slot: null,
+    end,
+    count: { x: left + w / 2, y: y + h / 2 + 3, px: G.countPx[k] },
+    box: { x: left, y: y - d / 2, w: total, h: end.friend.y + end.friend.d / 2 - (y - d / 2) },
   };
 }

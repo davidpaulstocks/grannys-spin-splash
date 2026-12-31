@@ -14,6 +14,7 @@ import {
   VISIBLE_LOCK,
 } from './arc.data';
 import { CAGE } from './carnival.data';
+import { padlocksOn } from './reward/rewardSwitch';
 
 export interface LockFrame {
   readonly broken: number;
@@ -46,7 +47,7 @@ export function placeLocks(
 ): void {
   locks.forEach((l, i) => {
     if (!l || i < f.broken) return;
-    l.setVisible(f.caged && i === VISIBLE_LOCK);
+    l.setVisible(f.caged && i === VISIBLE_LOCK && (padlocksOn() || f.lit >= 0));
     const hang = looseHang(f.broken, f.age);
     l.setPosition(
       f.x + ((PADLOCK_X_SHARES[i] ?? 0.5) - 0.5) * f.hh * CAGE_ASPECT,

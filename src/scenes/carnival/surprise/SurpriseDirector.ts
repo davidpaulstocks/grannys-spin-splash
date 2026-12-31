@@ -17,6 +17,7 @@ import { finishGold } from '../splashRules';
 import type { ScenePieces } from '../sceneHosts';
 import { seedOf, type GoldenMoment } from '../golden/goldenRules';
 import { Conga } from './Conga';
+import { rewardOn } from '../reward/rewardSwitch';
 import { CountdownCue } from './CountdownCue';
 import { RainbowRain, type GiantSource } from './RainbowRain';
 import { pickSource } from './surpriseSource';
@@ -65,7 +66,7 @@ export class SurpriseDirector {
   ) {
     warmSurpriseArt(_scene);
     this.clock = new SurpriseClock(seedOf(`surprise-${placeId}`), CONGA_ON, RAINBOW_ON);
-    this._cue = COUNTDOWN_ON && !hudLean() ? new CountdownCue(_scene) : null;
+    this._cue = COUNTDOWN_ON && !hudLean() && !rewardOn() ? new CountdownCue(_scene) : null;
   }
 
   get conga(): Conga | null {

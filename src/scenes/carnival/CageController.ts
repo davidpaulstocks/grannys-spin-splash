@@ -26,6 +26,7 @@ import { calmNow } from './calm/calmRules';
 import { bigStarted, busyNow, freshBudget } from './moments/busyBudget';
 import { CALL } from './goal/goal.data';
 import type { PadlockBeat } from './goal/padlockRules';
+import { padlocksOn } from './reward/rewardSwitch';
 
 export interface CageHost {
   readonly scene: Phaser.Scene;
@@ -71,7 +72,8 @@ export class CageController {
     freshBudget();
     this._vis = new CageFx(_h.scene);
     this._hand = new CageHand(_h.scene);
-    this._badge = CAGE_BADGE.on && !goalbarActive() ? new CageBadge(_h.scene) : null;
+    this._badge =
+      CAGE_BADGE.on && padlocksOn() && !goalbarActive() ? new CageBadge(_h.scene) : null;
     this._finale = new CageFinale(_h, this._vis, {
       fill: () => this._fill,
       setFill: (v) => (this._fill = v),
@@ -156,7 +158,7 @@ export class CageController {
     this._badge?.update(dtS, arc, !this._finale.active);
     this._shake *= SHAKE_DECAY;
     const finale = this._finale.active;
-    const goal = this._lit >= 0 || finale || this.pleading ? 1 : 0;
+    const goal = finale || (padlocksOn() && (this._lit >= 0 || this.pleading)) ? 1 : 0;
     this._pres += (goal - this._pres) * Math.min(1, dtS * PRESENCE_RATE);
     arc.setPresence(this._pres);
     this._spotlight(arc, finale);
@@ -166,6 +168,8 @@ export class CageController {
       arc.setShake(this._shake + this._finale.shakePx);
       return;
     }
+    // One goal in the fight: no padlock lights or pops, and the cage stands still until the killing blow.
+    if (!padlocksOn()) return arc.setShake(0);
     const want = litLock(progress, round, arc.broken);
     // An earned padlock always finishes popping (the villain's entrance does not take it back).
     if (want >= 0 && this._lit < 0 && !this._finale.active) this._light(want);

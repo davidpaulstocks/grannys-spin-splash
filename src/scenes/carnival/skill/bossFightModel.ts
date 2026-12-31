@@ -130,13 +130,22 @@ const FLIGHT_MS = 250;
 const WEAK_GOLD = 30;
 const BODY_GOLD = 4;
 
+/** A launcher as a fight feels it: its bombs that meet him, its reload, and what each hit is multiplied by (`launchers/held/`). */
+export interface FightLauncher {
+  readonly bolts: number;
+  readonly reloadMs: number;
+  readonly scale: number;
+}
+
 /** Expected damage and gold of one throw that lands with the guard `open`. */
 function throwValue(
   p: PlayerProfile,
   open: boolean,
   launcher: LauncherId,
+  held: FightLauncher | null,
 ): { dmg: number; gold: number } {
-  const bolts = (shot: Shot): number => burstCount(ARCHETYPES[launcher], shot.power);
+  const bolts = (shot: Shot): number =>
+    held ? held.bolts * held.scale : burstCount(ARCHETYPES[launcher], shot.power);
   const mix: [Shot, number][] = p.pulls
     ? [
         [pulledShot(1), p.perfectShare],
@@ -165,13 +174,14 @@ export function fightBoss(
   band = true,
   pace = true,
   scareBig = true,
+  held: FightLauncher | null = null,
 ): FightResult {
   const row = bossRowForPlace(placeId);
   const index = journeyIndexOf(placeId);
   const world = worldNumber(placeId);
   const tier = tierFor(world, false);
   const maxHp = scaledHp(row.hp, index);
-  const reload = reloadMsFor(launcher);
+  const reload = held?.reloadMs ?? reloadMsFor(launcher);
   const openMs = openMsFor(index);
   let hp = maxHp;
   let guard = guardReset(FIRST_ATTACK_MS);
@@ -248,7 +258,7 @@ export function fightBoss(
       landings.shift();
       out.throws++;
       const open = guardOpenIn(guard, t, world);
-      const v = throwValue(p, open, launcher);
+      const v = throwValue(p, open, launcher, held);
       // The band floors each landed throw (not a lob his guard tinks) and grows with the fight's age.
       const floorOk = band && (open || p.pulls) && floorDue(t, lastFloor);
       if (floorOk) lastFloor = t;

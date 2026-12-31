@@ -2,7 +2,7 @@
  * The groove badge: a round badge reading x1 to x5 — the multiplier on every
  * coin — with a ring around it filling toward the next level (docs/REWARD_LOOP.md).
  * It bumps when the level goes up; on a drop-out it shakes hard, flashes Heat
- * Orange and a falling "x3 → x2" drops away from it; during Splash Frenzy it goes gold and says JACKPOT.
+ * Orange and a falling "x3 → x2" drops away from it; during Splash Frenzy it goes gold and says FRENZY!.
  */
 
 import Phaser from 'phaser';
@@ -29,8 +29,8 @@ const FALL_START_Y = BADGE_RADIUS + 14;
 const FALL_PX = 40;
 const FALL_MS = 450;
 /** Jackpot breathes slowly so the gold badge reads as alive, not just recoloured. */
-const JACKPOT_PULSE_HZ = 2;
-const JACKPOT_PULSE_DEPTH = 0.07;
+const FRENZY_PULSE_HZ = 2;
+const FRENZY_PULSE_DEPTH = 0.07;
 
 export class GrooveBadge {
   private readonly _scene: Phaser.Scene;
@@ -54,7 +54,7 @@ export class GrooveBadge {
       .text(
         x,
         y + LABEL_OFFSET_Y,
-        'JACKPOT',
+        'FRENZY!',
         textStyle('bodyM', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
       )
       .setOrigin(0.5)
@@ -89,8 +89,8 @@ export class GrooveBadge {
 
     this._label.setVisible(jackpot);
     if (jackpot && !this._scene.tweens.isTweening(this._box)) {
-      const phase = (now / 1000) * JACKPOT_PULSE_HZ * Math.PI * 2;
-      this._box.setScale(1 + JACKPOT_PULSE_DEPTH * (0.5 + 0.5 * Math.sin(phase)));
+      const phase = (now / 1000) * FRENZY_PULSE_HZ * Math.PI * 2;
+      this._box.setScale(1 + FRENZY_PULSE_DEPTH * (0.5 + 0.5 * Math.sin(phase)));
     }
   }
 

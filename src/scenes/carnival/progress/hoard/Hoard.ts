@@ -19,6 +19,7 @@ import { shopNextLauncher } from '../../shop/shopNext';
 import { PURSE_ART as PAINTED } from '../../purse/purseArt.data';
 import { LADDER, villainGold } from '../../shop/launcherEconomy';
 import type { LauncherShop } from '../../shop/LauncherShop';
+import { rewardOn } from '../../reward/rewardSwitch';
 import { HOARD_CHEST, HOARD_DEPTH, HOARD_LINK } from './hoard.data';
 import { HOARD_ART, bakeHoardArt } from './hoardArt';
 import {
@@ -116,14 +117,18 @@ export class Hoard {
     }
     const boss = p.boss();
     const fight = boss?.state === 'fight';
-    if (fight && boss) this._snapTo(linksSnapped(boss.hp / boss.maxHp, this._snapped));
-    const want = hoardShown({
-      spent: this._spent,
-      total: this._total,
-      coldOpen: s.coldOpenHolds,
-      play: s.mode === 'play',
-      fight,
-    });
+    // With the new win all his gold falls at the killing blow: no links, no chest in the fight.
+    const inFight = !rewardOn();
+    if (inFight && fight && boss) this._snapTo(linksSnapped(boss.hp / boss.maxHp, this._snapped));
+    const want =
+      inFight &&
+      hoardShown({
+        spent: this._spent,
+        total: this._total,
+        coldOpen: s.coldOpenHolds,
+        play: s.mode === 'play',
+        fight,
+      });
     const rate = dtMs / HOARD_CHEST.fadeMs;
     this._alpha = Math.max(0, Math.min(1, this._alpha + (want ? rate : -rate)));
     this._place(fight);

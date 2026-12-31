@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { setReward } from '../../src/scenes/carnival/reward/rewardSwitch';
 import { CHAIN } from '../../src/scenes/carnival/chain/chain.data';
 import { maxLinksFor, reachOf, soaked } from '../../src/scenes/carnival/chain/chainRules';
 import { MAX_ALIVE_FIRST } from '../../src/scenes/carnival/carnival.data';
@@ -41,6 +42,10 @@ function pops(count: number, size: number, portrait: boolean, hit: number): numb
 }
 
 describe('the swarm', () => {
+  // The world as it is with the new win and wheel off (on: `oneGoal.test.ts`).
+  beforeAll(() => setReward(false));
+  afterAll(() => setReward(null));
+
   it('is on, with reach 70 and one more link', () => {
     expect(SWARM_ON).toBe(true);
     expect(CHAIN.reachPx).toBe(70);
