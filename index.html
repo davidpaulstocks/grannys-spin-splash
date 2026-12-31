@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <title>Granny Spin Splash</title>
     <!-- Poki SDK v2 — the only allowed external request (CLAUDE.md §3 SDK integration); Poki asks for it in the head. -->
@@ -61,6 +61,8 @@
       }
       canvas {
         display: block;
+        touch-action: none;
+        -webkit-touch-callout: none;
       }
 
       /*
@@ -213,6 +215,18 @@
           if (fill) fill.style.width = f * 100 + '%';
           if (g) g.style.left = f * 100 + '%';
         }, 200);
+      })();
+    </script>
+    <script>
+      /* The page never scrolls, bounces or zooms under a finger, from the very first frame (the game's own
+         guards in src/systems/touchGuards.ts only arrive after loading). Non-passive on purpose: iOS Safari
+         ignores touch-action, so only preventDefault stops the rubber-band. Pointer events are untouched. */
+      (function () {
+        var stop = function (e) { if (e.cancelable) e.preventDefault(); };
+        ['touchmove', 'gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+          document.addEventListener(t, stop, { passive: false });
+        });
+        window.addEventListener('scroll', function () { window.scrollTo(0, 0); }, { passive: true });
       })();
     </script>
     <script type="module" src="/src/main.ts"></script>
