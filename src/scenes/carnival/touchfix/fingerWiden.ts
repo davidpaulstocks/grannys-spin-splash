@@ -3,13 +3,21 @@
 import { angleReference, fingerPad, fingerRadius, fingerSnap, fixing } from './touchfixRules';
 import type { PullLimits } from '../controls/pullMap';
 import { TOUCHFIX } from './touchfix.data';
+import { easyAimOn } from '../easyaim/easyRules';
 
 /** A creature's hit radius, widened to a finger's size. */
 export const fingerWiden = (r: number): number => (fixing() ? fingerRadius(r) : r);
 
 /** The pull limits with a finger's shorter sideways reach for the angle. */
 export function withFingerAngle(l: PullLimits, touch: boolean): PullLimits {
-  return touch && fixing() ? { ...l, angleFullPx: angleReference(l.fullPx), sideWeight: TOUCHFIX.sideWeight } : l;
+  return touch && fixing()
+    ? {
+        ...l,
+        angleFullPx: angleReference(l.fullPx),
+        sideWeight: TOUCHFIX.sideWeight,
+        easy: easyAimOn(),
+      }
+    : l;
 }
 
 /** A snap's shape for a finger. */

@@ -19,7 +19,9 @@ import { depthAt } from '../depthfire/depthFireRules';
 import { depthFire } from '../depthfire/DepthFire';
 import { tapDepthLimit } from '../tapfirst/tapfirstArm';
 import { TOUCHFIX } from './touchfix.data';
-import { fixing } from './touchfixRules';
+import { EASY_AIM } from '../easyaim/easyaim.data';
+import { easyAimOn, tapOnLauncher } from '../easyaim/easyRules';
+import { fixing, logicalFor } from './touchfixRules';
 import { tapPick } from './tapRules';
 import { touchChase } from './chaseLand';
 
@@ -34,10 +36,19 @@ export function fingerTap(
   const host = fire.host;
   const m = host.muzzle();
   const picked = tapPick({ x: p.worldX, y: p.worldY }, host.assistTargets());
-  const at = picked.spot;
+  // A tap on the launcher itself goes straight up the lane (assist may still bend it onto a creature there).
+  const onLauncher =
+    easyAimOn() && tapOnLauncher(p.worldX, p.worldY, m, logicalFor(EASY_AIM.tapOnLauncherCssPx));
+  const at = onLauncher
+    ? { x: m.x, y: m.y - Math.max(CTL.rangeMinPx, (m.y - view.top) * EASY_AIM.tapUpShare) }
+    : picked.spot;
   // Near the fence and above it the old tap lob (a line through whatever flies there) still reaches best.
   const span = depthFire.live?.place.span;
-  if (!aimsAtStage(at, m) || (span && depthAt(at.y, span) > tapDepthLimit(TOUCHFIX.tapExactMaxDepth))) return false;
+  if (
+    !aimsAtStage(at, m) ||
+    (span && depthAt(at.y, span) > tapDepthLimit(TOUCHFIX.tapExactMaxDepth))
+  )
+    return false;
   fire.aimAt(at.x, at.y, true);
   fire.reload.request(() => {
     const dist = Math.hypot(at.x - m.x, at.y - m.y);
