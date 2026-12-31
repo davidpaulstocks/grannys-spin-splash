@@ -33,6 +33,7 @@ import {
 import { worldPrize } from '../../src/scenes/carnival/reward/rewardSeam';
 import { featurePlan } from '../../src/scenes/carnival/setpiece/setPieceRules';
 import { LADDER, simulateJourney } from '../../src/scenes/carnival/shop/launcherEconomy';
+import { prizePrice } from '../../src/scenes/carnival/shop/prizePrice';
 import { commitPurchase } from '../../src/scenes/carnival/shop/shopNext';
 import {
   CASUAL_LOB,
@@ -180,7 +181,8 @@ describe('one blaster a world', () => {
       const id = prizeFor(s.unlockedGuns, LADDER, rungsPerWorld());
       if (!id) throw new Error(`no prize in world ${w}`);
       expect(LADDER.indexOf(id)).toBe(3 * (w + 1));
-      const done = commitPurchase(s, id, 0, 0);
+      const price = prizePrice(id);
+      const done = commitPurchase(s, id, price, price);
       if (!done) throw new Error('not bought');
       s = done.save;
       expect(s.selectedGunId).toBe(id);

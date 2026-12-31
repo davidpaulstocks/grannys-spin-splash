@@ -1,7 +1,8 @@
 /**
  * The Big Win's two other prizes, each a lane of its own drawn from the win's time: the friend (out of the
- * cage, a hop in the middle of the stage, into the band's pip, whose count ticks) and the blaster (left
- * spinning in the air where the villain burst, then down into Granny's hands with its NEW flag and name).
+ * cage, a hop in the middle of the stage, into the band's pip, whose count ticks) and the blaster (thrown
+ * up where the villain burst, held in the air for sale with its NEW flag, then, once the money is in it, down
+ * into Granny's hands with its name; for a bank that is short, into the gold being saved for it).
  */
 
 import Phaser from 'phaser';
@@ -29,7 +30,15 @@ import { singerPicture } from '../../win/winKeys';
 import { newWinClock, winFrame, type WinFrame } from '../../win/winRules';
 import { BIG_WIN_ART, BIG_WIN_DEPTH } from './bigwinArt';
 import type { BigWinLayout } from './bigwinLayout';
-import { BIG_WIN, blasterPose, friendPose, popAt, through, winMarks } from './bigwinRules';
+import {
+  BIG_WIN,
+  blasterPose,
+  friendPose,
+  popAt,
+  through,
+  type Deal,
+  type WinMarks,
+} from './bigwinRules';
 
 interface Pt {
   readonly x: number;
@@ -38,6 +47,7 @@ interface Pt {
 const PIP_IN_MS = 160;
 const PIP_PULSE_MS = 300;
 const HANDS_PX = 170;
+const SAVED_PX = 40;
 const NAME_CLEAR_PX = 34;
 const STAR_SHARE = 1.5;
 
@@ -66,7 +76,8 @@ export class FriendLane {
     placeId: string,
     private readonly _l: BigWinLayout,
     private readonly _cage: { readonly x: number; readonly y: number; readonly h: number },
-    private readonly _first: boolean,
+    first: boolean,
+    private readonly _m: WinMarks,
     counts: { readonly before: number; readonly after: number },
   ) {
     const key = singerPicture(placeId).key;
@@ -79,7 +90,7 @@ export class FriendLane {
       .image(_l.hero.x, _l.hero.y, WIN_ART.bigStar)
       .setDepth(BIG_WIN_DEPTH.burst)
       .setVisible(false);
-    const name = _first ? bandleaderFor(placeId)?.name : undefined;
+    const name = first ? bandleaderFor(placeId)?.name : undefined;
     this._name = name ? word(scene, name, 'displayM').setPosition(_l.hero.x, _l.nameY) : null;
     const known = MAP_PLACES.some((p) => p.id === placeId);
     this._pip = new CollectionPip(
@@ -93,9 +104,9 @@ export class FriendLane {
 
   /** One frame at the win's time `t`; `alpha` fades the pip out. Returns true on the frame it lands in the pip. */
   update(t: number, alpha: number): boolean {
-    const m = winMarks(this._first);
+    const m = this._m;
     const face = this._pip.facePoint;
-    const p = friendPose(t, this._first, this._cage, this._l.hero, {
+    const p = friendPose(t, m, this._cage, this._l.hero, {
       x: face.x,
       y: face.y,
       h: face.d,
@@ -154,6 +165,10 @@ export class BlasterLane {
     readonly id: string,
     private readonly _l: BigWinLayout,
     private readonly _from: { readonly x: number; readonly y: number; readonly h: number },
+    private readonly _m: WinMarks,
+    private readonly _deal: Deal,
+    /** When the bank covers its price (`SpendLane`). */
+    private readonly _litMs: number,
     private readonly _hands: () => Pt,
     private readonly _rigTop: () => number | null,
   ) {
@@ -188,14 +203,25 @@ export class BlasterLane {
   /** One frame at the win's time `t`; `alpha` fades its words. Returns true on the frame it reaches her hands. */
   update(t: number, alpha: number): boolean {
     this._picture(t);
-    const since = t - BIG_WIN.blasterMs;
-    const words = since >= 0 && since < BIG_WIN.nameMs && alpha > 0;
+    const since = t - this._m.landMs;
+    if (this._deal !== 'buy') return false;
+    const words = since >= 0 && alpha > 0;
     const pop = popAt(through(since, 0, 160));
     // The new blaster may stand taller than the one the stage was laid out for: its name keeps clear of it.
     if (words) this._wordsY = Math.min(this._wordsY, (this._rigTop() ?? Infinity) - NAME_CLEAR_PX);
     this._name.setY(this._wordsY);
-    this._flag.setY(this._wordsY - 50);
-    this._flag.setVisible(words).setScale(pop).setAlpha(alpha);
+    if (words) this._flag.setPosition(this._l.flag.x, this._wordsY - 50);
+    // For sale it wears the flag on its corner; in her hands, over its name.
+    const sale = t >= BIG_WIN.hangMs && t < this._m.flyMs;
+    if (sale)
+      this._flag.setPosition(
+        this._l.hang.x - this._l.hang.h * 0.3,
+        this._l.hang.y - this._l.hang.h * 0.4,
+      );
+    this._flag
+      .setVisible(words || sale)
+      .setScale(words ? pop : popAt(through(t, BIG_WIN.hangMs, 160)))
+      .setAlpha(alpha);
     this._name.setVisible(words).setAlpha(alpha);
     if (this._landed || since < 0) return false;
     this._landed = true;
@@ -212,19 +238,24 @@ export class BlasterLane {
     const key = has(prizeWaitsFor(this.id)) ? prizeWaitsFor(this.id) : showcaseKey(this.id, has);
     const shown = has(key);
     if (shown && this._img.texture.key !== key) this._img.setTexture(key);
-    const at = this._hands();
-    const p = blasterPose(t, this._from, this._l.hang, { x: at.x, y: at.y, h: HANDS_PX });
+    const at =
+      this._deal === 'buy' ? { ...this._hands(), h: HANDS_PX } : { ...this._l.gold, h: SAVED_PX };
+    const p = blasterPose(t, this._m, this._from, this._l.hang, at);
+    // Lit once it can be bought, and it swells as the coins go in.
+    const lit = t >= this._litMs;
+    const fed = lit ? through(t, this._m.spendMs, this._m.flyMs - this._m.spendMs) : 0;
+    const swell = 1 + 0.16 * popAt(through(t, this._litMs, 220)) * (lit ? 1 : 0) + 0.2 * fed;
     const card = isShowcaseArt(this.id, key);
     this._img
       .setVisible(p.on && shown)
       .setPosition(p.x, p.y)
       .setRotation(p.rot)
-      .setScale(showcaseFit(p.h, this._img.width, this._img.height, card));
+      .setScale(showcaseFit(p.h * swell, this._img.width, this._img.height, card));
     this._rays
       .setVisible(p.on)
       .setPosition(p.x, p.y)
       .setRotation(t / 600)
-      .setScale((BAKED_SCALE * p.h * 1.5) / 440);
+      .setScale((BAKED_SCALE * p.h * (lit ? 2.3 : 1.1)) / 440);
   }
 
   destroy(): void {

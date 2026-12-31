@@ -14,33 +14,54 @@ import { leaderKey, targetKey } from '../carnivalLoad';
 import { worldPrize } from '../reward/rewardSeam';
 import type { ScenePieces } from '../sceneHosts';
 import { nextPictureKey } from '../shop/nextPicture';
+import { prizePrice } from '../shop/prizePrice';
 import { targetDef } from '../targets.data';
 import { BAR_END } from './barEnd.data';
 import type { EndSpots } from './barEndRules';
 import { GOALBAR as G } from './goalbar.data';
-import { GB_KEYS } from './goalbarArt';
+import { bakeBar, barKeys, GB_KEYS } from './goalbarArt';
 
 /** Fits `img` inside a square of `px`. */
 function fit(img: Phaser.GameObjects.Image, px: number): Phaser.GameObjects.Image {
   return img.setScale(px / Math.max(1, img.frame.width, img.frame.height));
 }
 
-/** The blaster the villain holds, its own picture taking the stand-in's place once it is in. */
+/** The blaster the villain holds, its own picture taking the stand-in's place once it is in, over a thin bar of the gold saved toward its price. */
 class HeldBlaster {
   readonly img: Phaser.GameObjects.Image | null;
+  /** The picture and the bar under it, places relative to the picture's middle. */
+  readonly parts: Phaser.GameObjects.Image[] = [];
   private readonly _id = worldPrize();
+  private readonly _price = this._id ? prizePrice(this._id, view.portrait) : 0;
+  private _fill: Phaser.GameObjects.Image | null = null;
   private _key = '';
 
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _px: number,
+    private readonly _gold: () => number,
+    at: { readonly x: number; readonly y: number },
   ) {
-    this.img = this._id ? _scene.add.image(0, 0, GB_KEYS.disc) : null;
+    this.img = this._id ? _scene.add.image(at.x, at.y, GB_KEYS.disc) : null;
+    if (this.img) {
+      const S = BAR_END.saved;
+      const w = Math.round(_px * S.w);
+      bakeBar(_scene, w, S.h);
+      const keys = barKeys(w, S.h);
+      const bar = (key: string): Phaser.GameObjects.Image =>
+        _scene.add.image(at.x, at.y + _px * S.dy, key).setScale(BAKED_SCALE);
+      this._fill = bar(keys.fill);
+      this.parts.push(this.img, bar(keys.back), this._fill);
+    }
     this.update();
   }
 
   update(): void {
     if (!this.img || !this._id) return;
+    if (this._fill) {
+      const share = this._price > 0 ? Math.min(1, Math.max(0, this._gold() / this._price)) : 1;
+      this._fill.setCrop(0, 0, this._fill.frame.realWidth * share, this._fill.frame.realHeight);
+    }
     const key = nextPictureKey(this._scene, this._id);
     if (key === this._key) return;
     this._key = key;
@@ -63,9 +84,9 @@ export class BarEnd {
       (k) => !!k && scene.textures.exists(k),
     );
     if (key) this.parts.push(fit(scene.add.image(v.x - cx, v.y - cy, key), v.d * 0.98));
-    this._blaster = new HeldBlaster(scene, at.blaster.w);
-    if (this._blaster.img)
-      this.parts.push(this._blaster.img.setPosition(at.blaster.x - cx, at.blaster.y - cy));
+    const spot = { x: at.blaster.x - cx, y: at.blaster.y - cy };
+    this._blaster = new HeldBlaster(scene, at.blaster.w, () => p.state.gold, spot);
+    this.parts.push(...this._blaster.parts);
   }
 
   update(): void {
@@ -91,9 +112,9 @@ export class FightEnd {
     if (scene.textures.exists(friend))
       parts.push(fit(scene.add.image(0, 0, friend), F.friendD * 0.84));
     parts.push(scene.add.image(0, 0, GB_KEYS.bars).setScale(k));
-    this._blaster = new HeldBlaster(scene, F.blasterW);
-    if (this._blaster.img)
-      parts.push(this._blaster.img.setPosition(-F.friendD / 2 - F.blasterW / 2 - 6, 0));
+    const spot = { x: -F.friendD / 2 - F.blasterW / 2 - 6, y: 0 };
+    this._blaster = new HeldBlaster(scene, F.blasterW, () => _p.state.gold, spot);
+    parts.push(...this._blaster.parts);
     this._root = scene.add.container(0, 0, parts).setDepth(G.depth).setVisible(false);
   }
 

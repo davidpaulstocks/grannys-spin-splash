@@ -28,8 +28,10 @@ export const BIG_WIN_DEPTH = {
   pip: 37,
   friend: 38,
   blaster: 72,
+  button: 73,
   gold: 74,
   words: 75,
+  coins: 76,
   flash: 96,
 } as const;
 
