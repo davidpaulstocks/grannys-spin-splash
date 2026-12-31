@@ -133,7 +133,7 @@ export const PIECE_ROWS: readonly PieceRow[] = [
   ['haunted', 'costar', v('spider'), 'swing', 1.9, 2, ['thieves'], { rope: THREAD }],
   ['haunted', 'critter', v('golden_sweet'), 'drop', 0.8, 1, ['treats']],
   ['mountains', 'star', v('fluffy_cloud'), 'drift', 2.5, 4, ['flyers'], { rain: true, speed: 190 }],
-  ['mountains', 'costar', v('mountain_goat'), 'hop', 1.9, 3, ['bouncy']],
+  ['mountains', 'costar', g('mount_goat'), 'hop', 1.9, 3, ['bouncy']],
   ['mountains', 'critter', v('golden_cowbell'), 'swing', 0.9, 1, ['treats'], { rope: ROPE }],
   [
     'antarctica',

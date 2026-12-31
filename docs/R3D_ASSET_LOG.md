@@ -881,3 +881,47 @@ Pictures: stills of those models, rendered in Blender by `tools/r3d/rig/rig-pict
 | zorp_laugh.webp | 29004 | 3075474f09dc2063 |
 | zorp_windup.webp | 27594 | 5fed5a66035afab2 |
 | villains/ammo/zorp.webp | 11046 | 45ef6e8110ce71e7 |
+## The Mountains (2026-12-31, branch `w_mountains`, docs/WORLD_MOUNTAINS_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/mountains/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/mt_bernard.glb` | `tools/r3d/rig/mt_bernard.py, mountains_plan.py` | 2570 | 10 | 59572 | d7163ebdd591c342 |
+| `public/r3d/creatures/mt_boot.glb` | `tools/r3d/rig/mt_boot.py, mountains_plan.py` | 2578 | 7 | 49976 | 2aecad73e9e0f8c4 |
+| `public/r3d/creatures/mt_cheese.glb` | `tools/r3d/rig/mt_cheese.py, mountains_plan.py` | 1762 | 6 | 38144 | 1cb2ada151856d67 |
+| `public/r3d/creatures/mt_clock.glb` | `tools/r3d/rig/mt_clock.py, mountains_plan.py` | 2550 | 7 | 51740 | ef7dcbb75ce02ddb |
+| `public/r3d/creatures/mt_eagle.glb` | `tools/r3d/rig/mt_eagle.py, mountains_plan.py` | 2598 | 10 | 53420 | a670b13845e1b695 |
+| `public/r3d/creatures/mt_glider.glb` | `tools/r3d/rig/mt_glider.py, mountains_plan.py` | 1780 | 5 | 35720 | 9399d40a6de58d42 |
+| `public/r3d/creatures/mt_goat.glb` | `tools/r3d/rig/mt_goat.py, mountains_plan.py` | 2500 | 8 | 54660 | 4b51379713c6eec0 |
+| `public/r3d/creatures/mt_horn.glb` | `tools/r3d/rig/mt_horn.py, mountains_plan.py` | 1970 | 7 | 49540 | 850d4b1b082e3103 |
+| `public/r3d/creatures/mt_marmot.glb` | `tools/r3d/rig/mt_marmot.py, mountains_plan.py` | 2150 | 7 | 49368 | fae3924dd852f751 |
+| `public/r3d/creatures/mt_peak.glb` | `tools/r3d/rig/mt_peak.py, mountains_plan.py` | 2056 | 8 | 54548 | 1597315672ef4577 |
+| `public/r3d/creatures/grizzle_rig.glb` | `tools/r3d/rig/grizzle_rig.py, bosskit_b.py` | 5154 | 21 | 123700 | 91d86f8454950a02 |
+| `public/r3d/creatures/fluffy_cloud.glb` | `tools/r3d/models/c_fluffy_cloud.py` | 1402 | - | 15820 | 2a75200f7dde586b |
+| `public/r3d/creatures/golden_cowbell.glb` | `tools/r3d/models/c_golden_cowbell.py` | 1426 | - | 14344 | 5a9860bbf7ce84b8 |
+
+Pictures: stills of the ten gang models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Mountains are played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| mount_bernard.webp | 13072 | f41770bed7928c2d |
+| mount_bernard_flung.webp | 12136 | 918c7838f61cd378 |
+| mount_boot.webp | 13624 | 507a57a424ff2238 |
+| mount_boot_flung.webp | 10190 | fc942a99c62afe1c |
+| mount_cheese.webp | 12824 | 2388743517385e85 |
+| mount_cheese_flung.webp | 10392 | 5c5fded686fcd6e0 |
+| mount_clock.webp | 15102 | ab87ee701d0c6487 |
+| mount_clock_flung.webp | 12856 | bbe6b9d146f58188 |
+| mount_eagle.webp | 13768 | 5da91289ae7c7298 |
+| mount_eagle_flung.webp | 10450 | 40326c63a8aa7cd4 |
+| mount_glider.webp | 11314 | 79558af388a0e7b1 |
+| mount_glider_flung.webp | 10668 | cdfdd0a6aab9b964 |
+| mount_goat.webp | 12558 | fcc62180feb8944d |
+| mount_goat_flung.webp | 12008 | ce5fa2bfe33ad4c9 |
+| mount_horn.webp | 11804 | 177d74b479f4caa2 |
+| mount_horn_flung.webp | 11948 | addb0ae4f3ad354f |
+| mount_marmot.webp | 12102 | 4cb1f144cf9f09f4 |
+| mount_marmot_flung.webp | 11156 | 01ce1775b160d1f3 |
+| mount_peak.webp | 12578 | bdee9c0901fce585 |
+| mount_peak_flung.webp | 11668 | 8c4a07bea24e7836 |

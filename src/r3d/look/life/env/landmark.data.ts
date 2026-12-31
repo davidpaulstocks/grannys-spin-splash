@@ -41,5 +41,5 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   bowling: { kit: 'pin', nx: 0.66, w: 0.2, tint: '#d99aa0' },
   // The Car's stage is the inside of the car: the signs go by in its own windscreen, so its row is left out on purpose.
   // The Train has none on purpose: its country goes by in its windows, and a viaduct stood inside the carriage.
-  mountains: { kit: 'peaks', nx: -0.6, w: 0.44, tint: '#9db0c8' },
+  // The Mountains' stage has its own peaks, so its row is left out on purpose.
 };

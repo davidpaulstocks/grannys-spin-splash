@@ -215,7 +215,8 @@ export const LATER_VILLAINS: readonly Villain[] = [
       windup: 'grizzle_windup',
       hurt: 'grizzle_hurt',
     },
-    weak: { x: 0, y: -0.25, r: 0.13 },
+    // In the beard: the aim's ring leaves his eyes clear.
+    weak: { x: 0, y: 0.02, r: 0.13 },
     sizePx: 540,
   },
   {

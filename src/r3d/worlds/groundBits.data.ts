@@ -14,6 +14,8 @@ const GROUND_BITS: Readonly<Record<string, readonly number[]>> = {
   // Stardust.
   space: [0xd8ccff, 0xffffff, 0xffd86a, 0x8ff0ff],
   ship: [0xd89a56, 0xa8683a, 0xffe2ac, 0x8fd8f0],
+  // Chips of snow and rock.
+  mountains: [0xffffff, 0xdcebfb, 0xb5a9c0],
 };
 
 export const groundBits = (place: string): readonly number[] | undefined => GROUND_BITS[place];

@@ -7,6 +7,9 @@
 
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
 
+/** A gang member's own still (public/sprites/visitors/<id>.webp) that is no visitor of the old game: its skeleton stands for it. */
+const own = (id: string): VisitorId => id as VisitorId;
+
 /** The wave 'The big one': a giant from the world's own cast, never one of its set pieces or its boss. */
 export const BIG_ONE_PICTURE: Readonly<Record<string, VisitorId>> = {
   garden: 'watering_can',
@@ -31,7 +34,7 @@ export const BIG_ONE_PICTURE: Readonly<Record<string, VisitorId>> = {
   sea: 'jellyfish',
   castle: 'royal_banner',
   haunted: 'pumpkin',
-  mountains: 'hang_glider',
+  mountains: own('mount_glider'),
   antarctica: 'snow_globe',
   space: 'shooting_star',
 };
@@ -60,7 +63,7 @@ export const BOUNCY_PICTURE: Readonly<Record<string, VisitorId>> = {
   sea: 'pearl_clam',
   castle: 'crown',
   haunted: 'bat',
-  mountains: 'marmot',
+  mountains: own('mount_marmot'),
   antarctica: 'albatross',
   space: 'crown',
 };

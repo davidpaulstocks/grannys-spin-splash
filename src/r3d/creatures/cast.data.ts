@@ -3,21 +3,10 @@
 import type { Look } from '../paint/paint.data';
 import { BOSSLOOK } from './bossLook.data';
 import { BOSS_CREATURES } from './cast.bossa.data';
+import { PLACES_CREATURES } from './cast.places.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
 import { FUNFAIR_CREATURES } from './cast.funfair.data';
 import { LOOT_CREATURES } from './cast.loot.data';
-import { DESERT_CREATURES } from './cast.desert.data';
-import { SALOON_CREATURES } from './cast.saloon.data';
-import { JUNGLE_CREATURES } from './cast.jungle.data';
-import { DINO_CREATURES } from './cast.dino.data';
-import { BEACH_CREATURES } from './cast.beach.data';
-import { SPEEDBOAT_CREATURES } from './cast.speedboat.data';
-import { SEA_CREATURES } from './cast.sea.data';
-import { CASTLE_CREATURES } from './cast.castle.data';
-import { SPACE_CREATURES } from './cast.space.data';
-import { SHIP_CREATURES } from './cast.ship.data';
-import { STADIUM_CREATURES } from './cast.stadium.data';
-import { CRICKET_CREATURES } from './cast.cricket.data';
 import { WORKSHOP_CREATURES } from './cast.workshop.data';
 
 /** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
@@ -273,18 +262,7 @@ export const CREATURES = {
   ...WORKSHOP_CREATURES,
   ...FUNFAIR_CREATURES,
   ...BOSS_CREATURES,
-  ...STADIUM_CREATURES,
-  ...CRICKET_CREATURES,
-  ...SALOON_CREATURES,
-  ...DESERT_CREATURES,
-  ...JUNGLE_CREATURES,
-  ...DINO_CREATURES,
-  ...BEACH_CREATURES,
-  ...SPEEDBOAT_CREATURES,
-  ...SEA_CREATURES,
-  ...CASTLE_CREATURES,
-  ...SPACE_CREATURES,
-  ...SHIP_CREATURES,
+  ...PLACES_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
