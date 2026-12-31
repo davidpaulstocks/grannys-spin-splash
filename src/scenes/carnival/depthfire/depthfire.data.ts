@@ -7,7 +7,7 @@ export const DEPTHFIRE_ON = true;
 /** Whether `depthfire/on/start` is sent: off while the dealt 3D game forces the arm on (the event-name budget, docs/SHIP3D_2026-12-30.md). */
 export const DEPTHFIRE_REPORTED = false as boolean;
 /** The places it plays in (their stages' floors are built from the same numbers). */
-export const DEPTHFIRE_PLACES: readonly string[] = ['garden', 'toyshop', 'funfair', 'office', 'bowling', 'disco', 'stadium', 'cricket', 'car', 'train', 'saloon', 'desert', 'jungle', 'dino', 'beach', 'sea', 'speedboat', 'castle', 'haunted', 'ship'];
+export const DEPTHFIRE_PLACES: readonly string[] = ['garden', 'toyshop', 'funfair', 'office', 'bowling', 'disco', 'stadium', 'cricket', 'car', 'train', 'saloon', 'desert', 'jungle', 'dino', 'beach', 'sea', 'speedboat', 'castle', 'haunted', 'ship', 'space'];
 export const DEPTHFIRE_PLACE = 'garden';
 
 /** Depth from the pull: `u = power ^ curve` (0 at the play line, 1 on the back line). */

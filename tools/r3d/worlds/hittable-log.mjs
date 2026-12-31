@@ -190,6 +190,7 @@ async function main() {
         sea: 'gang_se_',
         castle: 'gang_cs_',
         haunted: 'gang_ha_',
+        space: 'gang_sp_',
         ship: 'gang_sh_',
         garden: 'gang_',
       }[place] ?? 'gang_';

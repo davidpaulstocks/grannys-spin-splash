@@ -1,7 +1,7 @@
 /**
  * Villains for places 7 to 24 of the journey, painted in Flow like the first six (see `villains.data.ts`).
- * Bowling to the train also have a defeated sulk; the others fall back to their hurt pose, and the
- * Space Station still uses its scaled-up cast alien (no villain painted yet: Flow's usage limit ran out).
+ * Bowling to the train also have a defeated sulk; the others fall back to their hurt pose. The Space
+ * Station's Captain Zorp was never painted: his pictures are taken of his own model (`tools/r3d/rig/zorp-pictures.py`).
  */
 
 import type { Villain } from './villains.data';
@@ -228,6 +228,19 @@ export const LATER_VILLAINS: readonly Villain[] = [
       hurt: 'fang_hurt',
     },
     weak: { x: 0, y: -0.1, r: 0.13 },
+    sizePx: 520,
+  },
+  {
+    placeId: 'space',
+    name: 'Captain Zorp',
+    archetype: 'ringer',
+    poses: {
+      idle: 'zorp_idle',
+      windup: 'zorp_windup',
+      hurt: 'zorp_hurt',
+      defeated: 'zorp_defeated',
+    },
+    weak: { x: 0, y: -0.11, r: 0.12 },
     sizePx: 520,
   },
 ];

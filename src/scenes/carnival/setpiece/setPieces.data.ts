@@ -147,17 +147,8 @@ export const PIECE_ROWS: readonly PieceRow[] = [
   ],
   ['antarctica', 'costar', v('seal_pup'), 'sidestep', 1.8, 2, ['thieves']],
   ['antarctica', 'critter', v('golden_fish'), 'dart', 0.8, 1, ['treats']],
-  ['space', 'star', v('alien'), 'zoom', 2.2, 3, ['thieves']],
-  [
-    'space',
-    'costar',
-    v('asteroid'),
-    'drop',
-    1.9,
-    3,
-    ['bouncy'],
-    { split: { art: 'asteroid', count: 3 } },
-  ],
+  ['space', 'star', g('space_ufo'), 'zoom', 2.2, 4, ['thieves']],
+  ['space', 'costar', g('space_star'), 'drop', 1.9, 3, ['bouncy']],
   ['space', 'critter', v('golden_planet'), 'figure8', 0.85, 1, ['treats']],
 ];
 

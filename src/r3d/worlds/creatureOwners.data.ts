@@ -11,6 +11,7 @@ import { SPEEDBOAT_CREATURES } from '../creatures/cast.speedboat.data';
 import { SEA_CREATURES } from '../creatures/cast.sea.data';
 import { CASTLE_CREATURES } from '../creatures/cast.castle.data';
 import { HAUNTED_CREATURES } from '../creatures/cast.haunted.data';
+import { SPACE_CREATURES } from '../creatures/cast.space.data';
 import { SHIP_CREATURES } from '../creatures/cast.ship.data';
 import { STADIUM_CREATURES } from '../creatures/cast.stadium.data';
 import { CRICKET_CREATURES } from '../creatures/cast.cricket.data';
@@ -40,6 +41,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   sea: Object.keys(SEA_CREATURES),
   castle: Object.keys(CASTLE_CREATURES),
   haunted: Object.keys(HAUNTED_CREATURES),
+  space: Object.keys(SPACE_CREATURES),
   ship: Object.keys(SHIP_CREATURES),
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Office's gang wear their own skeletons; these two are the painted stand-ins' models with the skeletons off.

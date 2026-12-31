@@ -31,6 +31,7 @@ export const GROUNDED_PLACES: readonly string[] = [
   'sea',
   'castle',
   'haunted',
+  'space',
   'ship',
 ];
 

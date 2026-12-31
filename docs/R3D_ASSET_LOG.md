@@ -870,3 +870,54 @@ Pictures: stills of eight of the ten gang models, rendered in Blender by `tools/
 | haunted_spider_flung.webp | 11266 | 3991dc77acd4b2fc |
 | haunted_tea.webp | 16460 | aaef43c166b63ab8 |
 | haunted_tea_flung.webp | 13038 | 46dbf19d406acfaf |
+
+## The Space Station (2026-12-31, branch `w_space`, docs/WORLD_SPACE_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; vertex colours only. The villain had no painting: he is designed in his script. The stage is built and painted in code at load (`src/r3d/worlds/space/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/sp_blob.glb` | `tools/r3d/rig/sp_blob.py, space_plan.py` | 2172 | 8 | 50520 | 3f69df3512d02ddb |
+| `public/r3d/creatures/sp_cat.glb` | `tools/r3d/rig/sp_cat.py, space_plan.py` | 2584 | 9 | 58552 | 3978dcc4e13f9cb2 |
+| `public/r3d/creatures/sp_comet.glb` | `tools/r3d/rig/sp_comet.py, space_plan.py` | 2346 | 6 | 38336 | ee4760768a08f2ed |
+| `public/r3d/creatures/sp_meteor.glb` | `tools/r3d/rig/sp_meteor.py, space_plan.py` | 2458 | 8 | 50148 | d0a4518cd13cf6f2 |
+| `public/r3d/creatures/sp_planet.glb` | `tools/r3d/rig/sp_planet.py, space_plan.py` | 2472 | 6 | 47864 | ad4939900c3ef8a5 |
+| `public/r3d/creatures/sp_robot.glb` | `tools/r3d/rig/sp_robot.py, space_plan.py` | 2206 | 6 | 45088 | 3fed4f01e51ed630 |
+| `public/r3d/creatures/sp_sat.glb` | `tools/r3d/rig/sp_sat.py, space_plan.py` | 1828 | 6 | 39664 | 704e7250d3df5af7 |
+| `public/r3d/creatures/sp_star.glb` | `tools/r3d/rig/sp_star.py, space_plan.py` | 1730 | 6 | 43044 | ef466f813c73c906 |
+| `public/r3d/creatures/sp_suit.glb` | `tools/r3d/rig/sp_suit.py, space_plan.py` | 2590 | 7 | 50976 | f4ca713ec8b6b57e |
+| `public/r3d/creatures/sp_ufo.glb` | `tools/r3d/rig/sp_ufo.py, space_plan.py` | 2222 | 8 | 45148 | 4f9aa9c8bcbbe9ef |
+| `public/r3d/creatures/zorp_rig.glb` | `tools/r3d/rig/zorp_rig.py, bosskit_b.py` | 5124 | 20 | 113528 | 03d5df1401c057ab |
+| `public/r3d/creatures/golden_planet.glb` | `tools/r3d/models/c_golden_planet.py` | 1176 | - | 10540 | 25e6443e0aa62209 |
+| `public/r3d/creatures/shooting_star.glb` | `tools/r3d/models/c_shooting_star.py` | 906 | - | 9056 | 34434c26d4bc9098 |
+
+Pictures: stills of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (the gang) and `tools/r3d/rig/zorp-pictures.py` (the villain's poses and, from `zorp_ammo.py`, his missile): our models, our Ink line, no AI. Fetched only when the Space Station is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| space_blob.webp | 12630 | 7fe1c63cf5424fb4 |
+| space_blob_flung.webp | 9762 | 653f94fff85cde6e |
+| space_cat.webp | 16400 | 2c956811f9d6fe3e |
+| space_cat_flung.webp | 12200 | 3e47acb1759098dc |
+| space_comet.webp | 12958 | d7acdb9f9f244314 |
+| space_comet_flung.webp | 10484 | b7f8e57a6e0956f1 |
+| space_meteor.webp | 13850 | 8e236726129b5c74 |
+| space_meteor_flung.webp | 10396 | c89333e4b2de76da |
+| space_planet.webp | 11788 | a31e816cf4ca3022 |
+| space_planet_flung.webp | 12422 | 0ac9195323163221 |
+| space_robot.webp | 13652 | 968bae35bbde2642 |
+| space_robot_flung.webp | 10204 | 0c6cecec86dda094 |
+| space_sat.webp | 14186 | 101fcf4a75860eb9 |
+| space_sat_flung.webp | 11686 | 68d4ee0ac5be83a7 |
+| space_star.webp | 11936 | 16bfcd5575b61c59 |
+| space_star_flung.webp | 12632 | 3271315798defb88 |
+| space_suit.webp | 14554 | fbdb978c5a24a360 |
+| space_suit_flung.webp | 12246 | 653426b93c84a577 |
+| space_ufo.webp | 12250 | c25cecd529412da9 |
+| space_ufo_flung.webp | 11322 | 54dc36c647582174 |
+| zorp_defeated.webp | 23978 | 72d6765514527940 |
+| zorp_hurt.webp | 23982 | 717568d69fa2e0a3 |
+| zorp_idle.webp | 29768 | 701c927506dfeb1f |
+| zorp_laugh.webp | 29004 | 3075474f09dc2063 |
+| zorp_windup.webp | 27594 | 5fed5a66035afab2 |
+| villains/ammo/zorp.webp | 11046 | 45ef6e8110ce71e7 |

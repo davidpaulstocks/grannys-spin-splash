@@ -44,6 +44,10 @@ A big weepy ghost in a crooked brown top hat, with green eyes, two silly fangs, 
 - `?hauntedstage=0`: the painted parlour comes back, no error. `?rigged=0`: the stills stand in.
 - `tests/unit/worldHaunted.test.ts` (rows, rigs, clips, sizes, the waves' sums).
 
+The place's code is two late chunks (`place-hauntedStage`, `place-haunted.pack`), fetched where it is played. Its registry lines cost 0.7 KB of the first download (headroom under the 8 MB cap 363.9 KB with the Space Station, 363.2 KB with this place too).
+
+The cast table had reached the 300-line limit, so six open-air worlds' rows moved into `src/r3d/creatures/cast.outdoor.data.ts`, one line in the table.
+
 Sheets: `reports/haunted-stage.jpg` (second frame: the switch off), `haunted-gang.jpg` (last two: `?rigged=0`), `haunted-surprises.jpg`, `haunted-boss.jpg`, `haunted-win.jpg`, `haunted-wide.jpg`.
 
 ## Known, and not checked

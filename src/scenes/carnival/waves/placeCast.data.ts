@@ -33,7 +33,7 @@ export const BIG_ONE_PICTURE: Readonly<Record<string, VisitorId>> = {
   haunted: 'pumpkin',
   mountains: 'hang_glider',
   antarctica: 'snow_globe',
-  space: 'satellite',
+  space: 'shooting_star',
 };
 
 /** The third of the 'Bouncy bunch' (with the ball of wool and the sock puppet): a small bouncer from the world's cast. */
@@ -62,7 +62,7 @@ export const BOUNCY_PICTURE: Readonly<Record<string, VisitorId>> = {
   haunted: 'bat',
   mountains: 'marmot',
   antarctica: 'albatross',
-  space: 'robot',
+  space: 'crown',
 };
 
 export const bigOneId = (placeId: string): string => `bigone_${placeId}`;
