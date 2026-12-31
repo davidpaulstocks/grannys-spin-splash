@@ -25,12 +25,13 @@ export class WheelGate {
 
   /** Called once a frame: true when the stage must not draw. The frame after it is back, the host shows it again itself. */
   hides(layer: StageLike, painting: { setAlpha(a: number): unknown } | null): boolean {
-    if (!this._covers() || !layer.drawn) {
+    if (!this._covers()) {
       this._since = null;
       return false;
     }
     this._since ??= this._now();
-    if (this._now() - this._since < WHEEL_UP_MS) return false;
+    // The next world's stage draws its first picture behind the wheel, once.
+    if (!layer.drawn || this._now() - this._since < WHEEL_UP_MS) return false;
     if (layer.plated) {
       painting?.setAlpha(1);
       layer.show(false);
@@ -38,3 +39,10 @@ export class WheelGate {
     return true;
   }
 }
+
+const gate = new WheelGate();
+/** The one gate: there is one wheel and one stage. */
+export const wheelHides = (
+  layer: StageLike,
+  painting: Parameters<WheelGate['hides']>[1],
+): boolean => gate.hides(layer, painting);

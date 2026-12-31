@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('phaser', () => ({ default: {} }));
+vi.mock('phaser', () => ({ default: { Scale: {} } }));
 
 import { audioBus } from '../../src/audio/AudioBus';
 import * as poki from '../../src/poki';
