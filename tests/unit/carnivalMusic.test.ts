@@ -111,7 +111,7 @@ const BUNNY = { id: 'dust_bunny', kind: 'baddie', behaviour: 'bounce', size: 130
 function world(id = 'garden-test', lineup = 12, lowPower = false) {
   const p = port();
   const clock = { now: 0 };
-  const m = new CarnivalMusic(p, lowPower, () => clock.now);
+  const m = new CarnivalMusic(p, lowPower, () => clock.now, 0);
   m.start(id, lineup);
   const frame = (watch: Partial<MusicWatch> = {}, hush = false, silenced: boolean[] = []) => {
     clock.now += 50;
@@ -179,18 +179,18 @@ describe('the music over a scripted world', () => {
   });
   it('a world that restarts keeps what its waves kept; a won world does not', () => {
     const p = port();
-    const m = new CarnivalMusic(p, false, () => 1000);
+    const m = new CarnivalMusic(p, false, () => 1000, 0);
     m.start('keep-test', 12);
     m.update([], false, 0, { ...WATCH, beat: 'clear' });
     m.update([], false, 0, { ...WATCH, wave: 2, beat: 'clear' });
     m.stop();
-    const again = new CarnivalMusic(p, false, () => 2000);
+    const again = new CarnivalMusic(p, false, () => 2000, 0);
     again.start('keep-test', 12);
     expect(again.debug().floor).toBe(2);
     expect(again.debug().joined.split('1').length - 1).toBe(4);
     again.bossFinal();
     again.stop();
-    const fresh = new CarnivalMusic(p, false, () => 3000);
+    const fresh = new CarnivalMusic(p, false, () => 3000, 0);
     fresh.start('keep-test', 12);
     expect(fresh.debug().joined).not.toContain('1');
   });
@@ -202,7 +202,7 @@ describe('the music over a scripted world', () => {
     expect(w.playing()).toBeLessThanOrEqual(8);
   });
   it('with no band playing the splash plays no note and the tough-target note falls back to the caller', () => {
-    const m = new CarnivalMusic(port(), false, () => 0);
+    const m = new CarnivalMusic(port(), false, () => 0, 0);
     m.start('bonk-test', 12);
     expect(m.bonk(true, 0)).toBe(false);
     expect(m.bonk(false, 0)).toBe(false);
