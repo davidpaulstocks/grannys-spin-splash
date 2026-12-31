@@ -30,6 +30,7 @@ import type { ConcertDebug } from './dev/concertDebug';
 import type { RestoreDebug } from './dev/restoreDebug';
 import type { ShowDebug } from './dev/showDebug';
 import { installFlatWatch } from './phone1/installFlatWatch';
+import { installSlowGear } from './slowgear/installSlowGear';
 import { keepCanvasFocused } from './utils/canvasFocus';
 import { redrawNow, resizeIfChanged } from './utils/canvasRefit';
 import { ConcertLayoutWatch } from './utils/concertResize';
@@ -206,12 +207,15 @@ async function boot(): Promise<void> {
   }
   fitCanvas();
   // A phone too slow even for the plain 2D drops its canvas to the flat density (phone1).
-  installFlatWatch(game, () => {
+  const refit = (): void => {
     resizeIfChanged(game, view.width * RENDER_SCALE, view.height * RENDER_SCALE);
     fitCanvas();
     for (const scene of game.scene.getScenes(true)) fitCameraToLogicalSize(scene);
     redrawNow(game);
-  });
+  };
+  installFlatWatch(game, refit);
+  // Below the light mode: a phone that stays under 20 fps goes down one gear at a time, at safe moments (src/slowgear).
+  installSlowGear(game, refit);
   installScreenPunch(game.canvas);
   if (import.meta.env.DEV) {
     window.__gameForDebug = game;

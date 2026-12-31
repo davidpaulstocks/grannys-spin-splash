@@ -5,6 +5,7 @@
  * silhouette of the next wave's creatures sliding in (tease). Wordless but for the banner's number.
  */
 
+import { gearSafe } from '../../../slowgear/slowGear';
 import { view } from '../../../utils/view';
 import { carnivalWave } from '../../../systems/funnelCarnival';
 import type { CarnivalTarget } from '../CarnivalTarget';
@@ -57,7 +58,10 @@ export class WaveShow {
 
   /** One frame, after the director's step (`dtMs` is world time). */
   frame(out: DirectorOut, dtMs: number): void {
-    if (out.newWave !== null) carnivalWave(out.newWave);
+    if (out.newWave !== null) {
+      carnivalWave(out.newWave);
+      gearSafe(); // a safe moment: a slow phone's waiting gear is engaged
+    }
     this._wash.update(dtMs);
     this._flock.frame(this.director, dtMs);
     usherFormations(this._p.field(), dtMs / 1000);
