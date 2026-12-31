@@ -14,4 +14,5 @@ rewardSeam.reveal = (ctx, done) => {
 };
 
 // For the headless checks, which start a reveal on a running world without a win.
-if (TEST_LINKS_ENABLED && typeof window !== 'undefined') Object.assign(window, { __startReveal: startReveal });
+if (TEST_LINKS_ENABLED && typeof window !== 'undefined')
+  Object.assign(window, { __startReveal: startReveal });

@@ -67,7 +67,10 @@ export class RevealBits {
       b.vy = 480 + Math.random() * 380;
       b.spin = (Math.random() - 0.5) * 8;
       b.life = 1.4;
-      b.img.setTexture(this._coin).clearTint().setPosition(left + Math.random() * (right - left), top - 30);
+      b.img
+        .setTexture(this._coin)
+        .clearTint()
+        .setPosition(left + Math.random() * (right - left), top - 30);
       b.img.setScale(COIN_PX / Math.max(1, b.img.height));
     }
   }

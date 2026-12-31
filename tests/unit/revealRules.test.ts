@@ -21,7 +21,10 @@ import {
 
 describe('the claim', () => {
   it('claims itself when the fuse has burnt: 800 ms after the pop, 1,200 the first time', () => {
-    for (const [t, fuse] of [[LATER_TIMES, 800], [FIRST_TIMES, 1200]] as const) {
+    for (const [t, fuse] of [
+      [LATER_TIMES, 800],
+      [FIRST_TIMES, 1200],
+    ] as const) {
       const r = new RevealRun(t);
       expect(r.due(t.popMs + fuse - 1)).toBe(false);
       expect(r.due(t.popMs + fuse)).toBe(true);
@@ -127,7 +130,13 @@ describe('the card', () => {
 describe('the gang', () => {
   const m = (id: string, role: string): GangMember =>
     ({ id, role, art: { type: 'visitor', id } }) as unknown as GangMember;
-  const all = [m('a', 'fodder'), m('b', 'fodder'), m('c', 'flyer'), m('d', 'bruiser'), m('e', 'thief')];
+  const all = [
+    m('a', 'fodder'),
+    m('b', 'fodder'),
+    m('c', 'flyer'),
+    m('d', 'bruiser'),
+    m('e', 'thief'),
+  ];
   it('three of different kinds, only those whose pictures are in', () => {
     const got = pickGang(all, () => true);
     expect(got).toEqual([all[3], all[4], all[2]].map((x) => gangKey(x as GangMember)));

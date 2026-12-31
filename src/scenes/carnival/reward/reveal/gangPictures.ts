@@ -9,7 +9,16 @@ import { regularKey } from '../../regulars';
 import { setOf } from '../../worlds/gangSets';
 
 /** The parts a world's three are cast from, best first. */
-const CAST: readonly GangRole[] = ['bruiser', 'thief', 'flyer', 'fodder', 'miniboss', 'sneak', 'shooter', 'carrier'];
+const CAST: readonly GangRole[] = [
+  'bruiser',
+  'thief',
+  'flyer',
+  'fodder',
+  'miniboss',
+  'sneak',
+  'shooter',
+  'carrier',
+];
 
 export const gangKey = (m: GangMember): string =>
   m.art.type === 'regular' ? regularKey(m.art.id) : SPRITE_KEYS.visitor(m.art.id as VisitorId);

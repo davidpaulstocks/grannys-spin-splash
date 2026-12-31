@@ -10,7 +10,6 @@ import { preloadWorldBackground } from '../../../entities/world/worldBackgrounds
 import { lightFx } from '../../../systems/lightFx';
 import { whenLoadingScreenGone } from '../../../systems/loadingScreen';
 import type { WheelNext } from '../../../types/save';
-import { COLOUR } from '../../../utils/colour';
 import { loaderHasPicture } from '../../../utils/decodeAhead';
 import { queuePicture } from '../../../utils/onDemandArt';
 import { view } from '../../../utils/view';
@@ -19,7 +18,7 @@ import { startReveal } from '../reward/rewardSeam';
 import '../reward/reveal/startRevealPart';
 import { sadPicture } from '../win/winKeys';
 import { queueFlightPanels } from './flyPanels';
-import { queueThumbs } from './wheelArt';
+import { queueThumbs, queueWheelArt } from './wheelArt';
 import { setWheelCovers } from './wheelCover';
 
 const CARNIVAL = 'CarnivalScene';
@@ -29,6 +28,9 @@ const HOLD_MS = 120;
 const LOADING_CAP_MS = 20000;
 const POLL_MS = 30;
 const MELT_MS = 220;
+/** The loading screen fades over the first of this, so the card's pop is seen. */
+const CLEAR_MS = 320;
+const WALL = 0x5d5a86;
 
 /** Stands the Carnival still and deaf; the function it returns lets it go. */
 function holdCarnival(scene: Phaser.Scene): () => void {
@@ -66,7 +68,7 @@ export function runLaunchReveal(scene: Phaser.Scene, choice: WheelNext, from: st
     view.centreY,
     view.width + 8,
     view.height + 8,
-    COLOUR.ink,
+    WALL,
   );
   // The overlay owns every press: nothing below it hears one.
   const zone = scene.add
@@ -79,7 +81,10 @@ export function runLaunchReveal(scene: Phaser.Scene, choice: WheelNext, from: st
   const sad = sadPicture(choice.id);
   if (!carnival || !loaderHasPicture(carnival.load as never, sad.key))
     queuePicture(scene, sad.key, sad.path);
-  if (mode.flight === 'map') queueFlightPanels(scene, from, choice.id, view.width, view.height);
+  if (mode.flight === 'map') {
+    queueWheelArt(scene, ['jet']);
+    queueFlightPanels(scene, from, choice.id, view.width, view.height);
+  }
   if (scene.load.list.size > 0) scene.load.start();
   const melt = (): void => {
     free();
@@ -96,8 +101,17 @@ export function runLaunchReveal(scene: Phaser.Scene, choice: WheelNext, from: st
     if (!scene.sys.isActive()) return;
     preloadWorldBackground(scene, choice.id);
     if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
-    const ctx = { scene, choice, fromId: from, first: false, launch: true, mode, card: null, depth: 1 };
+    const ctx = {
+      scene,
+      choice,
+      fromId: from,
+      first: false,
+      launch: true,
+      mode,
+      card: null,
+      depth: 1,
+    };
     if (!startReveal(ctx, melt)) melt();
   };
-  whenLoadingScreenGone(show, LOADING_CAP_MS, POLL_MS);
+  whenLoadingScreenGone(() => window.setTimeout(show, CLEAR_MS), LOADING_CAP_MS, POLL_MS);
 }

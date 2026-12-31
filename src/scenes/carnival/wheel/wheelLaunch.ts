@@ -31,7 +31,13 @@ export function demoChoice(search: string): WheelNext | null {
   if (!TEST_LINKS_ENABLED || new URLSearchParams(search).get('wheeldemo') !== '1') return null;
   const ids = SHOWCASE.slice(0, 8);
   const win = ids[Math.floor(Math.random() * ids.length)] ?? 'sea';
-  return { id: win, from: 'garden', gold: false, ring: ids.map((id) => ({ id, gold: id === ids[5] })), spin: 0 };
+  return {
+    id: win,
+    from: 'garden',
+    gold: false,
+    ring: ids.map((id) => ({ id, gold: id === ids[5] })),
+    spin: 0,
+  };
 }
 
 /** Launches the overlay when the wheel has something to show at this launch. */

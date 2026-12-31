@@ -109,7 +109,10 @@ export class RevealRun {
   press(ms: number): PressAct {
     const beat = this.beat(ms);
     if (beat === 'done' || (beat === 'flight' && this._hurry)) return 'nothing';
-    return pressAct(beat, ms - (beat === 'pop' ? 0 : beat === 'fuse' ? this._t.popMs : this._claimAt));
+    return pressAct(
+      beat,
+      ms - (beat === 'pop' ? 0 : beat === 'fuse' ? this._t.popMs : this._claimAt),
+    );
   }
 
   /** The press that shortens the flight to 400 ms in all. */

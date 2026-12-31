@@ -83,10 +83,19 @@ export class Reveal {
     this._bits = new RevealBits(scene, this._root, Math.min(mode.particles, 60));
     this._fly =
       mode.flight === 'map'
-        ? MapFlyover.tryMake(scene, view, _c.fromId, choice.id, doneIds(saveManager.load()).add(_c.fromId), true)
+        ? MapFlyover.tryMake(
+            scene,
+            view,
+            _c.fromId,
+            choice.id,
+            doneIds(saveManager.load()).add(_c.fromId),
+            true,
+          )
         : null;
     if (this._fly) this._root.add(this._fly.root);
-    this._land = this._cover(loadedBackgroundKey(scene, choice.id) ?? worldThumbKey(scene, choice.id)).setAlpha(0);
+    this._land = this._cover(
+      loadedBackgroundKey(scene, choice.id) ?? worldThumbKey(scene, choice.id),
+    ).setAlpha(0);
     this._landScale = this._land.scaleX;
     this._root.add(this._land);
     setWheelCovers(true);
@@ -112,7 +121,11 @@ export class Reveal {
   private _cover(key: string | undefined): Phaser.GameObjects.Image {
     const w = view.width + 8;
     const h = view.height + 8;
-    const img = this._c.scene.add.image(view.centreX, view.centreY, key ?? bakeWhite(this._c.scene));
+    const img = this._c.scene.add.image(
+      view.centreX,
+      view.centreY,
+      key ?? bakeWhite(this._c.scene),
+    );
     return key ? fillBox(img, w, h) : img.setDisplaySize(w, h).setTint(COLOUR.waterBlue);
   }
 
@@ -222,7 +235,10 @@ export class Reveal {
     const x1 = on(l.cx + this._card.picW / 2, view.right + 4);
     const y0 = on(l.cy - this._card.picH / 2, view.top - 4);
     const y1 = on(l.cy + this._card.picH / 2, view.bottom + 4);
-    this._hole.clear().fillStyle(0xffffff, 1).fillRect(x0, y0, x1 - x0, y1 - y0);
+    this._hole
+      .clear()
+      .fillStyle(0xffffff, 1)
+      .fillRect(x0, y0, x1 - x0, y1 - y0);
   }
 
   /** No map: straight into the painting on the card. */

@@ -72,9 +72,12 @@ await withBrowser('reveal', port, async (browser) => {
       card:{x:v.centreX,y:v.top+v.height*0.3,w,h:w*0.7},depth:200},()=>{window.__doneAt=performance.now();c.events.off('update',hold);c._advance()});window.__at0=performance.now();})()`);
   if (mode === 'press') { await sleep(420); await press(); }
   // The first frame the new world runs on (the curtain is parting), told by the page itself.
-  await ev(`(()=>{const t=()=>{const c=window.__carnivalScene;if(c&&c._placeId==='${nextArg}'&&c._built&&c.state.freezeMs===0&&c._coldOpen&&c._coldOpen._s.ms>0){window.__live=performance.now();return}requestAnimationFrame(t)};t()})()`);
+  await ev(`(()=>{const t=()=>{const c=window.__carnivalScene;if(c&&c._placeId==='${nextArg}'&&c._built&&c.state.freezeMs<=0&&c._coldOpen&&c._coldOpen._s.ms>0){window.__live=performance.now();return}requestAnimationFrame(t)};t()})()`);
   await frames(9000, async () => await ev('window.__doneAt>0'));
-  await waitFor(async () => (await ev('!!window.__live')), 20000, 'the new world', 10);
+  await waitFor(async () => (await ev('!!window.__live')), 20000, 'the new world').catch(async (e) => {
+    console.log('stuck', await ev('(()=>{const c=window.__carnivalScene;return JSON.stringify(c?{place:c._placeId,built:c._built,freeze:c.state.freezeMs,open:c._coldOpen&&c._coldOpen._s}:null)})()'), JSON.stringify(page.errors));
+    throw e;
+  });
   console.log('started', await ev('window.__ok'), 'way', JSON.stringify(await ev('window.__reveal()')), 'done after ms', await ev('Math.round(window.__doneAt-window.__at0)'));
   const look = () => ev('(()=>{const c=window.__carnivalScene;return JSON.stringify({place:c._placeId,shots:c._fire.shots,roundMs:Math.round(c.state.roundMs),holds:c.state.coldOpenHolds,open:c._coldOpen&&c._coldOpen._s.kind,openMs:c._coldOpen&&Math.round(c._coldOpen._s.ms)})})()');
   console.log('first live frame', await look());

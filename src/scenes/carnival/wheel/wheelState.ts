@@ -134,8 +134,10 @@ export interface LaunchPlan {
 export function launchPlan(save: SaveData): LaunchPlan {
   const done = doneIds(save);
   const cur = save.wheelCurrent;
-  if (cur && !done.has(cur)) return { place: cur, spin: false, reveal: false, from: cur, choice: null };
-  if (done.size === 0) return { place: 'garden', spin: false, reveal: false, from: 'garden', choice: null };
+  if (cur && !done.has(cur))
+    return { place: cur, spin: false, reveal: false, from: cur, choice: null };
+  if (done.size === 0)
+    return { place: 'garden', spin: false, reveal: false, from: 'garden', choice: null };
   const kept = save.wheelNext && !done.has(save.wheelNext.id) ? save.wheelNext : null;
   // From the world just won, which the kept choice names (the list of worlds done is in no order).
   const from = kept && done.has(kept.from) ? kept.from : ([...done].pop() ?? 'garden');

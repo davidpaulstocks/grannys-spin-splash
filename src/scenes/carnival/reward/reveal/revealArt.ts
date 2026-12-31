@@ -10,12 +10,24 @@ const CORNER = 26;
 const n = Math.round;
 
 /** The frame round the painting, `w` by `h` outside, `rim` wide: paper, or gold for a golden world. */
-export function bakeCardFrame(scene: Phaser.Scene, w: number, h: number, rim: number, gold: boolean): string {
+export function bakeCardFrame(
+  scene: Phaser.Scene,
+  w: number,
+  h: number,
+  rim: number,
+  gold: boolean,
+): string {
   const key = `reveal-frame-${n(w)}x${n(h)}${gold ? 'g' : ''}`;
   bakeGraphicsRect(scene, key, w / 2 + 6, h / 2 + 6, (g) => {
     const line = (inset: number, width: number, colour: number, alpha = 1): void => {
       g.lineStyle(width, colour, alpha);
-      g.strokeRoundedRect(-w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2, Math.max(4, CORNER - inset));
+      g.strokeRoundedRect(
+        -w / 2 + inset,
+        -h / 2 + inset,
+        w - inset * 2,
+        h - inset * 2,
+        Math.max(4, CORNER - inset),
+      );
     };
     line(rim / 2, rim + 7, COLOUR.ink);
     line(rim / 2, rim, gold ? COLOUR.sunnyGold : COLOUR.cloud);
@@ -48,9 +60,21 @@ export function bakeFlag(scene: Phaser.Scene, w: number, h: number): string {
 export function bakeBead(scene: Phaser.Scene, len: number, thick: number): string {
   const key = `reveal-bead-${n(len)}x${n(thick)}`;
   bakeGraphicsRect(scene, key, len / 2 + 3, thick / 2 + 3, (g) => {
-    g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-len / 2 - 2, -thick / 2 - 2, len + 4, thick + 4, thick / 2 + 2);
+    g.fillStyle(COLOUR.ink, 1).fillRoundedRect(
+      -len / 2 - 2,
+      -thick / 2 - 2,
+      len + 4,
+      thick + 4,
+      thick / 2 + 2,
+    );
     g.fillStyle(COLOUR.sunnyGold, 1).fillRoundedRect(-len / 2, -thick / 2, len, thick, thick / 2);
-    g.fillStyle(0xfff3c4, 0.9).fillRoundedRect(-len / 2 + 3, -thick / 2 + 2, len - 6, thick * 0.3, thick * 0.15);
+    g.fillStyle(0xfff3c4, 0.9).fillRoundedRect(
+      -len / 2 + 3,
+      -thick / 2 + 2,
+      len - 6,
+      thick * 0.3,
+      thick * 0.15,
+    );
   });
   return key;
 }
@@ -93,7 +117,11 @@ export function bakePaper(scene: Phaser.Scene): string {
 }
 
 /** Sizes `img` to fill `w` by `h`, the rest of it cropped away evenly. */
-export function fillBox(img: Phaser.GameObjects.Image, w: number, h: number): Phaser.GameObjects.Image {
+export function fillBox(
+  img: Phaser.GameObjects.Image,
+  w: number,
+  h: number,
+): Phaser.GameObjects.Image {
   const iw = img.frame.realWidth;
   const ih = img.frame.realHeight;
   const s = Math.max(w / iw, h / ih);
@@ -103,6 +131,10 @@ export function fillBox(img: Phaser.GameObjects.Image, w: number, h: number): Ph
 }
 
 /** Sizes `img` to be `h` tall and no wider than `maxW`. */
-export function fitTall(img: Phaser.GameObjects.Image, h: number, maxW = h * 1.5): Phaser.GameObjects.Image {
+export function fitTall(
+  img: Phaser.GameObjects.Image,
+  h: number,
+  maxW = h * 1.5,
+): Phaser.GameObjects.Image {
   return img.setScale(Math.min(h / Math.max(1, img.height), maxW / Math.max(1, img.width)));
 }

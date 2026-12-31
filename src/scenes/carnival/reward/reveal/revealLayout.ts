@@ -25,7 +25,12 @@ export interface RevealLayout {
   readonly rim: number;
   readonly villain: Stand;
   readonly cage: Stand;
-  readonly name: { readonly y: number; readonly maxW: number; readonly size: number; readonly h: number };
+  readonly name: {
+    readonly y: number;
+    readonly maxW: number;
+    readonly size: number;
+    readonly h: number;
+  };
   readonly flag: { readonly x: number; readonly y: number; readonly h: number };
   readonly badge: { readonly x: number; readonly y: number; readonly d: number };
   readonly gang: readonly Stand[];
