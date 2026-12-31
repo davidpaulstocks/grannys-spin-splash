@@ -16,7 +16,8 @@ import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import { SHIELD_KEY } from '../impact/HealthRows';
-import { STAND, STAND_LOOK as L } from './bossStand.data';
+import { scareBigAt, scareDamage, standShare } from '../scarebig/scareBigRules';
+import { STAND, STAND_LOOK as L, STAND_ON } from './bossStand.data';
 import { StandClock } from './bossStandRules';
 
 interface Henchman {
@@ -44,13 +45,14 @@ export class BossStand {
     private readonly _fx: CarnivalFx,
     private readonly _t: CarnivalTarget,
   ) {
-    this._clock = StandClock.forWorld(world);
+    this._clock = StandClock.forWorld(world, STAND_ON, standShare(_placeId));
   }
 
   /** His health after `damage` now. */
   take(hp: number, damage: number, maxHp: number): number {
     const was = this._clock.up;
-    const r = this._clock.take(hp, damage, this._mercy() ? Infinity : this._ms, maxHp);
+    const d = scareBigAt(this._placeId) ? scareDamage(damage, maxHp) : damage;
+    const r = this._clock.take(hp, d, this._mercy() ? Infinity : this._ms, maxHp);
     if (!was && this._clock.up) this._gather();
     if (r.hit === 'off' || r.hit === 'broken') this._knockOff();
     if (r.hit === 'broken') this._open();

@@ -31,9 +31,10 @@ export const fliesOn = (along: number, step: number, left: number): boolean =>
   along > step && left - step > 0.5;
 
 /** The punch of a blow on him. */
-export type BossBlow = 'bossBody' | 'bossWeak' | 'bossHeart' | 'bossLast';
-export function blowOf(weak: boolean, hearts: number, last: boolean): BossBlow {
+export type BossBlow = 'bossBody' | 'bossWeak' | 'bossHeart' | 'bossBig' | 'bossLast';
+export function blowOf(weak: boolean, hearts: number, last: boolean, big = false): BossBlow {
   if (last) return 'bossLast';
+  if (big) return 'bossBig';
   if (hearts > 0) return 'bossHeart';
   return weak ? 'bossWeak' : 'bossBody';
 }

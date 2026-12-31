@@ -187,7 +187,8 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
       const ms = fightBoss(place, SKILLED).ms;
       if (i < 3) {
         // 12 s before the first two bosses were paced (bosspace/, playtest 25f).
-        expect(ms, place).toBeGreaterThanOrEqual(8000);
+        // The Garden's takes 0.4 of the hits since 2026-12-31 (scarebig/); on paper he makes no stand, in play about 9 s.
+        expect(ms, place).toBeGreaterThanOrEqual(i === 0 ? 4000 : 8000);
         expect(ms, place).toBeLessThanOrEqual(20000);
       }
       expect(ms, place).toBeLessThanOrEqual(30000);

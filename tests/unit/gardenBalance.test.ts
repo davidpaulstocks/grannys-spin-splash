@@ -55,7 +55,8 @@ it('gb', () => {
     expect(t.firstPadlockMs / 1000, n).toBeLessThanOrEqual(46);
     expect(total, n).toBeGreaterThan(140);
     expect(total, n).toBeLessThan(250);
-    expect(f.aimedBombs, n).toBeGreaterThan(0);
+    // Since scarebig 2026-12-31 a strong player can finish him before his first aimed bomb.
+    if (p !== SKILLED) expect(f.aimedBombs, n).toBeGreaterThan(0);
     out.push({
       n,
       firstPop: '~1.5',
