@@ -15,6 +15,7 @@ import { stickerNote } from '../progress/stickers/stickerSound';
 import { winSound } from '../win/winSound';
 import {
   INTRO_TIME,
+  UPLIFT_INTRO_TIME,
   WHEEL_LAUNCH_SCENE,
   WHEEL_CARD_ART,
   WHEEL_PICTURES,
@@ -23,7 +24,9 @@ import {
 } from './wheel.data';
 import { loadWheelArt, painted } from './wheelArt';
 import { beatMs, pressTarget } from './wheelFrame';
-import { WheelCard } from './WheelCard';
+import type { WheelCardLike } from './wheelMake';
+import { makeWheelCard } from './wheelMake';
+import { upliftOn, wheelTimes } from './wheelUplift';
 
 /** What starts the overlay. */
 export interface WheelLaunchData {
@@ -40,7 +43,7 @@ const TAIL_MS = 150;
 const ART_WAIT_MS = 500;
 
 export class WheelLaunchScene extends Phaser.Scene {
-  private _card: WheelCard | null = null;
+  private _card: WheelCardLike | null = null;
   private _t = 0;
   private _times: WheelTimes = WHEEL_TIME;
   private _ending = false;
@@ -55,7 +58,7 @@ export class WheelLaunchScene extends Phaser.Scene {
     this._card = null;
     this._t = 0;
     this._ending = false;
-    this._times = data.intro ? INTRO_TIME : WHEEL_TIME;
+    this._times = data.intro ? (upliftOn() ? UPLIFT_INTRO_TIME : INTRO_TIME) : wheelTimes();
   }
 
   create(): void {
@@ -67,7 +70,7 @@ export class WheelLaunchScene extends Phaser.Scene {
       this._build();
     };
     const ids = [...new Set([this._data.from, ...this._data.choice.ring.map((r) => r.id)])];
-    loadWheelArt(this, [...WHEEL_CARD_ART, 'backdrop'], build, ids);
+    loadWheelArt(this, [...new Set([...WHEEL_CARD_ART, 'backdrop' as const])], build, ids);
     this.time.delayedCall(ART_WAIT_MS, build);
   }
 
@@ -90,7 +93,7 @@ export class WheelLaunchScene extends Phaser.Scene {
     back.setInteractive();
     back.on('pointerdown', () => this._press());
     this.input.keyboard?.on('keydown-SPACE', () => this._press());
-    this._card = new WheelCard(
+    this._card = makeWheelCard(
       this,
       rect,
       1,
@@ -103,6 +106,7 @@ export class WheelLaunchScene extends Phaser.Scene {
           winSound.stamp();
           if (gold) winSound.stamp();
         },
+        fly: (ms) => winSound.whoosh(ms),
       },
       this._times,
     );

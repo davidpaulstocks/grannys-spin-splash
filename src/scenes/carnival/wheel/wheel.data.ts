@@ -8,6 +8,9 @@
 /** The kill switch: false and the Carnival is the linear journey for everyone (no arm is dealt). */
 export const WHEEL_ON = true;
 
+/** The kill switch of the uplifted wheel (the big arc of world pictures and the aeroplane fly-over of the painted map): false and the earlier wheel and paper-map flight play. `?wheeluplift=0` does the same in test-link builds. */
+export const WHEEL_UPLIFT_ON = true;
+
 /** How many worlds the journey holds (the wheel's lap). */
 export const WHEELS_WORLDS = 25;
 
@@ -24,6 +27,12 @@ export const WHEEL_TIME = {
   /** The map flight after the landing (the bus swoops to the world; a press skips). */
   flightMs: 1000,
 };
+
+/** The uplifted wheel's beat: a quick wait, a spin through many worlds, the landing, then the aeroplane's fly-over of the map (about 3.9 s; a press hurries it). */
+export const UPLIFT_TIME = { idleMs: 200, spinMs: 1300, landMs: 350, flightMs: 2000 };
+
+/** The uplifted wheel's first-ever intro: a little quicker (about 3.1 s; a press skips). */
+export const UPLIFT_INTRO_TIME: WheelTimes = { idleMs: 200, spinMs: 1100, landMs: 300, flightMs: 1500 };
 
 /** The wheel's timings (`WHEEL_TIME` or `INTRO_TIME`). */
 export interface WheelTimes {
@@ -181,8 +190,9 @@ export const WHEEL_ART_READY: readonly (keyof typeof WHEEL_PICTURES)[] = [
   'backdrop',
 ];
 
-/** The pictures the wheel on the win card fetches (the backdrop is the launch screen's). */
+/** The pictures the wheel on the win card fetches (the uplifted wheel draws the painted stage behind itself). */
 export const WHEEL_CARD_ART: readonly (keyof typeof WHEEL_PICTURES)[] = [
+  'backdrop',
   'rim',
   'hub',
   'pointer',

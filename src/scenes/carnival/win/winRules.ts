@@ -5,6 +5,7 @@
  */
 
 import { JOURNEY, isMilestone } from '../progress/progressRules';
+import { upliftOn } from '../wheel/wheelUplift';
 import {
   beatAt,
   beatTime,
@@ -24,6 +25,7 @@ import {
   STARS,
   WELCOME_BEATS,
   WELCOME_CUES,
+  UPLIFT_BEATS,
   WHEEL_BEATS,
   WELCOME_SKIP,
   WIN_BEATS,
@@ -53,7 +55,7 @@ export function winBeats(c: {
   readonly last: boolean;
   readonly wheel?: boolean;
 }): readonly BeatSpec<WinPart>[] {
-  return c.last ? LAST_BEATS : c.wheel ? WHEEL_BEATS : WIN_BEATS;
+  return c.last ? LAST_BEATS : c.wheel ? (upliftOn() ? UPLIFT_BEATS : WHEEL_BEATS) : WIN_BEATS;
 }
 
 /** A press: from the guard on, before the flight, it skips to a short flight. Returns whether it did. */

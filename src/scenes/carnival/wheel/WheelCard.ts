@@ -37,6 +37,8 @@ export interface WheelHooks {
   tick(count: number): void;
   /** The wheel has landed on the winner (gold: a golden segment). */
   land(gold: boolean): void;
+  /** The flight over the map begins (a whoosh of `ms`); the uplifted wheel only. */
+  fly?(ms: number): void;
 }
 
 /** The card's per-frame input (the moment's frame, as the painted card takes it). */
