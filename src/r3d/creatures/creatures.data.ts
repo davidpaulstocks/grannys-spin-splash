@@ -9,6 +9,12 @@ export const MAX_OF_A_KIND = 26;
 /** How long a picture whose model has not arrived is held back, ms, before the sticker is let show (a stalled download). */
 export const PENDING_GIVE_UP_MS = 5000;
 
+/** The kill switch (and `?villainhold=0` in a test link) of the villain's longer hold. */
+export const VILLAIN_HOLD_ON = true;
+
+/** How long a villain's picture is held for his model, ms, on any device: the 3D stage releases the hold itself when it stands or gives up, so this is only the safety (a phone's short wait is for the small creatures). */
+export const VILLAIN_HOLD_MS = 20000;
+
 /** Frames between two models stood up on a stage that already plays. */
 export const BODY_EVERY = 4;
 

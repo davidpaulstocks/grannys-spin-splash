@@ -248,7 +248,8 @@ export class Creatures3d {
   }
 
   /** Whose body is on its way: no sticker meanwhile. */
-  private _held = (a: Actor): boolean => holdsBack(true, this._stock.coming(a), this._stock.ageMs);
+  private _held = (a: Actor): boolean =>
+    holdsBack(true, this._stock.coming(a), this._stock.ageMs, undefined, undefined, isVillain(a.body?.id ?? ''));
 
   /** One the stage draws no body for, laid at its own depth: its model's still when it has a model, or its own picture. */
   private _sticker(

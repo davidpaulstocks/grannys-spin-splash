@@ -17,6 +17,7 @@ import { loadCreature } from './loadCreatures';
 import { earlyIdsFor, splitModels } from './firstScreen';
 import { whenLoadingScreenGone } from '../../systems/loadingScreen';
 import { holdsBack } from './holdRules';
+import { isVillain } from './pictures';
 import { unify3dOn } from './unify3d';
 import { planNow } from '../quality/tierNow';
 import { villainRig } from '../worlds/placeRigs';
@@ -121,7 +122,7 @@ export class CreatureStock {
   /** The plain model `a` wears; none while its skeleton is on its way, or it would change bodies in front of the player. */
   batchFor(a: Actor): CreatureBatch | undefined {
     if (!a.body) return undefined;
-    if (a.target && unify3dOn() && holdsBack(true, !!this.rigs?.arriving(a), this.ageMs))
+    if (a.target && unify3dOn() && holdsBack(true, !!this.rigs?.arriving(a), this.ageMs, undefined, undefined, isVillain(a.body.id)))
       return undefined;
     return this.batches.get(a.body.id);
   }

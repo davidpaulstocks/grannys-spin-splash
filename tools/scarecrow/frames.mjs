@@ -28,7 +28,7 @@ await withBrowser('scarecrow-' + TAG, PORT, async (b) => {
     b.on((d) => { if (d.sessionId === sessionId && d.method === 'Fetch.requestPaused') setTimeout(() => s('Fetch.continueRequest', { requestId: d.params.requestId }).catch(() => {}), Number(flag('glbdelay', 0))); });
   }
   await s('Page.navigate', { url });
-  const probe = `(()=>{const sc=window.__carnivalScene; if(!sc) return null; const o=sc.children?sc.children.list.filter(c=>c.texture&&/crow_bar|villain|boss/i.test(c.texture.key)&&c.visible&&c.alpha>0).map(c=>c.texture.key+'@'+Math.round(c.x)+','+Math.round(c.y)+' a'+c.alpha.toFixed(2)):[]; const d=window.__diorama, c=d&&d._cast; const st=c?('3d shown'+c.shown+' laid'+c.laid+' batches['+[...c._stock.batches.keys()].length+'] boss3d='+c._stock.batches.has('crow_bar')):'(no cast)'; return o.join(' | ')+' || '+st;})()`;
+  const probe = `(()=>{const sc=window.__carnivalScene; if(!sc) return null; const o=sc.children?sc.children.list.filter(c=>c.texture&&/crow_bar|villain|boss/i.test(c.texture.key)&&c.visible&&c.alpha>0).map(c=>c.texture.key+'@'+Math.round(c.x)+','+Math.round(c.y)+' a'+c.alpha.toFixed(2)):[]; const d=window.__diorama, c=d&&d._cast; const st=c?('3d shown'+c.shown+' laid'+c.laid+' batches['+[...c._stock.batches.keys()].length+'] boss3d='+c._stock.batches.has('crow_bar')+' in3d='+c._mine.filter(i=>/crow_bar/.test(i.texture.key)).map(i=>i.texture.key.replace('visitor_crow_bar_','')).join('/')):'(no cast)'; return o.join(' | ')+' || '+st;})()`;
   const t0 = Date.now(); const log = []; let i = 0;
   while (Date.now() - t0 < SECS * 1000) {
     const t = Date.now() - t0;
