@@ -74,6 +74,8 @@ describe('the seam', () => {
   it('runs with the boss: his hits, his end, and the live fight', () => {
     setDuelArm('on');
     const seen: string[] = [];
+    // This host is only a stub: the packages' own parts have their own tests.
+    Object.assign(duelSeam, { shield: null, lunge: null, juice: null, dressing: null });
     duelSeam.returns = () => ({ on: (e) => void seen.push(e.type) });
     duelSeam.window = () => ({});
     const { host: real, boss } = host();

@@ -13,11 +13,9 @@ import type Phaser from 'phaser';
 import { playCounter, playRisingWhoosh, playShotPing } from '../../../audio/SFX';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
-import { view } from '../../../utils/view';
-import { handsPoint } from '../ammo/ammoRules';
 import type { BossHost } from '../bossHost.types';
 import type { CarnivalTarget } from '../CarnivalTarget';
-import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
+import { activeDuel } from '../duel/duelSeam';
 import { playBottom } from '../playArea';
 import { currentShot, skillOn } from '../skill/currentShot';
 import { BIG_STALE_MS, FAST, LUNGE, type BigKind } from './bigAttack.data';
@@ -33,6 +31,7 @@ import {
   type BigLog,
 } from './bigAttackRules';
 import { FAST_SHOT_ID, setFastShot } from './bigShots';
+import { grannyHands } from './grannyHands';
 
 type Stage = 'idle' | 'windup' | 'dive' | 'back' | 'flying' | 'recoil';
 /** What a frame of the big attack reports to the attack rhythm. */
@@ -99,9 +98,9 @@ export class BigAttacks {
     return this._stage === 'windup';
   }
 
-  /** The big attack the slot at fight time `ms` should be, or null. */
+  /** The big attack the slot at fight time `ms` should be, or null (a duel asks its own lunge and has no fast shot: `DuelLunge`). */
   due(ms: number): BigKind | null {
-    return this._on ? bigDue(this._tier, this._log, ms) : null;
+    return this._on && !activeDuel() ? bigDue(this._tier, this._log, ms) : null;
   }
 
   /** He begins `kind` at fight time `ms`; returns how long it takes in all, ms. */
@@ -120,7 +119,7 @@ export class BigAttacks {
 
   /** A hit on him: during a wind-up a drawn-back throw is a counter (its extra damage is returned); a lob makes him flinch. */
   counter(damage: number, px: number, py: number): number {
-    if (this._stage !== 'windup') return 0;
+    if (this._stage !== 'windup' || activeDuel()) return 0;
     if (!interrupts(currentShot())) {
       this._flinch = 1;
       return 0;
@@ -157,8 +156,7 @@ export class BigAttacks {
   }
 
   private _granny(): { x: number; y: number } {
-    const x = activeJeopardy()?.grannyX() ?? this._h.aimPoint().x;
-    return handsPoint(x, view.bottom);
+    return grannyHands(this._h);
   }
 
   private _windup(g: { x: number; y: number }): void {

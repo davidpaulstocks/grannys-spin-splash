@@ -17,9 +17,10 @@ import {
   type BodyPose,
   type BossStage,
 } from './bossMoveRules';
+import { chargePose, divePose, reelPose } from './lungeRules';
 import { roamOn } from '../../hud/leanField';
 
-type Mode = 'roam' | 'windup' | 'strike' | 'recover';
+type Mode = 'roam' | 'windup' | 'strike' | 'recover' | 'charge' | 'dive' | 'reel';
 
 /** The parts of a target this sets that the target itself only reads. */
 interface Sizable {
@@ -40,6 +41,10 @@ export class BossMoves {
   private _from: Pt = { x: 0, y: 0 };
   private _dir = 1;
   private _end: BodyPose | null = null;
+  /** The duel's lunge: the pose it left from, where it comes down, and whether he moves as he winds up. */
+  private _start: BodyPose;
+  private _to: Pt = { x: 0, y: 0 };
+  private _sways = false;
   private _pose: BodyPose;
   private _beat = 0;
   private readonly _size0: number;
@@ -55,7 +60,7 @@ export class BossMoves {
   ) {
     this._size0 = _t.size;
     this._scale0 = _t.baseScale;
-    this._pose = roamOn(_roam, 0, this._stageNow());
+    this._pose = this._start = roamOn(_roam, 0, this._stageNow());
   }
 
   private _stageNow(): BossStage {
@@ -78,6 +83,45 @@ export class BossMoves {
     this._mode = 'strike';
     this._ms = 0;
     this._beat = 0;
+  }
+
+  /** The duel's lunge begins: he rises and swells for `ms` (`sways`: from side to side too). */
+  charge(ms: number, sways: boolean): void {
+    this._sways = sways;
+    this._begin('charge', ms);
+  }
+
+  /** He comes down onto `to` in `ms`. */
+  dive(to: Pt, ms: number): void {
+    this._to = to;
+    this._begin('dive', ms);
+  }
+
+  /** Hit in time: he reels for `ms`, away from `fromX`, then eases back to his roam. */
+  reel(ms: number, fromX: number): void {
+    this._dir = this._pose.x < fromX ? -1 : 1;
+    this._begin('reel', ms);
+  }
+
+  private _begin(mode: Mode, ms: number): void {
+    this._mode = mode;
+    this._ms = 0;
+    this._windMs = Math.max(1, ms);
+    this._start = this._pose;
+  }
+
+  /** The lunge's three parts: a charge or a dive holds its end until it is told what comes next. */
+  private _lunge(s: BossStage): BodyPose {
+    const k = this._ms / this._windMs;
+    if (this._mode === 'charge') return chargePose(k, this._ms, this._start, this._sways, s);
+    if (this._mode === 'dive') return divePose(k, this._start, this._to);
+    const pose = reelPose(k, this._start, this._dir, s);
+    if (k >= 1) {
+      this._end = pose;
+      this._mode = 'recover';
+      this._ms = 0;
+    }
+    return pose;
   }
 
   /** Where the boss's hand will be `delayS` after the strike begins (what a missile leaves from). */
@@ -126,7 +170,8 @@ export class BossMoves {
         this._mode = 'recover';
         this._ms = 0;
       }
-    } else {
+    } else if (this._mode !== 'recover') this._pose = this._lunge(s);
+    else {
       // The roam carries on underneath, so the body eases back onto a moving path, not a frozen one.
       this._roamT += dt * pace;
       const k = smooth(this._ms / t.recoverMs);
