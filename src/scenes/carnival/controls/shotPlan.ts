@@ -11,6 +11,7 @@ import { previewPath, type Preview } from './previewRules';
 import { straightTo } from '../onebomb/onebombRules';
 import { skyCeiling } from '../freeaim/freeaimRules';
 import { cuePickOn, entryStays, glide, meetable } from '../freeaim/depthPick';
+import { isGoldThing } from '../duel/goldLive';
 import { playBottom } from '../playArea';
 import { depthFire, depthRange } from '../depthfire/DepthFire';
 import {
@@ -72,7 +73,7 @@ export function planShot(
   const sky = on ? Math.hypot(on.x - origin.x, on.y - origin.y) : skyCeiling(origin, line.angle, entries);
   let dist = Math.min(edge, depthRange(host, line.angle, power, reach, was, named, sky));
   if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);
-  else if (first && line.entry)
+  else if ((first || isGoldThing(line.entry?.id)) && line.entry)
     dist = Math.hypot(line.entry.t.x - origin.x, line.entry.t.y - origin.y);
   else if (first) dist = Math.min(edge, FIRST_FAR_PX);
   else {

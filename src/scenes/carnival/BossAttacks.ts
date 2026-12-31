@@ -28,6 +28,7 @@ import { guardOpenIn, guardReset, guardThrown, guardWindup, openMsFor } from './
 import { skillOn } from './skill/currentShot';
 import { BigAttacks } from './bigattack/BigAttacks';
 import { bossHitWindup } from './bosshit/bossHitRuntime';
+import { activeDuel } from './duel/duelSeam';
 
 type Launch = MissileLaunch & { aimed?: boolean };
 
@@ -67,6 +68,8 @@ export class BossAttacks {
   /** His lunge and fast shot (`bigattack/`), and the rest after one. */
   private readonly _big: BigAttacks;
   private _gapMs = 2000;
+  /** The duel's pose begins when this much of the wind-up is left, ms (0: begun, or none). */
+  private _poseMs = 0;
 
   constructor(
     private readonly _h: BossHost,
@@ -81,6 +84,7 @@ export class BossAttacks {
 
   /** A hit on him landed: during a big attack's wind-up a drawn-back throw counters it (extra damage returned). */
   counter(damage: number, px: number, py: number): number {
+    if (activeDuel()) return 0;
     const bonus = this._big.counter(damage, px, py);
     if (bonus > 0) this._afterBig();
     return bonus;
@@ -99,6 +103,8 @@ export class BossAttacks {
 
   /** His weak point is uncovered now: quick lobs hurt him and pulled throws hurt him more. */
   get open(): boolean {
+    const duel = activeDuel();
+    if (duel) return duel.open;
     return !skillOn() || guardOpenIn(this._guard, this._ms, this._world);
   }
 
@@ -112,11 +118,49 @@ export class BossAttacks {
     this._moves.reset();
   }
 
+  /** The duel's wind-up for a throw, `ms` long: his body rears back for its last `poseShare`, he holds the thing up, and the red ring swells. */
+  duelWindup(ms: number, poseShare = 1): void {
+    const t = this._target;
+    this.tell = this.tellMs = Math.max(1, ms);
+    this._poseMs = this.tell * Math.min(1, poseShare);
+    playRecipe(HEAT_SOUND.windup, 1, (t.x - view.centreX) / (view.width / 2));
+    bossHitWindup(t.x, t.y, ms);
+    this._duelPose();
+  }
+
+  /** The duel's thing leaves his hand now. */
+  duelThrow(): void {
+    this.duelRest();
+    this._moves.strike();
+    this._heat = TELL_HEAT.base;
+    this._pulse();
+  }
+
+  /** He stops winding up. */
+  duelRest(): void {
+    this.tell = 0;
+    this._poseMs = 0;
+    this._target.tell = false;
+  }
+
+  private _duelPose(): void {
+    if (this._poseMs <= 0 || this.tell > this._poseMs) return;
+    this._moves.windup(this._poseMs);
+    this._poseMs = 0;
+  }
+
   /** One frame of the fight: `ms` is the fight's clock, `phaseIdx` the boss phase (0 to 2). */
   update(phase: BossPhase, phaseIdx: number, ms: number, dt: number): void {
     const t = this._target;
     this._ms = ms;
     this._gapMs = phase.gapMs;
+    if (activeDuel()) {
+      // The duel asks the questions: here only his pose is counted down.
+      if (this.tell <= 0) return;
+      this.tell = Math.max(0, this.tell - dt * 1000);
+      t.tell = this.tell > 0 && Math.floor(ms / 90) % 2 === 0;
+      return this._duelPose();
+    }
     if (this._big.busy) {
       if (this._big.update(dt)) this._afterBig();
     } else if (this.tell > 0) {
@@ -171,7 +215,8 @@ export class BossAttacks {
     heatUp(this._h.scene, { peak: this._heat, riseMs, holdMs, fallMs, rumble: true });
   }
 
-  private _box(): StageBox {
+  /** The stage as his missiles see it. */
+  box(): StageBox {
     const b = this._h.bounds();
     return { left: b.left, right: b.right, top: b.top, lineY: playBottom(), bottom: view.bottom };
   }
@@ -180,7 +225,7 @@ export class BossAttacks {
     const t = this._target;
     const j = activeJeopardy();
     const aim = this._h.aimPoint();
-    const box = this._box();
+    const box = this.box();
     const def = this._pool.def;
     this._moves.strike();
     const raw = launchesFor(a, t.x, t.y, aim.x, aim.y, this._h.bounds(), this._h.rng);

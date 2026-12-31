@@ -5,6 +5,7 @@ import { view } from '../../utils/view';
 import { bossHitShow } from './bosshit/bossHitShow';
 import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalBoss, Missile } from './CarnivalBoss';
+import { hitGold } from './duel/goldLive';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalHud } from './CarnivalHud';
 import { CarnivalLosses } from './CarnivalLosses';
@@ -256,6 +257,11 @@ export class CarnivalHits {
   /** A missile was shot down. */
   shootMissile(boss: CarnivalBoss, m: Missile): void {
     const c = this._c;
+    // The duel's gold thing goes back at him: no pop, no word, no pay of its own.
+    if (hitGold(m.id)) {
+      c.combo.hit(c.now());
+      return;
+    }
     this._flair(c.combo.hit(c.now()));
     c.audio.hit(c.now(), null, m.x, view.width);
     boss.shootDown(m);

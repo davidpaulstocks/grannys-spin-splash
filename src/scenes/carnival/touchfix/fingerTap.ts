@@ -17,6 +17,7 @@ import { SHOT } from '../skill/skill.data';
 import { skillOn } from '../skill/currentShot';
 import { depthAt } from '../depthfire/depthFireRules';
 import { depthFire } from '../depthfire/DepthFire';
+import { onGoldThing } from '../duel/goldLive';
 import { tapDepthLimit } from '../tapfirst/tapfirstArm';
 import { TOUCHFIX } from './touchfix.data';
 import { EASY_AIM } from '../easyaim/easyaim.data';
@@ -38,7 +39,9 @@ export function fingerTap(
   const picked = tapPick({ x: p.worldX, y: p.worldY }, host.assistTargets());
   // A tap on the launcher itself goes straight up the lane (assist may still bend it onto a creature there).
   const onLauncher =
-    easyAimOn() && tapOnLauncher(p.worldX, p.worldY, m, logicalFor(EASY_AIM.tapOnLauncherCssPx));
+    easyAimOn() &&
+    !onGoldThing({ x: p.worldX, y: p.worldY }) &&
+    tapOnLauncher(p.worldX, p.worldY, m, logicalFor(EASY_AIM.tapOnLauncherCssPx));
   const at = onLauncher
     ? { x: m.x, y: m.y - Math.max(CTL.rangeMinPx, (m.y - view.top) * EASY_AIM.tapUpShare) }
     : picked.spot;

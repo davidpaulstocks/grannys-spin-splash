@@ -10,6 +10,7 @@
 import { view } from '../../../utils/view';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import type { Bolt, Deflect } from '../controls/fire.types';
+import { isGoldThing } from '../duel/goldLive';
 import { playBottom } from '../playArea';
 import { skillOn } from './currentShot';
 import { plateContact, ricochet, type Plate } from './shieldRules';
@@ -39,6 +40,8 @@ export function shieldDeflect(
   dy: number,
 ): Deflect {
   if (!boss) return 'no';
+  // A throw meant for the duel's gold thing goes past his plate to it.
+  if (isGoldThing(b.onlyId)) return 'no';
   // A duel has its own shield: whatever is thrown at it, and it alone, says whether it stands in the way.
   const duel = activeDuel();
   if (duel) {
