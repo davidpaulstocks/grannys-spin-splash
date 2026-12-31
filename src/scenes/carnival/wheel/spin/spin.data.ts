@@ -1,0 +1,63 @@
+/**
+ * The earned spin, every number of its own (docs/WIN_AND_WHEEL_PLAN_2026-12-31.md, sections 5 and 6;
+ * the shared lengths and the charge are `reward/reward.data.ts`). Times are ms, angles radians unless said.
+ */
+
+/** The wheel's motion. */
+export const SPIN = {
+  /** The waiting wheel's turn, radians a second: about three pegs a second with eight cards. */
+  idleSpeed: 2.2,
+  /** Of the spin's length: the whip up to speed, the end of the fast part. After it the wheel eases by `ease`. */
+  whip: 0.08,
+  fast: 0.4,
+  ease: 2,
+  /**
+   * The turns a charge gives (3 to 5) are played at this share. With eight cards the whole number is
+   * over 30 pegs a second, which nobody can follow; this keeps the fast part near 18.
+   */
+  turnShare: 0.6,
+  /** Every card is one of the ring's own by the last this many turns. */
+  ownTurns: 1.05,
+  /** Held breath: short of the last peg with this long left (`edge`: how far, in cards), a creep up to it, then the drop and its wobble. */
+  breath: { leftMs: 450, creepMs: 250, edge: 0.07, dropMs: 110, wobbleDeg: 2 },
+  /** Rock back: how far past the winner (in cards), and how long the way back takes. */
+  rock: { over: 0.15, backMs: 360 },
+  /** The names pop up at the top only while fewer cards than this pass in a second. */
+  readablePerS: 9,
+} as const;
+
+/** The pull. */
+export const PULL = {
+  /** The wheel winds back this far at a full pull. */
+  windDeg: 40,
+  /** A drag this long is a full pull (logical px); under `tapShare` of it the press is a plain tap or hold. */
+  dragPx: 170,
+  tapShare: 0.12,
+  /** The knob draws itself down over the last of the ready window. */
+  selfMs: 280,
+  /** A press still held this long after it is full lets go by itself (once the ready window is over). */
+  overMs: 400,
+  /** How far the knob travels on screen, px. */
+  travelPx: 66,
+  knobPx: 118,
+  dots: 24,
+} as const;
+
+/** The wheel's arrival: how far below it starts (a share of the screen's height), how far it overshoots, and its shortest length after a hurried win. */
+export const ARRIVE = { from: 0.6, overshoot: 0.2, leastMs: 300, mostMs: 600 } as const;
+
+/** The pointer's halo and its pulse on a tick; the sparks a peg throws at a full charge. */
+export const GLOW = {
+  size: 1.9,
+  rest: 0.45,
+  pulse: 0.5,
+  pulseMs: 160,
+  sparks: 3,
+  sparkMs: 320,
+} as const;
+
+/** The last pegs of a spin buzz, never closer than this. */
+export const PEG_BUZZ = { last: 8, gapMs: 70 } as const;
+
+/** The lite wheel changes its card at most this often. */
+export const LITE_CARD_MS = 340;

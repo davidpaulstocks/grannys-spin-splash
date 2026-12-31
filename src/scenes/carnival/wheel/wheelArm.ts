@@ -1,6 +1,6 @@
 /**
- * Whether this session plays the wheel of worlds (the dealt arm `wheel`): dealt 50/50 once and kept in
- * the save, cached for the page. `?arm=wheel:on|off` and `?wheel=0` force it where test links work;
+ * Whether this session plays the wheel of worlds: every player's since the win and wheel (`wheelForAll`);
+ * with that switched off, the dealt arm `wheel` (50/50 once, kept in the save). Cached for the page. `?arm=wheel:on|off` and `?wheel=0` force it where test links work;
  * `WHEEL_ON` is the kill switch. Everything outside a browser (unit tests) plays the linear journey
  * unless a test sets the arm. It needs the win moment (the wheel is its card).
  */
@@ -9,6 +9,7 @@ import { winOn } from '../../../systems/btFactors';
 import { armOf, forcedArms } from '../../../systems/experiments';
 import { WHEEL_EXPERIMENT } from '../../../systems/experiments.data';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
+import { wheelForAll } from '../reward/rewardSwitch';
 import { WHEEL_ON } from './wheel.data';
 
 let arm: 'on' | 'off' | null = null;
@@ -26,7 +27,7 @@ export function wheelArm(): 'on' | 'off' {
   if (!WHEEL_ON || !hasPage || wheelSwitchedOff(search)) arm = 'off';
   else {
     const forced = forcedArms(search, [WHEEL_EXPERIMENT])[WHEEL_EXPERIMENT.name];
-    arm = (forced ?? armOf(WHEEL_EXPERIMENT)) === 'on' ? 'on' : 'off';
+    arm = (forced ?? (wheelForAll() ? 'on' : armOf(WHEEL_EXPERIMENT))) === 'on' ? 'on' : 'off';
   }
   return arm;
 }

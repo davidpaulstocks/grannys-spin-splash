@@ -9,17 +9,16 @@
 
 import Phaser from 'phaser';
 
-import { WORLD_DEFS } from '../../../entities/world/world.data';
-import { worldThumbKey } from '../../../entities/world/worldBackgrounds';
 import { BAKED_SCALE } from '../../../utils/bake';
-import { COLOUR_HEX } from '../../../utils/colour';
-import { textStyle, TYPE_SCALE } from '../../../utils/typography';
 import type { WheelNext } from '../../../types/save';
 import { ALL_WORLDS } from './chooser';
-import { WHEEL_PICTURES } from './wheel.data';
 import { bakeGlow, bakePointer, painted, pictureOr } from './wheelArt';
-import { bakeDisc, bakePlateKey, bakeSpoke, bakeWhite } from './upliftArt';
+import { bakeDisc, bakeSpoke } from './upliftArt';
+import { DeckParts, type DeckCard } from './spin/DeckParts';
+import { pointerBend } from './spin/finishRules';
+import { SPIN } from './spin/spin.data';
 import {
+  SETTLE_AT,
   TAU,
   cardPos,
   cardScale,
@@ -30,41 +29,51 @@ import {
   relAngle,
   wheelLayout,
   type Screen,
-  placeholderColour,
   type WheelLayout,
 } from './upliftRules';
 import { pegsPassed, pointerFlick } from './wheelFrame';
 
-/** A world's name as the wheel shows it. */
-export const worldLabel = (id: string): string => WORLD_DEFS.find((w) => w.id === id)?.name ?? id;
+export { worldLabel } from './spin/DeckParts';
 
-/** Painted frame borders (source px) for the nine-slice. */
-const FRAME_EDGE = 84;
-const GOLD_EDGE = 108;
-const FRAME_SCALE = 0.36;
+/** The dimming of the cards not under the pointer: as it was, and the earned wheel's (about 70%). */
+const REST_TINT = 0xb9bccf;
+const EARNED_TINT = 0xb3b3b3;
+/** The rim's tint when a streak has made the result gold. */
+const GOLD_RIM = 0xffd968;
 
-interface Card {
-  readonly cont: Phaser.GameObjects.Container;
-  readonly pic: Phaser.GameObjects.Image;
-  readonly name: Phaser.GameObjects.Text;
-  readonly gold: boolean;
-  shown: string;
-  swaps: number;
+/** What the earned wheel asks of it: the pointer larger and hung from its top, whole cards dimmed, names only when they can be read. */
+export interface DeckLook {
+  readonly earned: boolean;
+  readonly goldRim: boolean;
 }
 
-export class WheelDeck {
+export type DeckPhase = 'idle' | 'spin' | 'land' | 'fly';
+
+/** What drives either wheel (`WheelDeck`, `spin/LiteWheel`). */
+export interface DeckLike {
+  readonly root: Phaser.GameObjects.Container;
+  readonly layout: WheelLayout;
+  readonly pointer: Phaser.GameObjects.Image;
+  warm(max?: number): void;
+  update(angle: number, spinK: number, phase: DeckPhase, landK: number, nowMs?: number, speed?: number): void;
+  /** Takes the winner's card and name away (the reveal draws them from here on). */
+  handOver(): void;
+  destroy(): void;
+}
+
+export class WheelDeck implements DeckLike {
   readonly root: Phaser.GameObjects.Container;
   readonly layout: WheelLayout;
   private readonly _spin: Phaser.GameObjects.Container;
-  private readonly _cards: Card[] = [];
+  private readonly _cards: DeckCard[] = [];
+  private readonly _parts: DeckParts;
   private readonly _layer: Phaser.GameObjects.Container;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _burst: Phaser.GameObjects.Image;
-  private readonly _bus: Phaser.GameObjects.Image;
-  private readonly _banners = new Map<string, Phaser.GameObjects.Text>();
+  /** The painted pointer. */
+  readonly pointer: Phaser.GameObjects.Image;
   private readonly _n: number;
   private readonly _winner: number;
-  private readonly _white: string;
   private _near = -1;
   private _shownBanner = '';
   private _pop = 0;
@@ -76,13 +85,14 @@ export class WheelDeck {
     private readonly _screen: Screen,
     private readonly _choice: WheelNext,
     private readonly _tick: (n: number) => void,
+    private readonly _look: DeckLook = { earned: false, goldRim: false },
   ) {
     const scene = _scene;
     this._n = _choice.ring.length;
     this._winner = Math.max(0, _choice.ring.findIndex((s) => s.id === _choice.id));
-    this._white = bakeWhite(scene);
-    const l = (this.layout = wheelLayout(_screen, this._n));
+    const l = (this.layout = wheelLayout(_screen, this._n, _look.earned));
     this.root = scene.add.container(0, 0);
+    this._parts = new DeckParts(scene, _screen, l, this.root);
     const seg = TAU / this._n;
     // The wheel's body, turning: disc, spokes, painted rim and pegs, hub.
     this._spin = scene.add.container(l.cx, l.cy);
@@ -99,6 +109,7 @@ export class WheelDeck {
     }
     const rimD = (l.rc * 2) / 0.9;
     const rim = scene.add.image(0, 0, pictureOr(scene, 'rim', () => bakeGlow(scene, l.rc))).setDisplaySize(rimD, rimD);
+    if (_look.goldRim) rim.setTint(GOLD_RIM);
     this._spin.add(rim);
     const pegR = l.rc * 0.045;
     for (let i = 0; i < this._n; i++) {
@@ -114,112 +125,34 @@ export class WheelDeck {
     this._layer = scene.add.container(0, 0);
     this._burst = scene.add.image(0, 0, pictureOr(scene, 'burst', () => bakeGlow(scene, l.cardW))).setAlpha(0);
     this.root.add([this._glow, this._layer, this._burst]);
-    _choice.ring.forEach((s) => this._cards.push(this._makeCard(s.id, s.gold)));
-    this._bus = scene.add.image(l.cx, l.busY, pictureOr(scene, 'pointer', () => bakePointer(scene, l.busSize)));
-    if (painted(scene, 'pointer')) this._bus.setDisplaySize(l.busSize, l.busSize).setRotation(Math.PI);
-    else this._bus.setScale(BAKED_SCALE);
-    this._bus.setOrigin(0.5, 0.5);
-    this.root.add(this._bus);
-    for (const c of _choice.ring) this._banner(c.id);
+    for (const seg of _choice.ring) {
+      const c = this._parts.card(seg.id, seg.gold);
+      this._layer.add(c.cont);
+      this._cards.push(c);
+    }
+    this.pointer = scene.add.image(l.cx, l.busY, pictureOr(scene, 'pointer', () => bakePointer(scene, l.busSize)));
+    if (painted(scene, 'pointer')) this.pointer.setDisplaySize(l.busSize, l.busSize).setRotation(Math.PI);
+    else this.pointer.setScale(BAKED_SCALE);
+    if (_look.earned) this.pointer.setOrigin(0.5, 0.88).setY(l.busY - l.busSize * 0.38); // hung from its top, so it swings on a peg
+    this.root.add(this.pointer);
+    this._parts.names(_choice.ring.map((c) => c.id));
     this.update(0, 0, 'idle', 0);
-  }
-
-  /** Picture `id` on card image `pic` (a plain tint when the small picture is not in yet). */
-  private _setPic(pic: Phaser.GameObjects.Image, id: string): void {
-    const l = this.layout;
-    const key = worldThumbKey(this._scene, id);
-    if (key) pic.setTexture(key).clearTint();
-    else pic.setTexture(this._white).setTint(placeholderColour(id));
-    pic.setDisplaySize(l.cardW, l.cardH);
-  }
-
-  private _makeCard(id: string, gold: boolean): Card {
-    const scene = this._scene;
-    const l = this.layout;
-    const cont = scene.add.container(0, 0);
-    const pic = scene.add.image(0, -l.plateH / 2, this._white);
-    this._setPic(pic, id);
-    pic.y = -l.plateH / 2;
-    const fw = painted(scene, gold ? 'segGold' : 'segFrame');
-    const edge = gold ? GOLD_EDGE : FRAME_EDGE;
-    const f = gold ? FRAME_SCALE * 1.25 : FRAME_SCALE;
-    const frame = fw
-      ? scene.add.nineslice(
-          0,
-          -l.plateH / 2,
-          gold ? WHEEL_PICTURES.segGold.key : WHEEL_PICTURES.segFrame.key,
-          undefined,
-          l.cardW / f + 2 * edge,
-          l.cardH / f + 2 * edge,
-          edge,
-          edge,
-          edge,
-          edge,
-        )
-      : null;
-    frame?.setScale(f);
-    const plate = scene.add
-      .image(0, l.cardH / 2 + 4, bakePlateKey(scene, l.cardW * 0.94, l.plateH, gold))
-      .setScale(BAKED_SCALE);
-    const name = scene.add
-      .text(0, plate.y, worldLabel(id), this._style('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud, l.plateH * 0.6))
-      .setOrigin(0.5);
-    this._fit(name, l.cardW * 0.88);
-    cont.add(frame ? [pic, frame, plate, name] : [pic, plate, name]);
-    this._layer.add(cont);
-    return { cont, pic, name, gold, shown: id, swaps: 0 };
-  }
-
-  private _style(
-    tier: keyof typeof TYPE_SCALE,
-    fill: string,
-    stroke: string,
-    size: number,
-  ): Phaser.Types.GameObjects.Text.TextStyle {
-    const s = textStyle(tier, fill, stroke);
-    const k = size / parseFloat(TYPE_SCALE[tier].fontSize);
-    return { ...s, fontSize: `${Math.round(size)}px`, strokeThickness: Math.max(2, (s.strokeThickness ?? 3) * k) };
-  }
-
-  private _fit(t: Phaser.GameObjects.Text, maxW: number): void {
-    t.setScale(1);
-    if (t.width > maxW) t.setScale(maxW / t.width);
-  }
-
-  /** The big name for world `id` (made once, at the top). */
-  private _banner(id: string): Phaser.GameObjects.Text {
-    let t = this._banners.get(id);
-    if (t) return t;
-    const l = this.layout;
-    t = this._scene.add
-      .text(l.cx, l.bannerY, worldLabel(id), this._style('displayXL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink, l.bannerSize))
-      .setOrigin(0.5)
-      .setVisible(false);
-    this._fit(t, (this._screen.right - this._screen.left) * 0.92);
-    t.setData('fit', t.scaleX);
-    this.root.add(t);
-    this._banners.set(id, t);
-    return t;
   }
 
   /** Makes a few of the names not yet made (so the spin never stalls on text). */
   warm(max = 3): void {
-    let made = 0;
-    for (const id of ALL_WORLDS) {
-      if (this._banners.has(id)) continue;
-      this._banner(id);
-      if (++made >= max) return;
-    }
+    this._parts.warm(max);
   }
 
   /**
    * One frame. `angle` is the wheel's turn, `spinK` how far through the spin (0 before, 1 after),
-   * `phase` the beat's phase and `landK` how far through the landing.
+   * `phase` the beat's phase, `landK` how far through the landing, `speed` the cards passing a second.
    */
-  update(angle: number, spinK: number, phase: 'idle' | 'spin' | 'land' | 'fly', landK: number, nowMs = 0): void {
+  update(angle: number, spinK: number, phase: DeckPhase, landK: number, nowMs = 0, speed = 0): void {
     const l = this.layout;
     const n = this._n;
     const landed = phase === 'land' || phase === 'fly';
+    const earned = this._look.earned;
     this._spin.setRotation(angle);
     const near = nearest(n, angle);
     const flying = phase === 'fly';
@@ -232,23 +165,19 @@ export class WheelDeck {
         ringId: this._choice.ring[i]?.id ?? c.shown,
         shown: c.shown,
         swaps: c.swaps,
-        hidden,
+        // The earned wheel changes a card once as it goes out of sight, not on every frame there.
+        hidden: hidden && (!earned || !c.out || spinK >= SETTLE_AT),
         spinK: phase === 'spin' ? spinK : landed ? 1 : 0,
         pool: ALL_WORLDS,
       });
-      if (next.id !== c.shown) {
-        c.shown = next.id;
-        this._setPic(c.pic, next.id);
-        c.name.setText(worldLabel(next.id));
-        this._fit(c.name, l.cardW * 0.88);
-      }
+      c.out = hidden;
+      if (next.id !== c.shown) this._parts.show(c, next.id);
       c.swaps = next.swaps;
       let s = cardScale(rel, n);
       if (landed && i === this._winner) s = cardScale(0, n) * landPop(phase === 'land' ? landK : 1);
       c.cont.setPosition(p.x, p.y).setScale(s).setVisible(!hidden);
       const lit = i === near || (landed && i === this._winner);
-      const has = !!worldThumbKey(this._scene, c.shown);
-      c.pic.setTint(has ? (lit ? 0xffffff : 0xb9bccf) : placeholderColour(c.shown));
+      this._parts.light(c, lit, earned ? EARNED_TINT : REST_TINT, earned);
       c.cont.setDepth(lit ? 5 : 1 + (1 - Math.min(1, Math.abs(rel))));
       c.cont.setAlpha(flying ? Math.max(0, 1 - landK) : 1);
     });
@@ -262,12 +191,13 @@ export class WheelDeck {
     }
     this._pop = Math.max(0, this._pop - 0.07);
     const label = landed ? (this._choice.ring[this._winner]?.id ?? shown) : shown;
-    for (const [id, t] of this._banners) t.setVisible(id === label);
-    const b = this._banner(label);
-    const bs = (b.getData('fit') as number) * (1 + 0.18 * this._pop + (landed ? 0.25 * landPop(phase === 'land' ? landK : 1) - 0.25 : 0));
-    b.setScale(bs).setVisible(true).setAlpha(flying ? Math.max(0, 1 - landK) : 1);
+    const swell = 1 + 0.18 * this._pop + (landed ? 0.25 * landPop(phase === 'land' ? landK : 1) - 0.25 : 0);
+    // Names that fly past cannot be read: the earned wheel keeps the place empty until they can.
+    const blur = earned && !landed && speed > SPIN.readablePerS;
+    this._parts.title(blur ? null : label, swell, flying ? Math.max(0, 1 - landK) : 1);
     // The bus flicks as a peg goes by.
-    if (phase === 'spin') this._bus.setRotation((painted(this._scene, 'pointer') ? Math.PI : 0) + pointerFlick(angle, n) * -0.3);
+    if (earned) this.pointer.setRotation((painted(this._scene, 'pointer') ? Math.PI : 0) - 0.42 * pointerBend(angle, n));
+    else if (phase === 'spin') this.pointer.setRotation((painted(this._scene, 'pointer') ? Math.PI : 0) + pointerFlick(angle, n) * -0.3);
     // Pegs tick (the band's scale).
     const pegs = pegsPassed(angle, n);
     if (phase === 'spin' && pegs > this._pegs && nowMs - this._lastTickAt >= 0) {
@@ -287,8 +217,11 @@ export class WheelDeck {
       .setAlpha(burst);
   }
 
-  setAlpha(a: number): void {
-    this.root.setAlpha(a);
+  handOver(): void {
+    this._cards[this._winner]?.cont.setVisible(false);
+    this._parts.title(null, 1, 1);
+    this._glow.setAlpha(0);
+    this._burst.setAlpha(0);
   }
 
   destroy(): void {

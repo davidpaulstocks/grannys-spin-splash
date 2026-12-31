@@ -27,6 +27,9 @@ import { beatMs, pressTarget } from './wheelFrame';
 import type { WheelCardLike } from './wheelMake';
 import { makeWheelCard } from './wheelMake';
 import { upliftOn, wheelTimes } from './wheelUplift';
+import { heldClock } from './spin/SpinRun';
+import { earnedOf } from './wheelWin';
+import { rewardOn } from '../reward/rewardSwitch';
 
 /** What starts the overlay. */
 export interface WheelLaunchData {
@@ -108,13 +111,14 @@ export class WheelLaunchScene extends Phaser.Scene {
         },
         fly: (ms) => winSound.whoosh(ms),
       },
-      this._times,
+      // `?wheeldemo=1` shows the wheel of a win, whose spin is earned.
+      this._data.intro || !rewardOn() ? this._times : undefined,
     );
     this._t = 0;
   }
 
   private _press(): void {
-    if (this._ending) return;
+    if (this._ending || earnedOf(this._card)?.open === false) return;
     const target = pressTarget(this._t, this._times);
     if (target === null) this._end();
     else this._t = target;
@@ -123,9 +127,11 @@ export class WheelLaunchScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     const card = this._card;
     if (!card || this._ending) return;
-    this._t += delta;
+    const e = earnedOf(card);
+    const { idleMs, spinMs } = this._times;
+    this._t = e ? heldClock(this._t, delta, idleMs + spinMs, e.open) : this._t + delta;
     card.update({ cardIn: Math.min(1, this._t / 240), dive: 0, tMs: this._t }, { x: 0, y: 0 });
-    if (this._t >= beatMs(this._times) + TAIL_MS) this._end();
+    if (e?.over || this._t >= beatMs(this._times) + TAIL_MS) this._end();
   }
 
   private _end(): void {

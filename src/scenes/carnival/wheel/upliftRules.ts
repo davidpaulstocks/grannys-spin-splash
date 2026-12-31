@@ -43,8 +43,8 @@ export const CARD_ASPECT = 9 / 16;
 export const CARD_SWELL = 1.25;
 export const CARD_REST = 0.82;
 
-/** The layout for `screen` and `n` segments. */
-export function wheelLayout(s: Screen, n: number): WheelLayout {
+/** The layout for `screen` and `n` segments (`earned`: the pointer is about 1.3 times as big). */
+export function wheelLayout(s: Screen, n: number, earned = false): WheelLayout {
   const W = s.right - s.left;
   const H = s.bottom - s.top;
   const portrait = H > W;
@@ -53,10 +53,10 @@ export function wheelLayout(s: Screen, n: number): WheelLayout {
   const plateH = cardH * 0.3;
   const seg = TAU / Math.max(2, n);
   const rc = Math.max(cardW * 1.2, (cardW * 1.06) / (2 * Math.sin(Math.min(Math.PI / 2, seg / 2))));
-  const busSize = portrait ? W * 0.2 : H * 0.15;
+  const busSize = (portrait ? W * 0.2 : H * 0.15) * (earned ? (portrait ? 1.3 : 1.2) : 1);
   const bannerSize = portrait ? Math.min(78, W * 0.108) : Math.min(76, H * 0.105);
   const bannerY = s.top + H * (portrait ? 0.105 : 0.09);
-  const busY = s.top + H * (portrait ? 0.2 : 0.19) + busSize * 0.1;
+  const busY = s.top + H * (portrait ? (earned ? 0.215 : 0.2) : earned ? 0.21 : 0.19) + busSize * 0.1;
   const half = ((cardH + plateH) * CARD_SWELL) / 2;
   const cy = busY + busSize / 2 + half + (portrait ? 14 : 6) + rc;
   return {

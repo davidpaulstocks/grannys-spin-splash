@@ -9,32 +9,31 @@
 
 import type Phaser from 'phaser';
 
-import { GAME_HEIGHT, GAME_WIDTH } from '../../../config';
-import { loadedBackgroundKey } from '../../../entities/world/worldBackgrounds';
 import { saveManager } from '../../../systems/SaveManager';
-import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
-import { ART } from '../carnivalArt';
 import { coldOpenOn } from '../coldopen/coldOpenArm';
 import { bakeFreedArt } from '../freed/freedArt';
 import { fetchNextCode } from '../prefetchNext';
 import { stepAsideForWin } from '../progress/attachProgress';
 import { openBand } from '../band/openBand';
+import { bigWinPlayed } from '../reward/rewardSeam';
 import { clearLosses, freedCount, freedIndices, lossesIn, starsOf, withFreed } from './album';
 import { cardSeam, type CardDecor } from './cardSeam';
 import { CollectionPip } from './CollectionPip';
 import { JourneyCard } from './JourneyCard';
-import { buildWheelCard, wheelPress, wheelWon } from '../wheel/wheelWin';
+import { buildWheelCard, stepWheel, wheelOver, wheelPress, wheelWon } from '../wheel/wheelWin';
 import type { WheelCardLike as WheelCard } from '../wheel/wheelMake';
 import { hopWindow, journeyIndex } from './journeyRules';
 import { WIN_DEPTH, WIN_LOOK, WIN_PIP_OPENS_BAND } from './win.data';
 import { bakeWinArt } from './winArt';
+import { winBack } from './winBack';
 import { WinFx } from './WinFx';
 import { WinHero } from './WinHero';
 import { WinRain } from './WinRain';
 import { winHost, type WinHost } from './winHost';
 import { winLayout } from './winLayout';
 import {
+  afterFreed,
   countBefore,
   diveFade,
   flightMs,
@@ -74,6 +73,8 @@ export class WinMoment {
   private _diving = false;
   /** The curtain draws shut over the flight: the next world's painting is not shown under it. */
   private _covered = false;
+  /** No Big Win came before: the freed beat plays here. */
+  private _fresh = true;
   private _next: string | null = null;
   private readonly _press = (p?: Phaser.Input.Pointer): void => {
     // A press on the band's pip opens the Band; on a falling coin splashes it; any other skips.
@@ -81,7 +82,7 @@ export class WinMoment {
       if (openBand(this._scene, { x: p.worldX, y: p.worldY })) return;
     }
     if (this.active && !(p && this._p?.rain.press(p.worldX, p.worldY)))
-      if (!wheelPress(this._c)) skipWin(this._c);
+      if (!wheelPress(this._c, this._p?.card)) skipWin(this._c);
   };
 
   constructor(
@@ -135,23 +136,7 @@ export class WinMoment {
     stepAsideForWin(scene, i);
     this._h.quietHand();
     const l = winLayout(view, this._h.rigTop());
-    const full = (key: string, depth: number): Phaser.GameObjects.Image =>
-      scene.add
-        .image(view.centreX, view.centreY, key)
-        .setDisplaySize(view.width + 8, view.height + 8)
-        .setDepth(depth)
-        .setAlpha(0);
-    const dim = full(ART.dim, WIN_DEPTH.dim);
-    const tint = full(ART.white, WIN_DEPTH.tint).setTint(WIN_LOOK.openTint);
-    const bg = next ? loadedBackgroundKey(scene, next) : undefined;
-    // The next world, as its own first frame will draw it (covering the screen); paper if its painting is late.
-    const world = bg
-      ? scene.add
-          .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, bg)
-          .setDepth(WIN_DEPTH.world)
-          .setAlpha(0)
-      : full(ART.white, WIN_DEPTH.world).setTint(COLOUR.cloud);
-    if (bg) world.setScale(Math.max(view.width / world.width, view.height / world.height));
+    const { dim, world, tint } = winBack(scene, next);
     const singer = this._h.stageSinger();
     const from = singer?.visible
       ? { x: singer.x, y: singer.y }
@@ -213,26 +198,35 @@ export class WinMoment {
     this._ticked = this._diving = this._covered = false;
     this._next = next;
     this.active = true;
+    // The Big Win has freed the singer, paid and cheered: only what comes after it is left.
+    this._fresh = !bigWinPlayed();
+    if (!this._fresh) return this._pastFreed();
     this._p.fx.ring(l.burst.x, l.burst.y, 3);
     this._p.fx.confetti(l.burst.x, l.burst.y - l.hero.h * 0.2, 26);
     this._h.audio.accent('cheer');
     this._h.fx().kick(true);
   }
 
+  /** Starts after the freed beat: its parts are away and the singer is in the band already. */
+  private _pastFreed(): void {
+    this._c = afterFreed(this._c);
+    this._ticked = true;
+  }
+
   /** Returns true on the frame the moment is over (the next world should begin). */
   update(dtMs: number): boolean {
     const p = this._p;
     if (!this.active || !p) return false;
-    this._c.t += dtMs;
+    stepWheel(this._c, dtMs, p.card);
     this._h.quietLure();
     const t = this._c.t;
     const f = winFrame(this._c);
     this._f = f;
     const closing = p.hasNext ? 0 : f.close;
-    p.dim.setAlpha(WIN_LOOK.dimAlpha * Math.min(1, t / 220) * (1 - closing));
+    if (this._fresh) p.dim.setAlpha(WIN_LOOK.dimAlpha * Math.min(1, t / 220) * (1 - closing));
     p.hero.update(f, t);
     if (f.ticked && !this._ticked) this._tick(p);
-    p.pip.update(f);
+    if (this._fresh) p.pip.update(f);
     // The one progress picture: on screen only while its beats are (`f.on`).
     if (p.card) {
       if (f.on.has('card')) {
@@ -251,8 +245,8 @@ export class WinMoment {
     p.world.setAlpha(there);
     p.tint.setAlpha(coldOpenOn() ? WIN_LOOK.openAlpha * there : 0);
     p.fx.update(dtMs / 1000);
-    p.rain.update(dtMs / 1000, this._c.skippedAt === null ? t : Infinity);
-    return f.done;
+    p.rain.update(dtMs / 1000, this._fresh && this._c.skippedAt === null ? t : Infinity);
+    return f.done || wheelOver(p.card);
   }
 
   /** The singer has landed in the pip: the count ticks, the pip rings, the band answers. */

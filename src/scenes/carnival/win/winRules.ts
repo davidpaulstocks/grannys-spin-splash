@@ -50,6 +50,11 @@ export function newWinClock(last = false, wheel = false): WinClock {
   return { ...newBeatClock(), last, wheel: wheel && !last };
 }
 
+/** The clock at the end of the freed beat (a Big Win has played it). */
+export function afterFreed(c: WinClock): WinClock {
+  return { ...c, t: winBeats(c)[0]?.ms ?? 0 };
+}
+
 /** The beat list a clock plays. */
 export function winBeats(c: {
   readonly last: boolean;
