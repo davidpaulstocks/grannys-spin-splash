@@ -97,7 +97,7 @@ export const PIECE_ROWS: readonly PieceRow[] = [
   ['desert', 'costar', v('flying_rug'), 'boomerang', 2.0, 2, ['flyers']],
   ['desert', 'critter', v('golden_lamp'), 'dart', 0.8, 1, ['treats']],
   ['jungle', 'star', v('monkey'), 'swing', 2.2, 3, ['thieves'], { rope: VINE }],
-  ['jungle', 'costar', v('toucan'), 'zoom', 1.8, 2, ['flyers']],
+  ['jungle', 'costar', r('jungle_macaw'), 'zoom', 1.8, 2, ['flyers']],
   ['jungle', 'critter', v('golden_idol'), 'hop', 0.8, 1, ['treats']],
   ['dino', 'star', v('pterodactyl'), 'zoom', 2.3, 2, ['flyers']],
   [
