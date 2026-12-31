@@ -10,6 +10,7 @@ import type { JungleRigId } from '../worlds/jungle/jungle.rigs.data';
 import type { SaloonRigId } from '../worlds/saloon/saloon.rigs.data';
 import type { DinoRigId } from '../worlds/dino/dino.rigs.data';
 import type { BeachRigId } from '../worlds/beach/beach.rigs.data';
+import type { SeaRigId } from '../worlds/sea/sea.rigs.data';
 import type { ShipRigId } from '../worlds/ship/ship.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
 import type { CricketRig } from '../worlds/cricket/cricketRigs.data';
@@ -63,6 +64,8 @@ export type RigId =
   | DinoRigId
   | 'fin_rig'
   | BeachRigId
+  | 'gloom_rig'
+  | SeaRigId
   | 'cutlass_rig'
   | ShipRigId;
 
@@ -94,6 +97,7 @@ export const RIG_IDS: readonly RigId[] = [
   'grumbo_rig',
   'rumble_rig',
   'fin_rig',
+  'gloom_rig',
   'cutlass_rig',
 ];
 export type RigMotion = 'fly' | 'ground';

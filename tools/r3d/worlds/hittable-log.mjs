@@ -186,6 +186,7 @@ async function main() {
         desert: 'gang_de_',
         dino: 'gang_di_',
         beach: 'gang_be_',
+        sea: 'gang_se_',
         ship: 'gang_sh_',
         garden: 'gang_',
       }[place] ?? 'gang_';
