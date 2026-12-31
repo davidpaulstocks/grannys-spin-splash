@@ -4,6 +4,8 @@ const GROUND_BITS: Readonly<Record<string, readonly number[]>> = {
   // Sand.
   beach: [0xf6d08a, 0xe2ab66, 0xfff0c8],
   desert: [0xf6cfa2, 0xe5a88c, 0xffe3bd],
+  // Chips of the deck and drops of the sea.
+  ship: [0xd89a56, 0xa8683a, 0xffe2ac, 0x8fd8f0],
 };
 
 export const groundBits = (place: string): readonly number[] | undefined => GROUND_BITS[place];

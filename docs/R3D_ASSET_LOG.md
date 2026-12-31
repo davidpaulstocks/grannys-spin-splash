@@ -678,3 +678,39 @@ Pictures: stills of three of those models, rendered in Blender by `tools/r3d/rig
 | beach_castle_flung.webp | 12046 | 1eadd3de8edb2d40 |
 | beach_chair.webp | 12098 | 44767678cfba60bb |
 | beach_chair_flung.webp | 11494 | 67c4e7056c848923 |
+
+## The Pirate Ship (2026-12-31, branch `w_ship`, docs/WORLD_SHIP_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/ship/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/sh_ball.glb` | `tools/r3d/rig/sh_ball.py, ship_plan.py` | 2036 | 6 | 43328 | 13fcc5c43acd7e63 |
+| `public/r3d/creatures/sh_barrel.glb` | `tools/r3d/rig/sh_barrel.py, ship_plan.py` | 2518 | 6 | 46616 | 1898df23bc6d770f |
+| `public/r3d/creatures/sh_cat.glb` | `tools/r3d/rig/sh_cat.py, ship_plan.py` | 2586 | 8 | 54644 | 5c28aaba817167bb |
+| `public/r3d/creatures/sh_chest.glb` | `tools/r3d/rig/sh_chest.py, ship_plan.py` | 2596 | 7 | 51256 | f5607ebf30e1d502 |
+| `public/r3d/creatures/sh_crab.glb` | `tools/r3d/rig/sh_crab.py, ship_plan.py` | 2300 | 7 | 46768 | 2d013b743b65cc4a |
+| `public/r3d/creatures/sh_flag.glb` | `tools/r3d/rig/sh_flag.py, ship_plan.py` | 2362 | 7 | 42928 | 96667293a6031954 |
+| `public/r3d/creatures/sh_kraken.glb` | `tools/r3d/rig/sh_kraken.py, ship_plan.py` | 1978 | 8 | 50628 | e5d659928e25863d |
+| `public/r3d/creatures/sh_net.glb` | `tools/r3d/rig/sh_net.py, ship_plan.py` | 2570 | 7 | 44660 | 3f03e007b312ee37 |
+| `public/r3d/creatures/sh_sail.glb` | `tools/r3d/rig/sh_sail.py, ship_plan.py` | 2492 | 5 | 40136 | 7e7ed8827ca1e59f |
+| `public/r3d/creatures/sh_wheel.glb` | `tools/r3d/rig/sh_wheel.py, ship_plan.py` | 2330 | 3 | 35540 | d6649558fdce2368 |
+| `public/r3d/creatures/cutlass_rig.glb` | `tools/r3d/rig/cutlass_rig.py, bosskit_b.py` | 5196 | 20 | 115284 | 15c651f8216bf766 |
+| `public/r3d/creatures/golden_compass.glb` | `tools/r3d/models/c_golden_compass.py` | 1176 | - | 11692 | 63b8785021aaf679 |
+
+Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Pirate Ship is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| ship_ball.webp | 11538 | 06b5c74b5037ce39 |
+| ship_ball_flung.webp | 10232 | e5f1f3024bf69c15 |
+| ship_barrel.webp | 12140 | d3ce942bf89f4c3d |
+| ship_barrel_flung.webp | 11504 | c2360f11c3031ab5 |
+| ship_cat.webp | 17448 | 256bdd9a70aa33fc |
+| ship_cat_flung.webp | 11398 | 48323ae92b96e4a7 |
+| ship_flag.webp | 12242 | 243bf26dd94c3732 |
+| ship_flag_flung.webp | 10992 | bc69f7fada016418 |
+| ship_kraken.webp | 16106 | ba9cfb3b377b9338 |
+| ship_kraken_flung.webp | 10562 | edb2460c4a9d011b |
+| ship_wheel.webp | 16854 | 7bc45f6be0dcd523 |
+| ship_wheel_flung.webp | 15790 | b5186a7930bfc920 |

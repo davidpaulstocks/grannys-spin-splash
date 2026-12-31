@@ -29,7 +29,7 @@ const EXTRA: Readonly<Record<string, readonly BigEntry[]>> = {
   workshop: [{ file: 'dust_sheet', role: 'block' }],
   disco: [{ file: 'disco_gorilla', role: 'bounce', shout: 'KING GROOVE!' }],
   beach: [{ file: 'beach_towel', role: 'block', shout: 'FLYING TOWEL!' }],
-  ship: [{ file: 'crab_king', role: 'bounce', shout: 'CRAB KING!' }],
+  ship: [{ file: 'ship_barrel', role: 'bounce', shout: 'ROLL OUT THE BARREL!' }],
 };
 
 const picture = (art: { readonly type: string; readonly id?: string }): string | null =>
