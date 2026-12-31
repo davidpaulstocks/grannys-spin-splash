@@ -11,7 +11,7 @@
 import type Phaser from 'phaser';
 
 import { decidePress, releaseIsClick, repeats, type PressKind } from './dragRules';
-import { PRESS_STALE_MS, isStale, pressClock } from './pressWatch';
+import { PRESS_STALE_MS, isStale, onPageLeave, pressClock, releaseCancelled } from './pressWatch';
 import { claim, isClaimed, unclaim } from './schemeTypes';
 import type { Pt } from './slingRules';
 
@@ -67,7 +67,11 @@ export class PressSplit {
     const up = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._id) return;
       const at = { x: p.worldX, y: p.worldY };
-      const click = this._kind === 'pending' && !this._fired && releaseIsClick(this._press, at);
+      const click =
+        this._kind === 'pending' &&
+        !this._fired &&
+        !releaseCancelled(p) &&
+        releaseIsClick(this._press, at);
       this._end();
       if (click) _h.click(this._press);
     };
@@ -80,6 +84,8 @@ export class PressSplit {
       () => input.off('pointermove', move),
       () => input.off('pointerup', up),
       () => input.off('pointerupoutside', up),
+      // The window blurring or the tab hiding lets a press go with no throw: its release may never come.
+      onPageLeave(() => this._end()),
     );
   }
 
@@ -90,9 +96,17 @@ export class PressSplit {
 
   /** Per frame: a press held still long enough becomes a hold even with no move to report. */
   update(): void {
+    this._guardDown();
     if (this._id === null || this._kind !== 'pending') return;
     const p = this._scene.input.manager.pointers.find((q) => q.id === this._id);
     if (p) this._decide(p);
+  }
+
+  /** A hold or sweep whose pointer is no longer down (its release was never heard) stops repeating now. */
+  private _guardDown(): void {
+    if (this._id === null) return;
+    const p = this._scene.input.manager.pointers.find((q) => q.id === this._id);
+    if (p && !p.isDown) this._end();
   }
 
   /** A press whose pointer has been up for `maxAgeMs` with no release heard is let go (`pressWatch.ts`). */

@@ -23,6 +23,12 @@ export interface DemoGate {
   readonly hidden: boolean;
 }
 
+/**
+ * The first-move demonstration throw. OFF (the owner, 2026-12-31: a throw must always be the player's own press): the mouse-button
+ * hint still shows. `true` restores the old shot.
+ */
+export const DEMO_SHOT_ON = false;
+
 /** Whether the game throws one demonstration shot now (never tells Poki that play began). */
 export function demoDue(g: DemoGate): boolean {
   return (

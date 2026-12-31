@@ -66,3 +66,27 @@ export class PressOwner {
     return true;
   }
 }
+
+/**
+ * Calls `fn` when the page loses the player (the window blurs or the tab hides): a press under way is then let go
+ * with no throw, because its release may never be heard. Returns the remover. (A throw only ever follows a press, a pull's
+ * release or a tap that was really heard.)
+ */
+export function onPageLeave(fn: () => void): () => void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return () => undefined;
+  const hidden = (): void => {
+    if (document.hidden) fn();
+  };
+  window.addEventListener('blur', fn);
+  document.addEventListener('visibilitychange', hidden);
+  return () => {
+    window.removeEventListener('blur', fn);
+    document.removeEventListener('visibilitychange', hidden);
+  };
+}
+
+/** Whether this release is the browser cancelling the touch (a system gesture, an alert) and not the player letting go: it throws nothing. */
+export function releaseCancelled(p: { event?: { type?: string } | null }): boolean {
+  const t = p.event?.type;
+  return t === 'touchcancel' || t === 'pointercancel';
+}

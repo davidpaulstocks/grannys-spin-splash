@@ -16,7 +16,7 @@ import { POUCH } from '../water/waterBomb.data';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { pullLimits, smoothStep } from './pullMap';
-import { PressOwner } from './pressWatch';
+import { PressOwner, onPageLeave, releaseCancelled } from './pressWatch';
 import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
 import { strainSound } from './slingStrain';
@@ -79,7 +79,7 @@ export class SlingControl implements Scheme {
     const up = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._own.id) return;
       this._own.drop();
-      if (_scene.time.now < this._slackUntil) return this._clear();
+      if (releaseCancelled(p) || _scene.time.now < this._slackUntil) return this._clear();
       // The release uses what the preview last showed, so the ring and the shot always agree.
       const pull = this._pull ?? this._read(this._finger);
       if (pull.active) this._line.fired();
@@ -101,6 +101,8 @@ export class SlingControl implements Scheme {
       () => input.off('pointermove', move),
       () => input.off('pointerup', up),
       () => input.off('pointerupoutside', up),
+      // The window blurring or the tab hiding lets a pull go with no throw.
+      onPageLeave(() => this._own.id !== null && (this._own.drop(), this._clear())),
     );
   }
 

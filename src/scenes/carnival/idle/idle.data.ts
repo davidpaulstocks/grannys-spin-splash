@@ -48,5 +48,11 @@ export const LURE_GUEST_IDS: readonly string[] = [
   'pigeon',
   'bananas',
 ];
+/**
+ * The idle show's own throw (and the knock-chain it starts) at the fourth second of stillness. OFF (the owner, 2026-12-31:
+ * "projectiles were shot automatically... you want the player to initiate it"): the pile gathers and wanders off, and a
+ * throw only ever follows a press, a pull's release or a tap. `true` restores the old automatic lure shot.
+ */
+export const IDLE_AUTO_SHOT = false;
 /** The pile goes off one creature at a time, this far apart, ms: a chain the shot started and the knocks carry on. */
 export const CASCADE_GAP_MS = 110;

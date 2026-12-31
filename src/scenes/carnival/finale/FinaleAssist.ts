@@ -61,7 +61,7 @@ export class FinaleAssist {
     const muzzle = fire?.host.muzzle() ?? { x: cage.x, y: cage.y + 600 };
     const aiming = !this._thrown && this._t >= F.autoThrowMs - F.aimLineMs;
     this._cue?.update(dtMs, cage, muzzle, aiming && !this._done);
-    if (!this._thrown && !this._done && this._t >= F.autoThrowMs) {
+    if (F.autoThrow && !this._thrown && !this._done && this._t >= F.autoThrowMs) {
       this._thrown = true;
       this._end();
       // Counts as her throw: the chest's first-shot rule sees it and the bolt itself lands on the cage.

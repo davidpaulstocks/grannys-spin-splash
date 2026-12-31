@@ -20,6 +20,8 @@ export const FINALE_CLEAR = {
   portraitTopShare: 0.2,
   /** With no throw by then the launcher throws by itself, ms after the cage becomes the target (3,000 until playtest 25f). */
   autoThrowMs: 2000,
+  /** Whether the launcher really throws at that moment. OFF (the owner, 2026-12-31: every throw is the player's own); the cage then frees itself with no bomb, `backstopMs` after it. */
+  autoThrow: false,
   /** The aim line shows this long before that throw, ms. */
   aimLineMs: 450,
   /** If the auto-throw has somehow not freed the singer this long after it, the cage frees itself, ms. */
