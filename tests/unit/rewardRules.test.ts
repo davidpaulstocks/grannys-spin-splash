@@ -68,7 +68,7 @@ describe('the timeline', () => {
   });
 
   it('names the beat of a time', () => {
-    const later = [0, 3099, 3100, 3950, 5600, 5900, 6500, 8200].map((t) => beatAt(t, false).beat);
+    const later = [0, 3329, 3330, 3950, 5600, 5900, 6500, 8200].map((t) => beatAt(t, false).beat);
     expect(later).toEqual(['win', 'win', 'ready', 'spin', 'pop', 'fuse', 'flight', 'done']);
     expect(beatAt(4330, true)).toMatchObject({ beat: 'arrive', intoMs: 100 });
     expect(beatAt(4380, true).beat).toBe('ready');
