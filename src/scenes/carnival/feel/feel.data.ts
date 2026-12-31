@@ -44,6 +44,8 @@ export const BUZZ = {
   /** A pop while the combo is at least `burstFrom` long: a tiny pattern. */
   burst: [12, 28, 12] as readonly number[],
   burstFrom: 8,
+  /** A throw stopped by a shield: two dry ticks, never the single push of a hit. */
+  block: [10, 34, 10] as readonly number[],
   /** No two buzzes closer than this (a blast's pops become one buzz). */
   minGapMs: 45,
   /** The charge's rumble: short pulses, further apart at the start of the pull, closest at full. */

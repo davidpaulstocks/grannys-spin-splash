@@ -147,3 +147,14 @@ export const BOSS_DEFS: readonly BossDefRow[] = [
     behaviour: 'hover',
   },
 ];
+
+/** The rest of a fight's times, ms. */
+export const BOSS_TIMES = {
+  firstAttackMs: 1200,
+  downShoutMs: 1500,
+  /** A retried phase leaves at least this much of the boss's patience. */
+  retryPatienceMs: 20000,
+  /** A boss who has waited too long leaves: how long his going takes, and how fast he rises, px a second. */
+  leaveMs: 1100,
+  leavePxS: 900,
+} as const;

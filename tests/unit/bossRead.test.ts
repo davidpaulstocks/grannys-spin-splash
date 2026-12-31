@@ -188,7 +188,7 @@ describe('his hearts can be read, and touch nothing', () => {
         const size = READ_HEARTS.sizePx[side];
         const n = heartsThatFit(l.width, size);
         expect(n).toBe(6);
-        const wide = READ_HEARTS.badgePx + n * (size + READ_HEARTS.gapPx);
+        const wide = n * (size + READ_HEARTS.gapPx) - READ_HEARTS.gapPx;
         const y = l.barY + READ_HEARTS.dropPx[side];
         const row = { x: l.cx - wide / 2, y: y - size * 0.58, w: wide, h: size * 1.16 };
         if (w === 390 || w === 1280) expect(size * (w / s.width)).toBeGreaterThanOrEqual(26);

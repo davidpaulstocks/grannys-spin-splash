@@ -33,8 +33,10 @@ export const BIG_WIN_DEPTH = {
   cageFront: 38.5,
   pieces: 39,
   blaster: 72,
+  button: 73,
   gold: 74,
   words: 75,
+  coins: 76,
   flash: 96,
 } as const;
 

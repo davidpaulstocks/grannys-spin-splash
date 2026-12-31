@@ -1,6 +1,6 @@
 /**
  * The next prize, at once (docs/UPLIFT2_2026-12-25.md bet 2, step 3): on the journey card, where the next
- * villain already hangs over the next caged singer, the launcher the shop sells next is in his claws, lit,
+ * villain already hangs over the next caged singer, the launcher to be bought next is in his claws, lit,
  * over a slow turn of rays, swinging a little. One picture and one baked ray image in his container.
  */
 
@@ -12,9 +12,8 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { launcherDef } from '../launchers/launcherDefs';
 import { LAUNCHER_RAYS, bakeLauncherRays } from '../prize/prizeArt';
-import { LADDER } from '../shop/launcherEconomy';
 import { nextPictureKey } from '../shop/nextPicture';
-import { shopNextLauncher } from '../shop/shopNext';
+import { goalLauncher } from '../shop/prizePrice';
 import { CHEST_ON } from './chest.data';
 
 /** The prize's height and where it hangs, as shares of the villain's height (from his middle). */
@@ -27,7 +26,7 @@ export function addNextPrize(
   vh: number,
 ): void {
   if (!CHEST_ON) return;
-  const id = shopNextLauncher(saveManager.load().unlockedGuns, LADDER);
+  const id = goalLauncher(saveManager.load().unlockedGuns);
   if (!id) return;
   const def = launcherDef(id);
   const colour = def ? rarityColour(def.rarity) : COLOUR.sunnyGold;

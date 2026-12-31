@@ -50,7 +50,7 @@ export interface RevealContext {
 }
 
 export interface RewardSound {
-  /** The Big Win's landings: 1 the blaster (do), 2 the friend (mi), 3 the gold (sol), 4 the wheel's rim (the octave). */
+  /** The Big Win's landings: 1 the gold (do), 2 the friend (mi), 3 the blaster bought (sol), 4 the wheel's rim (the octave). */
   landing(n: 1 | 2 | 3 | 4): void;
   /** The cage's bars rattle for `ms`, harder as they go. */
   rattle?(ms: number): void;

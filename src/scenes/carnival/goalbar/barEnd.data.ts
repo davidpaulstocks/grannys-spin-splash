@@ -8,5 +8,7 @@ export const BAR_END = {
   gapPx: 6,
   /** In the fight: the friend and the blaster under the right end of his health, px. */
   fight: { friendD: 40, blasterW: 62, belowPx: 26 },
+  /** The gold saved toward the blaster, a thin bar under it: as shares of its width, and its height, px. */
+  saved: { w: 0.86, dy: 0.42, h: 7 },
   fadeMs: 260,
 } as const;

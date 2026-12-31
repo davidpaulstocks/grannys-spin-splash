@@ -74,8 +74,6 @@ export const BOSSHEARTS = {
   count: 6,
   sizePx: { portrait: 30, landscape: 34 },
   gapPx: 6,
-  /** The badge at the start of the row (a straw hat on purple), px across. */
-  badgePx: 40,
   depth: 71,
   gold: 0xffc93c,
   purple: 0x7b4bb7,
@@ -86,6 +84,4 @@ export const BOSSHEARTS = {
   cascadeMs: 110,
   /** The last heart pulses at this period, ms. */
   pulseMs: 520,
-  /** A defeat: the hearts are gone and the badge swells and fades over this long, ms. */
-  defeatMs: 700,
 } as const;

@@ -1,9 +1,9 @@
 /**
- * The boss's health as a row of chunky gold hearts (a straw-hat badge at its start, so they are never
- * taken for Granny's red ones), in the bar's old place: each heart is an equal slice, a part slice a half
+ * The boss's health as a row of chunky gold hearts under his name, in the bar's old place: each heart is an equal slice, a part slice a half
  * heart. A hit pops the hearts it takes (a big hit pops several in a cascade: shards, a small shake of
- * the row, the badge flinching); the last heart pulses; health coming back refills hearts with a pop;
- * his defeat pops what is left and the badge swells away. Mapping and timings in `bossHitRules.ts`.
+ * the row); the last heart pulses; health coming back refills hearts with a pop;
+ * his defeat pops what is left. (The Garden villain's straw hat used to stand at the row's start in every
+ * world: it told a player nothing and is gone.) Mapping and timings in `bossHitRules.ts`.
  */
 
 import type Phaser from 'phaser';
@@ -12,7 +12,7 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import type { BossBarLayout } from '../bossBarRules';
 import { FEEL_ART } from '../jeopardy/feelArt';
-import { BOSS_HEART_HALF, BADGE_HALF, HIT_ART, bakeHitArt } from './bossHitArt';
+import { BOSS_HEART_HALF, HIT_ART, bakeHitArt } from './bossHitArt';
 import {
   bossHalves,
   heartChanges,
@@ -41,7 +41,6 @@ const TEX: Record<'full' | 'half' | 'empty', string> = {
 
 export class BossHearts {
   private readonly _hearts: Phaser.GameObjects.Image[];
-  private readonly _badge: Phaser.GameObjects.Image;
   private readonly _shards: Shard[];
   /** The pop each heart is in (1 swelling, falling to 0) and when its change shows (a cascade delays them). */
   private readonly _pop: number[];
@@ -51,13 +50,11 @@ export class BossHearts {
   private _shown: ('full' | 'half' | 'empty')[] = [];
   private _clock = 0;
   private _shakeMs = Infinity;
-  private _flinch = 0;
-  private _defeatMs = Infinity;
   private _layout = { cx: 0, y: 0, size: 0 };
   private _on = false;
   /** Hits send shards to big hearts (`bossread/`), and the hearts wait for them. */
   private readonly _flying: HeartShards | null;
-  private readonly _look: { readonly gapPx: number; readonly badgePx: number };
+  private readonly _look: { readonly gapPx: number };
   /** Whole hearts gone since a hit last asked. */
   private _gone = 0;
 
@@ -70,7 +67,6 @@ export class BossHearts {
     const mk = (key: string): Phaser.GameObjects.Image =>
       scene.add.image(0, 0, key).setDepth(BOSSHEARTS.depth).setVisible(false);
     this._hearts = Array.from({ length: BOSSHEARTS.count }, () => mk(HIT_ART.heartFull));
-    this._badge = mk(HIT_ART.badge);
     this._pop = this._hearts.map(() => 0);
     this._due = this._hearts.map(() => null);
     this._shards = Array.from({ length: BOSSHEARTS.shards * 3 }, () => ({
@@ -98,7 +94,6 @@ export class BossHearts {
     if (now !== this._halves) this._change(this._halves, now);
     this._halves = now;
     for (let i = 0; i < this._hearts.length; i++) this._hearts[i]?.setVisible(i < n);
-    this._badge.setVisible(true);
   }
 
   private _change(prev: number, now: number): void {
@@ -109,12 +104,7 @@ export class BossHearts {
     changes.forEach((c, i) => {
       this._due[c.heart] = { at: this._clock + wait + i * BOSSHEARTS.cascadeMs, to: c.to };
     });
-    if (now < prev) {
-      this._shakeMs = -wait;
-      this._flinch = 1;
-    }
-    if (now === 0) this._defeatMs = wait + changes.length * BOSSHEARTS.cascadeMs + 200;
-    else this._defeatMs = Infinity;
+    if (now < prev) this._shakeMs = -wait;
   }
 
   /** A hit at (x, y) has left him `share` of his health: a shard flies to each heart it breaks (to the one he is down to, if none). Returns the whole hearts gone. */
@@ -139,11 +129,9 @@ export class BossHearts {
   private _slot(i: number): { x: number; y: number } {
     const { cx, y, size } = this._layout;
     const step = size + this._look.gapPx;
-    const total = this._look.badgePx + this._count * step;
+    const total = this._count * step - this._look.gapPx;
     const left = cx - total / 2;
-    return i < 0
-      ? { x: left + this._look.badgePx / 2, y }
-      : { x: left + this._look.badgePx + i * step + size / 2, y };
+    return { x: left + i * step + size / 2, y };
   }
 
   private _burst(at: { x: number; y: number }): void {
@@ -169,7 +157,6 @@ export class BossHearts {
   update(dtMs: number): void {
     if (!this._on) return;
     this._clock += dtMs;
-    if (this._defeatMs !== Infinity) this._defeatMs -= dtMs;
     const dt = dtMs / 1000;
     let shake = 0;
     if (this._shakeMs !== Infinity) {
@@ -178,7 +165,6 @@ export class BossHearts {
       if (k >= 1) this._shakeMs = Infinity;
       else if (k > 0) shake = Math.sin(this._shakeMs / 24) * BOSSHEARTS.shakePx * (1 - k);
     }
-    this._flinch = Math.max(0, this._flinch - dt * 4);
     const pulse = lastHeartPulses(this._halves)
       ? 0.5 + 0.5 * Math.sin((this._clock / BOSSHEARTS.pulseMs) * Math.PI * 2)
       : 0;
@@ -200,7 +186,6 @@ export class BossHearts {
         .setPosition(p.x + shake, p.y)
         .setScale(unit * (1 + 0.45 * (this._pop[i] ?? 0) + (last ? 0.22 * pulse : 0)));
     });
-    this._placeBadge(shake);
     this._stepShards(dt);
     this._flying?.update(this._clock);
   }
@@ -208,22 +193,6 @@ export class BossHearts {
   private _lastIndex(): number {
     for (let i = this._count - 1; i >= 0; i--) if (this._shown[i] !== 'empty') return i;
     return -1;
-  }
-
-  private _placeBadge(shake: number): void {
-    const p = this._slot(-1);
-    let k = 1 + 0.25 * this._flinch;
-    let a = 1;
-    if (this._defeatMs !== Infinity) {
-      const gone = Math.min(1, Math.max(0, -this._defeatMs / BOSSHEARTS.defeatMs));
-      k *= 1 + gone;
-      a = 1 - gone;
-    }
-    this._badge
-      .setPosition(p.x + shake - this._flinch * 3, p.y)
-      .setScale((BAKED_SCALE * this._look.badgePx * k) / (BADGE_HALF * 2))
-      .setRotation(Math.sin(this._clock / 30) * 0.2 * this._flinch)
-      .setAlpha(Math.max(0, a));
   }
 
   private _stepShards(dt: number): void {
@@ -246,10 +215,8 @@ export class BossHearts {
   hide(): void {
     this._on = false;
     this._halves = -1;
-    this._defeatMs = Infinity;
     this._shakeMs = Infinity;
     for (const h of this._hearts) h.setVisible(false);
-    this._badge.setVisible(false).setAlpha(1);
     for (const s of this._shards) {
       s.ms = Infinity;
       s.img.setVisible(false);
@@ -262,6 +229,6 @@ export class BossHearts {
   destroy(): void {
     if (bossRead.row === this) bossRead.row = null;
     this._flying?.destroy();
-    for (const o of [...this._hearts, this._badge, ...this._shards.map((s) => s.img)]) o.destroy();
+    for (const o of [...this._hearts, ...this._shards.map((s) => s.img)]) o.destroy();
   }
 }

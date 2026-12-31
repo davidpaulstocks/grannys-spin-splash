@@ -1,4 +1,4 @@
-/** The boss's blow and hearts, drawn once into textures: a stuffed straw fist, its plaid sleeve, motion lines, the comic burst, feathers, straw, a crow, the red landing ring, the gold hearts and the straw-hat badge. */
+/** The boss's blow and hearts, drawn once into textures: a stuffed straw fist, its plaid sleeve, motion lines, the comic burst, feathers, straw, a crow, the red landing ring and the gold hearts. */
 
 import type Phaser from 'phaser';
 
@@ -19,7 +19,6 @@ export const HIT_ART = {
   heartFull: 'bh_heart_full',
   heartHalf: 'bh_heart_half',
   heartEmpty: 'bh_heart_empty',
-  badge: 'bh_badge',
 } as const;
 
 export const FIST_HALF = 80;
@@ -34,7 +33,6 @@ export const POW_HALF = 130;
 export const RING_HALF_W = 110;
 export const RING_HALF_H = 44;
 export const BOSS_HEART_HALF = 26;
-export const BADGE_HALF = 24;
 const STRAW = 0xf3d98c;
 const PLAID = 0xb5543a;
 const COAT = 0x8a5fb0;
@@ -166,15 +164,6 @@ function heart(g: G, fillHalf: boolean | 'full' | 'empty'): void {
   );
 }
 
-function badge(g: G): void {
-  const r = BADGE_HALF;
-  g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, r);
-  g.fillStyle(BOSSHEARTS.purple, 1).fillCircle(0, 0, r - 3);
-  g.fillStyle(COLOUR.ink, 1).fillEllipse(0, 3, 38, 11).fillTriangle(-9, 2, 9, 2, 0, -17);
-  g.fillStyle(STRAW, 1).fillEllipse(0, 3, 34, 8).fillTriangle(-7, 2, 7, 2, 0, -14);
-  g.fillStyle(PLAID, 1).fillRect(-7, -1, 14, 3);
-}
-
 /** Bakes what is missing; safe to call every time a scene starts. */
 export function bakeHitArt(scene: Phaser.Scene): void {
   if (scene.textures.exists(HIT_ART.fist)) return;
@@ -196,5 +185,4 @@ export function bakeHitArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, HIT_ART.heartFull, BOSS_HEART_HALF, (g) => heart(g, 'full'));
   bakeGraphics(scene, HIT_ART.heartHalf, BOSS_HEART_HALF, (g) => heart(g, true));
   bakeGraphics(scene, HIT_ART.heartEmpty, BOSS_HEART_HALF, (g) => heart(g, 'empty'));
-  bakeGraphics(scene, HIT_ART.badge, BADGE_HALF + 2, badge);
 }

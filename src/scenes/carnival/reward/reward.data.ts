@@ -23,7 +23,7 @@ export const WHEEL_FOR_ALL = true;
 /** A returning launch whose last world was won: true shows the reveal and the claim only, never a spin. */
 export const LAUNCH_REVEAL_ONLY = true;
 
-/** The sequence's lengths. */
+/** The sequence's lengths. The blaster is bought in A (since 2026-12-31): the time that takes came out of C and D, so the whole is as long as it was. */
 export interface RewardTimes {
   /** A: the Big Win, from the killing blow to the end of its tail. */
   readonly winMs: number;
@@ -43,11 +43,11 @@ export interface RewardTimes {
 
 /** Every win after the first. */
 export const LATER_TIMES: RewardTimes = {
-  winMs: 2800,
-  wheelFromMs: 2300,
-  wheelUpMs: 2800,
-  readyMs: 1000,
-  spinMs: 1800,
+  winMs: 3330,
+  wheelFromMs: 2970,
+  wheelUpMs: 3330,
+  readyMs: 620,
+  spinMs: 1650,
   popMs: 300,
   fuseMs: 800,
   flightMs: 900,
@@ -55,10 +55,10 @@ export const LATER_TIMES: RewardTimes = {
 
 /** A player's first win. */
 export const FIRST_TIMES: RewardTimes = {
-  winMs: 3000,
-  wheelFromMs: 2700,
-  wheelUpMs: 3300,
-  readyMs: 2200,
+  winMs: 4230,
+  wheelFromMs: 3820,
+  wheelUpMs: 4380,
+  readyMs: 1120,
   spinMs: 2100,
   popMs: 400,
   fuseMs: 1200,

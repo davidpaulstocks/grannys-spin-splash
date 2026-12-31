@@ -1,9 +1,9 @@
 /**
  * The perks, seen: when a line-up perk does its work (`perkCue`), a small cue shows where it happened and
- * the musician who gave it hops in the band strip. Brass: a horn blast of rings where the shield was
- * knocked open; strings: a sparkle on the PERFECT; percussion: a drum ring the size of the longer splash;
- * woodwind: the heart flies in from the face, with a swirl of notes; keys: a gold shine on the face. The
- * family's badge pops up with each, so it reads as the band's doing. Each family at most once in its
+ * the musician who gave it hops in the band strip. Strings: a sparkle on the PERFECT; percussion: a drum ring the size of the longer splash;
+ * woodwind: the heart flies in from the face, with a swirl of notes; keys: a gold shine on the face.
+ * No badge and nothing for the brass (the owner, 2026-12-31, of its little shield in a gold ring beside
+ * the villain's own: "I've got no idea what that means"): its shield just stays open longer. Each family at most once in its
  * `CUE_GAP_MS`. Baked images and the effects' own pools only.
  */
 
@@ -13,7 +13,7 @@ import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { PerkFamily } from '../bandpower/bandpower.data';
 import { familyOf } from '../bandpower/bandPowerRules';
-import { BADGE_R, FAMILY_TINT, badgeKey, bakeBandPower } from '../bandpower/perkArt';
+import { FAMILY_TINT, bakeBandPower } from '../bandpower/perkArt';
 import type { CarnivalFx } from '../CarnivalFx';
 import { CUE_GAP_MS } from './encore.data';
 import { NOTE_R, SPARK, bakeEncore, noteKey } from './encoreArt';
@@ -54,11 +54,7 @@ export class PerkCues {
       x !== undefined && y !== undefined ? { x, y } : face ? { x: face.x, y: face.y } : null;
     if (!at) return;
     const tint = FAMILY_TINT[family];
-    if (family === 'brass') {
-      this._fx.ring(at.x, at.y, 1.3, tint);
-      this._scene.time.delayedCall(90, () => this._fx.ring(at.x, at.y, 2, tint));
-      audioOrchestra.guestNote('trumpet_stac', 0, 0.22);
-    } else if (family === 'percussion') {
+    if (family === 'percussion') {
       this._fx.ring(at.x, at.y, Math.max(1, (r ?? 120) / 60), tint);
     } else if (family === 'strings') {
       this._sparkle(at.x, at.y, 5);
@@ -67,30 +63,6 @@ export class PerkCues {
     } else if (family === 'keys') {
       this._sparkle(at.x, at.y, 3);
     }
-    if (x !== undefined) this._badge(at.x, at.y - 46, family);
-  }
-
-  /** The family's badge pops up over the place and floats off. */
-  private _badge(x: number, y: number, f: PerkFamily): void {
-    const s = this._scene;
-    const img = s.add
-      .image(x, y, badgeKey(f))
-      .setDepth(DEPTH)
-      .setScale(0.1 * BAKED_SCALE);
-    s.tweens.add({
-      targets: img,
-      scale: (BAKED_SCALE * 34) / BADGE_R,
-      duration: 180,
-      ease: 'Back.Out',
-    });
-    s.tweens.add({
-      targets: img,
-      y: y - 34,
-      alpha: 0,
-      delay: 520,
-      duration: 360,
-      onComplete: () => img.destroy(),
-    });
   }
 
   private _sparkle(x: number, y: number, n: number): void {
