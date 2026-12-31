@@ -26,6 +26,7 @@ export function phaseAt(
   if (wt < idleMs) return { phase: 'idle', k: clamp01(wt / idleMs) };
   if (wt < idleMs + spinMs) return { phase: 'spin', k: (wt - idleMs) / spinMs };
   if (wt < idleMs + spinMs + landMs) return { phase: 'land', k: (wt - idleMs - spinMs) / landMs };
+  if (flightMs <= 0) return { phase: 'land', k: 1 };
   return { phase: 'fly', k: clamp01((wt - idleMs - spinMs - landMs) / flightMs) };
 }
 

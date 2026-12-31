@@ -12,6 +12,7 @@ import { STILLS } from '../../../r3d/diorama/diorama.data';
 import { dioramaWanted, stageShown } from '../../../r3d/diorama/dioramaFlag';
 import { STILL_PLACES } from '../../../r3d/worlds/stagePlaces.data';
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
+import { allPainted } from '../../../slowfight/lookHold';
 import { saveManager } from '../../../systems/SaveManager';
 import { launcherDef } from '../launchers/launcherDefs';
 import { loadPack } from '../worlds/worldPacks';
@@ -30,7 +31,7 @@ export function startBackstage(game: Phaser.Game, placeId: string): void {
   const pack = loadPack(placeId);
   if (!BACKSTAGE_ON || making || !r3dAvailable()) return;
   const stage = dioramaWanted(placeId);
-  if (!r3dWanted() && !stage) return;
+  if ((!r3dWanted() && !stage) || allPainted(stage)) return;
   if (stage && STILL_PLACES.includes(placeId)) {
     dressWorld(placeId, STILLS.wide, STILLS.tall);
     stageShown.still = true;

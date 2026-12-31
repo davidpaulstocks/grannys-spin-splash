@@ -49,6 +49,7 @@ function engage(next: number): boolean {
   } catch {
     // Remembered by the page alone.
   }
+  console.info(`[gear] ${from} to ${to}`);
   const g = gearAt(to);
   for (const fn of [...listeners]) fn(g, to);
   return true;
@@ -69,10 +70,10 @@ export function gearSafe(): boolean {
   return engage(gearNow() + 1);
 }
 
-/** A crawl: one gear lower now (nothing a gear changes is the look). */
-export function gearCrawl(): boolean {
+/** A crawl: `steps` gears lower now (nothing a gear changes is the look). */
+export function gearCrawl(steps = 1): boolean {
   wanted = false;
-  return slowGearOn() && engage(gearNow() + 1);
+  return slowGearOn() && engage(gearNow() + steps);
 }
 
 /** The boss's hit points in this gear. */

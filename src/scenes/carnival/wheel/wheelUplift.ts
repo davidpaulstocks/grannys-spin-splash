@@ -5,7 +5,8 @@
  */
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
-import { UPLIFT_TIME, WHEEL_TIME, WHEEL_UPLIFT_ON, type WheelTimes } from './wheel.data';
+import { wheelFlies } from '../../../slowfight/wheelFlight';
+import { LIGHT_TIME, UPLIFT_TIME, WHEEL_TIME, WHEEL_UPLIFT_ON, type WheelTimes } from './wheel.data';
 
 let cached: boolean | null = null;
 
@@ -28,4 +29,5 @@ export function setUpliftOn(on: boolean | null): void {
 }
 
 /** The beat times of whichever wheel plays (a first-ever intro passes its own). */
-export const wheelTimes = (): WheelTimes => (upliftOn() ? UPLIFT_TIME : WHEEL_TIME);
+export const wheelTimes = (): WheelTimes => 
+  upliftOn() ? (wheelFlies() ? UPLIFT_TIME : LIGHT_TIME) : WHEEL_TIME;

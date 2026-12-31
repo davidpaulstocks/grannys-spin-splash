@@ -17,6 +17,12 @@ export function gearAt(level: number): GearSettings {
 
 /** The sustained-low frame-rate watch. */
 export class GearWatch {
+  constructor(
+    private readonly _crawlWindows: number = GEAR_WATCH.crawlWindows,
+    /** A frame longer than this is not counted (a tab that was away), ms. */
+    private readonly _longestMs = 1000,
+  ) {}
+
   private _age = 0;
   private _ms = 0;
   private _frames = 0;
@@ -26,7 +32,7 @@ export class GearWatch {
 
   /** One frame of `dtMs`; `held` frames (a loading screen, a hidden tab) are not counted. */
   frame(dtMs: number, held: boolean): GearVerdict {
-    if (held || !(dtMs > 0) || dtMs > 1000) return 'stay';
+    if (held || !(dtMs > 0) || dtMs > this._longestMs) return 'stay';
     this._age += dtMs;
     if (this._age <= GEAR_WATCH.graceMs) return 'stay';
     this._ms += dtMs;
@@ -36,7 +42,7 @@ export class GearWatch {
     this._ms = this._frames = 0;
     this._slow = this._fps < GEAR_WATCH.slowFps ? this._slow + 1 : 0;
     this._crawl = this._fps < GEAR_WATCH.crawlFps ? this._crawl + 1 : 0;
-    if (this._crawl >= GEAR_WATCH.crawlWindows) return 'crawl';
+    if (this._crawl >= this._crawlWindows) return 'crawl';
     return this._slow >= GEAR_WATCH.windows ? 'down' : 'stay';
   }
 

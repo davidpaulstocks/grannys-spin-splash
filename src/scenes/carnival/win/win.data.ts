@@ -14,7 +14,7 @@
  */
 
 import { cueEnd, totalMs, type BeatSpec, type CueSpec, type PartKind } from './beatRules';
-import { UPLIFT_TIME, WHEEL_TIME } from '../wheel/wheel.data';
+import { LIGHT_TIME, UPLIFT_TIME, WHEEL_TIME } from '../wheel/wheel.data';
 
 /** Everything the end of a place and the welcome back can show. */
 export type WinPart = 'burst' | 'singer' | 'coin' | 'pip' | 'card' | 'world';
@@ -57,6 +57,11 @@ export const UPLIFT_BEATS: readonly BeatSpec<WinPart>[] = [
   },
   { id: 'go', ms: 300, shows: ['card', 'world'] },
 ];
+
+/** The same on a slow device: no flight over the map. */
+export const LIGHT_BEATS: readonly BeatSpec<WinPart>[] = UPLIFT_BEATS.map((b) =>
+  b.id === 'next' ? { ...b, ms: LIGHT_TIME.idleMs + LIGHT_TIME.spinMs + LIGHT_TIME.landMs } : b,
+);
 
 /** The wheel's time zero on the moment's clock: when the card beat begins. */
 export const WHEEL_T0_MS = 800;

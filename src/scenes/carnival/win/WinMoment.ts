@@ -11,6 +11,7 @@ import type Phaser from 'phaser';
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../../../config';
 import { loadedBackgroundKey } from '../../../entities/world/worldBackgrounds';
+import { momentMs } from '../../../slowfight/quickStart';
 import { saveManager } from '../../../systems/SaveManager';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
@@ -223,7 +224,7 @@ export class WinMoment {
   update(dtMs: number): boolean {
     const p = this._p;
     if (!this.active || !p) return false;
-    this._c.t += dtMs;
+    this._c.t += momentMs(this._scene, dtMs);
     this._h.quietLure();
     const t = this._c.t;
     const f = winFrame(this._c);
