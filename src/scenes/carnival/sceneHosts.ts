@@ -54,6 +54,7 @@ import {
   noteChargeBlast,
 } from './golden/attachGolden';
 import { withExtras } from './surprise/attachSurprise';
+import { withBigWin } from './reward/withBigWin';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -269,7 +270,7 @@ export function fireHost(p: ScenePieces): FireHost {
 
 /** The boss's host. */
 export function bossHost(p: ScenePieces): BossHost {
-  return {
+  return withBigWin(p, {
     scene: p.scene,
     field: p.field(),
     fx: p.fx(),
@@ -291,5 +292,5 @@ export function bossHost(p: ScenePieces): BossHost {
     },
     finished: (won) => p.endRound(won),
     climaxDone: () => (p.cage()?.finished ?? true) && !(p.holdEnd?.() ?? false),
-  };
+  });
 }
