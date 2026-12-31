@@ -50,7 +50,7 @@ His weak point moved up from -0.28 to -0.38, on to the skull on his hat, so that
 
 Sheets: `reports/ship-stage.jpg` (last frame: the switch off), `ship-wide.jpg`, `ship-gang.jpg`, `ship-surprises.jpg`, `ship-boss.jpg`, `ship-win.jpg`, `ship-arrival.jpg`.
 
-The place's code is two late chunks (`place-shipStage` 32 KB, `place-ship.pack` 4 KB), fetched where it is played. Headroom under the 8 MB cap: 366.9 KB on `main`, 366.1 KB with this world.
+The place's code is two late chunks (`place-shipStage` 32 KB, `place-ship.pack` 4 KB), fetched where it is played. Its registry lines cost 0.8 KB of the first download (headroom under the 8 MB cap 366.9 KB on `main` before, 366.1 KB after; 365.2 KB with the Castle merged).
 
 ## Known, and not checked
 

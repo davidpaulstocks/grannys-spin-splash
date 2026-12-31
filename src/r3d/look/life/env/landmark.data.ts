@@ -25,7 +25,7 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   // The Disco's row is left out too: its own stage hangs a real, turning mirror ball (`worlds/disco/discoLife.ts`), and a flat one behind the speakers only showed as a pale scrap.
   // The Pirate Ship's stage has masts of its own, so its row is left out on purpose.
   // The Jungle's own clearing has its temple, so its row is left out on purpose.
-  castle: { kit: 'castle', nx: 0.62, w: 0.34, tint: '#a2a7c4' },
+  // The Castle's stage is the inside of its own great hall, so its row is left out on purpose.
   // The Beach's stage has a lighthouse of its own out at sea, so its row is left out on purpose.
   // The Wild West's own street has its water tower, so its row is left out on purpose.
   haunted: { kit: 'mansion', nx: 0.62, w: 0.34, tint: '#7d7499' },

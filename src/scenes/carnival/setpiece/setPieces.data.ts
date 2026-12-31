@@ -39,6 +39,8 @@ export type PieceRow = readonly [
 
 const v = (id: VisitorId): TargetArt => ({ type: 'visitor', id });
 const r = (id: string): TargetArt => ({ type: 'regular', id });
+/** A gang member's own still (public/sprites/visitors/<id>.webp) that is no visitor of the old game. */
+const g = (id: string): TargetArt => v(id as VisitorId);
 
 const ROPE = 0x6b4a2e;
 const VINE = 0x4f8a3c;
@@ -123,17 +125,9 @@ export const PIECE_ROWS: readonly PieceRow[] = [
   ['sea', 'star', v('octopus'), 'figure8', 2.2, 3, ['thieves']],
   ['sea', 'costar', v('pufferfish'), 'boomerang', 1.7, 2, ['flyers']],
   ['sea', 'critter', v('golden_seahorse'), 'zoom', 0.8, 1, ['treats']],
-  [
-    'castle',
-    'star',
-    v('baby_dragon'),
-    'boomerang',
-    2.2,
-    2,
-    ['knights'],
-    { shield: { art: 'knight_shield', hits: 2 } },
-  ],
-  ['castle', 'costar', v('raven'), 'zoom', 1.7, 2, ['thieves', 'flyers']],
+  // Its painted shield would be a flat card before a modelled body: the two splashes the shield took are the dragon's own.
+  ['castle', 'star', g('castle_dragon'), 'boomerang', 2.2, 4, ['knights']],
+  ['castle', 'costar', g('castle_raven'), 'zoom', 1.7, 2, ['thieves', 'flyers']],
   ['castle', 'critter', v('golden_key'), 'dart', 0.75, 1, ['treats']],
   ['haunted', 'star', v('ghost'), 'loom', 2.5, 3, ['flyers']],
   ['haunted', 'costar', v('spider'), 'swing', 1.9, 2, ['thieves'], { rope: THREAD }],

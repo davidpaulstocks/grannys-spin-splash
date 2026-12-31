@@ -13,6 +13,7 @@ import { DINO_CREATURES } from './cast.dino.data';
 import { BEACH_CREATURES } from './cast.beach.data';
 import { SPEEDBOAT_CREATURES } from './cast.speedboat.data';
 import { SEA_CREATURES } from './cast.sea.data';
+import { CASTLE_CREATURES } from './cast.castle.data';
 import { SHIP_CREATURES } from './cast.ship.data';
 import { STADIUM_CREATURES } from './cast.stadium.data';
 import { CRICKET_CREATURES } from './cast.cricket.data';
@@ -266,13 +267,10 @@ export const CREATURES = {
     wet: [0.9, 1, 1.2],
   },
   bm_balloon: { look: 'rubber', hz: 0.5, turn: 0.4, rest: 0.3, limbs: {}, wet: [1, 1, 1] },
-  // One row a world: the Kitchen's crew (`cast.kitchen.data.ts`).
+  // One row a world, each from its own `cast.<place>.data.ts`; BOSS is the Kitchen's and the Workshop's villains (`cast.bossa.data.ts`).
   ...KITCHEN_CREATURES,
-  // The Workshop's own crew (`cast.workshop.data.ts`).
   ...WORKSHOP_CREATURES,
-  // The Funfair's own crew (`cast.funfair.data.ts`).
   ...FUNFAIR_CREATURES,
-  // The Kitchen's and the Workshop's villains (`cast.bossa.data.ts`).
   ...BOSS_CREATURES,
   ...STADIUM_CREATURES,
   ...CRICKET_CREATURES,
@@ -283,6 +281,7 @@ export const CREATURES = {
   ...BEACH_CREATURES,
   ...SPEEDBOAT_CREATURES,
   ...SEA_CREATURES,
+  ...CASTLE_CREATURES,
   ...SHIP_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,

@@ -751,6 +751,51 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | sea_urchin.webp | 17184 | c6f928230dbc8ce2 |
 | sea_urchin_flung.webp | 14092 | 702640e503bd4d64 |
 
+## The Castle (2026-12-31, branch `w_castle`, docs/WORLD_CASTLE_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/castle/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/cs_book.glb` | `tools/r3d/rig/cs_book.py, castle_plan.py` | 1314 | 4 | 28644 | 3a8dbbe9f064696b |
+| `public/r3d/creatures/cs_candle.glb` | `tools/r3d/rig/cs_candle.py, castle_plan.py` | 2202 | 6 | 44820 | 88287ffe30769506 |
+| `public/r3d/creatures/cs_dragon.glb` | `tools/r3d/rig/cs_dragon.py, castle_plan.py` | 2580 | 9 | 49884 | 4f2bd0d204301298 |
+| `public/r3d/creatures/cs_gargoyle.glb` | `tools/r3d/rig/cs_gargoyle.py, castle_plan.py` | 2582 | 9 | 55160 | 4e43c9fc007efcbc |
+| `public/r3d/creatures/cs_gate.glb` | `tools/r3d/rig/cs_gate.py, castle_plan.py` | 2356 | 8 | 52788 | b9e3da843bb5857a |
+| `public/r3d/creatures/cs_goblet.glb` | `tools/r3d/rig/cs_goblet.py, castle_plan.py` | 2112 | 6 | 46276 | 6620c38a6b792ba0 |
+| `public/r3d/creatures/cs_helm.glb` | `tools/r3d/rig/cs_helm.py, castle_plan.py` | 2092 | 5 | 41168 | 344e1fd9b8fab328 |
+| `public/r3d/creatures/cs_jester.glb` | `tools/r3d/rig/cs_jester.py, castle_plan.py` | 2598 | 9 | 56752 | 3740908b8ad9d10e |
+| `public/r3d/creatures/cs_mouse.glb` | `tools/r3d/rig/cs_mouse.py, castle_plan.py` | 2598 | 7 | 50544 | 5bdd404bf106eb34 |
+| `public/r3d/creatures/cs_raven.glb` | `tools/r3d/rig/cs_raven.py, castle_plan.py` | 2534 | 11 | 55236 | 501ab8743b7a4215 |
+| `public/r3d/creatures/clank_rig.glb` | `tools/r3d/rig/clank_rig.py, bosskit_b.py` | 5172 | 18 | 105600 | 3398e44f1b5bc87f |
+| `public/r3d/creatures/golden_key.glb` | `tools/r3d/models/c_golden_key.py` | 912 | - | 9424 | 6046dd16cd579adb |
+| `public/r3d/creatures/royal_banner.glb` | `tools/r3d/models/c_royal_banner.py` | 1484 | - | 13524 | 2c256f5d0ba0c00b |
+
+Pictures: stills of the ten gang models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Castle is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| castle_book.webp | 12366 | f05219996e584da0 |
+| castle_book_flung.webp | 12158 | 54c2f392cdfd981a |
+| castle_candle.webp | 12414 | b996dc9b9052c639 |
+| castle_candle_flung.webp | 11054 | fb41db1b07f4bd17 |
+| castle_dragon.webp | 15266 | f3d8bf2208e4611c |
+| castle_dragon_flung.webp | 10876 | 009fb8dcc61eaa6a |
+| castle_gargoyle.webp | 14578 | d191eb1f85d6611e |
+| castle_gargoyle_flung.webp | 10468 | c8ae2695da29af24 |
+| castle_gate.webp | 14756 | d6b44a2d2b35da0d |
+| castle_gate_flung.webp | 13242 | a070f7f30631c2d7 |
+| castle_goblet.webp | 14152 | 38ffc233bf510bbc |
+| castle_goblet_flung.webp | 11338 | 48c69503c0aa1c5f |
+| castle_helm.webp | 10036 | a9c13797d47033be |
+| castle_helm_flung.webp | 10332 | 57a390eab2497d93 |
+| castle_jester.webp | 14964 | f578ff9dc28c499c |
+| castle_jester_flung.webp | 12186 | 5d696e2d5c5a11ba |
+| castle_mouse.webp | 13270 | 13a25dc2a25d4a58 |
+| castle_mouse_flung.webp | 9926 | 5a32996111b5a0e5 |
+| castle_raven.webp | 12476 | c592ce6058603347 |
+| castle_raven_flung.webp | 8340 | 4502b0b8fbbcad26 |
+
 ## The Pirate Ship (2026-12-31, branch `w_ship`, docs/WORLD_SHIP_2026-12-30.md)
 
 Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/ship/`) and has no file.

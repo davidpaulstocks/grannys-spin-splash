@@ -29,6 +29,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   beach: 'beachstage',
   speedboat: 'speedboatstage',
   sea: 'seastage',
+  castle: 'castlestage',
   ship: 'shipstage',
 };
 
