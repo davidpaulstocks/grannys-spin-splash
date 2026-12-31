@@ -84,10 +84,13 @@ describe('jeopardy rises a notch a world', () => {
 describe('the fight model gates (PFT pass plan, bet A and item 4)', () => {
   const [garden, kitchen, workshop] = ['garden', 'kitchen', 'workshop'];
 
-  it('Garden: casual lobber by 22 s, child by 28 s, skilled no quicker than 8 s, nothing aimed at Granny', () => {
+  it('Garden: casual lobber by 22 s, child by 28 s, skilled no quicker than 4 s, nothing aimed at Granny', () => {
     expect(s(garden as string, CASUAL_LOB)).toBeLessThanOrEqual(22);
     expect(s(garden as string, CHILD_LOB)).toBeLessThanOrEqual(28);
-    expect(s(garden as string, SKILLED)).toBeGreaterThanOrEqual(8);
+    // 8 before scarebig 2026-12-31 (0.4 of the hits; his stands are not in this model).
+    expect(s(garden as string, SKILLED)).toBeGreaterThanOrEqual(4);
+    const was = fightBoss(garden as string, SKILLED, 'bomb', 300000, true, true, false).ms;
+    expect(was).toBeGreaterThanOrEqual(8000);
     for (const p of [SKILLED, TAP_SPAMMER, CASUAL_PULL, CASUAL_LOB, CHILD_LOB]) {
       const f = fightBoss(garden as string, p);
       expect(f.aimedBombs, p.name).toBeLessThanOrEqual(8); // 0 before GARDEN BALANCE 2026-12-29

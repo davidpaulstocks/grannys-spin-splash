@@ -13,6 +13,7 @@ export type PunchKind =
   | 'bossBody'
   | 'bossWeak'
   | 'bossHeart'
+  | 'bossBig'
   | 'bossLast';
 
 export interface ZoomSpec {
@@ -52,6 +53,14 @@ export const PUNCHES: Readonly<Record<PunchKind, PunchSpec>> = {
     zoom: { by: 0.03, inMs: 50, holdMs: 40, outMs: 180 },
   },
   bossHeart: { kickPx: 9, kickMs: 150, flash: { size: 0.64, peak: 0.7, ms: 90 }, dim: 0.25 },
+  // Every hit on the Garden's scarecrow (`carnival/scarebig/`).
+  bossBig: {
+    kickPx: 13,
+    kickMs: 160,
+    flash: { size: 0.85, peak: 0.8, ms: 110 },
+    dim: 0.25,
+    zoom: { by: 0.05, inMs: 50, holdMs: 80, outMs: 220 },
+  },
   bossLast: {
     kickPx: 14,
     kickMs: 160,

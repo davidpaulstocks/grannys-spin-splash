@@ -2,10 +2,12 @@
 
 import { STAND, STAND_ON } from './bossStand.data';
 
-/** How many henchmen close in on a player who reaches a gate `earlyMs` before its par time (0: no stand). */
-export function standHits(earlyMs: number): number {
-  if (earlyMs < STAND.graceMs) return 0;
-  return Math.max(STAND.minHits, Math.min(STAND.maxHits, Math.ceil(earlyMs / STAND.msPerHit)));
+/** How many henchmen close in on a player who reaches a gate `earlyMs` before its par time (0: no stand); `share` (0 to 1) shrinks the par times and the henchmen alike. */
+export function standHits(earlyMs: number, share = 1): number {
+  const early = earlyMs / share;
+  if (early < STAND.graceMs) return 0;
+  const n = Math.max(STAND.minHits, Math.min(STAND.maxHits, Math.ceil(early / STAND.msPerHit)));
+  return Math.max(1, Math.round(n * share));
 }
 
 /** What a hit did to a stand: nothing to it, knocked one henchman off, or ended it. */
@@ -18,11 +20,14 @@ export class StandClock {
   private _next = 0;
   private _lastHit = -Infinity;
 
-  constructor(private readonly _on: boolean) {}
+  constructor(
+    private readonly _on: boolean,
+    private readonly _share = 1,
+  ) {}
 
   /** The clock for the boss of world `world` (1-based). */
-  static forWorld(world: number, on = STAND_ON): StandClock {
-    return new StandClock(on && world <= STAND.upToWorld);
+  static forWorld(world: number, on = STAND_ON, share = 1): StandClock {
+    return new StandClock(on && world <= STAND.upToWorld, share);
   }
 
   get up(): boolean {
@@ -42,10 +47,11 @@ export class StandClock {
     const gate = STAND.gates[this._next];
     if (!gate || after > maxHp * gate.share) return { hp: after, hit: 'none' };
     this._next++;
-    const hits = standHits(gate.parMs - ms);
+    const par = gate.parMs * this._share;
+    const hits = standHits(par - ms, this._share);
     if (hits === 0) return this.take(hp, damage, ms, maxHp);
     this.left = hits;
-    this._untilMs = gate.parMs;
+    this._untilMs = par;
     this._lastHit = ms;
     return { hp: maxHp * gate.share, hit: 'none' };
   }

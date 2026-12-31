@@ -36,6 +36,7 @@ import {
 import { ARCHETYPES } from '../launchers/launcher.data';
 import { burstCount } from '../launchers/launcherRules';
 import { HitWindow, hasWindow, paceHpScale } from '../bosspace/bossPaceRules';
+import { scareBigAt, scareDamage } from '../scarebig/scareBigRules';
 
 export interface PlayerProfile {
   readonly name: string;
@@ -163,6 +164,7 @@ export function fightBoss(
   capMs = 300000,
   band = true,
   pace = true,
+  scareBig = true,
 ): FightResult {
   const row = bossRowForPlace(placeId);
   const index = journeyIndexOf(placeId);
@@ -192,6 +194,7 @@ export function fightBoss(
   // The first bosses' pace (`bosspace/`): a hit counts 1 / hpScale, and the hit window when hits are few.
   const hpK = pace ? paceHpScale(world) : 1;
   const win = new HitWindow(pace && hasWindow(world));
+  const big = scareBig && scareBigAt(placeId);
   let hitAcc = 0;
   for (let t = 0; t < capMs; t += STEP_MS) {
     const pi = phaseIndex(hp, maxHp, row.phases);
@@ -251,7 +254,8 @@ export function fightBoss(
       if (floorOk) lastFloor = t;
       const hit = v.dmg / Math.max(1e-6, p.accuracy);
       const dealt = band ? p.accuracy * bandedDamage(hit, t, maxHp, world, floorOk) : v.dmg;
-      hp -= (dealt / hpK) * win.damageMul(t);
+      const took = (dealt / hpK) * win.damageMul(t);
+      hp -= big ? p.accuracy * scareDamage(took / p.accuracy, maxHp) : took;
       hitAcc += p.accuracy;
       if (hitAcc >= 1) {
         hitAcc -= 1;
@@ -259,7 +263,7 @@ export function fightBoss(
       }
       // A drawn-back throw landing while he winds up a big attack stops it: a counter, big damage, his weak point open.
       if (bigWindEnd >= 0 && p.pulls) {
-        hp -= counterBonus(v.dmg);
+        hp -= big ? scareDamage(counterBonus(v.dmg), maxHp) : counterBonus(v.dmg);
         out.countered++;
         guard = guardThrown(guard, t, openMs);
         bigWindEnd = -1;
