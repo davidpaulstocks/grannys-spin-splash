@@ -135,17 +135,9 @@ export const PIECE_ROWS: readonly PieceRow[] = [
   ['mountains', 'star', v('fluffy_cloud'), 'drift', 2.5, 4, ['flyers'], { rain: true, speed: 190 }],
   ['mountains', 'costar', v('mountain_goat'), 'hop', 1.9, 3, ['bouncy']],
   ['mountains', 'critter', v('golden_cowbell'), 'swing', 0.9, 1, ['treats'], { rope: ROPE }],
-  [
-    'antarctica',
-    'star',
-    v('iceberg'),
-    'loom',
-    2.4,
-    4,
-    ['stampede'],
-    { split: { art: 'iceberg', count: 3 } },
-  ],
-  ['antarctica', 'costar', v('seal_pup'), 'sidestep', 1.8, 2, ['thieves']],
+  // The old one broke into three painted bergs: beside a modelled body they were flat cards.
+  ['antarctica', 'star', g('ice_berg'), 'loom', 2.4, 4, ['stampede']],
+  ['antarctica', 'costar', g('ice_seal'), 'sidestep', 1.8, 2, ['thieves']],
   ['antarctica', 'critter', v('golden_fish'), 'dart', 0.8, 1, ['treats']],
   ['space', 'star', v('alien'), 'zoom', 2.2, 3, ['thieves']],
   [

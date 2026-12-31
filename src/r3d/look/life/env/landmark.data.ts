@@ -33,7 +33,7 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   // Dinosaur Valley has none: its stage stands its own volcano.
   space: { kit: 'rocket', nx: -0.7, w: 0.2, tint: '#8f9ad0' },
   // The Stadium's stage has its own two lamp towers, so its row is left out on purpose.
-  antarctica: { kit: 'iceberg', nx: -0.62, w: 0.36, tint: '#a9cce0' },
+  // Antarctica's stage has icebergs of its own, so its row is left out on purpose.
   // The Desert's own skyline has its pyramids, so its row is left out on purpose.
   // The Speedboat's stage has a bridge of its own ahead, so its row is left out on purpose.
   // The Office has none on purpose: its city is painted in its windows, and a skyline stood in front of the wall.

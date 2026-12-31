@@ -61,7 +61,7 @@ export const BOUNCY_PICTURE: Readonly<Record<string, VisitorId>> = {
   castle: 'crown',
   haunted: 'bat',
   mountains: 'marmot',
-  antarctica: 'albatross',
+  antarctica: 'ice_snowball' as VisitorId,
   space: 'robot',
 };
 

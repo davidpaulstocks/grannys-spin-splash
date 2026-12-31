@@ -830,3 +830,48 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | ship_kraken_flung.webp | 10562 | edb2460c4a9d011b |
 | ship_wheel.webp | 16854 | 7bc45f6be0dcd523 |
 | ship_wheel_flung.webp | 15790 | b5186a7930bfc920 |
+
+## Antarctica (2026-12-31, branch `w_antarctica`, docs/WORLD_ANTARCTICA_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/antarctica/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/an_penguin.glb` | `tools/r3d/rig/an_penguin.py, antarctica_plan.py` | 2390 | 9 | 55524 | d79aa747f5c7a306 |
+| `public/r3d/creatures/an_snow.glb` | `tools/r3d/rig/an_snow.py, antarctica_plan.py` | 1650 | 7 | 44680 | 0085b1f825a1ad9b |
+| `public/r3d/creatures/an_flake.glb` | `tools/r3d/rig/an_flake.py, antarctica_plan.py` | 2292 | 4 | 34204 | a70e17af4f424527 |
+| `public/r3d/creatures/an_krill.glb` | `tools/r3d/rig/an_krill.py, antarctica_plan.py` | 2598 | 10 | 56228 | 26b1be37349650db |
+| `public/r3d/creatures/an_skua.glb` | `tools/r3d/rig/an_skua.py, antarctica_plan.py` | 2592 | 11 | 55404 | 432c09214dc561f3 |
+| `public/r3d/creatures/an_husky.glb` | `tools/r3d/rig/an_husky.py, antarctica_plan.py` | 2600 | 9 | 55664 | 35ac898198aa5d9b |
+| `public/r3d/creatures/an_seal.glb` | `tools/r3d/rig/an_seal.py, antarctica_plan.py` | 2102 | 7 | 48184 | 061d6f73302238d7 |
+| `public/r3d/creatures/an_icicle.glb` | `tools/r3d/rig/an_icicle.py, antarctica_plan.py` | 1734 | 6 | 41072 | 8df8f2d35d37f0af |
+| `public/r3d/creatures/an_walrus.glb` | `tools/r3d/rig/an_walrus.py, antarctica_plan.py` | 2594 | 8 | 52712 | 714992210807c537 |
+| `public/r3d/creatures/an_berg.glb` | `tools/r3d/rig/an_berg.py, antarctica_plan.py` | 2102 | 8 | 52896 | 43e7deb52c4a68a3 |
+| `public/r3d/creatures/fang_rig.glb` | `tools/r3d/rig/fang_rig.py, bosskit_b.py` | 5194 | 18 | 108532 | 47f19fc7924785c3 |
+| `public/r3d/creatures/golden_fish.glb` | `tools/r3d/models/c_golden_fish.py` | 1056 | - | 10284 | 6a85b1f283d16268 |
+| `public/r3d/creatures/snow_globe.glb` | `tools/r3d/models/c_snow_globe.py` | 1478 | - | 12920 | b9ba02f0f2972693 |
+
+Pictures: stills of the ten gang models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), WebP in `public/sprites/visitors/`, fetched only when Antarctica is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| ice_berg.webp | 14548 | cf9be3e02c0575e7 |
+| ice_berg_flung.webp | 12900 | 8643e836b6a6ecdf |
+| ice_flake.webp | 16030 | a814527b736ab68b |
+| ice_flake_flung.webp | 16856 | 6161b61cc3e9f353 |
+| ice_husky.webp | 10310 | 79594792a0ac5362 |
+| ice_husky_flung.webp | 10002 | c772dff4fa2d47a8 |
+| ice_icicle.webp | 12442 | c8957c7ed3240c04 |
+| ice_icicle_flung.webp | 12380 | ed16d89f7c6d0b78 |
+| ice_krill.webp | 17626 | af6d7b16c877c4f4 |
+| ice_krill_flung.webp | 11744 | 5ea65d4df8a42b16 |
+| ice_penguin.webp | 11334 | 6ac98deec9ba0aeb |
+| ice_penguin_flung.webp | 9836 | 3861561a4e53a8b4 |
+| ice_seal.webp | 10808 | 90b60a0e8807df95 |
+| ice_seal_flung.webp | 8782 | 730eb5a585c331d4 |
+| ice_skua.webp | 10670 | ba81b1105b2524d6 |
+| ice_skua_flung.webp | 8212 | dfe8d6809b92b784 |
+| ice_snowball.webp | 12524 | 7db87208a6a4dd47 |
+| ice_snowball_flung.webp | 10594 | d636072bb0f8c67d |
+| ice_walrus.webp | 12240 | a50a916b28c2ec08 |
+| ice_walrus_flung.webp | 10876 | ef7c9a55979aec3c |

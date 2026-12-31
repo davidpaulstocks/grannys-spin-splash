@@ -6,7 +6,7 @@ import type { CreatureKind } from '../creatures/cast.data';
 export const BOSS3D_B_ON = true;
 export const BOSS3D_B_PARAMS = ['boss3d', 'boss3dB'] as const;
 
-export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'howzat_rig' | 'rev_rig' | 'cinder_rig' | 'bart_rig' | 'sultan_rig' | 'grumbo_rig' | 'rumble_rig' | 'fin_rig' | 'gloom_rig' | 'mine_rig' | 'clank_rig' | 'cutlass_rig';
+export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'howzat_rig' | 'rev_rig' | 'cinder_rig' | 'bart_rig' | 'sultan_rig' | 'grumbo_rig' | 'rumble_rig' | 'fin_rig' | 'gloom_rig' | 'mine_rig' | 'clank_rig' | 'cutlass_rig' | 'fang_rig';
 
 /** Which rig stands in for whose pictures: the first word of the picture's id (`visitor_jack_windup`). */
 export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
@@ -26,6 +26,7 @@ export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
   baronfin: 'fin_rig',
   madmine: 'mine_rig',
   gloom: 'gloom_rig',
+  fang: 'fang_rig',
   clank: 'clank_rig',
   cutlass: 'cutlass_rig',
 };
@@ -60,6 +61,7 @@ export const BOSS_KINDS_B: Readonly<Record<BossRigB, CreatureKind>> = {
   fin_rig: villain(1.3),
   mine_rig: villain(1.3),
   gloom_rig: villain(1.3),
+  fang_rig: villain(1.3),
   clank_rig: villain(1.3),
   cutlass_rig: villain(1.3),
 };
