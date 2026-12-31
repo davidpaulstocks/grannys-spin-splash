@@ -42,7 +42,7 @@ Grumbo, 20 bones, seven clips (idle, attack, throw, hit, dizzy, defeat, gloat): 
 
 ## Size
 
-Everything is fetched where it is played (`placeStages.ts`, `packLoaders.ts`: one line each): the stage is 33 KB of code, the pack 4 KB. HEADROOM_LINE
+Everything is fetched where it is played (`placeStages.ts`, `packLoaders.ts`: one line each): the stage is 33 KB of code, the pack 4 KB. The headroom under the 8 MB cap was 370.6 KB on main before and is 369.9 KB after: this place's lines in the shared tables.
 
 ## Checks and frames
 
@@ -53,6 +53,7 @@ All seen in headless Chrome on this Mac, driven by the capture tools, sound off,
 | `reports/jungle-stage-gang.jpg` | 390x844: the gang, the stage in play, the vine curtain, the monkey on its rope, and last the switch off |
 | `reports/jungle-desk.jpg` | 1280x720 and 820x1180 |
 | `reports/jungle-boss-phone.jpg` | 390x844: idle, wind-up, throw, struck, laugh, dazed, the last blow, the fall |
+| `reports/jungle-arrival.jpg` | 390x844: from the Desert's win through the curtain to Grumbo, the cage and the first wave |
 | `reports/jungle-win-phone.jpg` | 390x844: the freed singer, the count, the map, the next place |
 
 `hittable-log.mjs jungle --secs 60`: nine of the ten gang members, the trophy, the crown, two of the place's own set pieces and the shared piggy zeppelin; nobody from another place. The first picture of the gang was posed: its members were spawned and moved into view by hand. The daze was brought on by a debug command (his hurt picture held up), not by play.
