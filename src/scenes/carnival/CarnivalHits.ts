@@ -40,6 +40,7 @@ import { floatPaid, hitPay, scaledPay } from './hitpay/hitPayRules';
 import { chainFlair } from './chain/chainFlair';
 import { feelPop } from './feel/feelHooks';
 import { splashDamage } from './skill/skillHits';
+import { shellBlock, showStandBlock, standBlocks } from './block/blockHits';
 
 export interface HitCtx {
   readonly state: CarnivalState;
@@ -131,6 +132,7 @@ export class CarnivalHits {
       this._flair(c.combo.hit(c.now()));
       c.audio.shield(px, view.width);
       c.fx.blow?.strike(t, 'hit', { x: px, y: py, dx, dy }, c.field.bounds);
+      shellBlock(t.scene, px, py, dx, dy);
       soakHit(c, t, px, py, dx, dy, paid, true);
       return this._freeze(HITSTOP_HIT_MS);
     }
@@ -203,7 +205,13 @@ export class CarnivalHits {
     perfect: boolean,
   ): void {
     const c = this._c;
+    const block = standBlocks(boss);
     const weak = boss.vulnerable ? boss.hit(px, py, perfect ? 2 : 1) : null;
+    // His stand took it: his health holds, so nothing of a hit is shown.
+    if (weak !== null && block.stopped())
+      return showStandBlock(c, { boss, px, py, dx, dy }, (g, x, y, coins) =>
+        this.pay(g, x, y, coins),
+      );
     if (weak !== null) {
       boss.target.hitReact(dx, dy, true);
       boss.dmg.onHit(px, py, dx, weak);

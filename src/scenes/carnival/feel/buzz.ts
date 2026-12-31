@@ -61,6 +61,11 @@ export function buzzBlast(full: boolean): void {
   buzz(full ? BUZZ.blastFull : BUZZ.blastPart, 0);
 }
 
+/** A throw stopped by a shield. */
+export function buzzBlock(): void {
+  buzz(BUZZ.block);
+}
+
 /** The boss's last hit. */
 export function buzzBossDown(): void {
   buzz(BUZZ.bossDown, 0);

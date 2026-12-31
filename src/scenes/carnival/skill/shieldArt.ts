@@ -55,7 +55,7 @@ function rightHalf(): Pt[] {
 const HALF = rightHalf();
 
 /** The whole outline at half-size (hw, hh), shifted by (ox, oy). */
-function outline(hw: number, hh: number, ox = 0, oy = 0): Pt[] {
+export function shieldOutline(hw: number, hh: number, ox = 0, oy = 0): Pt[] {
   const right = HALF.map((p) => ({ x: ox + p.x * hw, y: oy + p.y * hh }));
   const left = HALF.slice(1, -1)
     .reverse()
@@ -98,19 +98,19 @@ export function prepareShieldArt(scene: Phaser.Scene): void {
     const gold = COLOUR.sunnyGold;
     const blue = shade(COLOUR.waterBlue, 0.95);
     const deep = shade(COLOUR.waterBlue, 0.66);
-    g.fillStyle(COLOUR.ink, 0.28).fillPoints(outline(W, H, 5, 8), true);
-    g.fillStyle(COLOUR.ink, 1).fillPoints(outline(W, H), true);
+    g.fillStyle(COLOUR.ink, 0.28).fillPoints(shieldOutline(W, H, 5, 8), true);
+    g.fillStyle(COLOUR.ink, 1).fillPoints(shieldOutline(W, H), true);
     // The bevelled gold rim: dark under, bright over, lit from the upper left.
-    g.fillStyle(shade(gold, 0.62), 1).fillPoints(outline(W - 6, H - 6, 1.5, 2), true);
-    g.fillStyle(gold, 1).fillPoints(outline(W - 9, H - 9, -1, -1.5), true);
-    g.fillStyle(shade(gold, 1.12), 1).fillPoints(outline(W - 13, H - 13, -2, -3), true);
-    g.fillStyle(gold, 1).fillPoints(outline(W - 14, H - 14), true);
-    g.fillStyle(COLOUR.ink, 1).fillPoints(outline(W - 20, H - 20), true);
+    g.fillStyle(shade(gold, 0.62), 1).fillPoints(shieldOutline(W - 6, H - 6, 1.5, 2), true);
+    g.fillStyle(gold, 1).fillPoints(shieldOutline(W - 9, H - 9, -1, -1.5), true);
+    g.fillStyle(shade(gold, 1.12), 1).fillPoints(shieldOutline(W - 13, H - 13, -2, -3), true);
+    g.fillStyle(gold, 1).fillPoints(shieldOutline(W - 14, H - 14), true);
+    g.fillStyle(COLOUR.ink, 1).fillPoints(shieldOutline(W - 20, H - 20), true);
     // The field: split light and deep, a quiet inner shade along its lower edge.
-    g.fillStyle(blue, 1).fillPoints(outline(W - 24, H - 24), true);
+    g.fillStyle(blue, 1).fillPoints(shieldOutline(W - 24, H - 24), true);
     g.fillStyle(deep, 1).fillPoints(rightField(W - 24, H - 24), true);
-    g.fillStyle(COLOUR.ink, 0.14).fillPoints(outline(W - 30, H - 38, 4, 10), true);
-    g.fillStyle(blue, 1).fillPoints(outline(W - 34, H - 40, -6, -8), true);
+    g.fillStyle(COLOUR.ink, 0.14).fillPoints(shieldOutline(W - 30, H - 38, 4, 10), true);
+    g.fillStyle(blue, 1).fillPoints(shieldOutline(W - 34, H - 40, -6, -8), true);
     g.fillStyle(deep, 1).fillPoints(
       rightField(W - 34, H - 40).map((p) => ({ x: p.x - 6, y: p.y - 8 })),
       true,

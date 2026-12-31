@@ -45,7 +45,7 @@ export function lastHeartPulses(halves: number): boolean {
 /** How many hearts the row has room for in `widthPx` (never fewer than 3 nor more than the setting). */
 export function heartsThatFit(widthPx: number, sizePx: number): number {
   const per = sizePx + BOSSHEARTS.gapPx;
-  return Math.max(3, Math.min(BOSSHEARTS.count, Math.floor((widthPx - BOSSHEARTS.badgePx) / per)));
+  return Math.max(3, Math.min(BOSSHEARTS.count, Math.floor(widthPx / per)));
 }
 
 /** The warning ring `k` (0 to 1) of the way to the blow: it swells and reddens, pulsing faster near the end. */

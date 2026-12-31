@@ -39,7 +39,8 @@ import { hintDue } from './pullHintRules';
 import { SHIELD_ART, SHIELD_HH, SHIELD_HW, prepareShieldArt } from './shieldArt';
 import { HINT, SHIELD, SHIELD_CLEAR } from './skill.data';
 import { bandShieldOpenMs } from '../bandpower/perkState';
-import { perkCue } from '../encore/perkCue';
+import { blockOn, blockShow } from '../block/BlockShow';
+import { shiverAt } from '../block/blockRules';
 
 const DEPTH = 13;
 /** A ricochet's shove: the plate is pushed back (up, toward him) this share of its half-height. */
@@ -50,9 +51,11 @@ const CLOSE_SPEED = 5;
 const CLANG_MS = 240;
 /** The white flash on a deflect, ms; the tip toward the hit, rad; the lean with the sweep, rad per half-width a second. */
 const FLASH_MS = 150;
-const FLASH_ALPHA = 0.6;
+const FLASH_ALPHA = blockOn() ? 0.85 : 0.6;
 const TIP_RAD = 0.3;
 const LEAN = 0.03;
+/** The shield's half-height as a share of its picture's height (the picture has a margin). */
+const SHIELD_FACE = SHIELD_HH / (2 * (SHIELD_HH + 10));
 /** The launcher's muzzle as the plate's lean sees it: this share down the band below the play line. */
 const MUZZLE_SHARE = 0.55;
 /** Where his body reaches below the play line the plate may follow it down this share of the band. */
@@ -80,6 +83,8 @@ export class BossGuardLook {
   private _jolt = 0;
   private _tip = 0;
   private _flashMs = 0;
+  /** Ms since the last bounce (the shield's shiver). */
+  private _blockMs = Infinity;
   private _age = 0;
   private _follow = 0;
   /** The dent of a bounce, 1 just struck, decaying to 0; and how long a hard knock leaves it stopping nothing, ms. */
@@ -107,6 +112,7 @@ export class BossGuardLook {
       .setDepth(DEPTH + 1)
       .setVisible(false);
     this._ricochet = new ShieldRicochet(_scene);
+    if (this._on && blockOn()) blockShow(_scene);
   }
 
   /** The plate standing in the line of fire now (null while his guard is down or it cannot fit). */
@@ -119,6 +125,7 @@ export class BossGuardLook {
     if (!this._on) return;
     this._age += dt;
     this._ricochet.update(dt);
+    this._blockMs += dt * 1000;
     const covered = on && !open;
     if (on && open && !this._wasOpen) {
       // The plate swings away: the weak point is open.
@@ -165,7 +172,10 @@ export class BossGuardLook {
     const d = SHIELD_CLEAR ? Math.sin(this._dent * Math.PI) * SHIELD.dent : 0;
     this._lid
       .setVisible(on && this._shown > 0.01 && p.alpha > 0.01)
-      .setPosition(held.x + p.dx, held.y + p.dy - this._jolt * JOLT_PUSH * a.hh)
+      .setPosition(
+        held.x + p.dx + shiverAt(this._blockMs),
+        held.y + p.dy - this._jolt * JOLT_PUSH * a.hh,
+      )
       .setAlpha(p.alpha)
       .setRotation(p.rot + swing * LEAN * this._shown + this._tip * this._jolt * TIP_RAD)
       .setScale(
@@ -206,8 +216,9 @@ export class BossGuardLook {
     this._lobs++;
     if (open) playLobThud();
     else {
-      // Past the plate onto him while his guard is up: a tink and a little cloud ring.
-      playGuardTink();
+      // Past the plate onto him while his guard is up: a small hit, so a thud (metal always means stopped).
+      if (blockOn()) playLobThud();
+      else playGuardTink();
       this._fx.ring(px, py, 0.8, COLOUR.cloud);
       this._fx.splash(px, py - 10, 4, 0.5, COLOUR.waterBlue);
     }
@@ -229,29 +240,38 @@ export class BossGuardLook {
     if (!this._on) return;
     const shot = currentShot();
     const hard = SHIELD_CLEAR && !!shot && shot.kind !== 'lob';
-    playGuardTink();
-    if (hard) playShotPing(0.5);
-    waterSound.impact('metal', (x - view.centreX) / (view.width / 2), hard ? 0.9 : 0.6);
     this._wobble = 1;
     this._dent = 1;
     if (hard) {
       // A hard throw is still stopped, but knocks the shield aside: the next throw gets past.
       this._knock = 1;
       this._knockOpenMs = SHIELD.knockOpenMs + bandShieldOpenMs();
-      if (bandShieldOpenMs() > 0) perkCue('brass', x, y);
     }
     this._jolt = 1;
     this._flashMs = FLASH_MS;
     this._tip = this._plate ? Math.sign(x - this._plate.x) || 1 : 1;
     this._clangMs = CLANG_MS;
     this._clang.setPosition(x, y);
+    if (blockOn()) {
+      this._blockMs = 0;
+      const lid = this._lid;
+      const on = () => ({ x: lid.x, y: lid.y, hh: lid.displayHeight * SHIELD_FACE });
+      blockShow(this._scene).play({ x, y, dx: out.dx, dy: out.dy, on });
+    } else this._oldBounce(x, y, hard);
+    this._ricochet.launch(look, x, y, out.dx, out.dy, out.flyS);
+    if (!hard) this._lobs++;
+    this._maybeHint(goal);
+  }
+
+  /** A bounce as it was before `block/` (its kill switch): a tink and gold. */
+  private _oldBounce(x: number, y: number, hard: boolean): void {
+    playGuardTink();
+    if (hard) playShotPing(0.5);
+    waterSound.impact('metal', (x - view.centreX) / (view.width / 2), hard ? 0.9 : 0.6);
     this._fx.ring(x, y, hard ? 1.5 : 1.1, COLOUR.sunnyGold);
     if (SHIELD_CLEAR) this._fx.ring(x, y, hard ? 1.9 : 1.5, COLOUR.cloud);
     this._fx.splash(x, y, 6, 0.7, COLOUR.sunnyGold);
     this._fx.splash(x, y, 3, 0.5, COLOUR.cloud);
-    this._ricochet.launch(look, x, y, out.dx, out.dy, out.flyS);
-    if (!hard) this._lobs++;
-    this._maybeHint(goal);
   }
 
   private _maybeHint(goal: () => { x: number; y: number }): void {
