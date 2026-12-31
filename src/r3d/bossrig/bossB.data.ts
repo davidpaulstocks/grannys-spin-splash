@@ -6,7 +6,7 @@ import type { CreatureKind } from '../creatures/cast.data';
 export const BOSS3D_B_ON = true;
 export const BOSS3D_B_PARAMS = ['boss3d', 'boss3dB'] as const;
 
-export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig';
+export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'cinder_rig';
 
 /** Which rig stands in for whose pictures: the first word of the picture's id (`visitor_jack_windup`). */
 export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
@@ -16,6 +16,7 @@ export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
   gutter: 'gutter_rig',
   glitter: 'glitter_rig',
   referee: 'referee_rig',
+  cinder: 'cinder_rig',
 };
 
 /** How a villain stands on the stage: he hardly turns, so his face, his weak point and his throwing hand stay where the fight has them. */
@@ -38,6 +39,7 @@ export const BOSS_KINDS_B: Readonly<Record<BossRigB, CreatureKind>> = {
   gutter_rig: villain(1.3),
   glitter_rig: villain(1.4),
   referee_rig: villain(1.3),
+  cinder_rig: villain(1.3),
 };
 
 export const BOSS_CLIP = {
