@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  CLOCK_MAX_STEP_MS,
   FIRST_TIMES,
   LATER_TIMES,
   PRESS,
@@ -153,11 +154,11 @@ describe('the wall clock', () => {
     c.tick();
     expect(c.tick()).toBe(80);
     now += 5000;
-    expect(c.tick()).toBe(180);
+    expect(c.tick()).toBe(80 + CLOCK_MAX_STEP_MS);
     c.jumpTo(100);
-    expect(c.ms).toBe(180);
-    c.jumpTo(900);
-    expect(c.ms).toBe(900);
+    expect(c.ms).toBe(80 + CLOCK_MAX_STEP_MS);
+    c.jumpTo(9000);
+    expect(c.ms).toBe(9000);
   });
 });
 
