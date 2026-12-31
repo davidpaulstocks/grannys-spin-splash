@@ -21,8 +21,8 @@ describe('the uplifted wheel switch', () => {
     expect(wheelTimes()).toBe(WHEEL_TIME);
     const off = winBeats({ wheel: true, last: false } as never).reduce((t, b) => t + b.ms, 0);
     setUpliftOn(null);
-    expect(on).toBeGreaterThan(off - 1);
-    expect(UPLIFT_TIME.flightMs).toBeGreaterThanOrEqual(2000);
+    expect(on).toBeLessThan(off + 1000);
+    expect(UPLIFT_TIME.flightMs).toBeGreaterThanOrEqual(1800);
     expect(UPLIFT_TIME.flightMs).toBeLessThanOrEqual(3000);
   });
 });

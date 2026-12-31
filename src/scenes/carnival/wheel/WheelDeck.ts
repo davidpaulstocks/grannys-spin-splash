@@ -30,6 +30,7 @@ import {
   relAngle,
   wheelLayout,
   type Screen,
+  placeholderColour,
   type WheelLayout,
 } from './upliftRules';
 import { pegsPassed, pointerFlick } from './wheelFrame';
@@ -128,7 +129,7 @@ export class WheelDeck {
     const l = this.layout;
     const key = worldThumbKey(this._scene, id);
     if (key) pic.setTexture(key).clearTint();
-    else pic.setTexture(this._white).setTint(0xcfd8e8);
+    else pic.setTexture(this._white).setTint(placeholderColour(id));
     pic.setDisplaySize(l.cardW, l.cardH);
   }
 
@@ -246,7 +247,8 @@ export class WheelDeck {
       if (landed && i === this._winner) s = cardScale(0, n) * landPop(phase === 'land' ? landK : 1);
       c.cont.setPosition(p.x, p.y).setScale(s).setVisible(!hidden);
       const lit = i === near || (landed && i === this._winner);
-      c.pic.setTint(lit || !worldThumbKey(this._scene, c.shown) ? (worldThumbKey(this._scene, c.shown) ? 0xffffff : 0xcfd8e8) : 0xb9bccf);
+      const has = !!worldThumbKey(this._scene, c.shown);
+      c.pic.setTint(has ? (lit ? 0xffffff : 0xb9bccf) : placeholderColour(c.shown));
       c.cont.setDepth(lit ? 5 : 1 + (1 - Math.min(1, Math.abs(rel))));
       c.cont.setAlpha(flying ? Math.max(0, 1 - landK) : 1);
     });

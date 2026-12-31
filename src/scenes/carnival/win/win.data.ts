@@ -49,17 +49,20 @@ export const WHEEL_BEATS: readonly BeatSpec<WinPart>[] = [
 
 /** The same under the uplifted wheel: a longer card beat for the spin through many worlds and the aeroplane's flight over the map. */
 export const UPLIFT_BEATS: readonly BeatSpec<WinPart>[] = [
-  { id: 'freed', ms: 800, shows: ['burst', 'singer', 'coin', 'pip'] },
+  { id: 'freed', ms: 600, shows: ['burst', 'singer', 'coin', 'pip'] },
   {
     id: 'next',
     ms: UPLIFT_TIME.idleMs + UPLIFT_TIME.spinMs + UPLIFT_TIME.landMs + UPLIFT_TIME.flightMs,
     shows: ['card', 'pip'],
   },
-  { id: 'go', ms: 500, shows: ['card', 'world'] },
+  { id: 'go', ms: 300, shows: ['card', 'world'] },
 ];
 
 /** The wheel's time zero on the moment's clock: when the card beat begins. */
 export const WHEEL_T0_MS = 800;
+
+/** The same under the uplifted wheel (its first beat is shorter). */
+export const UPLIFT_T0_MS = 600;
 
 /** At the journey's end there is no next place and no card: the singer is freed, then it all closes. */
 export const LAST_BEATS: readonly BeatSpec<WinPart>[] = [

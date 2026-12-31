@@ -28,8 +28,8 @@ export const WHEEL_TIME = {
   flightMs: 1000,
 };
 
-/** The uplifted wheel's beat: a quick wait, a spin through many worlds, the landing, then the aeroplane's fly-over of the map (about 3.9 s; a press hurries it). */
-export const UPLIFT_TIME = { idleMs: 200, spinMs: 1300, landMs: 350, flightMs: 2000 };
+/** The uplifted wheel's beat: a quick wait, a spin through many worlds, the landing, then the aeroplane's fly-over of the map (about 3.5 s; a press hurries it). */
+export const UPLIFT_TIME = { idleMs: 100, spinMs: 1150, landMs: 300, flightMs: 1900 };
 
 /** The uplifted wheel's first-ever intro: a little quicker (about 3.1 s; a press skips). */
 export const UPLIFT_INTRO_TIME: WheelTimes = { idleMs: 200, spinMs: 1100, landMs: 300, flightMs: 1500 };
