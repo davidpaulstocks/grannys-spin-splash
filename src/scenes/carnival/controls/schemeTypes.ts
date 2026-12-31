@@ -2,6 +2,8 @@
 
 import type Phaser from 'phaser';
 
+import { bigWinPlayed } from '../reward/rewardSeam';
+import { winHeld } from '../reward/winPlay';
 import { PRESS_STALE_MS, pressClock, staleIds } from './pressWatch';
 
 export interface Scheme {
@@ -24,7 +26,8 @@ export interface Scheme {
 const claimed = new Map<number, number>();
 export const claim = (id: number): void => void claimed.set(id, pressClock());
 export const unclaim = (id: number): void => void claimed.delete(id);
-export const isClaimed = (id: number): boolean => claimed.has(id);
+/** Taken by a control, or by the Big Win, whose every press is its BUY button (it used to throw as well). */
+export const isClaimed = (id: number): boolean => claimed.has(id) || (winHeld() && bigWinPlayed());
 
 /** Lets go every claim whose pointer has been up for `maxAgeMs` (0: at once); returns the ids let go. */
 export function sweepClaims(

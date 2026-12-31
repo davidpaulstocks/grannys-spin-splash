@@ -22,6 +22,8 @@ export interface LineUpFacts {
   readonly owned: readonly string[];
   readonly selected: string;
   readonly gold: number;
+  /** The one being saved for (left out: the first not owned). */
+  readonly next?: string | null;
   /** What a launcher costs. */
   readonly price: (id: string) => number;
 }
@@ -45,7 +47,7 @@ export function lineUpState(f: LineUpFacts): LineUpState {
   const entries = f.ladder.map((id): LineUpEntry => {
     const equipped = id === f.selected;
     if (f.owned.includes(id)) return { id, state: 'owned', equipped, fill: 1 };
-    if (nextId === null) {
+    if (f.next ? id === f.next : nextId === null) {
       nextId = id;
       const p = f.price(id);
       const fill = p > 0 ? Math.min(1, Math.max(0, f.gold / p)) : 1;

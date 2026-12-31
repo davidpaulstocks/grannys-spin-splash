@@ -14,6 +14,7 @@ import { blasterTried } from '../../../systems/funnel';
 import { saveManager } from '../../../systems/SaveManager';
 import { adBlasterReady, noteAdBlasterGranted } from '../../../ui/gunTrial';
 import { withPrize } from '../prize/prizeRules';
+import { passedRungs } from '../shop/shopNext';
 
 /** Whether the clapperboard may be offered (pure over its facts). */
 export function clapperOffered(f: {
@@ -46,7 +47,9 @@ export async function launcherAfterAd(id: string): Promise<boolean> {
     if (!watched) return false;
     const save = saveManager.load();
     if (save.unlockedGuns.includes(id)) return false;
-    saveManager.save(withPrize(save, id));
+    // The rungs it passes are owned with it, as when it is bought.
+    const owned = [...save.unlockedGuns, ...passedRungs(save.unlockedGuns, id)];
+    saveManager.save(withPrize({ ...save, unlockedGuns: owned }, id));
     noteAdBlasterGranted();
     blasterTried();
     return true;

@@ -6,6 +6,7 @@ import { hoardSeam } from '../../src/scenes/carnival/progress/hoard/hoardSeam';
 import { linkGold } from '../../src/scenes/carnival/progress/hoard/hoardRules';
 import { rewardSeam } from '../../src/scenes/carnival/reward/rewardSeam';
 import { LADDER, padlockGold, villainGold } from '../../src/scenes/carnival/shop/launcherEconomy';
+import { prizePrice } from '../../src/scenes/carnival/shop/prizePrice';
 import type { ScenePieces } from '../../src/scenes/carnival/sceneHosts';
 import { saveManager } from '../../src/systems/SaveManager';
 
@@ -49,7 +50,8 @@ describe('what a Big Win pays, over the save', () => {
     const pay = payBigWin(p, 'garden');
     expect(lock).toBeGreaterThan(0);
     expect(pay.plan.total + pay.extra + broken * lock).toBe(before);
-    expect(saveManager.load().carnivalGold).toBe(Math.floor(START + pay.plan.total + pay.extra));
+    expect(saveManager.load().carnivalGold).toBe(Math.floor(pay.left));
+    expect(pay.left).toBe(pay.end - pay.price);
     expect(pay.end - pay.start).toBe(pay.plan.total + pay.extra);
   });
 
@@ -81,6 +83,43 @@ describe('what a Big Win pays, over the save', () => {
     rewardSeam.worldPrize = () => LADDER[3] ?? null;
     expect(payBigWin(world(3).p, 'garden').blaster).toBe(LADDER[3]);
     rewardSeam.worldPrize = null;
+  });
+
+  it('charges the prize’s price once, out of the bank with the win in it', () => {
+    const id = LADDER[3] ?? '';
+    rewardSeam.worldPrize = () => id;
+    const w = world(3);
+    w.state.gold = 5000;
+    const pay = payBigWin(w.p, 'garden');
+    expect(pay.price).toBe(prizePrice(id));
+    expect(pay.price).toBeGreaterThan(0);
+    expect(pay.left).toBe(pay.end - pay.price);
+    expect(saveManager.load().carnivalGold).toBe(Math.floor(pay.left));
+  });
+
+  it('lets a first-ever win always buy, whatever is in the bank', () => {
+    const id = LADDER[3] ?? '';
+    rewardSeam.worldPrize = () => id;
+    const w = world(3);
+    w.state.gold = 0;
+    const pay = payBigWin(w.p, 'garden');
+    expect(pay.end).toBeLessThan(prizePrice(id));
+    expect(pay).toMatchObject({ blaster: id, price: Math.floor(pay.end) });
+    expect(pay.left).toBeGreaterThanOrEqual(0);
+    expect(saveManager.load().selectedGunId).toBe(id);
+  });
+
+  it('keeps every coin when a later win is short, and buys nothing', () => {
+    const id = LADDER[6] ?? '';
+    rewardSeam.worldPrize = () => id;
+    saveManager.save({ ...saveManager.load(), carnivalFreed: { garden: 3 } });
+    const w = world(3);
+    w.state.gold = 0;
+    const pay = payBigWin(w.p, 'kitchen');
+    expect(pay).toMatchObject({ offer: id, blaster: null, price: prizePrice(id) });
+    expect(pay.left).toBe(pay.end);
+    expect(saveManager.load().carnivalGold).toBe(Math.floor(pay.end));
+    expect(saveManager.load().unlockedGuns).not.toContain(id);
   });
 
   it('pays with no blaster once the ladder is finished', () => {

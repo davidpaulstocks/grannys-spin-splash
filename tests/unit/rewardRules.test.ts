@@ -68,10 +68,10 @@ describe('the timeline', () => {
   });
 
   it('names the beat of a time', () => {
-    const later = [0, 2599, 2600, 3800, 5600, 5900, 6700, 7600].map((t) => beatAt(t, false).beat);
+    const later = [0, 3099, 3100, 3950, 5600, 5900, 6700, 7600].map((t) => beatAt(t, false).beat);
     expect(later).toEqual(['win', 'win', 'ready', 'spin', 'pop', 'fuse', 'flight', 'done']);
-    expect(beatAt(3100, true)).toMatchObject({ beat: 'arrive', intoMs: 100 });
-    expect(beatAt(3300, true).beat).toBe('ready');
+    expect(beatAt(3850, true)).toMatchObject({ beat: 'arrive', intoMs: 100 });
+    expect(beatAt(3900, true).beat).toBe('ready');
   });
 
   it('follows what the player did', () => {
@@ -80,7 +80,7 @@ describe('the timeline', () => {
     const a = { wheelUpMs: up, readyMs: 0, spinMs: 700, fuseMs: 0, flightMs: PRESS.flightMs };
     expect(totalMs(false, a)).toBe(2600);
     expect(beatAt(1200, false, a).beat).toBe('spin');
-    expect(hurriedWheelUpAt(2500, false)).toBe(LATER_TIMES.wheelUpMs);
+    expect(hurriedWheelUpAt(3000, false)).toBe(LATER_TIMES.wheelUpMs);
   });
 });
 
