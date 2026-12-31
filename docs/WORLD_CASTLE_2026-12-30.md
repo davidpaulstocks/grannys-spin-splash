@@ -42,7 +42,7 @@ A big suit of pale steel with a horned helmet whose lid never quite fits and cla
 - 390x844: the stage, all ten of the gang, the set piece and three big surprises; the boss's idle, wind-up, throw, hit, daze and fall; the win, the freed singer, the map card and the arrival on the next place; the arrival from Under the Sea with the snatch. No console error from the game.
 - 1280x720 and 820x1180: the stage with some of the gang.
 - 60 fps on this Mac, at most 22 draws and about 51,000 triangles on the phone size. That says nothing about a phone.
-- `hittable-log.mjs castle`, 40 s, twice: all nine of the gang that waves throw except the gargoyle, the trophy, the crown and the place's own star. No other place's creature. The commonest gang member was Motley in the first run (38 sightings) and Hiccup in the second (33); the trophy is seen most (159 and 188), because loot is not shot by the tool.
+- `hittable-log.mjs castle`, 40 s, twice: eight of the gang (Grumblestone and the giant did not come up in 40 s; both were spawned and seen), the trophy, the crown and the place's own star. No other place's creature. The commonest gang member was Motley in the first run (38 sightings) and Hiccup in the second (33); the trophy is seen most (159 and 188), because loot is not shot by the tool.
 - `?castlestage=0`: the painted hall comes back, no error. `?rigged=0`: the stills stand in.
 - `tests/unit/worldCastle.test.ts` (rows, rigs, clips, sizes, the waves' sums).
 

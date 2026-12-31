@@ -21,5 +21,6 @@ export const PACKS: Readonly<Record<string, Fetch>> = {
   jungle: () => import('./jungle.pack'),
   dino: () => import('./dino.pack'),
   beach: () => import('./beach.pack'),
+  sea: () => import('./sea.pack'),
   castle: () => import('./castle.pack'),
 };

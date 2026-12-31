@@ -93,7 +93,7 @@ const GULLS: DriftRow = { kind: 'bird', n: 2, colours: ['#f5f2e8'], size: 30, z:
 
 export const DRIFT: Readonly<Record<string, DriftRow>> = {
   funfair: BALLOONS, toyshop: { ...BALLOONS, n: 2 }, castle: { ...BALLOONS, n: 2, colours: ['#ff6ba8', '#fff3c2'] },
-  beach: GULLS, ship: GULLS, speedboat: GULLS, sea: { ...GULLS, colours: ['#cfeeff'], y: [0.2, 0.6] },
+  beach: GULLS, ship: GULLS, speedboat: GULLS,
   garden: { ...GULLS, n: 1, colours: ['#3a3f5a'], size: 22, y: [0.55, 0.9], gapS: [8, 16] },
   haunted: { ...GULLS, colours: ['#2a2540'], size: 26, n: 3, y: [0.35, 0.85] },
   desert: { ...GULLS, colours: ['#4a3a30'], size: 34, n: 1, y: [0.6, 0.9] },
