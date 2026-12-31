@@ -279,6 +279,6 @@ describe('the switch', () => {
     expect(groundedFor('garden', '', false)).toBe(true);
     expect(groundedFor('garden', '?grounded=0', true)).toBe(false);
     expect(groundedFor('garden', '?grounded=0', false)).toBe(true);
-    expect(groundedFor('castle', '', false)).toBe(false);
+    expect(groundedFor('mountains', '', false)).toBe(false);
   });
 });

@@ -3,6 +3,8 @@
 const GROUND_BITS: Readonly<Record<string, readonly number[]>> = {
   // Sand.
   beach: [0xf6d08a, 0xe2ab66, 0xfff0c8],
+  // Stone dust.
+  castle: [0xd9cfd9, 0xaea2ba, 0xf4eef0],
   desert: [0xf6cfa2, 0xe5a88c, 0xffe3bd],
 };
 
