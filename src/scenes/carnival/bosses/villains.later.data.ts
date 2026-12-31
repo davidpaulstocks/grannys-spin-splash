@@ -203,7 +203,7 @@ export const LATER_VILLAINS: readonly Villain[] = [
       windup: 'boohoo_windup',
       hurt: 'boohoo_hurt',
     },
-    weak: { x: 0, y: -0.15, r: 0.14 },
+    weak: { x: 0, y: 0.05, r: 0.13 },
     sizePx: 520,
   },
   {

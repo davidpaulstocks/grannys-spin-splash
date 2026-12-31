@@ -830,3 +830,43 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | ship_kraken_flung.webp | 10562 | edb2460c4a9d011b |
 | ship_wheel.webp | 16854 | 7bc45f6be0dcd523 |
 | ship_wheel_flung.webp | 15790 | b5186a7930bfc920 |
+
+## The Haunted House (2026-12-31, branch `w_haunted`, docs/WORLD_HAUNTED_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/haunted/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/ha_bat.glb` | `tools/r3d/rig/ha_bat.py, haunted_plan.py` | 2194 | 9 | 46908 | 99899dd84d21535f |
+| `public/r3d/creatures/ha_candle.glb` | `tools/r3d/rig/ha_candle.py, haunted_plan.py` | 2578 | 10 | 59064 | 558048aac6d2326d |
+| `public/r3d/creatures/ha_cat.glb` | `tools/r3d/rig/ha_cat.py, haunted_plan.py` | 2352 | 10 | 55352 | 706dc018c647b14f |
+| `public/r3d/creatures/ha_coat.glb` | `tools/r3d/rig/ha_coat.py, haunted_plan.py` | 2594 | 8 | 58248 | 19e6ee9d1da61a36 |
+| `public/r3d/creatures/ha_hand.glb` | `tools/r3d/rig/ha_hand.py, haunted_plan.py` | 2412 | 11 | 60788 | 94255c172c43e789 |
+| `public/r3d/creatures/ha_house.glb` | `tools/r3d/rig/ha_house.py, haunted_plan.py` | 2426 | 9 | 53060 | 8e37ecb83e38a1d4 |
+| `public/r3d/creatures/ha_pump.glb` | `tools/r3d/rig/ha_pump.py, haunted_plan.py` | 2150 | 7 | 52652 | 70ca6fe45c0aa3b9 |
+| `public/r3d/creatures/ha_sheet.glb` | `tools/r3d/rig/ha_sheet.py, haunted_plan.py` | 2210 | 6 | 44424 | 1283c1fdb1bc18ed |
+| `public/r3d/creatures/ha_spider.glb` | `tools/r3d/rig/ha_spider.py, haunted_plan.py` | 2438 | 9 | 54080 | 8212e4fc09cce7f7 |
+| `public/r3d/creatures/ha_tea.glb` | `tools/r3d/rig/ha_tea.py, haunted_plan.py` | 2536 | 6 | 42232 | d0c0f38a8fafa6c6 |
+| `public/r3d/creatures/boohoo_rig.glb` | `tools/r3d/rig/boohoo_rig.py, bosskit_b.py` | 5174 | 20 | 126020 | ecdb641947ce0aca |
+| `public/r3d/creatures/golden_sweet.glb` | `tools/r3d/models/c_golden_sweet.py` | 656 | - | 7448 | 352bb0bdce91f92f |
+
+Pictures: stills of eight of the ten gang models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Haunted House is played. The pumpkin and the bat use the game's older `pumpkin` and `bat` pictures.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| haunted_candle.webp | 14582 | 58e2b27cc830faea |
+| haunted_candle_flung.webp | 11382 | 69b95003ee5b72ab |
+| haunted_cat.webp | 11038 | 0ae4cf2a22bbdb9f |
+| haunted_cat_flung.webp | 10992 | 5b572eaf10b8944b |
+| haunted_coat.webp | 13144 | fadf76101c019865 |
+| haunted_coat_flung.webp | 11680 | 177ae65399f1aa9a |
+| haunted_hand.webp | 13720 | 43ca45810b990233 |
+| haunted_hand_flung.webp | 9510 | e868da2e273918df |
+| haunted_house.webp | 14720 | 1b218848e3f833be |
+| haunted_house_flung.webp | 12324 | 10e8127d6acb8af2 |
+| haunted_sheet.webp | 12092 | 4a1d272f88806403 |
+| haunted_sheet_flung.webp | 10942 | 535c87f013783ecf |
+| haunted_spider.webp | 16788 | edde4a2d072b9309 |
+| haunted_spider_flung.webp | 11266 | 3991dc77acd4b2fc |
+| haunted_tea.webp | 16460 | aaef43c166b63ab8 |
+| haunted_tea_flung.webp | 13038 | 46dbf19d406acfaf |

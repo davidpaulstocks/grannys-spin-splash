@@ -55,7 +55,6 @@ const DUST: WeatherRow = { ...D, kind: 'blow', rate: 3, rgb: [0xe3c99a, 0xf1dcb5
 const EMBERS: WeatherRow = { ...D, kind: 'rise', rate: 2.2, rgb: [0xff8a3d, 0xffc93c], size: [4, 8], speed: [50, 100], sway: 14, shape: 1, z: Z, lifeS: 3, alpha: 1 };
 const SPARKLE: WeatherRow = { ...D, kind: 'fall', rate: 2.4, rgb: [0xfff3a0, 0xffffff, 0xff9fc4, 0x9fe0ff], size: [7, 12], speed: [18, 34], sway: 6, shape: 1, z: Z, alpha: 0.9 };
 const FIREFLY: WeatherRow = { ...D, kind: 'rise', rate: 1.2, rgb: [0xfff3a0, 0xd6ff8a], size: [6, 10], speed: [10, 24], sway: 26, shape: 1, z: Z, lifeS: 6, alpha: 0.95 };
-const RAIN: WeatherRow = { ...D, kind: 'fall', rate: 11, rgb: [0xb7cde0, 0xd4e4f2], size: [3, 5], speed: [380, 520], shape: 0, z: Z, wind: -60, alpha: 0.7 };
 const SMOKE: WeatherRow = { ...D, kind: 'rise', rate: 1.4, rgb: [0xd9dde6, 0xc3c8d4], size: [14, 22], speed: [28, 48], sway: 10, shape: 0, z: [-0.7, -0.3], lifeS: 5, alpha: 0.6 };
 const PAPER: WeatherRow = { ...D, kind: 'fall', rate: 1.2, rgb: [0xffffff, 0xf3efe0], size: [10, 14], speed: [35, 60], sway: 34, shape: 2, z: Z, wind: 8 };
 const STARS: WeatherRow = { ...D, kind: 'blow', rate: 1.6, rgb: [0xffffff, 0xcfe0ff, 0xfff0c0], size: [5, 9], speed: [14, 26], shape: 1, z: Z, lifeS: 8, alpha: 0.9 };
@@ -64,7 +63,7 @@ const STARS: WeatherRow = { ...D, kind: 'blow', rate: 1.6, rgb: [0xffffff, 0xcfe
 export const WEATHER: Readonly<Record<string, WeatherRow>> = {
   garden: LEAVES, kitchen: BUBBLES, workshop: EMBERS, toyshop: CONFETTI, funfair: CONFETTI,
   disco: SPARKLE, ship: { ...BUBBLES, rate: 1.2 }, jungle: FIREFLY, castle: { ...PAPER, rgb: [0xff9fc4, 0xffd9e6, 0xffffff] },
-  beach: { ...DUST, rgb: [0xfff3c2, 0xffffff], rate: 1.6 }, saloon: DUST, haunted: RAIN, sea: BUBBLES,
+  beach: { ...DUST, rgb: [0xfff3c2, 0xffffff], rate: 1.6 }, saloon: DUST, haunted: { ...FIREFLY, rgb: [0xa9ffd8, 0xd9b8ff] }, sea: BUBBLES,
   dino: { ...EMBERS, rgb: [0xff8a3d, 0xe0553c], rate: 3 }, space: STARS, stadium: CONFETTI, antarctica: SNOW,
   desert: { ...DUST, rate: 4 }, speedboat: { ...BUBBLES, kind: 'rise', rgb: [0xffffff], rate: 3 }, office: PAPER,
   cricket: { ...LEAVES, rate: 0.6 }, bowling: SPARKLE, car: DUST, train: SMOKE, mountains: { ...SNOW, rate: 3 },
@@ -95,7 +94,6 @@ export const DRIFT: Readonly<Record<string, DriftRow>> = {
   funfair: BALLOONS, toyshop: { ...BALLOONS, n: 2 }, castle: { ...BALLOONS, n: 2, colours: ['#ff6ba8', '#fff3c2'] },
   beach: GULLS, ship: GULLS, speedboat: GULLS,
   garden: { ...GULLS, n: 1, colours: ['#3a3f5a'], size: 22, y: [0.55, 0.9], gapS: [8, 16] },
-  haunted: { ...GULLS, colours: ['#2a2540'], size: 26, n: 3, y: [0.35, 0.85] },
   desert: { ...GULLS, colours: ['#4a3a30'], size: 34, n: 1, y: [0.6, 0.9] },
   mountains: { ...GULLS, colours: ['#3a3f5a'], size: 36, n: 1, y: [0.5, 0.9] },
   jungle: { ...GULLS, colours: ['#e0553c', '#4db3e5'], size: 26, n: 2, y: [0.4, 0.85] },

@@ -122,12 +122,12 @@ def head(m):
     m.part('daze')
     for s in (-1, 1):
         px, pz = 128 + s * EX, EZ + 3 - BACK
-        m.ball((px, EY, pz), (19.6, 20.5, 9), '#fffbe6', 10, 4)
+        m.ball((px, EY, pz + 2), (23, 24, 9), '#fffdf0', 10, 4)
         pts = []
         for i in range(12):
-            a, k = i / 11 * math.pi * 4.4, 18.6 * (0.1 + 0.74 * i / 11)
-            pts.append((px + math.sin(a) * k, EY - math.cos(a) * k, pz + 9 * math.sqrt(max(0.05, 1 - (k / 18.6) ** 2)) + 0.6, 2.1))
-        m.tube(pts, '#2f8f5a', 3)
+            a, k = i / 11 * math.pi * 3.3, 22 * (0.08 + 0.72 * i / 11)
+            pts.append((px + math.sin(a) * k, EY - math.cos(a) * k, pz + 2 + 9 * math.sqrt(max(0.05, 1 - (k / 23) ** 2)) + 0.8, 2.6))
+        m.tube(pts, INK, 3)
     for s, name in ((-1, 'brow_l'), (1, 'brow_r')):
         m.part(name)
         X = lambda d: 128 + s * d
@@ -194,7 +194,7 @@ def build():
 # -- the clips --------------------------------------------------------------------------------------------------
 OUT = BACK * PX
 #: The green eyes go back into his head and the spirals come out; the brows go up in the middle; the hat slips.
-DAZE = dict(ok=(0, 0, 0, 0, OUT, 0), daze=(0, 0, 0, 0, -OUT, 0), brow_l=(0, -46, 0, 0, 0, 3), brow_r=(0, 46, 0, 0, 0, 3), jaw=(4, 0, 0, 0, 0, -2), hat=(6, 16, 0, 2, 0, 1))
+DAZE = dict(ok=(0, 0, 0, 0, OUT, 0), daze=(0, 0, 0, 0, -OUT, 0), brow_l=(0, -46, 0, 0, 0, 7), brow_r=(0, 46, 0, 0, 0, 7), jaw=(4, 0, 0, 0, 0, -2), hat=(6, 16, 0, 2, 0, 1))
 
 
 def clips():

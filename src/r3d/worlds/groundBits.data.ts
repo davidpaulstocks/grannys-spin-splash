@@ -7,6 +7,8 @@ const GROUND_BITS: Readonly<Record<string, readonly number[]>> = {
   speedboat: [0xffffff, 0xbfe9f5, 0x5cb8e0],
   // Stone dust.
   castle: [0xd9cfd9, 0xaea2ba, 0xf4eef0],
+  // Dust and cobweb.
+  haunted: [0xe6dcf5, 0xb0a2d6, 0xc9fff0],
   desert: [0xf6cfa2, 0xe5a88c, 0xffe3bd],
   // Bubbles, and a little sand.
   sea: [0xe2f8ff, 0x9fe4f7, 0xf1dfb4],

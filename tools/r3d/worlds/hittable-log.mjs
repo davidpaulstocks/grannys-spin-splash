@@ -189,6 +189,7 @@ async function main() {
         speedboat: 'gang_sb_',
         sea: 'gang_se_',
         castle: 'gang_cs_',
+        haunted: 'gang_ha_',
         ship: 'gang_sh_',
         garden: 'gang_',
       }[place] ?? 'gang_';
