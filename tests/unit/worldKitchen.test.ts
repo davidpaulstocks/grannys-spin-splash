@@ -152,7 +152,7 @@ describe("the Kitchen's gang", () => {
   it('is on for the Kitchen and the Garden and keeps each gang apart', () => {
     expect(gangFor('kitchen', '', true)).toBe(true);
     expect(gangFor('garden', '', true)).toBe(true);
-    expect(gangFor('mountains', '', true)).toBe(false);
+    expect(gangFor('nowhere', '', true)).toBe(false);
     expect(setOf('kitchen')?.members).toBe(KITCHEN_GANG);
     expect(memberOf('gang_k_mop')?.role).toBe('miniboss');
     expect(memberOf('gang_pip')?.role).toBe('fodder');

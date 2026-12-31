@@ -104,14 +104,14 @@ describe('the Garden pools (gang only: the fun fodder is off)', () => {
   });
 
   it('leave every other world exactly as it was', () => {
-    expect(gangFor('mountains')).toBe(false);
-    expect(gangFiller('mountains', 3, VIEW, false)).toBeNull();
+    expect(gangFor('nowhere')).toBe(false);
+    expect(gangFiller('nowhere', 3, VIEW, false)).toBeNull();
     const theme = waveTheme('flyers');
-    expect(gangTheme(theme, 'mountains')).toBeNull();
-    for (const place of ['space', 'mountains'])
+    expect(gangTheme(theme, 'nowhere')).toBeNull();
+    for (const place of ['nowhere', 'elsewhere'])
       for (const t of themeSequence(place, 0))
         for (const id of t.pool) expect(GANG_IDS).not.toContain(id);
-    expect(throwsSingers('mountains')).toBe(true);
+    expect(throwsSingers('nowhere')).toBe(true);
     expect(throwsSingers('garden', true)).toBe(false);
   });
 
