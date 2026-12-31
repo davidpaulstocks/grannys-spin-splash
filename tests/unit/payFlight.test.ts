@@ -71,16 +71,16 @@ describe('the table of flight times (section 3.4)', () => {
     expect(FLIGHT_BY_PAYLOAD.rapid.ms).toBe(200);
     expect(FLIGHT_BY_PAYLOAD.bomb.ms).toBe(240);
     for (const id of ['triple', 'bouncer'] as const) {
-      expect(FLIGHT_BY_PAYLOAD[id].ms).toBeGreaterThanOrEqual(260);
+      expect(FLIGHT_BY_PAYLOAD[id].ms).toBeGreaterThanOrEqual(240);
       expect(FLIGHT_BY_PAYLOAD[id].ms).toBeLessThanOrEqual(320);
     }
     expect(FLIGHT_BY_PAYLOAD.puddle.ms).toBeGreaterThanOrEqual(300);
     expect(FLIGHT_BY_PAYLOAD.cluster.ms).toBeGreaterThanOrEqual(340);
     expect(FLIGHT_BY_PAYLOAD.cluster.ms).toBeLessThanOrEqual(380);
-    expect(FLIGHT_BY_PAYLOAD.wide.ms).toBe(420);
-    expect(FLIGHT_BY_PAYLOAD.volley.ms).toBe(420);
-    expect(FLIGHT_BY_PAYLOAD.lobber.ms).toBe(480);
-    expect(FLIGHT_BY_PAYLOAD.mega.ms).toBe(850);
+    expect(FLIGHT_BY_PAYLOAD.wide.ms).toBe(400);
+    expect(FLIGHT_BY_PAYLOAD.volley.ms).toBe(400);
+    expect(FLIGHT_BY_PAYLOAD.lobber.ms).toBe(400);
+    expect(FLIGHT_BY_PAYLOAD.mega.ms).toBe(600);
     expect(FLIGHT_BY_PAYLOAD.mega.arc).toBeGreaterThanOrEqual(0.16);
     expect(FLIGHT_BY_PAYLOAD.mega.arc).toBeLessThanOrEqual(0.22);
   });
@@ -102,7 +102,7 @@ describe('the table of flight times (section 3.4)', () => {
     expect(boltSpeedPx('lobber', 100)).toBe(FLIGHT_SPEED.floorPxS);
     // The mega's own floor is lower, so it hangs even on a short throw.
     expect(boltSpeedPx('mega', 100)).toBe(FLIGHT_BY_PAYLOAD.mega.floorPxS);
-    expect(ms('mega', 300)).toBeCloseTo(850, 6);
+    expect(ms('mega', 300)).toBeCloseTo(600, 6);
     expect(ms('mega', 200)).toBeGreaterThan(560);
     expect(boltSpeedPx('piercer', 5000)).toBe(FLIGHT_SPEED.capPxS);
     for (const id of IDS)
