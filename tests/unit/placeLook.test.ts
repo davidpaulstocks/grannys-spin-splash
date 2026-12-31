@@ -1,3 +1,4 @@
+import { BACKDROP } from '../../src/scenes/carnival/readable/readable.data';
 import { describe, expect, it } from 'vitest';
 
 import { gradeFor, skyTint } from '../../src/r3d/look/air/gradeRules';
@@ -21,7 +22,8 @@ describe('the per-place look', () => {
     expect(ownsGrade('kitchen')).toBe(true);
     for (const g of GLOBAL_GRADE_PLACES) expect(ownsGrade(g)).toBe(false);
     const k = gradeFor(true, 'kitchen');
-    expect(k.light[0]).toBeCloseTo(LOOKS.kitchen?.warm[0] ?? 0);
+    // The readable-targets calm (`readable/`) darkens every stage's grade a little.
+    expect(k.light[0]).toBeCloseTo((LOOKS.kitchen?.warm[0] ?? 0) * BACKDROP.dim);
     expect(skyTint(0)[2]).toBeGreaterThan(0);
     gradeFor(true, 'garden');
   });

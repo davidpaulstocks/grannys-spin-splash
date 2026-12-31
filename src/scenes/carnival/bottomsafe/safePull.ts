@@ -6,6 +6,7 @@ import { bottomSafeTop, view } from './bottomSafe';
 import { edgeLimits, safePull } from './bottomSafeRules';
 import { touchBandLimits, touchEdgeLimits } from './touchRoom';
 import { withFingerAngle } from '../touchfix/fingerWiden';
+import { softCurve } from '../softpull/softpullRules';
 
 export type { Pt, Pull, SlingPlanReadout } from '../controls/slingRules';
 
@@ -23,10 +24,13 @@ export function safePullFrom(
       anchor,
       pt,
       forgiving,
-      withFingerAngle(
-        touch
-          ? touchEdgeLimits(anchor.y, view.bottom, Math.min(view.width, view.height), limits)
-          : edgeLimits(anchor.y, view.bottom, limits),
+      softCurve(
+        withFingerAngle(
+          touch
+            ? touchEdgeLimits(anchor.y, view.bottom, Math.min(view.width, view.height), limits)
+            : edgeLimits(anchor.y, view.bottom, limits),
+          touch,
+        ),
         touch,
       ),
     );
@@ -34,5 +38,5 @@ export function safePullFrom(
   const l = touch
     ? touchBandLimits(s.limits, limits.fullPx, Math.min(view.width, view.height))
     : s.limits;
-  return pullFrom(s.anchor, s.pt, forgiving, withFingerAngle(l, touch));
+  return pullFrom(s.anchor, s.pt, forgiving, softCurve(withFingerAngle(l, touch), touch));
 }

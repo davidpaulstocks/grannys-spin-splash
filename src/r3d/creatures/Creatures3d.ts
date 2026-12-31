@@ -35,6 +35,7 @@ import { Worn, type Wear } from './portraits/Worn';
 import { StickerQuads } from './StickerQuads';
 import { dyed, lightOf, shaded } from './tints';
 import { isAiming } from '../rigged/aimSeam';
+import { inkScale } from '../../scenes/carnival/readable/readableRules';
 
 interface Eye {
   readonly x: number;
@@ -92,7 +93,7 @@ export class Creatures3d {
     this.shown = this.laid = 0;
     const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k), (k) => !!this._stock.rigs?.surprise(k));
     this.villain = actors.some((a) => a.boss || a.target?.isBoss || isVillain(a.body?.id ?? ''));
-    const ink = inkFor(actors.length, this._sharp);
+    const ink = inkFor(actors.length, this._sharp) * inkScale();
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
     this._stock.rigs?.begin(view, ink, dt);
     this._quads.begin();

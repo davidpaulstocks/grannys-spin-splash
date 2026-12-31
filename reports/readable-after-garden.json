@@ -1,0 +1,774 @@
+{
+ "tag": "after",
+ "place": "garden",
+ "wave": {
+  "measured": 35,
+  "blendShare": 0.34,
+  "meanBlend": 0.31,
+  "meanRatio": 1.51,
+  "per": "gang_mole:0.00(n10) piggy_bank:0.33(n2) gang_pip:0.33(n8) gang_slug:0.60(n4) rubber_duck:0.70(n2) balloons:0.52(n7) gang_crowling:0.00(n2)"
+ },
+ "boss": {
+  "measured": 3,
+  "blendShare": 1,
+  "meanBlend": 0.77,
+  "meanRatio": 1.17,
+  "per": "balloons:0.69(n2) boss_p_garden:0.93(n1)"
+ },
+ "raw": {
+  "wave": [
+   {
+    "n": 9,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       129,
+       65,
+       75
+      ],
+      "b": [
+       151,
+       140,
+       105
+      ],
+      "ratio": 2.25,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "piggy_bank",
+      "kind": "target",
+      "c": [
+       119,
+       67,
+       73
+      ],
+      "b": [
+       143,
+       135,
+       102
+      ],
+      "ratio": 2.17,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       110,
+       115,
+       100
+      ],
+      "b": [
+       81,
+       84,
+       71
+      ],
+      "ratio": 1.59,
+      "blend": 0.35,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       138,
+       80,
+       89
+      ],
+      "b": [
+       113,
+       106,
+       82
+      ],
+      "ratio": 1.15,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       139,
+       73,
+       85
+      ],
+      "b": [
+       144,
+       124,
+       102
+      ],
+      "ratio": 1.65,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       106,
+       115,
+       82
+      ],
+      "b": [
+       120,
+       66,
+       76
+      ],
+      "ratio": 1.56,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       134,
+       68,
+       78
+      ],
+      "b": [
+       139,
+       120,
+       98
+      ],
+      "ratio": 1.68,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       131,
+       65,
+       75
+      ],
+      "b": [
+       156,
+       142,
+       104
+      ],
+      "ratio": 2.3,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       118,
+       63,
+       74
+      ],
+      "b": [
+       122,
+       113,
+       87
+      ],
+      "ratio": 1.68,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       136,
+       68,
+       77
+      ],
+      "b": [
+       157,
+       126,
+       98
+      ],
+      "ratio": 1.88,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       114,
+       122,
+       105
+      ],
+      "b": [
+       146,
+       76,
+       86
+      ],
+      "ratio": 1.39,
+      "blend": 0.57,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 12,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       132,
+       64,
+       75
+      ],
+      "b": [
+       150,
+       121,
+       98
+      ],
+      "ratio": 1.85,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       151,
+       151,
+       95
+      ],
+      "b": [
+       143,
+       141,
+       113
+      ],
+      "ratio": 1.11,
+      "blend": 0.78,
+      "blends": true
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       123,
+       114,
+       96
+      ],
+      "b": [
+       153,
+       141,
+       107
+      ],
+      "ratio": 1.44,
+      "blend": 0.45,
+      "blends": false
+     },
+     {
+      "id": "gang_slug",
+      "kind": "target",
+      "c": [
+       163,
+       140,
+       85
+      ],
+      "b": [
+       135,
+       128,
+       103
+      ],
+      "ratio": 1.21,
+      "blend": 0.67,
+      "blends": true
+     },
+     {
+      "id": "gang_slug",
+      "kind": "target",
+      "c": [
+       109,
+       123,
+       82
+      ],
+      "b": [
+       126,
+       131,
+       108
+      ],
+      "ratio": 1.16,
+      "blend": 0.66,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       133,
+       67,
+       78
+      ],
+      "b": [
+       143,
+       115,
+       91
+      ],
+      "ratio": 1.64,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       132,
+       67,
+       76
+      ],
+      "b": [
+       159,
+       135,
+       105
+      ],
+      "ratio": 2.13,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       79,
+       77,
+       72
+      ],
+      "b": [
+       115,
+       96,
+       85
+      ],
+      "ratio": 1.42,
+      "blend": 0.53,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 18,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       133,
+       68,
+       77
+      ],
+      "b": [
+       148,
+       123,
+       93
+      ],
+      "ratio": 1.79,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_slug",
+      "kind": "target",
+      "c": [
+       109,
+       115,
+       102
+      ],
+      "b": [
+       117,
+       66,
+       72
+      ],
+      "ratio": 1.63,
+      "blend": 0.3,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       132,
+       67,
+       78
+      ],
+      "b": [
+       146,
+       127,
+       100
+      ],
+      "ratio": 1.88,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       145,
+       132,
+       89
+      ],
+      "b": [
+       149,
+       139,
+       97
+      ],
+      "ratio": 1.09,
+      "blend": 0.85,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "res": [
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       133,
+       124,
+       102
+      ],
+      "b": [
+       151,
+       143,
+       99
+      ],
+      "ratio": 1.27,
+      "blend": 0.55,
+      "blends": true
+     },
+     {
+      "id": "gang_slug",
+      "kind": "target",
+      "c": [
+       88,
+       98,
+       88
+      ],
+      "b": [
+       114,
+       72,
+       79
+      ],
+      "ratio": 1.2,
+      "blend": 0.78,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "res": [
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       112,
+       99,
+       78
+      ],
+      "b": [
+       129,
+       99,
+       87
+      ],
+      "ratio": 1.08,
+      "blend": 0.44,
+      "blends": false
+     },
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       133,
+       127,
+       85
+      ],
+      "b": [
+       139,
+       133,
+       86
+      ],
+      "ratio": 1.08,
+      "blend": 0.89,
+      "blends": true
+     },
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       97,
+       95,
+       93
+      ],
+      "b": [
+       97,
+       105,
+       81
+      ],
+      "ratio": 1.1,
+      "blend": 0.88,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "res": [
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       109,
+       96,
+       75
+      ],
+      "b": [
+       127,
+       88,
+       83
+      ],
+      "ratio": 1,
+      "blend": 0.2,
+      "blends": false
+     },
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       126,
+       120,
+       95
+      ],
+      "b": [
+       159,
+       139,
+       99
+      ],
+      "ratio": 1.34,
+      "blend": 0.49,
+      "blends": false
+     },
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       81,
+       75,
+       71
+      ],
+      "b": [
+       164,
+       123,
+       93
+      ],
+      "ratio": 2.28,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       96,
+       86,
+       72
+      ],
+      "b": [
+       111,
+       97,
+       75
+      ],
+      "ratio": 1.19,
+      "blend": 0.75,
+      "blends": true
+     },
+     {
+      "id": "piggy_bank",
+      "kind": "target",
+      "c": [
+       123,
+       115,
+       85
+      ],
+      "b": [
+       126,
+       124,
+       89
+      ],
+      "ratio": 1.11,
+      "blend": 0.66,
+      "blends": true
+     },
+     {
+      "id": "gang_crowling",
+      "kind": "target",
+      "c": [
+       123,
+       132,
+       88
+      ],
+      "b": [
+       135,
+       95,
+       93
+      ],
+      "ratio": 1.38,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "res": [
+     {
+      "id": "gang_crowling",
+      "kind": "target",
+      "c": [
+       86,
+       101,
+       73
+      ],
+      "b": [
+       129,
+       69,
+       78
+      ],
+      "ratio": 1.16,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   }
+  ],
+  "boss": [
+   {
+    "n": 4,
+    "res": [
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       90,
+       92,
+       85
+      ],
+      "b": [
+       134,
+       99,
+       77
+      ],
+      "ratio": 1.26,
+      "blend": 0.71,
+      "blends": true
+     },
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       187,
+       154,
+       100
+      ],
+      "b": [
+       164,
+       143,
+       89
+      ],
+      "ratio": 1.19,
+      "blend": 0.66,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": [
+     {
+      "id": "boss_p_garden",
+      "kind": "target",
+      "c": [
+       123,
+       119,
+       109
+      ],
+      "b": [
+       136,
+       123,
+       86
+      ],
+      "ratio": 1.07,
+      "blend": 0.93,
+      "blends": true
+     }
+    ]
+   }
+  ]
+ }
+}

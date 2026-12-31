@@ -7,6 +7,7 @@ import { LOOKS } from './placeLook.data';
 import { gradeOfRow, ownsGrade, skyBandsOfRow, tintAt } from './placeLookRules';
 import { v1LookOn } from './lookSwitch';
 import { exposureMul } from '../../../phone1/gardenLift';
+import { calmGrade } from '../../../scenes/carnival/readable/readableRules';
 
 export interface StageGrade {
   /** x on, y saturation kept, z and w the luma the lights begin and end at. */
@@ -40,7 +41,7 @@ export function gradeFor(on: boolean = airOn(), place?: string): StageGrade {
   const e = exposureMul(placeNow);
   const light = g.light.map((v) => v * e);
   trackLights(light);
-  return { on: [1, g.sat, g.from, g.to], light, dark: g.dark.map((v) => v * e), far: [...g.far] };
+  return calmGrade({ on: [1, g.sat, g.from, g.to], light, dark: g.dark.map((v) => v * e), far: [...g.far] });
 }
 
 /** Where the sky's strips break, top (0) to foot (1): one strip with the air off. */

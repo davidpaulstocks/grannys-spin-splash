@@ -19,6 +19,7 @@ import { rapidDef } from './rapidfire/rapidRules';
 import { lanesOf, noteRoom, topFade } from './waves/crowdRules';
 import { enlarge, friendlyFor } from './firstmin/friendly';
 import { view } from '../../utils/view';
+import { roomForSmall } from './readable/bossCap';
 
 export interface SpawnOptions {
   readonly speedScale: number;
@@ -80,6 +81,7 @@ export class TargetField {
   spawn(defId: string, asked: SpawnOptions): CarnivalTarget | null {
     if (this.list.length >= TARGET_CAP) return null;
     const def = rapidDef(targetDef(guardId(defId)));
+    if (!roomForSmall(this.list, def)) return null;
     const easy = friendlyFor(def, this.lanes, asked, this._rng());
     const opt = easy ? easy.opt : asked;
     let host: CarnivalTarget | null = null;

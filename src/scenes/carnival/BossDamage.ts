@@ -1,5 +1,6 @@
 /** How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing every body hit kicks, wet sag by health stage, drips and a flung peg per stage. Pure looks over a CarnivalTarget (it never decides damage). */
 
+import { weakRingDepth } from './readable/readableRules';
 import Phaser from 'phaser';
 
 import { laughLeft } from '../../r3d/bossrig/bossSeam';
@@ -46,7 +47,7 @@ export const BOSS_LOOK = {
 /** The weak point's marker: a thin ring, a faint glow and a small sparkle, so the villain's face stays visible. */
 const WEAK_LOOK = { glowScale: 0.75, glowAlpha: 0.28, sparkShare: 0.3 } as const;
 
-const D = { glow: 11, weak: 12, peg: 13 } as const;
+const D = { glow: 11, weak: weakRingDepth(12), peg: 13 } as const;
 const GOLD = 0xffd34d;
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 

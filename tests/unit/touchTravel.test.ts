@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { pullFrom, minReach } from '../../src/scenes/carnival/controls/slingRules';
 import { pullLimits } from '../../src/scenes/carnival/controls/pullMap';
 import { DepthFire } from '../../src/scenes/carnival/depthfire/DepthFire';
 import { feelState } from '../../src/scenes/carnival/pullfeel/depthFeelHook';
+import { forceSoftPull } from '../../src/scenes/carnival/softpull/softpullRules';
 import { TOUCH_TRAVEL_SCALE } from '../../src/scenes/carnival/pullfeel/pullfeel.data';
 
 /** The portrait Garden at 414 x 896 css px: logical 720 wide. */
@@ -50,7 +51,12 @@ function fullAt(forgiving: boolean, after: boolean): number {
   return Infinity;
 }
 
-afterEach(() => (feelState.on = false));
+// The doubled travel is the finger's pull as it was before the soft pull (`softPull.test.ts` covers the comfortable stroke).
+beforeEach(() => forceSoftPull(false));
+afterEach(() => {
+  feelState.on = false;
+  forceSoftPull(null);
+});
 
 describe('touch travel: about twice the finger travel for full power', () => {
   it('prints the table and doubles the travel', () => {

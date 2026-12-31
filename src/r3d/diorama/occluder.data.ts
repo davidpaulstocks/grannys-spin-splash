@@ -4,6 +4,7 @@ import type { BehaviourId } from '../../scenes/carnival/targets.data';
 import { HEDGE } from '../../scenes/carnival/peek/peek.data';
 import { peekOn } from '../../scenes/carnival/peek/peekRules';
 import { COVER_BOXES } from './propsAtlas.data';
+import { clearLane } from '../../scenes/carnival/readable/treeRules';
 
 /** The kill switch: false and the stage has no cover (it never has any with the diorama off). */
 export const OCCLUDERS_ON = true;
@@ -44,7 +45,7 @@ export function coverPlaces(
   tall: boolean,
   peek = peekOn(),
 ): readonly { id: CoverId; x: number; z: number; h: number }[] {
-  const own = tall ? COVER_PLACES.tall : COVER_PLACES.wide;
+  const own = clearLane(tall ? COVER_PLACES.tall : COVER_PLACES.wide, tall);
   return peek ? [...own, tall ? HEDGE.tall : HEDGE.wide] : own;
 }
 

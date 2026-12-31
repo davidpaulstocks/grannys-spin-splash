@@ -1,8 +1,9 @@
-import { describe, expect, it, afterEach } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
 
 import { pullFrom, minReach } from '../../src/scenes/carnival/controls/slingRules';
 import { pullLimits } from '../../src/scenes/carnival/controls/pullMap';
 import { DepthFire } from '../../src/scenes/carnival/depthfire/DepthFire';
+import { forceSoftPull } from '../../src/scenes/carnival/softpull/softpullRules';
 import { feelState } from '../../src/scenes/carnival/pullfeel/depthFeelHook';
 import {
   depthLineLook,
@@ -36,7 +37,12 @@ function travelFor(y: number, on: boolean): number {
   return Infinity;
 }
 
-afterEach(() => (feelState.on = false));
+// These read the pull feel's own finger travel; the soft pull's comfortable stroke is in softPull.test.ts.
+beforeEach(() => forceSoftPull(false));
+afterEach(() => {
+  feelState.on = false;
+  forceSoftPull(null);
+});
 
 describe('pull feel: pull to depth', () => {
   it('prints the table (before and after)', () => {

@@ -1,0 +1,877 @@
+{
+ "tag": "before",
+ "place": "garden",
+ "wave": {
+  "measured": 41,
+  "blendShare": 0.29,
+  "meanBlend": 0.29,
+  "meanRatio": 1.53,
+  "per": "gang_mole:0.00(n10) gang_pip:0.27(n10) pigeon:0.40(n2) gang_slug:0.20(n2) bananas:0.50(n1) rubber_duck:0.48(n15) balloons:0.56(n1)"
+ },
+ "boss": {
+  "measured": 3,
+  "blendShare": 0.33,
+  "meanBlend": 0.26,
+  "meanRatio": 1.41,
+  "per": "gang_crowling:0.00(n2) boss_p_garden:0.79(n1)"
+ },
+ "raw": {
+  "wave": [
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       130,
+       67,
+       75
+      ],
+      "b": [
+       155,
+       137,
+       97
+      ],
+      "ratio": 2.15,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       127,
+       135,
+       105
+      ],
+      "b": [
+       104,
+       79,
+       71
+      ],
+      "ratio": 1.99,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       141,
+       136,
+       90
+      ],
+      "b": [
+       159,
+       147,
+       99
+      ],
+      "ratio": 1.18,
+      "blend": 0.67,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       140,
+       75,
+       85
+      ],
+      "b": [
+       147,
+       129,
+       102
+      ],
+      "ratio": 1.71,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       109,
+       122,
+       81
+      ],
+      "b": [
+       121,
+       68,
+       76
+      ],
+      "ratio": 1.66,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       135,
+       70,
+       78
+      ],
+      "b": [
+       144,
+       124,
+       95
+      ],
+      "ratio": 1.74,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "pigeon",
+      "kind": "target",
+      "c": [
+       140,
+       117,
+       83
+      ],
+      "b": [
+       153,
+       141,
+       90
+      ],
+      "ratio": 1.32,
+      "blend": 0.43,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       135,
+       135,
+       129
+      ],
+      "b": [
+       128,
+       123,
+       105
+      ],
+      "ratio": 1.17,
+      "blend": 0.81,
+      "blends": true
+     },
+     {
+      "id": "gang_slug",
+      "kind": "target",
+      "c": [
+       144,
+       155,
+       100
+      ],
+      "b": [
+       148,
+       141,
+       100
+      ],
+      "ratio": 1.13,
+      "blend": 0.39,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 16,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       132,
+       66,
+       75
+      ],
+      "b": [
+       150,
+       125,
+       94
+      ],
+      "ratio": 1.88,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       125,
+       70,
+       75
+      ],
+      "b": [
+       156,
+       136,
+       94
+      ],
+      "ratio": 2.14,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       135,
+       134,
+       73
+      ],
+      "b": [
+       153,
+       137,
+       95
+      ],
+      "ratio": 1.1,
+      "blend": 0.52,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       137,
+       70,
+       77
+      ],
+      "b": [
+       156,
+       125,
+       92
+      ],
+      "ratio": 1.81,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "bananas",
+      "kind": "target",
+      "c": [
+       135,
+       116,
+       96
+      ],
+      "b": [
+       150,
+       135,
+       101
+      ],
+      "ratio": 1.27,
+      "blend": 0.5,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       133,
+       66,
+       75
+      ],
+      "b": [
+       161,
+       129,
+       99
+      ],
+      "ratio": 2.03,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       89,
+       101,
+       74
+      ],
+      "b": [
+       134,
+       64,
+       74
+      ],
+      "ratio": 1.19,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       178,
+       181,
+       99
+      ],
+      "b": [
+       162,
+       154,
+       121
+      ],
+      "ratio": 1.3,
+      "blend": 0.42,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       135,
+       69,
+       78
+      ],
+      "b": [
+       165,
+       133,
+       98
+      ],
+      "ratio": 2.05,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       107,
+       72,
+       72
+      ],
+      "b": [
+       157,
+       113,
+       84
+      ],
+      "ratio": 1.86,
+      "blend": 0.02,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       134,
+       68,
+       76
+      ],
+      "b": [
+       160,
+       133,
+       101
+      ],
+      "ratio": 2.05,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       171,
+       167,
+       101
+      ],
+      "b": [
+       184,
+       168,
+       113
+      ],
+      "ratio": 1.05,
+      "blend": 0.69,
+      "blends": true
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       190,
+       164,
+       83
+      ],
+      "b": [
+       143,
+       136,
+       104
+      ],
+      "ratio": 1.46,
+      "blend": 0.44,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 15,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       134,
+       70,
+       76
+      ],
+      "b": [
+       153,
+       125,
+       93
+      ],
+      "ratio": 1.82,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       103,
+       71,
+       70
+      ],
+      "b": [
+       151,
+       113,
+       86
+      ],
+      "ratio": 1.88,
+      "blend": 0.01,
+      "blends": false
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       131,
+       139,
+       96
+      ],
+      "b": [
+       161,
+       154,
+       132
+      ],
+      "ratio": 1.28,
+      "blend": 0.22,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "res": [
+     {
+      "id": "gang_mole",
+      "kind": "target",
+      "c": [
+       132,
+       69,
+       78
+      ],
+      "b": [
+       147,
+       130,
+       97
+      ],
+      "ratio": 1.91,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       146,
+       131,
+       77
+      ],
+      "b": [
+       153,
+       148,
+       94
+      ],
+      "ratio": 1.21,
+      "blend": 0.61,
+      "blends": true
+     },
+     {
+      "id": "gang_slug",
+      "kind": "target",
+      "c": [
+       101,
+       73,
+       75
+      ],
+      "b": [
+       132,
+       127,
+       91
+      ],
+      "ratio": 1.98,
+      "blend": 0,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       149,
+       140,
+       80
+      ],
+      "b": [
+       143,
+       134,
+       91
+      ],
+      "ratio": 1.07,
+      "blend": 0.86,
+      "blends": true
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "res": [
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       86,
+       72,
+       72
+      ],
+      "b": [
+       132,
+       112,
+       95
+      ],
+      "ratio": 1.85,
+      "blend": 0.06,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       156,
+       137,
+       95
+      ],
+      "b": [
+       149,
+       133,
+       96
+      ],
+      "ratio": 1.06,
+      "blend": 0.92,
+      "blends": true
+     },
+     {
+      "id": "gang_pip",
+      "kind": "target",
+      "c": [
+       125,
+       140,
+       91
+      ],
+      "b": [
+       147,
+       133,
+       112
+      ],
+      "ratio": 1.01,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       154,
+       137,
+       94
+      ],
+      "b": [
+       155,
+       133,
+       100
+      ],
+      "ratio": 1.03,
+      "blend": 0.79,
+      "blends": true
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       124,
+       126,
+       107
+      ],
+      "b": [
+       159,
+       152,
+       98
+      ],
+      "ratio": 1.41,
+      "blend": 0.54,
+      "blends": true
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       72,
+       83,
+       74
+      ],
+      "b": [
+       133,
+       96,
+       86
+      ],
+      "ratio": 1.46,
+      "blend": 0.49,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       160,
+       159,
+       99
+      ],
+      "b": [
+       186,
+       174,
+       111
+      ],
+      "ratio": 1.23,
+      "blend": 0.58,
+      "blends": true
+     },
+     {
+      "id": "pigeon",
+      "kind": "target",
+      "c": [
+       88,
+       89,
+       77
+      ],
+      "b": [
+       154,
+       108,
+       88
+      ],
+      "ratio": 1.58,
+      "blend": 0.36,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "res": [
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       120,
+       106,
+       78
+      ],
+      "b": [
+       154,
+       137,
+       97
+      ],
+      "ratio": 1.54,
+      "blend": 0.38,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       140,
+       139,
+       106
+      ],
+      "b": [
+       180,
+       169,
+       100
+      ],
+      "ratio": 1.46,
+      "blend": 0.4,
+      "blends": false
+     },
+     {
+      "id": "rubber_duck",
+      "kind": "target",
+      "c": [
+       137,
+       126,
+       97
+      ],
+      "b": [
+       182,
+       158,
+       92
+      ],
+      "ratio": 1.54,
+      "blend": 0.4,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 1,
+    "res": [
+     {
+      "id": "balloons",
+      "kind": "target",
+      "c": [
+       101,
+       117,
+       84
+      ],
+      "b": [
+       122,
+       134,
+       102
+      ],
+      "ratio": 1.28,
+      "blend": 0.56,
+      "blends": true
+     }
+    ]
+   }
+  ],
+  "boss": [
+   {
+    "n": 8,
+    "res": [
+     {
+      "id": "gang_crowling",
+      "kind": "target",
+      "c": [
+       109,
+       123,
+       80
+      ],
+      "b": [
+       138,
+       64,
+       77
+      ],
+      "ratio": 1.57,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "res": [
+     {
+      "id": "gang_crowling",
+      "kind": "target",
+      "c": [
+       151,
+       162,
+       96
+      ],
+      "b": [
+       147,
+       113,
+       96
+      ],
+      "ratio": 1.6,
+      "blend": 0,
+      "blends": false
+     }
+    ]
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": []
+   },
+   {
+    "n": 1,
+    "res": [
+     {
+      "id": "boss_p_garden",
+      "kind": "target",
+      "c": [
+       125,
+       122,
+       102
+      ],
+      "b": [
+       137,
+       125,
+       84
+      ],
+      "ratio": 1.06,
+      "blend": 0.79,
+      "blends": true
+     }
+    ]
+   }
+  ]
+ }
+}

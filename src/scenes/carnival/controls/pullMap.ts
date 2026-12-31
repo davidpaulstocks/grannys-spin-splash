@@ -5,6 +5,7 @@ import { feel } from '../pullfeel/depthFeelHook';
 import { coneFor } from '../aimcone/coneRules';
 import { view } from '../../../utils/view';
 import { PHONE_MAX_WIDTH, TOUCH_TRAVEL_SCALE } from '../pullfeel/pullfeel.data';
+import { softLimits } from '../softpull/softpullRules';
 
 export interface PullLimits {
   /** The drag that does nothing, logical px. */
@@ -26,10 +27,12 @@ export function pullLimits(w: number, h: number, scale = 1, touch = false): Pull
   const side = Math.min(w, h);
   const f = feel();
   const finger = f && (touch || (h > w && w <= PHONE_MAX_WIDTH)) ? TOUCH_TRAVEL_SCALE : 1;
-  return {
+  const plain: PullLimits = {
     minPx: Math.max(f ? 16 : 24, side * (f?.deadFrac ?? CTL.pullDeadFrac)) * Math.min(1, scale),
     fullPx: Math.max(120, side * (f?.fullFrac ?? CTL.pullFullFrac) * scale * finger),
   };
+  // A finger's full pull is a comfortable stroke (`softpull/`).
+  return softLimits(plain, finger !== 1);
 }
 
 /**
