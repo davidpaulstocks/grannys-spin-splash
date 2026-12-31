@@ -177,3 +177,15 @@ export function landPop(k: number): number {
   const c = clamp01(k);
   return c < 0.55 ? 1 + 0.22 * Math.sin((c / 0.55) * (Math.PI / 2)) : 1.22 - 0.1 * ((c - 0.55) / 0.45);
 }
+
+/** A warm colour of its own for a world whose small picture is not in yet, so a card is never an empty box (the same id always gets the same one). */
+export function placeholderColour(id: string): number {
+  let h = 7;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+  const f = (n: number): number => {
+    const k = (n + h / 30) % 12;
+    const a = 0.45 * Math.min(0.62, 1 - 0.62);
+    return Math.round(255 * (0.62 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return (f(0) << 16) | (f(8) << 8) | f(4);
+}

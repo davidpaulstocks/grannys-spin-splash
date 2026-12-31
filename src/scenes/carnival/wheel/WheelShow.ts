@@ -28,6 +28,8 @@ import { WheelFlight } from './WheelFlight';
 import { PITCH } from './WheelBoard';
 import { setWheelCovers } from './wheelCover';
 
+/** Over everything the game draws on its own (the hearts, the pause button, the coin pill, the aim ring). */
+const COVER_DEPTH = 9500;
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 export class WheelShow {
@@ -61,7 +63,7 @@ export class WheelShow {
     this._screen = { left: view.left, right: view.right, top: view.top, bottom: view.bottom };
     this._n = _choice.ring.length;
     this._winner = Math.max(0, _choice.ring.findIndex((s) => s.id === _choice.id));
-    this._box = scene.add.container(0, 0).setDepth(depth).setVisible(false);
+    this._box = scene.add.container(0, 0).setDepth(Math.max(depth, COVER_DEPTH)).setVisible(false); // over the game's own readouts, which have no place under a full-screen moment
     const cx = (view.left + view.right) / 2;
     const cy = (view.top + view.bottom) / 2;
     this._back = painted(scene, 'backdrop')
@@ -105,7 +107,10 @@ export class WheelShow {
       this._map.show(showMap && this._useMap);
       if (showMap && this._useMap) {
         this._map.update(k, dt, p.tMs);
-        this._map.root.setAlpha(flyK);
+        // The wheel drops away as the map rises under it (about a quarter of a second).
+        const e = 1 - (1 - flyK) * (1 - flyK);
+        this._map.root.setAlpha(1).setY((1 - e) * view.height * 0.45);
+        this._deck.root.setY(e * view.height * 0.5);
       }
     }
     if (this._paper) {

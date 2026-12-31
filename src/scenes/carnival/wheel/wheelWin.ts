@@ -7,13 +7,14 @@ import type Phaser from 'phaser';
 
 import { saveManager } from '../../../systems/SaveManager';
 import { stickerNote } from '../progress/stickers/stickerSound';
-import { WHEEL_T0_MS } from '../win/win.data';
+import { UPLIFT_T0_MS, WHEEL_T0_MS } from '../win/win.data';
 import type { WinClock } from '../win/winRules';
 import { winSound } from '../win/winSound';
 import type { Rect } from '../win/winLayout';
 import { keptChoice, won } from './wheelState';
 import { wheelOn } from './wheelArm';
 import { pressTarget } from './wheelFrame';
+import { upliftOn } from './wheelUplift';
 import { makeWheelCard, type WheelCardLike } from './wheelMake';
 import { wheelTimes } from './wheelUplift';
 
@@ -21,6 +22,9 @@ import { wheelTimes } from './wheelUplift';
 const TICK_DEGREES = 7;
 
 /** Builds the wheel card for the place just freed, or null (the painted card then plays as before). */
+/** When the wheel's clock starts on the moment's: the end of the freed beat. */
+const t0 = (): number => (upliftOn() ? UPLIFT_T0_MS : WHEEL_T0_MS);
+
 export function buildWheelCard(
   scene: Phaser.Scene,
   rect: Rect,
@@ -32,7 +36,7 @@ export function buildWheelCard(
   if (!next || !wheelOn()) return null;
   const choice = keptChoice(placeId);
   if (!choice || choice.id !== next) return null;
-  return makeWheelCard(scene, rect, depth, choice, placeId, WHEEL_T0_MS, {
+  return makeWheelCard(scene, rect, depth, choice, placeId, t0(), {
     tick: (n) => stickerNote(1 + (n % TICK_DEGREES)),
     land: (gold) => {
       winSound.stamp();
@@ -45,11 +49,11 @@ export function buildWheelCard(
 /** A press while the wheel is the card: the pull (idle: the spin starts), then the landing; false when there is nothing left to hurry and the moment should skip. */
 export function wheelPress(c: WinClock): boolean {
   if (!c.wheel || c.skippedAt !== null) return false;
-  const wt = c.t - WHEEL_T0_MS;
+  const wt = c.t - t0();
   if (wt < 0) return false;
   const target = pressTarget(wt, wheelTimes());
   if (target === null) return false;
-  c.t = WHEEL_T0_MS + target;
+  c.t = t0() + target;
   return true;
 }
 

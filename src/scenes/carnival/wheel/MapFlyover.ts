@@ -17,7 +17,7 @@ import { dropFlightPanels, geoFor, neededPanels, panelIn } from './flyPanels';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { arcAt, flyAt, placePx, type MapGeo, type Pt } from './flyRules';
 import { FlyPlane } from './FlyPlane';
-import { bakeCloud, bakeStarPin, bakeTarget, bakeVignette, bakeWhite } from './upliftArt';
+import { bakeCloud, bakePlateKey, bakeStarPin, bakeTarget, bakeVignette, bakeWhite } from './upliftArt';
 import { bakeDot } from './wheelArt';
 import { worldLabel } from './WheelDeck';
 import type { Screen } from './upliftRules';
@@ -51,6 +51,7 @@ export class MapFlyover {
   private readonly _vignette: Phaser.GameObjects.Image;
   private readonly _flash: Phaser.GameObjects.Image;
   private readonly _label: Phaser.GameObjects.Text;
+  private readonly _plate: Phaser.GameObjects.Image;
   private _fitScale = 1;
   private readonly _w: number;
   private readonly _h: number;
@@ -121,14 +122,18 @@ export class MapFlyover {
     this.root.add(this._plane.plane);
     this._vignette = scene.add.image(cx, cy, bakeVignette(scene)).setDisplaySize(this._w * 1.5, this._h * 1.5).setAlpha(0);
     this._vignette.setVisible(!LOW_POWER);
-    const ls = textStyle('displayXL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink);
+    const ls = textStyle('displayXL', COLOUR_HEX.cloud, COLOUR_HEX.ink);
     this._label = scene.add
       .text(cx, _screen.top + this._h * 0.14, worldLabel(toId), { ...ls, fontSize: `${Math.round(Math.min(84, this._w * 0.115))}px` })
       .setOrigin(0.5)
       .setAlpha(0);
     this._fitScale = Math.min(1, (this._w * 0.9) / Math.max(1, this._label.width));
+    this._plate = scene.add
+      .image(cx, this._label.y, bakePlateKey(scene, this._label.width + 70, this._label.height + 24, false))
+      .setTint(0x1f2138)
+      .setAlpha(0);
     this._flash = scene.add.image(cx, cy, bakeWhite(scene)).setDisplaySize(this._w + 8, this._h + 8).setTint(0xfff6d8).setAlpha(0);
-    this.root.add([this._vignette, this._label, this._flash]);
+    this.root.add([this._vignette, this._flash, this._plate, this._label]);
     this._addPanels();
   }
 
@@ -189,7 +194,7 @@ export class MapFlyover {
     // The plane and its shadow, in screen space.
     const px = cx + (f.planeX - f.camX) * s;
     const py = cy + (f.planeY - f.camY) * s;
-    this._plane.place(px, py, f.heading, f.bank, f.planeSize, f.planeAlpha, f.altitude, dtMs, f.cruising);
+    this._plane.place(px, py, f.heading, f.bank, f.planeSize * (this._h > this._w ? 1.6 : 1.2), f.planeAlpha, f.altitude, dtMs, f.cruising);
     // Clouds slide past faster than the ground (parallax), wrapped around the screen.
     const mw = this._w * 1.4;
     const mh = this._h * 1.4;
@@ -202,7 +207,8 @@ export class MapFlyover {
     }
     this._vignette.setAlpha(Math.min(1, f.rush * 1.1));
     this._label.setAlpha(f.label).setScale(this._fitScale * (0.6 + 0.5 * Math.min(1, f.label * 1.6) + 0.1 * Math.sin(f.label * 3)));
-    this._flash.setAlpha(f.flash);
+    this._flash.setAlpha(f.flash * 0.6);
+    this._plate.setAlpha(f.label * 0.7).setScale(this._label.scaleX);
   }
 
   private _arc(t: number): Pt {
