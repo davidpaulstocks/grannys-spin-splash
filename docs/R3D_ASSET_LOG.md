@@ -833,45 +833,51 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 
 ## Antarctica (2026-12-31, branch `w_antarctica`, docs/WORLD_ANTARCTICA_2026-12-30.md)
 
-Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/antarctica/`) and has no file.
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; vertex colours only. The villain had no painting: he is designed in his script. The stage is built and painted in code at load (`src/r3d/worlds/space/`) and has no file.
 
 | asset | script | triangles | bones | bytes | sha256 (first 16) |
 | --- | --- | --- | --- | --- | --- |
-| `public/r3d/creatures/an_penguin.glb` | `tools/r3d/rig/an_penguin.py, antarctica_plan.py` | 2390 | 9 | 55524 | d79aa747f5c7a306 |
-| `public/r3d/creatures/an_snow.glb` | `tools/r3d/rig/an_snow.py, antarctica_plan.py` | 1650 | 7 | 44680 | 0085b1f825a1ad9b |
-| `public/r3d/creatures/an_flake.glb` | `tools/r3d/rig/an_flake.py, antarctica_plan.py` | 2292 | 4 | 34204 | a70e17af4f424527 |
-| `public/r3d/creatures/an_krill.glb` | `tools/r3d/rig/an_krill.py, antarctica_plan.py` | 2598 | 10 | 56228 | 26b1be37349650db |
-| `public/r3d/creatures/an_skua.glb` | `tools/r3d/rig/an_skua.py, antarctica_plan.py` | 2592 | 11 | 55404 | 432c09214dc561f3 |
-| `public/r3d/creatures/an_husky.glb` | `tools/r3d/rig/an_husky.py, antarctica_plan.py` | 2600 | 9 | 55664 | 35ac898198aa5d9b |
-| `public/r3d/creatures/an_seal.glb` | `tools/r3d/rig/an_seal.py, antarctica_plan.py` | 2102 | 7 | 48184 | 061d6f73302238d7 |
-| `public/r3d/creatures/an_icicle.glb` | `tools/r3d/rig/an_icicle.py, antarctica_plan.py` | 1734 | 6 | 41072 | 8df8f2d35d37f0af |
-| `public/r3d/creatures/an_walrus.glb` | `tools/r3d/rig/an_walrus.py, antarctica_plan.py` | 2594 | 8 | 52712 | 714992210807c537 |
-| `public/r3d/creatures/an_berg.glb` | `tools/r3d/rig/an_berg.py, antarctica_plan.py` | 2102 | 8 | 52896 | 43e7deb52c4a68a3 |
-| `public/r3d/creatures/fang_rig.glb` | `tools/r3d/rig/fang_rig.py, bosskit_b.py` | 5194 | 18 | 108532 | 47f19fc7924785c3 |
-| `public/r3d/creatures/golden_fish.glb` | `tools/r3d/models/c_golden_fish.py` | 1056 | - | 10284 | 6a85b1f283d16268 |
-| `public/r3d/creatures/snow_globe.glb` | `tools/r3d/models/c_snow_globe.py` | 1478 | - | 12920 | b9ba02f0f2972693 |
+| `public/r3d/creatures/sp_blob.glb` | `tools/r3d/rig/sp_blob.py, space_plan.py` | 2172 | 8 | 50520 | 3f69df3512d02ddb |
+| `public/r3d/creatures/sp_cat.glb` | `tools/r3d/rig/sp_cat.py, space_plan.py` | 2584 | 9 | 58552 | 3978dcc4e13f9cb2 |
+| `public/r3d/creatures/sp_comet.glb` | `tools/r3d/rig/sp_comet.py, space_plan.py` | 2346 | 6 | 38336 | ee4760768a08f2ed |
+| `public/r3d/creatures/sp_meteor.glb` | `tools/r3d/rig/sp_meteor.py, space_plan.py` | 2458 | 8 | 50148 | d0a4518cd13cf6f2 |
+| `public/r3d/creatures/sp_planet.glb` | `tools/r3d/rig/sp_planet.py, space_plan.py` | 2472 | 6 | 47864 | ad4939900c3ef8a5 |
+| `public/r3d/creatures/sp_robot.glb` | `tools/r3d/rig/sp_robot.py, space_plan.py` | 2206 | 6 | 45088 | 3fed4f01e51ed630 |
+| `public/r3d/creatures/sp_sat.glb` | `tools/r3d/rig/sp_sat.py, space_plan.py` | 1828 | 6 | 39664 | 704e7250d3df5af7 |
+| `public/r3d/creatures/sp_star.glb` | `tools/r3d/rig/sp_star.py, space_plan.py` | 1730 | 6 | 43044 | ef466f813c73c906 |
+| `public/r3d/creatures/sp_suit.glb` | `tools/r3d/rig/sp_suit.py, space_plan.py` | 2590 | 7 | 50976 | f4ca713ec8b6b57e |
+| `public/r3d/creatures/sp_ufo.glb` | `tools/r3d/rig/sp_ufo.py, space_plan.py` | 2222 | 8 | 45148 | 4f9aa9c8bcbbe9ef |
+| `public/r3d/creatures/zorp_rig.glb` | `tools/r3d/rig/zorp_rig.py, bosskit_b.py` | 5124 | 20 | 113528 | 03d5df1401c057ab |
+| `public/r3d/creatures/golden_planet.glb` | `tools/r3d/models/c_golden_planet.py` | 1176 | - | 10540 | 25e6443e0aa62209 |
+| `public/r3d/creatures/shooting_star.glb` | `tools/r3d/models/c_shooting_star.py` | 906 | - | 9056 | 34434c26d4bc9098 |
 
-Pictures: stills of the ten gang models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), WebP in `public/sprites/visitors/`, fetched only when Antarctica is played.
+Pictures: stills of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (the gang) and `tools/r3d/rig/zorp-pictures.py` (the villain's poses and, from `zorp_ammo.py`, his missile): our models, our Ink line, no AI. Fetched only when the Space Station is played.
 
 | picture | bytes | sha256 (first 16) |
 |---|---|---|
-| ice_berg.webp | 14548 | cf9be3e02c0575e7 |
-| ice_berg_flung.webp | 12900 | 8643e836b6a6ecdf |
-| ice_flake.webp | 16030 | a814527b736ab68b |
-| ice_flake_flung.webp | 16856 | 6161b61cc3e9f353 |
-| ice_husky.webp | 10310 | 79594792a0ac5362 |
-| ice_husky_flung.webp | 10002 | c772dff4fa2d47a8 |
-| ice_icicle.webp | 12442 | c8957c7ed3240c04 |
-| ice_icicle_flung.webp | 12380 | ed16d89f7c6d0b78 |
-| ice_krill.webp | 17626 | af6d7b16c877c4f4 |
-| ice_krill_flung.webp | 11744 | 5ea65d4df8a42b16 |
-| ice_penguin.webp | 11334 | 6ac98deec9ba0aeb |
-| ice_penguin_flung.webp | 9836 | 3861561a4e53a8b4 |
-| ice_seal.webp | 10808 | 90b60a0e8807df95 |
-| ice_seal_flung.webp | 8782 | 730eb5a585c331d4 |
-| ice_skua.webp | 10670 | ba81b1105b2524d6 |
-| ice_skua_flung.webp | 8212 | dfe8d6809b92b784 |
-| ice_snowball.webp | 12524 | 7db87208a6a4dd47 |
-| ice_snowball_flung.webp | 10594 | d636072bb0f8c67d |
-| ice_walrus.webp | 12240 | a50a916b28c2ec08 |
-| ice_walrus_flung.webp | 10876 | ef7c9a55979aec3c |
+| space_blob.webp | 12630 | 7fe1c63cf5424fb4 |
+| space_blob_flung.webp | 9762 | 653f94fff85cde6e |
+| space_cat.webp | 16400 | 2c956811f9d6fe3e |
+| space_cat_flung.webp | 12200 | 3e47acb1759098dc |
+| space_comet.webp | 12958 | d7acdb9f9f244314 |
+| space_comet_flung.webp | 10484 | b7f8e57a6e0956f1 |
+| space_meteor.webp | 13850 | 8e236726129b5c74 |
+| space_meteor_flung.webp | 10396 | c89333e4b2de76da |
+| space_planet.webp | 11788 | a31e816cf4ca3022 |
+| space_planet_flung.webp | 12422 | 0ac9195323163221 |
+| space_robot.webp | 13652 | 968bae35bbde2642 |
+| space_robot_flung.webp | 10204 | 0c6cecec86dda094 |
+| space_sat.webp | 14186 | 101fcf4a75860eb9 |
+| space_sat_flung.webp | 11686 | 68d4ee0ac5be83a7 |
+| space_star.webp | 11936 | 16bfcd5575b61c59 |
+| space_star_flung.webp | 12632 | 3271315798defb88 |
+| space_suit.webp | 14554 | fbdb978c5a24a360 |
+| space_suit_flung.webp | 12246 | 653426b93c84a577 |
+| space_ufo.webp | 12250 | c25cecd529412da9 |
+| space_ufo_flung.webp | 11322 | 54dc36c647582174 |
+| zorp_defeated.webp | 23978 | 72d6765514527940 |
+| zorp_hurt.webp | 23982 | 717568d69fa2e0a3 |
+| zorp_idle.webp | 29768 | 701c927506dfeb1f |
+| zorp_laugh.webp | 29004 | 3075474f09dc2063 |
+| zorp_windup.webp | 27594 | 5fed5a66035afab2 |
+| villains/ammo/zorp.webp | 11046 | 45ef6e8110ce71e7 |

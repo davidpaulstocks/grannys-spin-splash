@@ -3,9 +3,9 @@
  * look the same"; "diversify the boss attacks beyond floating left to right"). One line per boss in
  * each table below: the painted missile and how it turns, how it flies, what it leaves behind, how
  * the boss shows it and how the boss itself moves. The pictures are Gemini paintings cut by
- * `tools/cut-boss-ammo.py` into `public/sprites/villains/ammo/<id>.webp`; a boss with no row (the
- * Space Station's alien, the old bosses) throws the baked bomb. The table is set out for people in
- * docs/CARNIVAL_BOSS_AMMO.md, and tests/unit/bossAmmo.test.ts keeps neighbours on the journey different.
+ * `tools/cut-boss-ammo.py` into `public/sprites/villains/ammo/<id>.webp` (Captain Zorp's
+ * is taken of a model, `tools/r3d/rig/zorp_ammo.py`); a boss with no row (the old bosses) throws the
+ * baked bomb. The table is set out for people in docs/CARNIVAL_BOSS_AMMO.md, and tests/unit/bossAmmo.test.ts keeps neighbours on the journey different.
  */
 
 import type {
@@ -45,6 +45,7 @@ export const AMMO_IDS = [
   'boohoo',
   'grizzle',
   'fang',
+  'zorp',
 ] as const;
 export type AmmoId = (typeof AMMO_IDS)[number];
 
@@ -74,6 +75,7 @@ export const AMMO_PLACE: Readonly<Record<AmmoId, string>> = {
   boohoo: 'haunted',
   grizzle: 'mountains',
   fang: 'antarctica',
+  zorp: 'space',
 };
 
 const DEG = Math.PI / 180;
@@ -105,6 +107,7 @@ export const AMMO_LOOK: Readonly<Record<AmmoId, Look>> = {
   boohoo: ['Cheeky little ghost', 98, 0, 0.24, 1.6, null, 1],
   grizzle: ['Angry snowball', 96, 2.5, 0, 0, null, 0.7],
   fang: ['Belly-sliding penguin', 102, 0, 0.12, 6, -33, 1],
+  zorp: ['Angry little planet', 104, 0, 0.3, 2.2, null, 1],
 };
 
 /** The flight and the fight: [missile motion, its reach 0 to 1, the boss's roam, the boss's strike]. */
@@ -134,6 +137,7 @@ export const AMMO_FIGHT: Readonly<Record<AmmoId, Fight>> = {
   boohoo: ['flutter', 1, 'figure8', 'swoop'],
   grizzle: ['lob', 0.7, 'bob', 'hop'],
   fang: ['bounce', 0.7, 'sway', 'rush'],
+  zorp: ['corkscrew', 0.9, 'figure8', 'whirl'],
 };
 
 /** The trail it leaves in the air: [bit, how it drifts, colours]. */
@@ -163,6 +167,7 @@ export const AMMO_TRAIL: Readonly<Record<AmmoId, Trail>> = {
   boohoo: ['puff', 'hang', [0xcff5e0, 0x9fe8c8]],
   grizzle: ['flake', 'sway', [0xffffff, 0xbfe6ff]],
   fang: ['chunk', 'fall', [0xbfe6ff, 0xffffff]],
+  zorp: ['ring', 'sway', [0x8ff0ff, 0xffd23c, 0xb98cff]],
 };
 
 /** The feel: [wind-up tell, pop sound, burst bit, burst colours, glow and landing-mark colour]. */
@@ -192,6 +197,7 @@ export const AMMO_FEEL: Readonly<Record<AmmoId, Feel>> = {
   boohoo: ['conjure', 'poof', 'puff', [0xcff5e0, 0xffffff], 0x9fe8c8],
   grizzle: ['pump', 'poof', 'flake', [0xffffff, 0xbfe6ff], 0xbfe6ff],
   fang: ['aim', 'boing', 'chunk', [0xbfe6ff, 0xffffff], 0xf5a030],
+  zorp: ['conjure', 'tinkle', 'ring', [0xff6fb0, 0xffd23c], 0xff6fb0],
 };
 
 /** The baked bomb a boss with no painted missile throws (today's look, kept as the fallback). */

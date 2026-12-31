@@ -189,6 +189,7 @@ async function main() {
         speedboat: 'gang_sb_',
         sea: 'gang_se_',
         castle: 'gang_cs_',
+        space: 'gang_sp_',
         ship: 'gang_sh_',
         antarctica: 'gang_an_',
         garden: 'gang_',

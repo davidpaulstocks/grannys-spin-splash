@@ -160,6 +160,12 @@ export const THROW_SOUND: Readonly<Record<AmmoId | 'bomb', Recipe>> = {
     ['square', 392, 340, 0.14, 0.05, 0.02],
     ['noise', 'bandpass', 1500, 500, 0.25, 0.05, 0.12],
   ],
+  // Wooo-oop: a flying saucer's warble and a rising blip.
+  zorp: [
+    ['sine', 420, 980, 0.18, 0.07],
+    ['sine', 980, 520, 0.18, 0.06, 0.18],
+    ['triangle', 1500, 2600, 0.1, 0.04, 0.32],
+  ],
   // A fuse's hiss and a thup.
   bomb: [
     ['noise', 'highpass', 3000, 5000, 0.2, 0.05],

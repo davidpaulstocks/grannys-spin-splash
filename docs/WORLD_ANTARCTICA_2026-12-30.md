@@ -39,7 +39,7 @@ A leopard seal in a navy cap, epaulettes, scarf and medals. 18 bones, seven clip
 
 ## Checked (headless Chrome on the owner's Mac, sound off)
 
-- 390x844: the stage; the cold open with the snatch; all ten of the gang; the set piece and its seal; the snow globe, the iceberg and the golden fish as big surprises; the boss's idle, wind-up, throw, hit, laugh, daze and fall; the win, the freed singer, the map card and the arrival at the Space Station. No console error from the game.
+- 390x844: the stage; the cold open with the snatch; all ten of the gang; the set piece and its seal; the snow globe, the iceberg and the golden fish as big surprises; the boss's idle, wind-up, throw, hit, laugh, daze and fall; the win, the freed singer, the map card and, after merging the Space Station, the arrival there with both places in 3D. No console error from the game.
 - 1280x720 and 820x1180: the stage with some of the gang.
 - 60 fps on this Mac, at most 23 draws and about 47,500 triangles on the phone size. That says nothing about a phone.
 - `hittable-log.mjs antarctica`, 40 s, twice: seven of the gang (Drip Dagger, Bosun Blubber and the giant did not come up in 40 s; all three were spawned and seen), the trophy, the crown and the place's own star. No other place's creature. The commonest gang member was Slippery Pup in the first run (44 sightings) and No Two Alike in the second (31); the trophy is seen most (166 and 172), because loot is not shot by the tool.
@@ -55,3 +55,4 @@ Sheets: `reports/antarctica-stage.jpg` (last frame: the switch off), `antarctica
 - The surprises were called by hand through the debug handles, with their call-off held back so that they could be filmed; the snowball as a big surprise was called but is not in any frame.
 - High on the stage, the top of his cap goes behind the health plate; his face does not.
 - The aim ring sits on his mouth, and on one eye while he reels from a hit; his face can still be read.
+- To keep `src/r3d/creatures/cast.data.ts` under 300 lines at the merge, the Toy Shop's rows moved, unchanged, to `cast.toyshop.data.ts`; the Toy Shop was not looked at again on screen (the tests pass).

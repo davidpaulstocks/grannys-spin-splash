@@ -24,10 +24,8 @@ describe('place villains', () => {
     }
     expect(PLACE_BOSS_TARGETS.filter((d) => d.poses).length).toBe(VILLAINS.length);
   });
-  it('gives every place but the Space Station a villain, in journey order', () => {
-    expect(VILLAINS.map((v) => v.placeId)).toEqual(
-      PLACE_BOSSES.map((c) => c.placeId).filter((id) => id !== 'space'),
-    );
+  it('gives every place a villain, in journey order', () => {
+    expect(VILLAINS.map((v) => v.placeId)).toEqual(PLACE_BOSSES.map((c) => c.placeId));
   });
   it('keeps names, sizes and weak points sensible', () => {
     expect(new Set(VILLAINS.map((v) => v.name)).size).toBe(VILLAINS.length);

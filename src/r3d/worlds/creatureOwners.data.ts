@@ -10,6 +10,7 @@ import { BEACH_CREATURES } from '../creatures/cast.beach.data';
 import { SPEEDBOAT_CREATURES } from '../creatures/cast.speedboat.data';
 import { SEA_CREATURES } from '../creatures/cast.sea.data';
 import { CASTLE_CREATURES } from '../creatures/cast.castle.data';
+import { SPACE_CREATURES } from '../creatures/cast.space.data';
 import { SHIP_CREATURES } from '../creatures/cast.ship.data';
 import { ANTARCTICA_CREATURES } from '../creatures/cast.antarctica.data';
 import { STADIUM_CREATURES } from '../creatures/cast.stadium.data';
@@ -39,6 +40,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   speedboat: Object.keys(SPEEDBOAT_CREATURES),
   sea: Object.keys(SEA_CREATURES),
   castle: Object.keys(CASTLE_CREATURES),
+  space: Object.keys(SPACE_CREATURES),
   ship: Object.keys(SHIP_CREATURES),
   antarctica: Object.keys(ANTARCTICA_CREATURES),
   kitchen: Object.keys(KITCHEN_CREATURES),
