@@ -446,3 +446,39 @@ Route P (procedural): our own Blender scripts, no AI service, no network, no bou
 | `public/r3d/creatures/st_hand.glb` | `tools/r3d/rig/st_hand.py, a_stadium.py` | 1888 | 7 | 38000 | 32b78a624000990d |
 | `public/r3d/creatures/referee_rig.glb` | `tools/r3d/rig/referee_rig.py, bosskit_b.py` | 5198 | 19 | 114512 | 0f9fadbac074efa3 |
 | `public/r3d/creatures/golden_football.glb` | `tools/r3d/models/c_golden_football.py` | 1464 | - | 12424 | 99ab9c9b209e7a7b |
+
+## The Wild West (2026-12-31, branch `w_saloon`, docs/WORLD_SALOON_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/saloon/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/sa_can.glb` | `tools/r3d/rig/sa_can.py, saloon_plan.py` | 2370 | 7 | 50264 | c2da06ef4f7a2313 |
+| `public/r3d/creatures/sa_tumble.glb` | `tools/r3d/rig/sa_tumble.py, saloon_plan.py` | 2384 | 4 | 36660 | d0477fdb1d99b835 |
+| `public/r3d/creatures/sa_buzzard.glb` | `tools/r3d/rig/sa_buzzard.py, saloon_plan.py` | 2578 | 8 | 49016 | 4c3073e9ac9c7c1b |
+| `public/r3d/creatures/sa_sock.glb` | `tools/r3d/rig/sa_sock.py, saloon_plan.py` | 2490 | 7 | 50232 | b94a3353f99e2574 |
+| `public/r3d/creatures/sa_cart.glb` | `tools/r3d/rig/sa_cart.py, saloon_plan.py` | 2475 | 8 | 52308 | 5f8addf52bd28886 |
+| `public/r3d/creatures/sa_raccoon.glb` | `tools/r3d/rig/sa_raccoon.py, saloon_plan.py` | 2574 | 9 | 57336 | 13a475fb2c3c17f1 |
+| `public/r3d/creatures/sa_cactus.glb` | `tools/r3d/rig/sa_cactus.py, saloon_plan.py` | 2386 | 7 | 52064 | 012e55fd804a834c |
+| `public/r3d/creatures/sa_star.glb` | `tools/r3d/rig/sa_star.py, saloon_plan.py` | 2116 | 7 | 46872 | f4ed67418e1de2c5 |
+| `public/r3d/creatures/sa_doors.glb` | `tools/r3d/rig/sa_doors.py, saloon_plan.py` | 2598 | 9 | 53632 | 05e5e10b202549e7 |
+| `public/r3d/creatures/sa_piano.glb` | `tools/r3d/rig/sa_piano.py, saloon_plan.py` | 2576 | 9 | 58220 | 689bcd6574deae01 |
+| `public/r3d/creatures/bart_rig.glb` | `tools/r3d/rig/bart_rig.py, bosskit_b.py` | 5190 | 23 | 129860 | 00243aac183709b6 |
+| `public/r3d/creatures/golden_horseshoe.glb` | `tools/r3d/models/c_golden_horseshoe.py` | 652 | - | 8284 | 0851d46389434560 |
+
+Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Wild West is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| saloon_buzzard.webp | 12280 | cae693bd30d1a022 |
+| saloon_buzzard_flung.webp | 9370 | c0a165a221f103ab |
+| saloon_cactus.webp | 11802 | 060007f4aae0befd |
+| saloon_cactus_flung.webp | 9196 | cdeb4f52b76d50ce |
+| saloon_can.webp | 10938 | 6b93cfb00ec65009 |
+| saloon_can_flung.webp | 11902 | dc31ec9f28d6b6e3 |
+| saloon_cart.webp | 13340 | 6b7dbd107b95592f |
+| saloon_cart_flung.webp | 11498 | 166c8c10f1872c09 |
+| saloon_piano.webp | 12550 | cbf5469591f25594 |
+| saloon_piano_flung.webp | 9278 | fbf57d00a12adce9 |
+| saloon_sock.webp | 12398 | 31b6a25f59f84192 |
+| saloon_sock_flung.webp | 11896 | c8e4d47ee6a3113f |
