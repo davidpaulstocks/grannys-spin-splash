@@ -5,6 +5,7 @@
  * scene stands still under it (its opening begins as the curtain parts). When each step happens is `stageCurtainRules.ts`.
  */
 
+import { lookPhase } from '../../../looklock/lookLock';
 import type Phaser from 'phaser';
 
 import { WORLD_DEFS } from '../../../entities/world/world.data';
@@ -125,7 +126,9 @@ function watch(u: Up): void {
     if (stageShown.share < 0.5) sawGone = true;
     const ageMs = performance.now() - t0;
     const { share, bodies } = stageShown;
-    const ready = curtainReady({ ageMs, sawGone, share, bodies, stage: dioramaWanted(u.next) });
+    // With the look lock the curtain stays shut while the world's look is being decided (the stage up with its first bodies, or the paintings).
+    const stage = dioramaWanted(u.next) && lookPhase() !== 'painted';
+    const ready = lookPhase() !== 'pending' && curtainReady({ ageMs, sawGone, share, bodies, stage });
     if (!ready) readyAt = 0;
     else if (readyAt === 0) readyAt = now;
     if (ready && calm(now - last, now - readyAt)) return open(u);

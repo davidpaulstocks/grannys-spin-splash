@@ -1,6 +1,7 @@
 /** The lean 3D's rules (pure, unit-tested): who plays on one canvas, how big the plate is, when it is painted again. */
 
 import type { Tier } from '../quality/quality.data';
+import { slowPlateFrames } from '../../slowgear/slowGear';
 import { PLATE } from './lean.data';
 
 /**
@@ -43,8 +44,8 @@ export function plateDue(
   slid: { readonly plane: number; readonly depth: number },
 ): boolean {
   if (!since || slid.plane >= PLATE.planeShare) return true;
-  if (since.ms >= PLATE.restMs && since.frames >= PLATE.restFrames) return true;
+  if (since.ms >= PLATE.restMs && since.frames >= slowPlateFrames(PLATE.restFrames)) return true;
   return (
-    slid.depth >= PLATE.depthShare && since.ms >= PLATE.slideMs && since.frames >= PLATE.slideFrames
+    slid.depth >= PLATE.depthShare && since.ms >= PLATE.slideMs && since.frames >= slowPlateFrames(PLATE.slideFrames)
   );
 }

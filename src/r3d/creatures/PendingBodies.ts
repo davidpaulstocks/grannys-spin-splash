@@ -7,9 +7,10 @@
 
 import Phaser from 'phaser';
 
+import { lookLockOn } from '../../looklock/lookLock';
 import { planNow } from '../quality/tierNow';
 import { creaturesAsked } from './creaturesFlag';
-import { bodyHoldOn, holdsBack } from './holdRules';
+import { bodyHoldOn, giveUp, holdsBack } from './holdRules';
 import { bossOf } from '../bossrig/bossB';
 import { bodyOf, isVillain } from './pictures';
 
@@ -37,7 +38,7 @@ export class PendingBodies {
       if (!(c instanceof Phaser.GameObjects.Image) || !c.visible || !c.active) continue;
       const body = bodyOf(c.texture.key);
       const villain = isVillain(body?.id ?? '') || !!bossOf(c.texture.key);
-      if (!holdsBack(!!(body ?? bossOf(c.texture.key)), true, this._ms, undefined, undefined, villain)) continue;
+      if (!holdsBack(!!(body ?? bossOf(c.texture.key)), true, this._ms, undefined, giveUp(undefined, undefined, lookLockOn()), villain)) continue;
       c.setVisible(false);
       this._out.push(c);
     }

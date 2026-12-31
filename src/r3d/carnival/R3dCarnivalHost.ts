@@ -1,8 +1,7 @@
 /**
- * The 3D launcher and bomb on the running Carnival: the only door between the two. After every frame of
- * the game it reads where the painted launcher, its pouch and its bolts are, stands the 3D ones there and
- * draws them on the canvas above. No rule, aim, hit or coin passes through here. Anything wrong (no
- * WebGL, a lost context, a slow device, an error) takes the overlay away and shows the paintings again.
+ * The 3D launcher and bomb on the running Carnival: the only door between the two. After every frame it reads where the painted
+ * launcher, pouch and bolts are and stands the 3D ones there; no rule, aim, hit or coin passes through here. A broken or lost
+ * overlay shows the paintings again (a slow device never does, with the look lock: slowStep.ts).
  */
 
 import Phaser from 'phaser';
@@ -18,22 +17,23 @@ import { HintHand3d } from '../HintHand3d';
 import { Launcher3d } from '../launcher/Launcher3d';
 import type { LauncherPose, RigSnap } from '../launcher/launcherPose';
 import { PAINT_MIN_FPS } from '../paint/paint.data';
-import { dropPaint, lightPlace, painted, paintUniforms } from '../paint/paintUniforms';
+import { lightPlace, painted, paintUniforms } from '../paint/paintUniforms';
 import { eyeDistance, type P2 } from '../project';
 import { BAND, LAYER, LEAN } from '../r3d.data';
 import { keepLayer, takeLayer } from '../keptLayer';
 import type { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { r3dLeft } from '../world3d/world3dFunnel';
+import { lookPhase, onPainted } from '../../looklock/lookLock';
 import { BandLoose } from './BandLoose';
 import { BombsInAir } from './bombsInAir';
 import { Hidden2d } from './Hidden2d';
 import { SpareBackdrop, demoPull, mouseAim } from './readAim';
 import { picturesIn, rigInside, sceneInside, slingOf, type RigInside } from './sceneProbe';
+import { slowStep } from './slowStep';
 import { Wardrobe } from './Wardrobe';
 
-let gone = ''; // once taken away for being slow or broken it stays away for the session
-
+let gone = ''; // once broken it stays away for the session
 export class R3dCarnivalHost {
   private readonly _layer: R3dLayer;
   /** The canvas came from the last world, its shaders made; `_settled` lets that world's things go. */
@@ -76,6 +76,7 @@ export class R3dCarnivalHost {
     this.perf.on = true;
     this.perf.why = 'playing';
     this._watch();
+    onPainted(() => this.destroy()); // the world settled on the paintings
     setDebugHook('__r3dPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__r3d', this);
   }
@@ -120,9 +121,8 @@ export class R3dCarnivalHost {
     }
     this.perf.frame(performance.now() - t0);
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
-    // Too slow: first without the paint, then with fewer pixels, then not at all.
-    if (!this.perf.watch.crawling && (dropPaint() || this._layer.soften())) return this._watch();
-    if (this.perf.giveUp()) this._leave('slow'); else this._watch();
+    if (slowStep(this.perf, this._layer) === 'leave') return this._leave('slow');
+    this._watch();
   }
 
   /** Everything it draws with is made before it takes over, so its first frame is no longer than any other. */
@@ -292,7 +292,7 @@ export class R3dCarnivalHost {
 
 /** Puts the overlay on a Carnival scene just built (nothing happens where it cannot run); settles when it takes over. */
 export function attachR3d(scene: Phaser.Scene): Promise<void> {
-  if (gone || !scene.sys.isActive()) return Promise.resolve();
+  if (gone || lookPhase() === 'painted' || !scene.sys.isActive()) return Promise.resolve();
   return new Promise<void>((up) => new R3dCarnivalHost(scene, up)).catch((err: unknown) => {
     gone = 'no WebGL';
     console.warn('[r3d] stays off:', err);

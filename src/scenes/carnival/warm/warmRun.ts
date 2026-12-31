@@ -5,9 +5,16 @@ import Phaser from 'phaser';
 import { WarmQueue, type WarmJob } from './warmQueue';
 
 /** Starts `jobs` on `scene` after `wait` frames, within the queue's budget a frame (warmQueue.ts). */
-export function runWarm(scene: Phaser.Scene, jobs: readonly WarmJob[], wait?: number): WarmQueue {
+export function runWarm(
+  scene: Phaser.Scene,
+  jobs: readonly WarmJob[],
+  wait?: number,
+  /** The jobs wait until this says so (a weak phone: the first throw). */
+  go: () => boolean = () => true,
+): WarmQueue {
   const queue = new WarmQueue(jobs, () => performance.now(), wait);
   const tick = (): void => {
+    if (!go()) return;
     queue.step();
     if (queue.done) off();
   };

@@ -5,6 +5,7 @@ import { featureOn } from '../../systems/featureSwitch';
 import { deviceSays } from '../sharpness';
 import { leanNow } from '../lean/leanNow';
 import { LEAN_REDUCED, TIER, TIERS_ON, TIER_PLANS, type Tier, type TierPlan } from './quality.data';
+import { gearSettingsNow } from '../../slowgear/slowGear';
 import { asTier, lowerOf, startTier, type Facts } from './tierRules';
 
 let kept: Tier | null = null;
@@ -62,8 +63,16 @@ export function tierNow(): Tier {
 }
 
 /** What a tier draws on this device. */
-export const planOf = (t: Tier): TierPlan =>
-  t === 'reduced' && leanNow() ? LEAN_REDUCED : TIER_PLANS[t];
+export const planOf = (t: Tier): TierPlan => {
+  const plan = t === 'reduced' && leanNow() ? LEAN_REDUCED : TIER_PLANS[t];
+  const g = gearSettingsNow();
+  if (g.bodyCap >= plan.bodyCap && !g.plain) return plan;
+  // A slow gear lightens the picture (fewer bodies, no extras); it never changes whether bodies are there at all.
+  const bodyCap = plan.bodyCap > 0 ? Math.max(1, Math.min(plan.bodyCap, g.bodyCap)) : 0;
+  return g.plain
+    ? { ...plan, bodyCap, env: false, glow: false, air: false, streaks: false, camera: false }
+    : { ...plan, bodyCap };
+};
 
 /** What the tier draws now. */
 export const planNow = (): TierPlan => planOf(tierNow());

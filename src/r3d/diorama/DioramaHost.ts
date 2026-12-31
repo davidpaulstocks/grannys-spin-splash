@@ -40,8 +40,9 @@ import { stageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { enterPlace } from '../worlds/placeStages';
 import { aimStage } from './stageLens';
-
-/** The longest a slow device keeps the villain's model before it gives the models up, ms. */
+import { stageGlows } from './stageGlows';
+import { lookPhase, onPainted, settleLook, stageOpened } from '../../looklock/lookLock';
+import { revealAtOnce } from '../../looklock/lookLockRules';
 
 interface Inside {
   readonly _placeId?: string;
@@ -89,6 +90,7 @@ export class DioramaHost {
     this._drama = stage3dOn() ? new StageDrama(_scene) : null;
     _scene.events.on(e.POST_UPDATE, this._tick, this);
     _scene.events.once(e.SHUTDOWN, this.destroy, this);
+    onPainted(() => this.destroy()); // the world settled on the paintings: this stage goes, for this world only
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__diorama', this);
     // Made ready behind the loading screen it is there at once, with nothing to fade in.
@@ -130,7 +132,7 @@ export class DioramaHost {
     this._covers = occludersFor(this._scene, this._place);
     if (stock) this._cast = this._stand(layer, stock);
     if (lifeOn()) this._life = new Life(layer, undefined, this._place);
-    this._glows(true);
+    stageGlows(this._scene.game, true);
     this._watch();
   }
 
@@ -173,17 +175,9 @@ export class DioramaHost {
     this._tiers.reset();
   }
 
-  /** On a clear canvas an added glow must add and nothing more: Phaser's own sum also wipes out what is half clear under it. */
-  private _glows(clear: boolean): void {
-    const r = this._scene.game.renderer;
-    if (!(r instanceof Phaser.Renderer.WebGL.WebGLRenderer)) return;
-    const { ONE, ZERO, DST_ALPHA } = r.gl;
-    // Phaser types the pair of factors as a function; it is a list.
-    const sum = (clear ? [ONE, ONE, ZERO, ONE] : [ONE, DST_ALPHA]) as unknown as () => void;
-    r.updateBlendMode(Phaser.BlendModes.ADD, sum, r.gl.FUNC_ADD as unknown as () => void);
-  }
-
   private _leave(why: string): void {
+    // A stage that fails before the world's look is decided takes the launcher's 3D with it: the world is the painted one throughout.
+    if (lookPhase() === 'pending') settleLook('painted');
     dioramaGone(why);
     this.perf.why = why;
     this.destroy();
@@ -250,14 +244,18 @@ export class DioramaHost {
       this._fill = cam.backgroundColor;
       cam.setBackgroundColor();
     }
-    const open = this._gate.step(Math.min(dt, STAGE_LAYER.fadeMs), this._layer?.drawn ?? false);
+    // While the world's look is being decided the stage shows at once, under the loading curtain, never faded in over a painting.
+    const atOnce = revealAtOnce(lookPhase());
+    const drawn = this._layer?.drawn ?? false;
+    const open = atOnce ? drawn : this._gate.step(Math.min(dt, STAGE_LAYER.fadeMs), drawn);
     this._layer?.show(open);
     if (!open) {
       stageShown.share = 0;
       this._back = findBackdrop(this._scene)?.setAlpha(1) ?? null;
       return;
     }
-    this._shown = stageShown.share = Math.min(1, this._shown + (stageShown.covered ? 1 : dt / STAGE_LAYER.fadeMs));
+    this._shown = stageShown.share = Math.min(1, this._shown + (stageShown.covered || atOnce ? 1 : dt / STAGE_LAYER.fadeMs));
+    if (atOnce && stageShown.bodies) stageOpened();
     const back = findBackdrop(this._scene);
     if (back !== this._back) this._giveBack();
     this._back = back;
@@ -284,7 +282,7 @@ export class DioramaHost {
     this._scene.events.off(e.SHUTDOWN, this.destroy, this);
     this._giveBack();
     this._giveFill();
-    if (this._layer) this._glows(false);
+    if (this._layer) stageGlows(this._scene.game, false);
     releaseBodies(this._scene);
     this._life?.destroy();
     this._cast?.destroy();
@@ -296,5 +294,5 @@ export class DioramaHost {
 }
 
 export function attachDiorama(scene: Phaser.Scene): void {
-  if (scene.sys.isActive()) new DioramaHost(scene);
+  if (scene.sys.isActive() && lookPhase() !== 'painted') new DioramaHost(scene);
 }

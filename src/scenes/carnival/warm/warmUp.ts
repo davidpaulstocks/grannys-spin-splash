@@ -9,6 +9,9 @@
 import type Phaser from 'phaser';
 
 import { waterSound } from '../../../audio/WaterSound';
+import { LOW_POWER } from '../../../config';
+import { warmHoldMs } from '../../../slowgear/gearRules';
+import { gearNow } from '../../../slowgear/slowGear';
 import { bakeGlyphs } from '../../../ui/GlyphRow';
 import { TYPE_SCALE } from '../../../utils/typography';
 import { audioBus } from '../../../audio/AudioBus';
@@ -81,5 +84,13 @@ function jobs(scene: Phaser.Scene): WarmJob[] {
 
 /** Starts the warm-up for a world just built; it stops itself when done or when the scene shuts down. */
 export function warmCarnival(scene: Phaser.Scene): WarmQueue {
-  return runWarm(scene, jobs(scene));
+  // The first seconds of a weak phone are for the first throw: the bakes wait for it (or six seconds), then run a few a frame as ever.
+  const hold = warmHoldMs(LOW_POWER, gearNow());
+  let go = hold === 0;
+  if (!go) {
+    const start = (): void => void (go = true);
+    scene.input.once('pointerdown', start);
+    scene.time.delayedCall(hold, start);
+  }
+  return runWarm(scene, jobs(scene), undefined, () => go);
 }

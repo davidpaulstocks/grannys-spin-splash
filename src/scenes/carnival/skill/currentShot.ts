@@ -4,6 +4,7 @@
  * through every hit path. Null outside a bolt's hit (a flung body, a knock): the old rules stand.
  */
 
+import { slowBossHp } from '../../../slowgear/slowGear';
 import { forcedArms } from '../../../systems/experiments';
 import type { ExperimentDef } from '../../../systems/experiments.data';
 import { pageSearch } from '../../../systems/testSave';
@@ -40,5 +41,6 @@ export function currentShot(): Shot | null {
 
 /** A boss's hit points at journey place `index` with the skill pass (they are counted in full-pull hits). */
 export function skillHp(hp: number, index: number): number {
-  return skillOn() ? scaledHp(hp, index) : hp;
+  // A slow device (the slow gears, src/slowgear) fights a shorter boss.
+  return slowBossHp(skillOn() ? scaledHp(hp, index) : hp);
 }
