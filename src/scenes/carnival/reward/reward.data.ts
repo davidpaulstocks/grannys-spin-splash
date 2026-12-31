@@ -101,7 +101,7 @@ export const CHARGE = {
 } as const;
 
 /** The wall clock's largest step (a hidden tab or a long hitch does not jump the sequence). */
-export const CLOCK_MAX_STEP_MS = 100;
+export const CLOCK_MAX_STEP_MS = 500;
 
 /** Below this frame rate in the world just played, the lite wheel. */
 export const LITE_BELOW_FPS = 20;
