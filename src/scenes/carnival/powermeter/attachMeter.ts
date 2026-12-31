@@ -10,6 +10,8 @@ import type { DepthFire } from '../depthfire/DepthFire';
 import { depthAt } from '../depthfire/depthFireRules';
 import { meterHook } from './meterHook';
 import { PowerMeter } from './PowerMeter';
+import { PowerGauge } from './PowerGauge';
+import { classicGaugeOn } from './gaugeRules';
 import { powerMeterOn } from './meterRules';
 
 /** The scene's own fields this reads (protected there). */
@@ -28,7 +30,8 @@ export function attachMeter(
   if (!powerMeterOn()) return null;
   const p = scene as unknown as Probe;
   const span = (): DepthFire['place']['span'] => live.place.span;
-  const meter = new PowerMeter(scene, live, {
+  const Make = classicGaugeOn() ? PowerGauge : PowerMeter;
+  const meter = new Make(scene, live, {
     // The rig slides toward the aim, so the bar stands by the play line and the screen's middle, not the muzzle.
     muzzle: () => ({ x: view.centreX, y: p._fire?.host.muzzle().y ?? view.bottom - 160 }),
     sides: () => ({ left: view.left, right: view.right, centre: view.centreX }),
