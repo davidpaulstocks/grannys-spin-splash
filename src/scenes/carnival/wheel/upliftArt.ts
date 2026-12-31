@@ -18,10 +18,10 @@ const rk = (n: number): number => Math.round(n);
 export function bakePlateKey(scene: Phaser.Scene, w: number, h: number, gold: boolean): string {
   const k = `uplift-plate-${rk(w)}x${rk(h)}${gold ? 'g' : ''}`;
   bakeGraphicsRect(scene, k, w / 2 + 3, h / 2 + 3, (g) => {
-    const r = h * 0.32;
+    const r = Math.min(34, h * 0.32);
     g.fillStyle(gold ? 0xfff0b0 : WHEEL_LOOK.paperColour, 1);
     g.fillRoundedRect(-w / 2, -h / 2, w, h, r);
-    g.lineStyle(Math.max(2.5, h * 0.06), gold ? 0xe59a00 : INK, 1);
+    g.lineStyle(Math.min(9, Math.max(2.5, h * 0.06)), gold ? 0xe59a00 : INK, 1);
     g.strokeRoundedRect(-w / 2, -h / 2, w, h, r);
   });
   return k;
@@ -170,24 +170,6 @@ export function bakeContrail(scene: Phaser.Scene): string {
       g.fillRect(-w / 2, -80 + i * 4, w, 4);
       g.fillRect(-w / 4, -80 + i * 4, w / 2, 4);
     }
-  });
-  return k;
-}
-
-/** A gold star pin for a world freed. */
-export function bakeStarPin(scene: Phaser.Scene): string {
-  const k = 'uplift-starpin';
-  bakeGraphics(scene, k, 20, (g) => {
-    const pts = (r0: number, r1: number): { x: number; y: number }[] =>
-      Array.from({ length: 10 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5;
-        const r = i % 2 === 0 ? r0 : r1;
-        return { x: Math.cos(a) * r, y: Math.sin(a) * r };
-      });
-    g.fillStyle(INK, 1);
-    g.fillPoints(pts(19, 8.5), true);
-    g.fillStyle(GOLD, 1);
-    g.fillPoints(pts(14.5, 6.5), true);
   });
   return k;
 }

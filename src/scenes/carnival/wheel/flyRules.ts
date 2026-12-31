@@ -103,13 +103,16 @@ export interface FlyFrame {
   readonly planeSize: number;
   readonly planeAlpha: number;
   readonly altitude: number;
-  /** Share of the dotted trail laid (0 to 1). */
+  /** Share of the dotted route laid from start to end (0 to 1: all of it is down before the jet leaves), and the share of it flown. */
+  readonly route: number;
   readonly trail: number;
-  /** Speed lines and vignette (0 to 1), the cloud layer's opacity, the destination's name popping (0 to 1) and the flash at the end (0 to 1). */
+  /** The vignette (0 to 1), the cloud layer's opacity and the flash at the end (0 to 1). */
   readonly rush: number;
   readonly clouds: number;
-  readonly label: number;
   readonly flash: number;
+  /** The destination's plate: how far it has popped up (it goes again in the dive), and how far it has grown on the way. */
+  readonly plate: number;
+  readonly grow: number;
   /** The share of the beat the plane is cruising (for the propeller's and the clouds' pace). */
   readonly cruising: boolean;
 }
@@ -132,31 +135,88 @@ export function clampCam(g: MapGeo, p: Pt, scale: number, w: number, h: number):
   return { x: lim(g.w, w, p.x), y: lim(g.h, h, p.y) };
 }
 
-const T_LIFT = 0.12;
-const T_LAND = 0.76;
+/** The flight's three parts, as shares of it: the whole route is looked at, the jet flies it, then it dives. */
+export const FLY_HOLD = 0.3;
+export const FLY_LAND = 0.83;
+/** The overview: how much of the screen the route may take across and down, and how close it may be for a short hop (times the flying height). */
+const VIEW = { across: 0.74, down: 0.66, closest: 1.2, settle: 1.06 } as const;
+/** The painting is never narrower on the screen than this share of the screen's long side, however long the hop. */
+const LEAST_MAP = 0.125;
+/** The camera leaves the overview late: it hangs back while the jet crosses the screen, then goes with it. */
+const FOLLOW_POWER = 1.6;
+
+/** How far from the screen's middle what matters may stand, as a share of the way to its edge. */
+const IN_SIGHT = 0.84;
+/** The same for the destination, whose plate needs room beside it, until the dive. */
+const PLATE_ROOM = 0.6;
+
+/** The camera moved only as far as keeps `p` (map px) in sight, off the painting's edge if it must: past it lie the page's border and the map's colours. */
+function seeing(at: Pt, p: Pt, scale: number, w: number, h: number, share = IN_SIGHT): Pt {
+  const keep = (c: number, q: number, half: number): number =>
+    Math.min(q + half, Math.max(q - half, c));
+  return {
+    x: keep(at.x, p.x, (share * w) / 2 / scale),
+    y: keep(at.y, p.y, (share * h) / 2 / scale),
+  };
+}
+
+export interface Overview {
+  /** The camera's centre in map px and its scale. */
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+/** The look at the whole hop before the jet leaves: both places on the screen, as close as that allows. */
+export function overviewOf(g: MapGeo, a: Pt, b: Pt, w: number, h: number): Overview {
+  const { high } = flyScales(g, w, h);
+  const least = (LEAST_MAP * Math.max(w, h)) / (g.wide ? g.h : g.w);
+  const both = Math.min(
+    (VIEW.across * w) / Math.max(1, Math.abs(b.x - a.x)),
+    (VIEW.down * h) / Math.max(1, Math.abs(b.y - a.y)),
+  );
+  const scale = Math.min(high * VIEW.closest, Math.max(least, both));
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const at = seeing(
+    seeing(clampCam(g, mid, scale, w, h), b, scale, w, h, PLATE_ROOM),
+    a,
+    scale,
+    w,
+    h,
+  );
+  return { ...at, scale };
+}
 
 /** The flight at `k` from `a` to `b` on map `g` for a screen of `w` by `h`. */
 export function flyAt(k: number, g: MapGeo, a: Pt, b: Pt, w: number, h: number): FlyFrame {
   const c = clamp01(k);
   const sc = flyScales(g, w, h);
-  const u = clamp01((c - T_LIFT * 0.6) / (T_LAND - T_LIFT * 0.6));
+  const over = overviewOf(g, a, b, w, h);
+  const u = clamp01((c - FLY_HOLD) / (FLY_LAND - FLY_HOLD));
   // Slow off the ground, quick in the middle, easing as it arrives.
-  const tPlane = smooth(u);
-  const p = arcAt(g, a, b, tPlane);
+  const t = smooth(u);
+  const p = arcAt(g, a, b, t);
   // The heading is the arc's own direction, looked at a little back from its end so the nose never snaps round on arrival.
-  const from = arcAt(g, a, b, Math.min(0.985, tPlane));
-  const ahead = arcAt(g, a, b, Math.min(1, tPlane + 0.015));
+  const from = arcAt(g, a, b, Math.min(0.985, t));
+  const ahead = arcAt(g, a, b, Math.min(1, t + 0.015));
   const heading = Math.atan2(ahead.x - from.x, -(ahead.y - from.y));
-  // The camera follows a little behind the plane, then settles on the destination for the dive.
-  const cam = arcAt(g, a, b, clamp01(tPlane - 0.05 * (1 - smooth(clamp01((c - 0.6) / 0.16)))));
-  const lift = smooth(clamp01(c / T_LIFT));
-  const dive = clamp01((c - T_LAND) / (1 - T_LAND));
+  const lift = smooth(clamp01((c - FLY_HOLD * 0.7) / 0.14));
+  const dive = clamp01((c - FLY_LAND) / (1 - FLY_LAND));
   const diveE = dive * dive * dive;
-  // Scale: out and up in the lift, steady, then a geometric dive in.
-  const up = sc.start + (sc.high - sc.start) * smooth(clamp01(c / 0.2));
-  const scale = dive > 0 ? sc.high * Math.pow(sc.end / sc.high, diveE) : up;
-  const want = dive > 0 || c > 0.88 ? b : cam;
-  const at = clampCam(g, want, scale, w, h);
+  // The camera settles over the whole route, hangs there while the jet sets off, then closes in on the destination with it.
+  const follow = Math.pow(t, FOLLOW_POWER);
+  const near = Math.max(sc.high, over.scale);
+  const settle = 1 + (VIEW.settle - 1) * (1 - smooth(clamp01(c / (FLY_HOLD * 0.6))));
+  const scale = over.scale * settle * Math.pow(near / over.scale, follow) * Math.pow(sc.end / near, diveE);
+  const goal = clampCam(g, b, scale, w, h);
+  const cam = { x: over.x + (goal.x - over.x) * follow, y: over.y + (goal.y - over.y) * follow };
+  const at = seeing(
+    seeing(cam, b, scale, w, h, PLATE_ROOM + (1 - PLATE_ROOM) * smooth(clamp01(dive * 2))),
+    p,
+    scale,
+    w,
+    h,
+  );
   return {
     camX: at.x,
     camY: at.y,
@@ -164,15 +224,17 @@ export function flyAt(k: number, g: MapGeo, a: Pt, b: Pt, w: number, h: number):
     planeX: p.x,
     planeY: p.y,
     heading,
-    bank: Math.sin(c * 9) * 0.1 * (1 - dive),
-    planeSize: (0.45 + 0.55 * lift) * (1 - 0.55 * smooth(dive)),
+    bank: Math.sin(u * 7) * 0.1 * (1 - dive),
+    planeSize: (0.55 + 0.2 * lift + 0.25 * follow) * (1 - 0.55 * smooth(dive)),
     planeAlpha: 1 - smooth(clamp01((dive - 0.55) / 0.35)),
     altitude: lift * (1 - smooth(dive)),
-    trail: tPlane,
-    rush: clamp01(Math.sin(clamp01(u) * Math.PI) * 0.8 + diveE),
-    clouds: smooth(clamp01((c - 0.04) / 0.2)) * (1 - smooth(clamp01((c - 0.8) / 0.12))),
-    label: clamp01((c - 0.8) / 0.14),
+    route: smooth(clamp01((c - 0.05) / (FLY_HOLD * 0.75))),
+    trail: t,
+    rush: clamp01(Math.sin(u * Math.PI) * 0.25 + diveE * 0.7),
+    clouds: smooth(clamp01((u - 0.1) / 0.3)) * (1 - smooth(clamp01((c - FLY_LAND) / 0.08))),
     flash: smooth(clamp01((c - 0.9) / 0.1)),
-    cruising: c > T_LIFT * 0.6 && c < T_LAND,
+    plate: smooth(clamp01((c - 0.04) / 0.1)) * (1 - smooth(clamp01((dive - 0.35) / 0.4))),
+    grow: smooth(clamp01((c - FLY_HOLD) / (FLY_LAND - FLY_HOLD))),
+    cruising: u > 0 && c < FLY_LAND,
   };
 }

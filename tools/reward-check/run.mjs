@@ -24,7 +24,7 @@ const later = arg('later', '0') === '1', press = arg('press', '0') === '1', stub
 const place = arg('place', 'garden');
 const name = [prof, cpu + 'x', later ? 'later' : 'first', stub ? 'stub' : '', press ? 'press' : ''].filter(Boolean).join('-');
 const out = arg('out', join(root, 'reports', 'reward-check-' + name));
-const CAP = later ? 7800 : 10500;
+const CAP = later ? 8400 : 11500;
 const query = `?verb=carnival&r3d=1&diorama=1&creatures3d=1&arm=hud:lean&arm=depth:on&arm=depthfire:on&depthfull=1&arm=wheel:on&place=${place}${arg('extra', '')}`;
 
 /** Runs in the page: marks each change of what is on screen in the same log as Poki's events. */

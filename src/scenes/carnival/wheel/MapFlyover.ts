@@ -1,32 +1,32 @@
 /**
- * The aeroplane's fly-over of the game's painted map (the wheel's second half): a high shot of the map,
- * a toy plane banking along a dotted arc from the place just freed to the world landed on, its shadow
- * on the ground, clouds sliding past, the camera following and quickening, then a fast zoom down on the
- * landed place, a whoosh of vignette and a flash. The map's own painted panels are drawn as pictures
- * (the tall map upright, the wide one sideways), only those on the way; a panel that has not arrived
- * is the map's mist colour until it does. `ready` says whether the start and the destination are in,
- * so the caller can fall back to the paper board instead of waiting.
+ * The aeroplane's fly-over of the game's painted map (the wheel's second half), in three parts: a look at
+ * the whole hop from high up (every world freed ticked, the dotted route laid, the destination's picture
+ * and name standing over it), the jet flying that route while the camera closes in with it, and the dive
+ * on the landed place. The map's own painted panels are drawn as pictures (the tall map upright, the wide
+ * one sideways), only those the look takes in; a panel that has not arrived is plain colour until it does.
+ * `ready` says whether the start and the destination are in, so the caller can fall back to the paper
+ * board instead of waiting. The marks and the plate are `FlyMarks`, the rules `flyRules`.
  */
 
 import Phaser from 'phaser';
 
-import { COLOUR_HEX } from '../../../utils/colour';
 import { LOW_POWER } from '../../../config';
-import { textStyle } from '../../../utils/typography';
 import { dropFlightPanels, geoFor, neededPanels, panelIn } from './flyPanels';
 import { SPRITE_KEYS } from '../../../assets/keys';
-import { arcAt, flyAt, placePx, type MapGeo, type Pt } from './flyRules';
+import { FlyBackdrop } from './flyBackdrop';
+import { FlyMarks } from './FlyMarks';
+import { flyAt, overviewOf, placePx, type MapGeo, type Pt } from './flyRules';
 import { FlyPlane } from './FlyPlane';
-import { bakeCloud, bakePlateKey, bakeStarPin, bakeTarget, bakeVignette, bakeWhite } from './upliftArt';
-import { bakeDot } from './wheelArt';
-import { worldLabel } from './WheelDeck';
+import { bakeCloud, bakeVignette, bakeWhite } from './upliftArt';
 import type { Screen } from './upliftRules';
 
-const MIST = 0xcfe6c0;
-const TRAIL_DOTS = 34;
-const CLOUDS = LOW_POWER ? 4 : 8;
-/** Screen sizes (logical px) of the markers. */
-const PIN_PX = 30;
+/** The ground beyond the painting before its colours are in. */
+const GROUND = 0x7cc24a;
+/** A few thin clouds, for speed; never enough to hide the ground. */
+const CLOUDS = LOW_POWER ? 2 : 4;
+const CLOUD_ALPHA = 0.35;
+/** The jet's length as a share of the screen's short side. */
+const JET_LENGTH = 0.2;
 
 interface Cloud {
   readonly img: Phaser.GameObjects.Image;
@@ -43,16 +43,14 @@ export class MapFlyover {
   private readonly _need: readonly number[];
   private readonly _world: Phaser.GameObjects.Container;
   private readonly _panels = new Map<number, Phaser.GameObjects.Image>();
-  private readonly _dots: Phaser.GameObjects.Image[] = [];
-  private readonly _pins: { img: Phaser.GameObjects.Image; at: Pt }[] = [];
-  private readonly _target: Phaser.GameObjects.Image;
+  private readonly _backdrop: FlyBackdrop;
+  private readonly _marks: FlyMarks;
+  /** How many things lie under the panels in the map's container. */
+  private readonly _under: number;
   private readonly _plane: FlyPlane;
   private readonly _clouds: Cloud[] = [];
   private readonly _vignette: Phaser.GameObjects.Image;
   private readonly _flash: Phaser.GameObjects.Image;
-  private readonly _label: Phaser.GameObjects.Text;
-  private readonly _plate: Phaser.GameObjects.Image;
-  private _fitScale = 1;
   private _landing: Pt = { x: 0, y: 0 };
   private readonly _w: number;
   private readonly _h: number;
@@ -64,7 +62,7 @@ export class MapFlyover {
     fromId: string,
     toId: string,
     done: ReadonlySet<string>,
-    /** The reveal's flight: the name has been read on the card and the sequence has had its one flash, so neither shows. */
+    /** The reveal's flight: the sequence has had its one flash, so none here. */
     quiet = false,
   ): MapFlyover | null {
     const w = screen.right - screen.left;
@@ -93,29 +91,15 @@ export class MapFlyover {
     this.root = scene.add.container(0, 0).setVisible(false);
     const cx = (_screen.left + _screen.right) / 2;
     const cy = (_screen.top + _screen.bottom) / 2;
-    // The map's mist colour behind everything (it covers the screen at any camera).
-    const back = scene.add.image(cx, cy, bakeWhite(scene)).setDisplaySize(this._w + 8, this._h + 8).setTint(MIST);
+    const back = scene.add.image(cx, cy, bakeWhite(scene)).setDisplaySize(this._w + 8, this._h + 8).setTint(GROUND);
     this.root.add(back);
     this._world = scene.add.container(0, 0);
     this.root.add(this._world);
-    // Dotted trail and pins live on the map (sized in screen px each frame).
-    const dotKey = bakeDot(scene, 5, 0xff6ba8);
-    for (let i = 0; i < TRAIL_DOTS; i++) {
-      const d = scene.add.image(0, 0, dotKey).setVisible(false);
-      this._dots.push(d);
-      this._world.add(d);
-    }
-    const pinKey = bakeStarPin(scene);
-    for (const id of done) {
-      const at = placePx(g, id);
-      if (!at || id === toId) continue;
-      const img = scene.add.image(at.x, at.y, pinKey);
-      this._pins.push({ img, at });
-      this._world.add(img);
-    }
-    this._target = scene.add.image(this._b.x, this._b.y, bakeTarget(scene));
-    this._world.add(this._target);
-    this._plane = new FlyPlane(scene, Math.min(this._w, this._h) * (this._h > this._w ? 0.2 : 0.17));
+    this._backdrop = new FlyBackdrop(scene, this._world, g);
+    this._under = this._world.length;
+    const over = overviewOf(g, this._a, this._b, this._w, this._h).scale;
+    this._marks = new FlyMarks(scene, this._world, g, this._a, this._b, toId, done, _screen, over);
+    this._plane = new FlyPlane(scene, Math.min(this._w, this._h) * JET_LENGTH);
     this.root.add(this._plane.shadow);
     for (let i = 0; i < CLOUDS; i++) {
       const sz = (0.3 + ((i * 37) % 10) / 14) * Math.min(this._w, 900);
@@ -126,18 +110,8 @@ export class MapFlyover {
     this.root.add(this._plane.plane);
     this._vignette = scene.add.image(cx, cy, bakeVignette(scene)).setDisplaySize(this._w * 1.5, this._h * 1.5).setAlpha(0);
     this._vignette.setVisible(!LOW_POWER);
-    const ls = textStyle('displayXL', COLOUR_HEX.cloud, COLOUR_HEX.ink);
-    this._label = scene.add
-      .text(cx, _screen.top + this._h * 0.14, worldLabel(toId), { ...ls, fontSize: `${Math.round(Math.min(84, this._w * 0.115))}px` })
-      .setOrigin(0.5)
-      .setAlpha(0);
-    this._fitScale = Math.min(1, (this._w * 0.9) / Math.max(1, this._label.width));
-    this._plate = scene.add
-      .image(cx, this._label.y, bakePlateKey(scene, this._label.width + 70, this._label.height + 24, false))
-      .setTint(0x1f2138)
-      .setAlpha(0);
     this._flash = scene.add.image(cx, cy, bakeWhite(scene)).setDisplaySize(this._w + 8, this._h + 8).setTint(0xfff6d8).setAlpha(0);
-    this.root.add([this._vignette, this._flash, this._plate, this._label]);
+    this.root.add([this._vignette, this._marks.plate, this._flash]);
     this._addPanels();
   }
 
@@ -150,7 +124,8 @@ export class MapFlyover {
       if (!p) continue;
       const img = this._scene.add.image(g.wide ? p.from : 0, g.wide ? 0 : p.from, SPRITE_KEYS.mapSlice(g.wide, i)).setOrigin(0, 0);
       this._panels.set(i, img);
-      this._world.addAt(img, 0);
+      this._world.addAt(img, this._under);
+      this._backdrop.take(i);
     }
   }
 
@@ -181,24 +156,13 @@ export class MapFlyover {
       const half = g.wide ? hw : hh;
       img.setVisible(hi >= c - half && lo <= c + half);
     }
-    const unit = 1 / s;
-    // The dotted trail up to the plane.
-    const laid = Math.floor(f.trail * TRAIL_DOTS);
-    const dotPx = Math.max(8, this._w * 0.016);
-    this._dots.forEach((d, i) => {
-      d.setVisible(i < laid && k > 0.03 && k < 0.95);
-      if (i >= laid) return;
-      const at = this._arc((i + 0.5) / TRAIL_DOTS);
-      d.setPosition(at.x, at.y).setDisplaySize(dotPx * unit, dotPx * unit);
-    });
-    for (const p of this._pins) p.img.setDisplaySize(PIN_PX * unit, PIN_PX * unit);
-    const pulse = 1 + 0.12 * Math.sin(timeMs / 140);
-    const tgt = Math.min(this._w, this._h) * (0.16 + 0.5 * f.label) * pulse;
-    this._target.setDisplaySize(tgt * unit, tgt * unit).setAlpha(0.9 - 0.4 * f.flash);
+    this._backdrop.update(1 / s);
+    this._landing = { x: cx + (this._b.x - f.camX) * s, y: cy + (this._b.y - f.camY) * s };
+    this._marks.update(f, this._landing, timeMs);
     // The plane and its shadow, in screen space.
     const px = cx + (f.planeX - f.camX) * s;
     const py = cy + (f.planeY - f.camY) * s;
-    this._plane.place(px, py, f.heading, f.bank, f.planeSize * (this._h > this._w ? 1.6 : 1.2), f.planeAlpha, f.altitude, dtMs, f.cruising);
+    this._plane.place(px, py, f.heading, f.bank, f.planeSize, f.planeAlpha, f.altitude, dtMs, f.cruising);
     // Clouds slide past faster than the ground (parallax), wrapped around the screen.
     const mw = this._w * 1.4;
     const mh = this._h * 1.4;
@@ -207,23 +171,15 @@ export class MapFlyover {
       const oy = f.camY * s * c.par * 0.6;
       const x = (((c.bx * mw - ox) % mw) + mw) % mw - (mw - this._w) / 2 + this._screen.left;
       const y = (((c.by * mh - oy) % mh) + mh) % mh - (mh - this._h) / 2 + this._screen.top;
-      c.img.setPosition(x, y).setAlpha(0.8 * f.clouds);
+      c.img.setPosition(x, y).setAlpha(CLOUD_ALPHA * f.clouds);
     }
-    this._vignette.setAlpha(Math.min(1, f.rush * 1.1));
-    this._label.setAlpha(f.label).setScale(this._fitScale * (0.6 + 0.5 * Math.min(1, f.label * 1.6) + 0.1 * Math.sin(f.label * 3)));
-    this._flash.setAlpha(f.flash * 0.6);
-    this._plate.setAlpha(f.label * 0.7).setScale(this._label.scaleX);
-    if (this._quiet) for (const o of [this._label, this._flash, this._plate]) o.setAlpha(0);
-    this._landing = { x: cx + (this._b.x - f.camX) * s, y: cy + (this._b.y - f.camY) * s };
+    this._vignette.setAlpha(f.rush);
+    this._flash.setAlpha(this._quiet ? 0 : f.flash * 0.6);
   }
 
   /** Where the place it dives at is on the screen, as of the last update. */
   get landing(): Pt {
     return this._landing;
-  }
-
-  private _arc(t: number): Pt {
-    return arcAt(this._geo, this._a, this._b, t);
   }
 
   show(on: boolean): void {
@@ -233,6 +189,7 @@ export class MapFlyover {
   destroy(): void {
     this._plane.destroy();
     this.root.destroy();
+    this._backdrop.destroy();
     dropFlightPanels(this._scene);
   }
 }

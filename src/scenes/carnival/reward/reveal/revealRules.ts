@@ -20,7 +20,7 @@ export const backOut = (k: number, over = 1.6): number => {
 };
 
 export const REVEAL = {
-  /** The flight's first moment: the card tips back and the map shows in it (the map's own flight is the rest: 800, or 1,100 the first time). */
+  /** The flight's first moment: the card tips back and the map shows in it (the map's own flight is the rest). */
   tipMs: 100,
   /** The card's window on the map opens to the whole screen in this long. */
   windowMs: 180,
@@ -28,8 +28,8 @@ export const REVEAL = {
   diveMs: 450,
   /** The theatre curtain closes over this much of the end, so the jet is seen first. */
   curtainMs: 280,
-  /** With that curtain the flight is this share shorter: the world is changed and stood up behind the cloth in that time, inside the sequence's cap. */
-  behindShare: 0.3,
+  /** With that curtain the flight is this much shorter: the world is changed and stood up behind the cloth in that time, inside the sequence's cap. */
+  behindMs: 270,
   /** A hurried flight still takes this long from the press. */
   hurryMinMs: 160,
   /** From here of the map's flight the world's own painting comes up over it. */
@@ -85,7 +85,7 @@ export class RevealRun {
   /** The whole flight's length, untouched. */
   get flightMs(): number {
     if (this._way !== 'map') return REVEAL.diveMs;
-    return this._t.flightMs * (this._behind ? 1 - REVEAL.behindShare : 1);
+    return this._t.flightMs - (this._behind ? REVEAL.behindMs : 0);
   }
 
   /** When the next world begins. */

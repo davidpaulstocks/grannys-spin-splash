@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
-import { clampCam, flyAt, flyScales, mapGeo, panelsFor, placePx } from '../../src/scenes/carnival/wheel/flyRules';
+import {
+  FLY_HOLD,
+  FLY_LAND,
+  clampCam,
+  flyAt,
+  flyScales,
+  mapGeo,
+  overviewOf,
+  panelsFor,
+  placePx,
+} from '../../src/scenes/carnival/wheel/flyRules';
 
 describe('the aeroplane fly-over rules', () => {
   for (const wide of [false, true]) {
@@ -56,7 +66,7 @@ describe('the aeroplane fly-over rules', () => {
     expect(panelsFor(g, a, a, 0)).toEqual([3]);
   });
 
-  it('accelerates then dives: the plane is fastest mid-flight and the scale only grows in the dive', () => {
+  it('looks first, then flies, then dives: the plane is fastest mid-flight and the scale only grows from the look on', () => {
     const g = mapGeo(false);
     const a = placePx(g, 'garden') as { x: number; y: number };
     const b = placePx(g, 'sea') as { x: number; y: number };
@@ -65,9 +75,10 @@ describe('the aeroplane fly-over rules', () => {
       const q = flyAt(k + 0.01, g, a, b, 720, 1557);
       return Math.hypot(q.planeX - p.planeX, q.planeY - p.planeY);
     };
-    expect(speed(0.4)).toBeGreaterThan(speed(0.14) * 1.5);
-    let prev = flyAt(0.76, g, a, b, 720, 1557).scale;
-    for (let k = 0.78; k <= 1; k += 0.02) {
+    expect(speed(FLY_HOLD / 2)).toBe(0);
+    expect(speed((FLY_HOLD + FLY_LAND) / 2)).toBeGreaterThan(speed(FLY_HOLD + 0.02) * 1.5);
+    let prev = flyAt(FLY_HOLD, g, a, b, 720, 1557).scale;
+    for (let k = FLY_HOLD + 0.02; k <= 1; k += 0.02) {
       const s = flyAt(k, g, a, b, 720, 1557).scale;
       expect(s).toBeGreaterThanOrEqual(prev - 1e-9);
       prev = s;
@@ -82,7 +93,7 @@ describe('the aeroplane fly-over rules', () => {
           if (from.id === to.id) continue;
           const a = placePx(g, from.id) as { x: number; y: number };
           const b = placePx(g, to.id) as { x: number; y: number };
-          for (let k = 0.12; k <= 0.9; k += 0.02) {
+          for (let k = 0; k <= 0.92; k += 0.02) {
             const f = flyAt(k, g, a, b, w, h);
             const x = Math.abs((f.planeX - f.camX) * f.scale) / (w / 2);
             const y = Math.abs((f.planeY - f.camY) * f.scale) / (h / 2);
@@ -93,12 +104,32 @@ describe('the aeroplane fly-over rules', () => {
     }
   });
 
+  it('the look shows both ends of the hop, with the whole route laid before the jet leaves', () => {
+    for (const [w, h] of [[720, 1560], [1280, 720], [1040, 1280]] as const) {
+      const g = mapGeo(w > h);
+      for (const to of g.places) {
+        if (to.id === 'garden') continue;
+        const a = placePx(g, 'garden') as { x: number; y: number };
+        const b = placePx(g, to.id) as { x: number; y: number };
+        const f = flyAt(FLY_HOLD - 0.01, g, a, b, w, h);
+        expect(f.route).toBe(1);
+        expect(f.trail).toBe(0);
+        expect(f.plate).toBe(1);
+        for (const p of [a, b]) {
+          expect(Math.abs((p.x - f.camX) * f.scale), to.id).toBeLessThan(w * 0.47);
+          expect(Math.abs((p.y - f.camY) * f.scale), to.id).toBeLessThan(h * 0.47);
+        }
+        expect(overviewOf(g, a, b, w, h).scale).toBeGreaterThan(0.1);
+      }
+    }
+  });
+
   it('does not snap the nose round as the plane arrives', () => {
     const g = mapGeo(false);
     const a = placePx(g, 'garden') as { x: number; y: number };
     const b = placePx(g, 'sea') as { x: number; y: number };
-    const before = flyAt(0.75, g, a, b, 720, 1560).heading;
-    const after = flyAt(0.78, g, a, b, 720, 1560).heading;
+    const before = flyAt(FLY_LAND - 0.02, g, a, b, 720, 1560).heading;
+    const after = flyAt(FLY_LAND + 0.02, g, a, b, 720, 1560).heading;
     expect(Math.abs(after - before)).toBeLessThan(0.1);
   });
 });
