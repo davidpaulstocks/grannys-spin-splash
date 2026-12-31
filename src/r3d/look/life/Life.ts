@@ -4,6 +4,7 @@ import type { StageLayer } from '../../diorama/StageLayer';
 import type { Stage } from '../../diorama/dioramaRules';
 import { LOW_POWER } from '../../../config';
 import { setDebugHook } from '../../../utils/debugHook';
+import { groundBits } from '../../worlds/groundBits.data';
 import { placeStage } from '../../worlds/placeStages';
 import { Ambient } from './Ambient';
 import { BITS } from './life.data';
@@ -45,7 +46,7 @@ export class Life {
       : place === 'garden'
         ? new Ambient(_layer.world, this._sparks, _low)
         : NO_AMBIENT;
-    this._juice = new Juice(_layer.world, this._sparks, _low);
+    this._juice = new Juice(_layer.world, this._sparks, _low, groundBits(place));
     this._env = new EnvLife(_layer.world, place, _low, () => this._layer.renderer.getPixelRatio());
     setLifeListener({
       splash: (e) => this.splash(e),

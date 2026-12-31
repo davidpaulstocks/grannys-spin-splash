@@ -183,6 +183,7 @@ async function main() {
         cricket: 'gang_cr_',
         car: 'gang_car_',
         train: 'gang_tr_',
+        desert: 'gang_de_',
         dino: 'gang_di_',
         garden: 'gang_',
       }[place] ?? 'gang_';

@@ -25,7 +25,12 @@ export class GroundFx {
   /** Live ones, last frame (the test read-out). */
   live = 0;
 
-  constructor(scene: Phaser.Scene, max: number) {
+  /** `_bitColour`: the colour of what a landing throws (grass by default). */
+  constructor(
+    scene: Phaser.Scene,
+    max: number,
+    private readonly _bitColour: number = DUST.blade.colour,
+  ) {
     bakeGraphics(scene, PUFF, PX, (g) => {
       for (let i = 0; i < 4; i++) g.fillStyle(0xffffff, 0.3).fillCircle(0, 0, PX * (1 - i * 0.2));
     });
@@ -83,7 +88,7 @@ export class GroundFx {
     b.vy = vy;
     b.s = size;
     b.img.setVisible(true).setPosition(x, y).setAlpha(0);
-    b.img.setTint(b.blade ? DUST.blade.colour : DUST.puff.colour);
+    b.img.setTint(b.blade ? this._bitColour : DUST.puff.colour);
   }
 
   update(dtS: number): void {
