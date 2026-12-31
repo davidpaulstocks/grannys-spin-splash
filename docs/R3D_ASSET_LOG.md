@@ -537,3 +537,39 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | saloon_piano_flung.webp | 9278 | fbf57d00a12adce9 |
 | saloon_sock.webp | 12398 | 31b6a25f59f84192 |
 | saloon_sock_flung.webp | 11896 | c8e4d47ee6a3113f |
+
+## Dinosaur Valley (2026-12-31, branch `w_dino`, docs/WORLD_DINO_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/dino/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/di_egg.glb` | `tools/r3d/rig/di_egg.py, dino_plan.py` | 2180 | 8 | 58996 | dc2267f582d03f1b |
+| `public/r3d/creatures/di_ammo.glb` | `tools/r3d/rig/di_ammo.py, dino_plan.py` | 2308 | 8 | 55692 | 7693c497b10df770 |
+| `public/r3d/creatures/di_ptero.glb` | `tools/r3d/rig/di_ptero.py, dino_plan.py` | 2560 | 9 | 51716 | 0ab3b20e441bcd03 |
+| `public/r3d/creatures/di_skull.glb` | `tools/r3d/rig/di_skull.py, dino_plan.py` | 2374 | 8 | 58448 | 4dfef4f14509ba15 |
+| `public/r3d/creatures/di_fern.glb` | `tools/r3d/rig/di_fern.py, dino_plan.py` | 2456 | 8 | 57128 | 23fe3f3e31532dc8 |
+| `public/r3d/creatures/di_raptor.glb` | `tools/r3d/rig/di_raptor.py, dino_plan.py` | 2528 | 9 | 58576 | 8b2d4ec70c0b42f9 |
+| `public/r3d/creatures/di_mammoth.glb` | `tools/r3d/rig/di_mammoth.py, dino_plan.py` | 2547 | 11 | 63724 | 3bcd20f45b3d321c |
+| `public/r3d/creatures/di_lava.glb` | `tools/r3d/rig/di_lava.py, dino_plan.py` | 2200 | 7 | 50516 | 0d195137bba0b523 |
+| `public/r3d/creatures/di_trike.glb` | `tools/r3d/rig/di_trike.py, dino_plan.py` | 2430 | 8 | 54160 | 3e979916d8ec5365 |
+| `public/r3d/creatures/di_long.glb` | `tools/r3d/rig/di_long.py, dino_plan.py` | 2504 | 10 | 61536 | db3a5761f34f9f9c |
+| `public/r3d/creatures/rumble_rig.glb` | `tools/r3d/rig/rumble_rig.py, bosskit_b.py` | 5098 | 23 | 120784 | 9bc4f5580ff00b40 |
+| `public/r3d/creatures/amber_gem.glb` | `tools/r3d/models/c_amber_gem.py` | 1000 | - | 9728 | e18940625e0aa5b4 |
+
+Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when Dinosaur Valley is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| dino_ammonite.webp | 15198 | 93ebd9f632a201a2 |
+| dino_ammonite_flung.webp | 11234 | f13d8ca5dce606e5 |
+| dino_lava.webp | 12720 | 87155378f8b94cf8 |
+| dino_lava_flung.webp | 12248 | a9ed4ec051466f89 |
+| dino_long.webp | 11944 | 1a2f8b1124d94a93 |
+| dino_long_flung.webp | 11542 | b606d88b23fee2ad |
+| dino_mammoth.webp | 11052 | 73f7aa44208a345a |
+| dino_mammoth_flung.webp | 11802 | ac508199a2c02919 |
+| dino_skull.webp | 15164 | b2c8e0675fbd8296 |
+| dino_skull_flung.webp | 12088 | 37bb2d10d64e1f7f |
+| dino_trike.webp | 11140 | dc05f790004df6e0 |
+| dino_trike_flung.webp | 11908 | 1496491d36adee1f |
