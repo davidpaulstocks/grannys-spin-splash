@@ -10,7 +10,8 @@ import { BUZZ, COMBO_TIERS, POP_SONG, type ComboTier } from './feel.data';
 /** The five notes of the pentatonic scale over the key's tonic: major for the bright modes, minor for the dark. */
 const MAJOR_PENTA = [0, 2, 4, 7, 9] as const;
 const MINOR_PENTA = [0, 3, 5, 7, 10] as const;
-const BRIGHT: readonly Mode[] = ['major', 'lydian', 'mixolydian'];
+/** The modes with a bright third. */
+export const BRIGHT: readonly Mode[] = ['major', 'lydian', 'mixolydian'];
 const OCTAVE = 12;
 
 /** The pentatonic intervals for `mode`. */

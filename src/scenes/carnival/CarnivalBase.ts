@@ -53,8 +53,8 @@ import { gateConcertArt } from '../concert/concertGate';
 import { BreakthroughSession } from '../../systems/btSession';
 import { attachBreakthrough } from './btHook';
 import { hudArm } from './hud/hudLeanArm';
-import * as poki from '../../poki';
-import { beginPlay } from './carnivalPlay';
+import { beginPlay, endPlay } from './carnivalPlay';
+import { worldOpens } from './reward/winPlay';
 import { bankedGold } from './shop/bank';
 import type { Bounds } from './behaviours';
 import { LAUNCHER_DEFS, launcherDef } from './launchers/launcherDefs';
@@ -91,7 +91,6 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _extras: CarnivalExtras | null = null;
   protected _built = false;
   protected _bt: BreakthroughSession | null = null; // Breakthrough measurement (lane M)
-
   constructor() {
     super(CARNIVAL_SCENE);
   }
@@ -105,6 +104,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._extras = null;
     this._combo = new Combo(); // a restart (the next world) keeps the instance: no chain carries over
     Object.assign(this.state, { ...newCarnivalState(), gold: data.gold ?? bankedGold() });
+    worldOpens();
   }
 
   create(): void {
@@ -235,7 +235,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       begin: () => this._begin(),
       endRound: (won) => this._endRound(won),
       freeCreature: () => {
-        poki.gameplayStop(); // the finale plays on its own: no input is expected until the wrap-up
+        endPlay(); // the finale plays on its own: no input is expected until the wrap-up
         this._cage?.beginFinal();
         this._sweepField();
       },
