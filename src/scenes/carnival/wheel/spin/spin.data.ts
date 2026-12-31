@@ -1,7 +1,10 @@
 /**
  * The earned spin, every number of its own (docs/WIN_AND_WHEEL_PLAN_2026-12-31.md, sections 5 and 6;
- * the shared lengths and the charge are `reward/reward.data.ts`). Times are ms, angles radians unless said.
+ * the shared lengths and the charge are `reward/reward.data.ts`), and of its power gauge and the coins a hard
+ * pull pays (docs/WHEEL_SKILL_AND_BUY_AGENCY_2026-12-31.md, section 1). Times are ms, angles radians unless said.
  */
+
+import { GAUGE } from '../../powermeter/gauge.data';
 
 /** The wheel's motion. */
 export const SPIN = {
@@ -61,3 +64,50 @@ export const PEG_BUZZ = { last: 8, gapMs: 70 } as const;
 
 /** The lite wheel changes its card at most this often. */
 export const LITE_CARD_MS = 340;
+
+/** What the strength of a pull pays: coins off the pegs, toward the next blaster. Fixed by the pull alone; the world the wheel lands on is never touched by it. */
+export const POWER_SPIN = {
+  /** Coins thrown by how many of the gauge's segments are lit (none lit first): the big wheel, and the lite one (the same gold in fewer coins). */
+  coinsBySegment: [0, 0, 0, 0, 0, 0, 3, 6, 12],
+  liteCoinsBySegment: [0, 0, 0, 0, 0, 0, 2, 3, 6],
+  /** What the most coins are worth together: this share of the next blaster's price. Fewer are worth their part of it. */
+  share: 0.1,
+  /** From this charge the gauge says MAX (the play gauge's own mark). */
+  maxAt: GAUGE.maxAt,
+  /** Turns up to a tap's charge and at a full pull (played at `SPIN.turnShare`). */
+  tapTurns: 3,
+  maxTurns: 5,
+  /** An untouched wheel on a player's first win pulls itself all the way, once, with the full pay: this charge, drawn over this long, and a spin this long (so the whole first win stays under its cap). */
+  firstSelfCharge: 1,
+  firstSelfMs: 600,
+  firstSelfSpinMs: 2200,
+  /** How much louder the pegs tick at a full pull than at a tap's. */
+  loudest: 1.4,
+} as const;
+
+/** The gauge on the wheel's screen. */
+export const WHEEL_GAUGE = {
+  fadeInMs: 200,
+  fadeOutAfterReleaseMs: 300,
+  /** At MAX the bolt's disc leaps from the gauge to the wheel's hub. */
+  boltToHubMs: 220,
+  /** Beside the knob, clear of its ring of dots and (sideways) of the band: from the knob's middle to the gauge's near end, and how far below the knob's middle its own is. */
+  tall: { clearPx: 92, downPx: 46 },
+  wide: { clearPx: 236, downPx: 0 },
+  edgePx: 20,
+  /** The word MAX, against its size in play (the bar is drawn smaller here). */
+  word: 1.35,
+  /** A press this far to the gauge's side of the knob sends it to the other side, out from under the hand. */
+  handPx: 60,
+} as const;
+
+/** The coins off the pegs and the purse they fly to. */
+export const PEG_COINS = {
+  /** They leave during the spin's fast part (`SPIN.fast`), a peg each; this far apart when the wheel is hurried. */
+  hurryGapMs: 15,
+  flyMs: 420,
+  /** How high the arc goes, px, and a coin's size on the way. */
+  arcPx: 90,
+  scale: 1.5,
+  purse: { inset: 32, topPx: 80, coinPx: 46, plateW: 190, plateH: 62, inMs: 140, popMs: 160 },
+} as const;

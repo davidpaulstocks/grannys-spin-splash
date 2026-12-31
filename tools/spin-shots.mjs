@@ -1,5 +1,5 @@
 /** The earned spin, checked in headless Chrome (takes .claude/chrome.lock): node tools/spin-shots.mjs <port> <phone|desk> <outdir> [case,case]
- *  Cases: self (no press), pull (a full pull), lite (the lite wheel), gold (streak of three), real (live presses on the real clock).
+ *  Cases: self (no press), pull (a full pull), weak (a tap), first (a first win, no press), max/litemax (a full pull after a later win), lite (the lite wheel), gold (streak of three), real (live presses on the real clock).
  *  Every case but `real` is hand-stepped on its own clock, so each frame is seen however slow the machine is. */
 import { join } from 'node:path';
 import { mkdirSync } from 'node:fs';
@@ -26,6 +26,7 @@ await withBrowser('spin-' + prof, port, async (browser) => {
       const win=ids[2];
       sc._data={...sc._data,choice:{...c,id:win,spin:${o.spin ?? 0},gold:${!!o.gold},ring:ids.map((id,i)=>({id,gold:${o.gold ? 'id===win' : 'i===3'}}))}};
       if(${!!o.gold}){const m=await import('/src/scenes/carnival/wheel/wheelState.ts');const sv={showStars:{}};for(let i=0;i<3;i++)m.won(sv,'w'+i,true);}
+      const R=await import('/src/scenes/carnival/reward/rewardSeam.ts');R.rewardSeam.reveal=null; // the wheel alone
       const L=await import('/src/systems/feelTier.ts');L.tripLightFx(${!!o.lite});
       sc._build(); const e=sc._card.earned; window.__T=0; e._clock.tick=()=>window.__T; sc._t=0;
       return {lite:e.mode.lite,first:e.first,mode:e.mode}})()`);
@@ -34,9 +35,9 @@ await withBrowser('spin-' + prof, port, async (browser) => {
       const {heldK}=window; const h=sc._times.idleMs+sc._times.spinMs;
       if(e.open){sc._openAt??=${ms};} sc._t=e.open?h+(${ms}-sc._openAt):Math.min(h,${ms});
       c.update({cardIn:1,dive:0,tMs:sc._t},{x:0,y:0});
-      return {ms:performance.now()-t0,beat:e.run.beat,near:e.run.speed,pegs:e.run.pegs.length,spunAt:e.run.spunAt,len:e.run.plan?.ms,open:e.open}})()`);
+      return {ms:performance.now()-t0,beat:e.run.beat,near:e.run.speed,pegs:e.run.pegs.length,spunAt:e.run.spunAt,len:e.run.plan?.ms,open:e.open||e.revealing,gauge:e._gauge.debug,coins:e._coins.debug,charge:e.run.charge,win:e._choice.id,to:Math.round(((e.run.plan?.to??0)%(Math.PI*2))*1000)/1000}})()`);
   for (const name of cases.filter((c) => c !== 'real')) {
-    const o = { self: { spin: 1 }, pull: { spin: 0 }, lite: { spin: 3, lite: true }, gold: { spin: 4, gold: true } }[name];
+    const o = { self: { spin: 1 }, pull: { spin: 0 }, lite: { spin: 3, lite: true }, gold: { spin: 4, gold: true }, weak: { spin: 1 }, first: { spin: 0 }, max: { spin: 1 }, litemax: { spin: 1, lite: true } }[name];
     console.log(name, JSON.stringify(await make(o)));
     await ev(`${G}._openAt=undefined`);
     let n = 0;
@@ -45,10 +46,11 @@ await withBrowser('spin-' + prof, port, async (browser) => {
     for (let t = 0; t < 9000 && after < 5; t += 100) {
       const v = await step(t);
       cost.push(v.ms);
-      if (name === 'pull' && t === 900) await ev(`${G}._card.earned._pull._hooks.press()`);
-      if (name === 'pull' && t === 1600) await ev(`${G}._card.earned._pull._hooks.release()`);
+      if (['pull', 'max', 'litemax', 'weak'].includes(name) && t === 900) await ev(`${G}._card.earned._pull._hooks.press()`);
+      if (t === (name === 'weak' ? 1000 : 1600) && ['pull', 'max', 'litemax', 'weak'].includes(name)) await ev(`${G}._card.earned._pull._hooks.release()`);
       await sleep(50);
       await shot(join(out, `${prof}-${name}-${String(n++).padStart(2, '0')}.jpg`));
+      if (t % 200 === 0 && (v.gauge.alpha > 0 || v.coins.of)) console.log(name, t, v.beat, JSON.stringify(v.gauge), JSON.stringify(v.coins));
       if (v.open) after++;
       if (v.beat === 'landed' && !after) console.log('landed', JSON.stringify(v), 'at', t);
     }
