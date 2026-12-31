@@ -15,6 +15,7 @@ import { BOSS_LOOK } from '../BossDamage';
 import { bossBarLayout } from '../bossBarRules';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import { shieldKnocked } from '../charge/shieldKnock';
+import { dazeShare, openOr } from '../duel/window/openNow';
 import type { JeopardyHost } from '../jeopardy/jeopardyHost';
 import { bossShare } from '../jeopardy/mercy/mercyRules';
 import { CHANCE, DAZE, WET_TINT } from './bossClear.data';
@@ -73,12 +74,12 @@ export class DazedLook {
   }
 
   private _read(b: CarnivalBoss): BossNow {
-    const open = b.atk.open || shieldKnocked();
+    const open = openOr(b.atk.open || shieldKnocked());
     if (!open) this._guards = true;
     return {
-      share: bossShare(b.hp, b.maxHp),
+      share: dazeShare(bossShare(b.hp, b.maxHp)),
       fighting: b.state === 'fight' && !b.dmg.quiet,
-      winding: b.atk.tell > 0,
+      winding: b.atk.tell > 0 && !openOr(false),
       standing: b.dmg.pace.stand.up,
       open,
       guards: this._guards,

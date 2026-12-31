@@ -7,7 +7,16 @@
 
 import { BEAT, OPEN_MS } from './duel.data';
 import type { Beat, DuelEvent, OpenWhy, Question, QuestionKind, ShieldState } from './duel.types';
-import { crackShield, duelDamage, lastPair, windowCap, windowSpent, type HitIn } from './duelHits';
+import {
+  crackShield,
+  duelDamage,
+  lastPair,
+  plainScale,
+  windowCap,
+  windowRoom,
+  windowSpent,
+  type HitIn,
+} from './duelHits';
 import type { DuelPlan } from './ladder';
 
 export interface DuelState {
@@ -30,6 +39,11 @@ export interface DuelState {
   readonly rounds: number;
   /** Taken from him in this window. */
   readonly taken: number;
+  /** The most this window may take. */
+  readonly room: number;
+  /** The fight's age, and its age at the last throw that hit him while he was shut, ms. */
+  readonly ageMs: number;
+  readonly plainAt: number;
   readonly shield: ShieldState;
 }
 
@@ -62,6 +76,9 @@ export function newDuel(plan: Pick<DuelPlan, 'shield'>): DuelState {
     seriesDone: 0,
     rounds: 0,
     taken: 0,
+    room: 0,
+    ageMs: 0,
+    plainAt: -Infinity,
     shield: { up: plan.shield, cracks: 0 },
   };
 }
@@ -138,7 +155,9 @@ function settled(s: DuelState, ctx: DuelCtx, sinceMs: number): DuelStep {
   if (s.shield.up) events.push({ type: 'shield', change: 'knocked', cracks: s.shield.cracks });
   events.push({ type: 'open', why, ms, round });
   const shield = { ...s.shield, up: false };
-  return { s: to(done, 'open', ms, { ...NO_SERIES, rounds: round, taken: 0, shield }), events };
+  const room = windowRoom(ctx.hp, ctx.maxHp);
+  const window = { ...NO_SERIES, rounds: round, taken: 0, room, shield };
+  return { s: to(done, 'open', ms, window), events };
 }
 
 /** The thing hits him in the face: his shield goes, and in the last stages a perfect one may finish him. */
@@ -177,8 +196,8 @@ function beatEnds(s: DuelState, ctx: DuelCtx): DuelStep {
 
 /** Moves the fight on by `dtMs`. A long frame passes through as many beats as it covers. */
 export function stepDuel(s0: DuelState, dtMs: number, ctx: DuelCtx): DuelStep {
-  let s = s0;
   let left = Math.max(0, dtMs);
+  let s: DuelState = { ...s0, ageMs: s0.ageMs + left };
   const events: DuelEvent[] = [];
   while (s.beat !== 'over') {
     const end = s.lenMs + (s.beat === 'flight' ? BEAT.stallMs : 0);
@@ -228,12 +247,15 @@ export function hitDuel(
 ): DuelStep & { readonly damage: number } {
   if (s0.beat === 'over') return { s: s0, events: [], damage: 0 };
   const open = s0.beat === 'open';
-  const damage = duelDamage(hit, open, s0.taken, ctx.maxHp);
+  const plain = plainScale(s0.ageMs, s0.ageMs - s0.plainAt);
+  const damage = duelDamage(hit, open, s0.taken, ctx.maxHp, s0.room, plain);
   const events: DuelEvent[] = [{ type: 'hit', open, weak: hit.weak, damage }];
-  let s = open ? { ...s0, taken: s0.taken + damage } : s0;
+  let s = open
+    ? { ...s0, taken: s0.taken + damage }
+    : { ...s0, plainAt: hit.chunk === undefined ? s0.ageMs : s0.plainAt };
   const asked = s.q?.kind === 'lunge' ? goldUp(s) : s.beat === 'windup' || s.beat === 'flight';
   let next: DuelStep = { s, events: [] };
-  if (open && windowSpent(s.taken, ctx.maxHp)) next = recover(s, true);
+  if (open && windowSpent(s.taken, ctx.maxHp, s.room)) next = recover(s, true);
   // A lunge is answered by any hit on him; on a slow page a throw is too.
   else if (asked && (s.q?.kind === 'lunge' || ctx.plan.anyHitReturns))
     next = answerDuel(s, goldLeftMs(s), ctx.plan.anyHitReturns);

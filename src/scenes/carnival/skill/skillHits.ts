@@ -2,6 +2,7 @@
 
 import { hitCapCut } from '../hitcap/hitCapRules';
 export { addSplash } from '../impact/dropRules';
+import { blowNow } from '../duel/window/openNow';
 import { currentShot } from './currentShot';
 import { bossGoldScale, creatureDamage, swoopWeight } from './shotRules';
 
@@ -17,5 +18,5 @@ export function swoopSplash(cap: number): number {
 
 /** The share of a weak-point hit's gold the boss hit landing now pays. */
 export function bossShotGold(): number {
-  return bossGoldScale(currentShot());
+  return bossGoldScale(currentShot(), blowNow() === 'heavy');
 }

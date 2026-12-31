@@ -8,6 +8,7 @@ import { COLOUR } from '../../utils/colour';
 import { onHead, struck, taunts } from '../../r3d/rigged/boss/bossSeam';
 import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
+import { pegOff } from './bosses/pegOff';
 import { poseFor } from './bosses/bossPoseRules';
 import { bandedDamage, floorDue } from './bosses/rubberBand';
 import { heldDamage } from './launchers/held/heldNow';
@@ -20,6 +21,8 @@ import { BossGuardLook } from './skill/BossGuardLook';
 import type { BombLook } from './skill/ShieldRicochet';
 import type { Plate } from './skill/shieldRules';
 import { shieldKnocked } from './charge/shieldKnock';
+import { blowNow, guardDownOr, openOr, posedStage } from './duel/window/openNow';
+import { SHUT_BLOW } from './duel/window/window.data';
 import { BossPace } from './bosspace/BossPace';
 import { weakPoint } from './bossRules';
 import { bossClearOn } from './bossread2/bossClearOn';
@@ -122,9 +125,13 @@ export class BossDamage {
     this._swingV += (dx >= 0 ? 1 : -1) * BOSS_LOOK.swingKick * (weak ? 1.6 : 1);
     this._hurtMs = BOSS_LOOK.hurtMs;
     struck(this._t);
-    this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
-    this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
-    this._guard.hit(px, py, this._isOpen(), () => this._weak);
+    const blow = blowNow();
+    if (blow === 'small') this._fx.splash(px, py, SHUT_BLOW.drops, SHUT_BLOW.power);
+    else {
+      this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
+      this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
+    }
+    this._guard.hit(px, py, blow !== null || this._isOpen(), () => this._weak);
   }
 
   /** Per frame (world seconds): the weak point's glow, the swing, drips and pegs. `share` is health 0..1. */
@@ -138,7 +145,11 @@ export class BossDamage {
     this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
     this._swing += this._swingV * dt;
     const stage = Math.min(BOSS_LOOK.stages, Math.floor((1 - this._share) * BOSS_LOOK.stages));
-    if (stage > this._stage) this._pegOff();
+    if (stage > this._stage)
+      pegOff(this._scene, this._fx, this._t, this._stage, {
+        depth: D.peg,
+        lifeMs: BOSS_LOOK.pegLifeMs,
+      });
     this._stage = stage;
     if (stage > 0) {
       this._drip -= dt;
@@ -156,11 +167,20 @@ export class BossDamage {
     }
     this._weak = weak;
     const open = this._isOpen();
-    this._weakPoint(on && !this.quiet && !this.pace.stand.covered, weak, open);
+    const shown = on && !this.quiet && !this.pace.stand.covered;
+    // In a duel its gold means "now": it is there only while he is open.
+    this._weakPoint(shown && openOr(true), weak, open);
     const f = this._t.image.frame;
     const body = { x: this._t.x, y: this._t.y, size: this._t.size, key: this._t.image.texture.key };
     const aspect = f.height / Math.max(1, f.width, f.height);
-    this._guard.update(dt, on && !this.quiet, open, weak, { ...body, aspect }, playBottom());
+    this._guard.update(
+      dt,
+      on && !this.quiet,
+      guardDownOr(open),
+      weak,
+      { ...body, aspect },
+      playBottom(),
+    );
   }
 
   /** His moves' speed (the pace's hit window holds him nearly still). */
@@ -175,7 +195,7 @@ export class BossDamage {
 
   /** His guard is down: after his attack, or knocked aside by a charged blast (`charge/`). */
   private _isOpen(): boolean {
-    return this._open() || shieldKnocked();
+    return openOr(this._open() || shieldKnocked());
   }
 
   /** His guard plate where it stands in the line of fire, null while his guard is down. */
@@ -212,27 +232,6 @@ export class BossDamage {
       .setScale((w.r / 14) * WEAK_LOOK.sparkShare * (0.9 + 0.3 * pulse));
   }
 
-  /** A peg flies off the line, once per health stage. */
-  private _pegOff(): void {
-    const t = this._t;
-    const side = this._stage % 2 === 0 ? 1 : -1;
-    const peg = this._scene.add
-      .image(t.x + side * t.size * 0.28, t.y - t.size * 0.4, ART.peg)
-      .setDepth(D.peg);
-    this._scene.tweens.add({
-      targets: peg,
-      x: peg.x + side * 260,
-      y: peg.y + 340,
-      angle: side * 540,
-      alpha: 0,
-      duration: BOSS_LOOK.pegLifeMs,
-      ease: 'Quad.easeIn',
-      onComplete: () => peg.destroy(),
-    });
-    this._fx.ring(peg.x, peg.y, 1.4, COLOUR.sunnyGold);
-    this._fx.kick();
-  }
-
   /** The villain taunts: its laughing pose (if it has one) shows for `ms`. */
   laugh(ms: number): void {
     this._laughMs = taunts(this._t, ms);
@@ -260,7 +259,7 @@ export class BossDamage {
       defeated: this._defeated,
       tell: this._t.tell,
       hurtMs: this._hurtMs,
-      stage: this._stage,
+      stage: posedStage(this._stage, BOSS_LOOK.hurtFromStage),
       hurtFromStage: BOSS_LOOK.hurtFromStage,
       laughing: this._laughMs > 0,
     });
@@ -279,8 +278,9 @@ export class BossDamage {
     if (posed && img.texture.key !== posed) img.setTexture(posed);
     const hurt = posed ? undefined : this._t.def.hurt;
     if (hurt && this._scene.textures.exists(hurt)) {
+      const hurtFrom = BOSS_LOOK.hurtFromStage;
       const key =
-        this._hurtMs > 0 || this._stage >= BOSS_LOOK.hurtFromStage
+        this._hurtMs > 0 || posedStage(this._stage, hurtFrom) >= hurtFrom
           ? hurt
           : targetKey(this._t.def.art);
       if (img.texture.key !== key) img.setTexture(key);
