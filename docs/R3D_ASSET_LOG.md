@@ -246,7 +246,6 @@ Everything here is drawn by our own scripts: no AI picture, no scan, no download
 | tumble_dryer.glb | `c_tumble_dryer.py` | 1432 | 19060 | 917afc43e8f6edae |
 | hairdryer_hornet.glb | `c_hairdryer_hornet.py` | 1346 | 17432 | 822ba3213e87faff |
 | singer_workshop.glb | `c_singer_workshop.py`, kit `singer.py` | 2988 | 27660 | c1602ea572bd73ea |
->>>>>>> w-workshop
 ## The Funfair (2026-12-30, branch `w-funfair`; docs/WORLD_FUNFAIR_2026-12-30.md)
 
 All drawn or modelled by our own scripts; no AI picture, scan or download is in any of them. The flats, props, cover, sky and sand are drawn in code (PIL, 4x supersampled, hand-washed mottle, a warm light edge and a cool shade) by `tools/r3d/worlds/fairdraw.py`; the stage glb is built from their cut outlines by `tools/r3d/models/funfair_stage.py` (a copy of `garden_stage.py` reading `funfair_cuts.json`) through `node tools/r3d/build-models.mjs funfair_stage`.
