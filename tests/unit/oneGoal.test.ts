@@ -83,7 +83,7 @@ const CALLERS: Readonly<Record<string, { calls: number; says: readonly string[] 
   'setpiece/SetPieceStage.ts': { calls: 2, says: ['PINATA!', 'GOLDEN PARADE!'] },
   'waves/WaveShow.ts': { calls: 3, says: ['WAVE 3', 'WAVE CLEAR!', 'WAVE OVER!'] },
 };
-const KEPT = ['', 'BOSS!', 'WAVE CLEAR!', 'COUNTER!', 'BLOCKED!'];
+const KEPT = ['', 'BOSS!', 'COUNTER!', 'BLOCKED!'];
 
 describe('the big banner in a fight', () => {
   it('has only the callers written down here', () => {
@@ -100,7 +100,7 @@ describe('the big banner in a fight', () => {
     );
   });
 
-  it('says only WAVE CLEAR!, COUNTER!, BLOCKED! and the villain, whoever asks', () => {
+  it('says only COUNTER!, BLOCKED! and the villain, whoever asks', () => {
     for (const [file, c] of Object.entries(CALLERS))
       for (const word of c.says)
         for (const simple of [true, false])

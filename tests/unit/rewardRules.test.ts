@@ -136,11 +136,11 @@ describe('slow phones, reduced motion and flashes', () => {
 
 describe('the banner in play', () => {
   it('allows only words about the fight and his name', () => {
-    for (const w of ['WAVE CLEAR!', 'COUNTER!', 'BLOCKED!', '']) {
+    for (const w of ['COUNTER!', 'BLOCKED!', '']) {
       expect(bannerAllowedInPlay(w)).toBe(true);
     }
     expect(bannerAllowedInPlay('Baron Soot', 'BARON SOOT')).toBe(true);
-    for (const w of ['FREE FERN!', 'WAVE 2', 'WAVE OVER!', 'BOSS DOWN!', 'GONG!']) {
+    for (const w of ['FREE FERN!', 'WAVE CLEAR!', 'WAVE 2', 'WAVE OVER!', 'BOSS DOWN!', 'GONG!']) {
       expect(bannerAllowedInPlay(w, 'Baron Soot')).toBe(false);
     }
   });

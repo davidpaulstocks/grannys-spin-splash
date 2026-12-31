@@ -122,4 +122,4 @@ export const FLASH = {
 } as const;
 
 /** The only words the big banner may show between a world's first wave and its Big Win, with the villain's name. */
-export const PLAY_BANNERS: readonly string[] = ['WAVE CLEAR!', 'COUNTER!', 'BLOCKED!'];
+export const PLAY_BANNERS: readonly string[] = ['COUNTER!', 'BLOCKED!'];
