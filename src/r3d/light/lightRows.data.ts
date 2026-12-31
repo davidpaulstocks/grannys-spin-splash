@@ -16,6 +16,7 @@ import { SALOON_LIGHT } from '../worlds/saloon/saloon.light.data';
 import { JUNGLE_LIGHT } from '../worlds/jungle/jungle.light.data';
 import { DINO_LIGHT } from '../worlds/dino/dino.light.data';
 import { BEACH_LIGHT } from '../worlds/beach/beach.light.data';
+import { SPEEDBOAT_LIGHT } from '../worlds/speedboat/speedboat.light.data';
 import { STADIUM_LIGHT } from '../worlds/stadium/stadiumLight.data';
 import { CRICKET_LIGHT } from '../worlds/cricket/cricketLight.data';
 import { TRAIN_LIGHT } from '../worlds/train/train.light.data';
@@ -222,4 +223,5 @@ export const LIGHT_ROWS: Readonly<Record<string, LightRow>> = {
   jungle: JUNGLE_LIGHT,
   dino: DINO_LIGHT,
   beach: BEACH_LIGHT,
+  speedboat: SPEEDBOAT_LIGHT,
 };

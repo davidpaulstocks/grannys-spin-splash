@@ -27,6 +27,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   jungle: 'junglestage',
   dino: 'dinostage',
   beach: 'beachstage',
+  speedboat: 'speedboatstage',
 };
 
 export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);
