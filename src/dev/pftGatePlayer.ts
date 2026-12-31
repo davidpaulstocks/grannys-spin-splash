@@ -17,6 +17,7 @@ import {
   CHILD,
   paused,
   rng,
+  STRONG,
   wantsThrow,
   type GateProfile,
   type GateTick,
@@ -53,7 +54,7 @@ export interface GateLog {
   hits: number;
 }
 export interface GateOptions {
-  profile: 'casual' | 'child';
+  profile: 'casual' | 'child' | 'strong';
   touch: boolean;
   seconds: number;
   seed: number;
@@ -160,7 +161,7 @@ function observe(scene: AnyScene | undefined, t: number): GateTick {
 
 /** Starts the run; returns at once, the log fills in as the page steps. */
 export function startGate(o: GateOptions): GateLog {
-  const profile: GateProfile = o.profile === 'child' ? CHILD : CASUAL;
+  const profile: GateProfile = { casual: CASUAL, child: CHILD, strong: STRONG }[o.profile];
   const rand = rng(o.seed);
   const log: GateLog = {
     ticks: [],
@@ -185,7 +186,9 @@ export function startGate(o: GateOptions): GateLog {
   let t = 0;
   // A commercial break waits wall time while the run steps game time by hand (one wall second is about
   // 2.5 game seconds here), so a 40 s break read as a 100 s stall: it is answered at once and logged.
-  const sdkWin = window as unknown as { PokiSDK?: { commercialBreak: (b?: () => void) => Promise<void> } };
+  const sdkWin = window as unknown as {
+    PokiSDK?: { commercialBreak: (b?: () => void) => Promise<void> };
+  };
   if (sdkWin.PokiSDK)
     sdkWin.PokiSDK.commercialBreak = (): Promise<void> => {
       log.events.push({ t: t / 1000, what: 'ad' });
@@ -280,7 +283,8 @@ function note(log: GateLog, a: GateTick | null, b: GateTick): void {
     if (b.coldOpen !== a.coldOpen) ev(b.coldOpen ? 'coldopen-start' : 'coldopen-end', b.place);
     // A lent launcher is not one of hers (P4): it is not counted.
     if (b.launcher !== a.launcher && b.launcher && !b.lent && !a.lent) ev('launcher', b.launcher);
-    if (a.hearts !== null && b.hearts !== null && b.hearts < a.hearts) ev('heart-lost', String(b.hearts));
+    if (a.hearts !== null && b.hearts !== null && b.hearts < a.hearts)
+      ev('heart-lost', String(b.hearts));
     if (b.locks !== a.locks) ev('lock', String(b.locks));
     if (!!b.lent !== !!a.lent) ev(b.lent ? 'lend-start' : 'lend-end', b.place);
     if ((b.bossHp ?? 1) <= 0 && (a.bossHp ?? 1) > 0) ev('boss-beaten', b.place);

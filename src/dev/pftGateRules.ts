@@ -5,7 +5,7 @@
 
 /** A scripted player. */
 export interface GateProfile {
-  readonly name: 'casual' | 'child';
+  readonly name: 'casual' | 'child' | 'strong';
   /** A throw this often, ms. */
   readonly everyMs: number;
   /** The share of throws aimed at something (a creature, the boss's weak point); the rest go into the open. */
@@ -31,6 +31,15 @@ export const CHILD: GateProfile = {
   onTarget: 0.5,
   pauseMs: 2500,
   pauseEveryMs: 20000,
+};
+
+/** A good player: about two throws a second, nearly all on target, hardly a pause (the economy check, `tools/reward-check/bank.mjs`). */
+export const STRONG: GateProfile = {
+  name: 'strong',
+  everyMs: 550,
+  onTarget: 0.9,
+  pauseMs: 800,
+  pauseEveryMs: 30000,
 };
 
 /** Seeded random numbers (mulberry32), so a run is repeatable. */

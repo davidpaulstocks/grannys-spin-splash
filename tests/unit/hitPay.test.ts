@@ -97,6 +97,17 @@ describe('older saves keep their place on the bar', () => {
     expect(migrateGold({ carnivalGold: Number.NaN, unlockedGuns: [] }).gold).toBe(0);
     expect(migrationMultiple(LADDER)).toBe(coinMultiplier(LADDER.length - 1));
   });
+
+  it('cuts an older fortune to the next blaster’s price, once, and never raises a bank', () => {
+    const save = { carnivalGold: 41_486, carnivalEconomy: 2, unlockedGuns: LADDER.slice(0, 7) };
+    const cut = migrateGold(save, 18_000);
+    expect(cut).toEqual({ gold: 18_000, economy: CARNIVAL_ECONOMY, migrated: true });
+    const later = { ...save, carnivalGold: 50_000, carnivalEconomy: cut.economy };
+    expect(migrateGold(later, 18_000).gold).toBe(50_000);
+    expect(migrateGold({ ...save, carnivalGold: 900 }, 18_000).gold).toBe(900);
+    // With the new win off, or every blaster owned, there is nothing to cut to.
+    expect(migrateGold(save).gold).toBe(41_486);
+  });
 });
 
 describe('magnitudes for the purse and the price tag', () => {

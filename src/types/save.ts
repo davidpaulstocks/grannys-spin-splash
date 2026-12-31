@@ -147,7 +147,7 @@ export interface SaveData {
   carnivalLineup?: string[];
   /** The Carnival's gold, kept between plays: what the next launcher is bought with (scenes/carnival/shop/). Absent from older saves; read as 0. Apart from `vault`, whose coins were earned in the older games at their prices. */
   carnivalGold?: number;
-  /** The economy `carnivalGold` is counted in: absent (1) before every launcher multiplied its gold, 2 since (an older save's gold is scaled up once, scenes/carnival/shop/bankMigration.ts). */
+  /** The economy `carnivalGold` is counted in: absent (1) before every launcher multiplied its gold, 2 since (an older save's gold is scaled up once), 3 since a world pays just enough for its blaster (an older bank is cut once to the next one's price, scenes/carnival/shop/bankMigration.ts). */
   carnivalEconomy?: number;
   /** The launcher order the owned ids were written in: 1 once the exciting early ladder's swaps are applied (scenes/carnival/launchers/ladderExciting.data.ts). Absent from older saves, which are swapped once on read. */
   carnivalLadder?: number;

@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { payBigWin, locksOwed } from '../../src/scenes/carnival/reward/bigwin/bigwinPay';
 import { bigWinLinks } from '../../src/scenes/carnival/reward/bigwin/bigwinLinks';
 import { hoardSeam } from '../../src/scenes/carnival/progress/hoard/hoardSeam';
-import { linkGold } from '../../src/scenes/carnival/progress/hoard/hoardRules';
 import { rewardSeam } from '../../src/scenes/carnival/reward/rewardSeam';
-import { LADDER, padlockGold, villainGold } from '../../src/scenes/carnival/shop/launcherEconomy';
+import { LADDER, padlockGold } from '../../src/scenes/carnival/shop/launcherEconomy';
+import { PURSE } from '../../src/scenes/carnival/shop/purse.curve.data';
 import { prizePrice } from '../../src/scenes/carnival/shop/prizePrice';
 import type { ScenePieces } from '../../src/scenes/carnival/sceneHosts';
 import { saveManager } from '../../src/systems/SaveManager';
@@ -34,6 +34,7 @@ describe('what a Big Win pays, over the save', () => {
   });
 
   const next = LADDER[1] ?? null;
+  const cost = prizePrice(next ?? '');
   const lock = padlockGold({
     next,
     gold: Infinity,
@@ -43,31 +44,41 @@ describe('what a Big Win pays, over the save', () => {
     ownShots: 9,
     chest: false,
   });
-  const before = 3 * lock + villainGold(next, false, 1);
+  /** A world with nothing in the bank, after the first win: what it pays is plain to see. */
+  const later = (broken = 0): ScenePieces => {
+    saveManager.save({ ...saveManager.load(), carnivalFreed: { garden: 3 } });
+    const w = world(broken);
+    w.state.gold = 0;
+    return w.p;
+  };
 
-  it.each([0, 1, 3])('is what the world paid before, with %i padlocks already paid', (broken) => {
-    const { p } = world(broken);
-    const pay = payBigWin(p, 'garden');
-    expect(lock).toBeGreaterThan(0);
-    expect(pay.plan.total + pay.extra + broken * lock).toBe(before);
-    expect(saveManager.load().carnivalGold).toBe(Math.floor(pay.left));
-    expect(pay.left).toBe(pay.end - pay.price);
+  it('is a share of the price of the blaster he holds, and the bank and the save agree', () => {
+    const pay = payBigWin(later(), 'kitchen');
     expect(pay.end - pay.start).toBe(pay.plan.total + pay.extra);
+    expect(pay.end / cost).toBeCloseTo(PURSE.villainPot, 1);
+    expect(saveManager.load().carnivalGold).toBe(Math.floor(pay.left));
+    expect(pay.left).toBe(pay.end - (pay.blaster ? pay.price : 0));
   });
 
-  it('pays double in a golden world', () => {
-    const plain = saveManager.load();
-    saveManager.save({ ...plain, wheelGoldWorld: 'garden' });
-    const pay = payBigWin(world(3).p, 'garden');
-    saveManager.save(plain);
-    expect(pay.end - pay.start).toBeGreaterThan(villainGold(next, false, 1) * 1.95);
+  it('pays less where padlocks have paid already', () => {
+    const whole = payBigWin(later(0), 'kitchen').end;
+    expect(payBigWin(later(3), 'kitchen').end).toBeLessThan(whole / 2);
+  });
+
+  it('pays more in a golden world, bent as any gold over the price is', () => {
+    const plain = payBigWin(later(), 'kitchen');
+    const save = saveManager.load();
+    saveManager.save({ ...save, wheelGoldWorld: 'kitchen', unlockedGuns: [LADDER[0] ?? ''] });
+    const gold = payBigWin(later(), 'kitchen');
+    saveManager.save(save);
+    expect(gold.end).toBeGreaterThan(plain.end * 1.5);
+    expect(gold.left).toBeLessThan(cost * PURSE.surplusMax);
   });
 
   it('takes off what the hoard’s links paid in the fight', () => {
-    const links = 2 * linkGold(villainGold(next, false, 1));
-    hoardSeam.paid = () => links;
-    const pay = payBigWin(world(3).p, 'garden');
-    expect(pay.plan.total + pay.extra + links).toBe(villainGold(next, false, 1));
+    const whole = payBigWin(later(), 'kitchen').end;
+    hoardSeam.paid = () => 200;
+    expect(whole - payBigWin(later(), 'kitchen').end).toBeCloseTo(200, -1);
   });
 
   it('puts the friend home, the place freed and the blaster in her hands at once', () => {
@@ -103,9 +114,9 @@ describe('what a Big Win pays, over the save', () => {
     const w = world(3);
     w.state.gold = 0;
     const pay = payBigWin(w.p, 'garden');
-    expect(pay.end).toBeLessThan(prizePrice(id));
-    expect(pay).toMatchObject({ blaster: id, price: Math.floor(pay.end) });
+    expect(pay).toMatchObject({ blaster: id, price: prizePrice(id) });
     expect(pay.left).toBeGreaterThanOrEqual(0);
+    expect(pay.left).toBeLessThan(prizePrice(id) * 0.1);
     expect(saveManager.load().selectedGunId).toBe(id);
   });
 
