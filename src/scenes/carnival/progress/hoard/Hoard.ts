@@ -82,6 +82,7 @@ export class Hoard {
     }
     this._hideAll();
     hoardSeam.fall = (at, total) => this._fall(at, total);
+    hoardSeam.paid = () => this._paid;
     this._tick = (_t, dt) => this._frame(Math.min(dt, 50));
     scene.events.on(Phaser.Scenes.Events.UPDATE, this._tick);
   }
@@ -271,6 +272,7 @@ export class Hoard {
   destroy(): void {
     this._h.scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
     if (hoardSeam.fall) hoardSeam.fall = null;
+    hoardSeam.paid = null;
     this._spill?.destroy();
     for (const s of this._snaps) for (const h of s.halves) h.destroy();
     for (const o of [this._chest, this._glint, ...this._links, ...this._notches]) o.destroy();

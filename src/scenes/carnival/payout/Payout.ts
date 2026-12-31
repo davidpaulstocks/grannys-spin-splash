@@ -12,6 +12,7 @@ import { BOSS_GIVE_UP_MS } from '../boss.data';
 import type { ExtrasHost } from '../CarnivalExtras';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import { chainOn } from '../verb/verbArms';
+import { bigWinLinks } from '../reward/bigwin/bigwinLinks';
 import { CountUp } from './CountUp';
 import { LockCount } from './LockCount';
 import type { PayoutLink, SpillFeed } from './payoutLink';
@@ -30,6 +31,7 @@ export class Payout implements PayoutLink {
   private _count: CountUp | null = null;
   private readonly _locks: LockCount[] = [];
   private _last: Record<string, unknown> | null = null;
+  private readonly _stats = (): PerfStats => this.stats();
   private readonly _tick: (t: number, dt: number) => void;
 
   constructor(private readonly _h: ExtrasHost) {
@@ -41,6 +43,7 @@ export class Payout implements PayoutLink {
     payoutSeam.padlock = (gold, at) => {
       if (gold > 0) this._locks.push(new LockCount(_h.scene, gold, at));
     };
+    bigWinLinks.stats = this._stats;
     setDebugHook('__payoutDebug', {
       stats: () => this.stats(),
       count: () => this._count?.debug ?? this._last,
@@ -97,6 +100,7 @@ export class Payout implements PayoutLink {
   }
 
   destroy(): void {
+    if (bigWinLinks.stats === this._stats) bigWinLinks.stats = null;
     this._h.scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
     if (payoutSeam.chain) payoutSeam.chain = null;
     if (payoutSeam.padlock) payoutSeam.padlock = null;

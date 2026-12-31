@@ -1,0 +1,90 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { payBigWin, locksOwed } from '../../src/scenes/carnival/reward/bigwin/bigwinPay';
+import { bigWinLinks } from '../../src/scenes/carnival/reward/bigwin/bigwinLinks';
+import { hoardSeam } from '../../src/scenes/carnival/progress/hoard/hoardSeam';
+import { linkGold } from '../../src/scenes/carnival/progress/hoard/hoardRules';
+import { rewardSeam } from '../../src/scenes/carnival/reward/rewardSeam';
+import { LADDER, padlockGold, villainGold } from '../../src/scenes/carnival/shop/launcherEconomy';
+import type { ScenePieces } from '../../src/scenes/carnival/sceneHosts';
+import { saveManager } from '../../src/systems/SaveManager';
+
+vi.mock('phaser', () => {
+  // Stands in for every class and constant the scene's modules read as they load.
+  const any: object = new Proxy(vi.fn(), {
+    get: (_t, k) => (k === 'prototype' ? {} : k === Symbol.toPrimitive ? () => 0 : any),
+  });
+  return { default: any };
+});
+
+const START = 1000;
+
+function world(broken: number): { p: ScenePieces; state: { gold: number; roundGold: number } } {
+  const state = { gold: START, roundGold: 0, coinMul: 1, ownShots: 9 };
+  return { p: { state, arc: () => ({ broken }) } as unknown as ScenePieces, state };
+}
+
+describe('what a Big Win pays, over the save', () => {
+  beforeEach(() => {
+    saveManager.save({ ...saveManager.load(), unlockedGuns: [LADDER[0] ?? ''], carnivalFreed: {} });
+    hoardSeam.paid = null;
+    bigWinLinks.stats = null;
+    rewardSeam.worldPrize = null;
+  });
+
+  const next = LADDER[1] ?? null;
+  const lock = padlockGold({
+    next,
+    gold: Infinity,
+    world: 0,
+    portrait: false,
+    mul: 1,
+    ownShots: 9,
+    chest: false,
+  });
+  const before = 3 * lock + villainGold(next, false, 1);
+
+  it.each([0, 1, 3])('is what the world paid before, with %i padlocks already paid', (broken) => {
+    const { p } = world(broken);
+    const pay = payBigWin(p, 'garden');
+    expect(lock).toBeGreaterThan(0);
+    expect(pay.plan.total + pay.extra + broken * lock).toBe(before);
+    expect(saveManager.load().carnivalGold).toBe(Math.floor(START + pay.plan.total + pay.extra));
+    expect(pay.end - pay.start).toBe(pay.plan.total + pay.extra);
+  });
+
+  it('takes off what the hoard’s links paid in the fight', () => {
+    const links = 2 * linkGold(villainGold(next, false, 1));
+    hoardSeam.paid = () => links;
+    const pay = payBigWin(world(3).p, 'garden');
+    expect(pay.plan.total + pay.extra + links).toBe(villainGold(next, false, 1));
+  });
+
+  it('puts the friend home, the place freed and the blaster in her hands at once', () => {
+    const pay = payBigWin(world(3).p, 'garden');
+    const save = saveManager.load();
+    expect(pay).toMatchObject({ blaster: next, before: 0, after: 1 });
+    expect(save.unlockedGuns).toContain(next);
+    expect(save.selectedGunId).toBe(next);
+    expect(save.showStars['garden']).toBe(3);
+  });
+
+  it('gives the villain’s own blaster when he holds one', () => {
+    rewardSeam.worldPrize = () => LADDER[3] ?? null;
+    expect(payBigWin(world(3).p, 'garden').blaster).toBe(LADDER[3]);
+    rewardSeam.worldPrize = null;
+  });
+
+  it('pays with no blaster once the ladder is finished', () => {
+    saveManager.save({ ...saveManager.load(), unlockedGuns: [...LADDER] });
+    const pay = payBigWin(world(0).p, 'garden');
+    expect(pay).toMatchObject({ blaster: null, extra: 0 });
+    expect(pay.plan.total).toBe(0);
+  });
+
+  it('counts no padlock past the third', () => {
+    const a = { next, world: 0, portrait: false, mul: 1, ownShots: 9 };
+    expect(locksOwed({ ...a, broken: 3 })).toBe(0);
+    expect(locksOwed({ ...a, broken: 2 })).toBe(lock);
+  });
+});

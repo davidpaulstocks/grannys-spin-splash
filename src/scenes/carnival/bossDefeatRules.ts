@@ -32,6 +32,15 @@ export interface DefeatLook {
   readonly exitK: number;
 }
 
+/** The hit-stop before a Big Win's burst, ms (`reward/bigwin/`): he freezes this long, then is gone. */
+export const WON_FREEZE_MS = 140;
+
+/** How he looks `ms` into a Big Win: swollen and still, then nothing (its light is drawn over him). */
+export function wonLook(ms: number): DefeatLook {
+  const alpha = ms < WON_FREEZE_MS ? 1 : 0;
+  return { dx: 0, dy: 0, rot: 0, scale: 1.08, alpha, flash: false, exitK: 0 };
+}
+
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /** How the beaten boss looks `ms` into its defeat; `fallPx` is how far down a fall travels. */
