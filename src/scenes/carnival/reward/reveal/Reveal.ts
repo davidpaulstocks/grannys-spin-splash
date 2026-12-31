@@ -16,7 +16,7 @@ import { MapFlyover } from '../../wheel/MapFlyover';
 import { setWheelCovers } from '../../wheel/wheelCover';
 import { doneIds } from '../../wheel/stage';
 import { bakeWhite } from '../../wheel/upliftArt';
-import { coversFlight } from '../../win/winCurtain';
+import { coversFlight, willCover } from '../../win/winCurtain';
 import { winSound } from '../../win/winSound';
 import { RewardClock } from '../rewardClock';
 import { timesFor } from '../rewardRules';
@@ -58,6 +58,8 @@ export class Reveal {
   private _hole: Phaser.GameObjects.Graphics | null = null;
   private _last: number;
   private _covered = false;
+  /** The world changes at the end of it (never at a launch, nor after the demo wheel): only then is there a curtain to part again. */
+  private readonly _changes: boolean;
   private _burst = false;
   private _over = false;
   private readonly _onUpdate = (): void => this._frame();
@@ -68,6 +70,7 @@ export class Reveal {
     private readonly _done: () => void,
   ) {
     const { scene, choice, mode } = _c;
+    this._changes = !_c.launch && currentWin() !== null;
     this._clock = currentWin()?.clock ?? new RewardClock();
     this._t0 = this._last = this._clock.tick();
     this._t = timesFor(_c.first);
@@ -138,7 +141,8 @@ export class Reveal {
 
   private _claim(ms: number): void {
     const { choice, mode } = this._c;
-    this._run.claim(ms, wayIn(mode.flight, this._fly?.ready ?? false));
+    const behind = this._changes && willCover(choice.id);
+    this._run.claim(ms, wayIn(mode.flight, this._fly?.ready ?? false), behind);
     rewardSeam.sound?.claim();
     rewardSeam.buzz?.claim();
     if (!rewardSeam.sound) winSound.stamp();
@@ -193,8 +197,8 @@ export class Reveal {
     else if (way === 'fade') this._land.setAlpha(k * k * (3 - 2 * k));
     else this._dive(k);
     const left = this._run.endAt - ms;
-    // The curtain draws shut over the end of it (a launch has none: the world is already built below).
-    if (!this._c.launch && !this._covered && left <= REVEAL.curtainMs)
+    // The curtain draws shut over the end of it (a launch has none: its world is already built below).
+    if (this._changes && !this._covered && left <= REVEAL.curtainMs)
       this._covered = coversFlight(this._c.choice.id, Math.max(60, left)) || true;
   }
 

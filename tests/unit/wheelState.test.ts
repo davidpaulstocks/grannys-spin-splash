@@ -66,6 +66,18 @@ describe('the wheel save bookkeeping', () => {
     expect(sessionStreak()).toBe(0);
   });
 
+  it('the golden world a streak earned spends it: the next choice is not promised gold again', () => {
+    let s: SaveData = { ...base(), wheelSpins: 5 };
+    for (const id of ['garden', 'kitchen', 'workshop']) s = won(s, id, true);
+    expect(sessionStreak()).toBe(3);
+    const golds = (over: Partial<SaveData>): number =>
+      Array.from({ length: 200 }, (_, seed) => chosenFor({ ...s, ...over }, 'sea', seed + 1)).filter(
+        (n) => n.gold,
+      ).length;
+    expect(golds({})).toBe(200);
+    expect(golds({ wheelGoldWorld: 'sea' })).toBeLessThan(100);
+  });
+
   it('the lap turns over when all 25 worlds are freed', () => {
     const freed: Record<string, number> = {};
     const ids = [

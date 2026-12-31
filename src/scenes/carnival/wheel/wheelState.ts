@@ -51,7 +51,8 @@ export function chosenFor(save: SaveData, placeId: string, seed: number): WheelN
     started,
     current: placeId,
     spins,
-    streak,
+    // The golden world being played spends the streak: no second gold is promised by it.
+    streak: placeId === save.wheelGoldWorld ? 0 : streak,
     rng: seededRng(seed + spins * 7919),
   });
   return { id: r.id, from: r.from, gold: r.gold, ring: r.ring, spin: r.spin };

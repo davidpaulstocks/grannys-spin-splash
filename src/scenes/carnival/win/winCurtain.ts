@@ -20,6 +20,9 @@ export function prefetchNextStage(scene: Phaser.Scene, next: string | null): voi
   });
 }
 
+/** Whether a curtain would be drawn over the flight into `next`. */
+export const willCover = (next: string): boolean => stageCurtainOn() && dioramaWanted(next);
+
 /** Draws the curtain over a flight of `ms` into `next`; false when nothing covers it (that world is a painting, and flies in as one). */
 export const coversFlight = (next: string | null, ms: number): boolean =>
   !!next && stageCurtainOn() && closeCurtain(next, ms);

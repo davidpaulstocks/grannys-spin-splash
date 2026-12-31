@@ -95,7 +95,7 @@ await withBrowser('reward-check', port, async (browser) => {
   const events = await log(), info = await ev('window.__rw'), T0 = await marks('killing blow');
   const from = events.findIndex((e) => e.k === 'gameplayStart');
   const poki = events.slice(from).filter((e) => e.k === 'gameplayStart' || e.k === 'gameplayStop');
-  const inWin = poki.filter((e) => e.t >= T0 - 100);
+  const inWin = poki.filter((e) => e.t >= T0 - 100 * cpu);
   const there = await marks('next world playable');
   const strict = poki.every((e, i) => e.k === (i % 2 ? 'gameplayStop' : 'gameplayStart'));
   const checks = {

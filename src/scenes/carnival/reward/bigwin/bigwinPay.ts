@@ -17,6 +17,7 @@ import type { ScenePieces } from '../../sceneHosts';
 import { bankGold } from '../../shop/bank';
 import { LADDER, padlockGold, villainGold } from '../../shop/launcherEconomy';
 import { shopNextLauncher } from '../../shop/shopNext';
+import { goldMultiplier } from '../../wheel/wheelState';
 import { freedCount, lossesIn, withFreed } from '../../win/album';
 import { starsFor } from '../../win/winRules';
 import { worldPrize } from '../rewardSeam';
@@ -69,8 +70,10 @@ export function payBigWin(p: ScenePieces, placeId: string): BigWinPay {
   const s = p.state;
   const save = saveManager.load();
   const next = shopNextLauncher(save.unlockedGuns, LADDER);
+  // A golden world pays double, and this is most of what it pays.
+  const mul = s.coinMul * (save.wheelGoldWorld === placeId ? goldMultiplier() : 1);
   const plan = payoutPlan(
-    villainGold(next, view.portrait, s.coinMul),
+    villainGold(next, view.portrait, mul),
     bigWinLinks.stats?.() ?? MIDDLING,
   );
   const locks = locksOwed({
@@ -78,7 +81,7 @@ export function payBigWin(p: ScenePieces, placeId: string): BigWinPay {
     broken: p.arc()?.broken ?? 0,
     world: worldNumber(placeId) - 1,
     portrait: view.portrait,
-    mul: s.coinMul,
+    mul,
     ownShots: s.ownShots,
   });
   const won = blasterWon(worldPrize(), save.unlockedGuns, next);

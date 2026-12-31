@@ -173,8 +173,10 @@ export class DeckParts {
     for (const [k, t] of this._banners) t.setVisible(k === id);
     if (id === null) return;
     const b = this._banner(id);
+    // Its swell never carries a long name off an upright screen.
+    const most = ((this._screen.right - this._screen.left) * 0.97) / Math.max(1, b.width);
     b.setVisible(true)
       .setAlpha(alpha)
-      .setScale((b.getData('fit') as number) * scale);
+      .setScale(Math.min((b.getData('fit') as number) * scale, most));
   }
 }

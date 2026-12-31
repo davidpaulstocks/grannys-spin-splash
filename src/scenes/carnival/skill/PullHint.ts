@@ -14,6 +14,7 @@ import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { playBottom } from '../playArea';
 import { WATER_ART } from '../water/waterTextures';
+import { winHeld } from '../reward/winPlay';
 import { PULL_HINT, pullHintFrame } from './pullHintRules';
 
 const DEPTH = 82;
@@ -60,7 +61,8 @@ export class PullHint {
 
   private _update(dt: number): void {
     this._t += dt;
-    if (this._t >= PULL_HINT.cycleMs * this._loops) return this.destroy();
+    // Nor does it press on over the win.
+    if (this._t >= PULL_HINT.cycleMs * this._loops || winHeld()) return this.destroy();
     const f = pullHintFrame(this._t);
     const press = { x: view.centreX + PRESS_RIGHT_PX, y: playBottom() - PRESS_UP_PX };
     const fx = press.x;

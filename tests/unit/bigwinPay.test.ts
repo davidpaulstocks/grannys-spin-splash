@@ -53,6 +53,14 @@ describe('what a Big Win pays, over the save', () => {
     expect(pay.end - pay.start).toBe(pay.plan.total + pay.extra);
   });
 
+  it('pays double in a golden world', () => {
+    const plain = saveManager.load();
+    saveManager.save({ ...plain, wheelGoldWorld: 'garden' });
+    const pay = payBigWin(world(3).p, 'garden');
+    saveManager.save(plain);
+    expect(pay.end - pay.start).toBeGreaterThan(villainGold(next, false, 1) * 1.95);
+  });
+
   it('takes off what the hoard’s links paid in the fight', () => {
     const links = 2 * linkGold(villainGold(next, false, 1));
     hoardSeam.paid = () => links;

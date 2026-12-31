@@ -81,6 +81,14 @@ describe('the way in', () => {
     expect(r.beat(r.endAt)).toBe('done');
   });
 
+  it('with a curtain over its end the flight is shorter, so the change of world fits the cap', () => {
+    const r = new RevealRun(LATER_TIMES);
+    r.claim(0, 'map', true);
+    expect(r.endAt).toBeCloseTo(LATER_TIMES.flightMs * (1 - REVEAL.behindShare));
+    expect(r.flightK(r.endAt)).toBe(1);
+    expect(r.endAt).toBeGreaterThan(REVEAL.curtainMs * 2);
+  });
+
   it('a late press never makes the flight longer', () => {
     const r = new RevealRun(LATER_TIMES);
     r.claim(0, 'map');

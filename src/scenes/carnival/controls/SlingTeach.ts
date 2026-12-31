@@ -15,6 +15,7 @@ import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
 import { lessonHand, lessonHurry, lessonPull } from '../first30/first30State';
+import { winHeld } from '../reward/winPlay';
 import { TAP_TEACH } from '../tapfirst/tapfirst.data';
 import { tapFrame } from '../tapfirst/tapfirstRules';
 import { TapfirstLesson } from '../tapfirst/TapfirstLesson';
@@ -164,6 +165,7 @@ export class SlingTeach {
     const pullNow = this._tf.pullDue() && !this._pressing && this._tf.pullReady(this._tf.playMs);
     const want =
       this._state.mode === 'play' &&
+      !winHeld() &&
       !this._state.coldOpenHolds &&
       (pullNow || shouldTeach({
         shots: this._fire.shots,

@@ -155,7 +155,15 @@ export class BigWin {
       cage,
       friend: new FriendLane(scene, fx, host.win.placeId, l, cage.at, host.win.first, pay),
       blaster: pay.blaster
-        ? new BlasterLane(scene, fx, pay.blaster, l, at, () => this._hands(p))
+        ? new BlasterLane(
+            scene,
+            fx,
+            pay.blaster,
+            l,
+            at,
+            () => this._hands(p),
+            () => winHost(scene).rigTop(),
+          )
         : null,
       gold: new GoldLane(scene, fx, l, pay.plan, pay.extra, v, marks.stampMs, mode.lite),
       light: new BlowLight(scene, v, mode.reduced),

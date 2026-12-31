@@ -19,6 +19,8 @@ import { collectionLayout } from '../hud/hudLayout';
 import type { PurseLink } from '../purse/purseLink';
 import { worldNumber } from '../jeopardy/jeopardyRules';
 import { padlocksOn, rewardOn } from '../reward/rewardSwitch';
+import { bigWinPlayed } from '../reward/rewardSeam';
+import { winHeld } from '../reward/winPlay';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import { NO_PRIZES, prizesOwed, type PrizeCount } from '../prize/prizeRules';
 import { commitPurchase, shopNextLauncher } from './shopNext';
@@ -74,7 +76,7 @@ export class LauncherShop {
   /** The purse (`purse/ShopPurse.ts`): the bar follows its number, and it takes a staged purchase's spend. */
   purse: PurseLink | null = null;
   private readonly _onHide = (): void => {
-    if (document.hidden) bankGold(this._h.pieces.state.gold);
+    if (document.hidden) this._bank(Infinity);
   };
 
   constructor(
@@ -178,10 +180,10 @@ export class LauncherShop {
     this._bank(now);
   }
 
-  /** The gold is kept as it grows. */
+  /** The gold is kept as it grows (a Big Win has banked its whole sum: the climbing counter is not it). */
   private _bank(now: number): void {
-    if (now - this._savedAt < BUY.saveEveryMs) return;
-    this._savedAt = now;
+    if (now - this._savedAt < BUY.saveEveryMs || (winHeld() && bigWinPlayed())) return;
+    if (now < Infinity) this._savedAt = now;
     bankGold(this._h.pieces.state.gold);
   }
 

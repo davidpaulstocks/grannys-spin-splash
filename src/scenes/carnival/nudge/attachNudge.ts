@@ -10,6 +10,7 @@ import { saveManager } from '../../../systems/SaveManager';
 import type { CtlVariant } from '../controls/variant';
 import { FirstHand } from '../FirstHand';
 import { isFirstLaunch } from '../resume';
+import { winHeld } from '../reward/winPlay';
 import { NUDGE, NUDGE_ON } from './nudge.data';
 import { nudgeDue } from './nudgeRules';
 
@@ -45,7 +46,8 @@ export function attachNudge(scene: Phaser.Scene): void {
       scene.events.off('update', onUpdate);
       return;
     }
-    const live = s.state.mode === 'play' && !s.state.coldOpenHolds && s._fire;
+    if (hand && winHeld()) drop();
+    const live = s.state.mode === 'play' && !winHeld() && !s.state.coldOpenHolds && s._fire;
     if (
       !hand &&
       live &&

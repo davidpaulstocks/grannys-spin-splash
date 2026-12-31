@@ -38,6 +38,7 @@ interface Pt {
 const PIP_IN_MS = 160;
 const PIP_PULSE_MS = 300;
 const HANDS_PX = 170;
+const NAME_CLEAR_PX = 34;
 const STAR_SHARE = 1.5;
 
 /** `text` in the HUD's face, shrunk to fit the view. */
@@ -145,6 +146,7 @@ export class BlasterLane {
   private readonly _name: Phaser.GameObjects.Text;
   private readonly _colour: number;
   private _landed = false;
+  private _wordsY: number;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -153,7 +155,9 @@ export class BlasterLane {
     private readonly _l: BigWinLayout,
     private readonly _from: { readonly x: number; readonly y: number; readonly h: number },
     private readonly _hands: () => Pt,
+    private readonly _rigTop: () => number | null,
   ) {
+    this._wordsY = _l.flag.y;
     const gun = launcherDef(id);
     this._colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     this._rays = _scene.add
@@ -187,6 +191,10 @@ export class BlasterLane {
     const since = t - BIG_WIN.blasterMs;
     const words = since >= 0 && since < BIG_WIN.nameMs && alpha > 0;
     const pop = popAt(through(since, 0, 160));
+    // The new blaster may stand taller than the one the stage was laid out for: its name keeps clear of it.
+    if (words) this._wordsY = Math.min(this._wordsY, (this._rigTop() ?? Infinity) - NAME_CLEAR_PX);
+    this._name.setY(this._wordsY);
+    this._flag.setY(this._wordsY - 50);
     this._flag.setVisible(words).setScale(pop).setAlpha(alpha);
     this._name.setVisible(words).setAlpha(alpha);
     if (this._landed || since < 0) return false;

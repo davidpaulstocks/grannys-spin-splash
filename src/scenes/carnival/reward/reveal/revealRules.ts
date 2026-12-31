@@ -28,6 +28,8 @@ export const REVEAL = {
   diveMs: 450,
   /** The theatre curtain closes over this much of the end, so the jet is seen first. */
   curtainMs: 280,
+  /** With that curtain the flight is this share shorter: the world is changed and stood up behind the cloth in that time, inside the sequence's cap. */
+  behindShare: 0.3,
   /** A hurried flight still takes this long from the press. */
   hurryMinMs: 160,
   /** From here of the map's flight the world's own painting comes up over it. */
@@ -60,6 +62,9 @@ export class RevealRun {
   /** Where the flight's progress was, and when, at the press that hurried it. */
   private _hurry: { at: number; k: number; end: number } | null = null;
 
+  /** A curtain will close over the end of the flight. */
+  private _behind = false;
+
   constructor(private readonly _t: RewardTimes) {
     this._claimAt = _t.popMs + _t.fuseMs;
   }
@@ -79,7 +84,8 @@ export class RevealRun {
 
   /** The whole flight's length, untouched. */
   get flightMs(): number {
-    return this._way === 'map' ? this._t.flightMs : REVEAL.diveMs;
+    if (this._way !== 'map') return REVEAL.diveMs;
+    return this._t.flightMs * (this._behind ? 1 - REVEAL.behindShare : 1);
   }
 
   /** When the next world begins. */
@@ -97,9 +103,10 @@ export class RevealRun {
     return !this._claimed && ms >= this._claimAt;
   }
 
-  /** Claimed at `ms`, by a press or by the fuse; the flight begins. */
-  claim(ms: number, way: WayIn): void {
+  /** Claimed at `ms`, by a press or by the fuse; the flight begins (`behind`: a curtain will close over its end). */
+  claim(ms: number, way: WayIn, behind = false): void {
     if (this._claimed) return;
+    this._behind = behind;
     this._claimed = true;
     this._claimAt = ms;
     this._way = way;
