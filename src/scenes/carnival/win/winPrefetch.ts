@@ -22,6 +22,9 @@ import { keptChoice } from '../wheel/wheelState';
 import { ALL_WORLDS } from '../wheel/chooser';
 import { queueThumbs, queueWheelArt } from '../wheel/wheelArt';
 import { WHEEL_CARD_ART } from '../wheel/wheel.data';
+import { queueFlightPanels } from '../wheel/flyPanels';
+import { upliftOn } from '../wheel/wheelUplift';
+import { view } from '../../../utils/view';
 import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import { runWarm } from '../warm/warmRun';
@@ -86,6 +89,9 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
     if (wheelOn()) {
       queueThumbs(scene, ALL_WORLDS);
       queueWheelArt(scene, WHEEL_CARD_ART);
+      // The uplifted wheel flies a plane over the painted map to the world it landed on: those panels, a while before they show.
+      const landed = keptChoice(placeId)?.id;
+      if (upliftOn() && landed) queueFlightPanels(scene, placeId, landed, view.width, view.height);
       if (!scene.load.isLoading()) scene.load.start();
     }
     for (const p of winPictures(placeId))

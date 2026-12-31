@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import { drawRadius } from '../../scenes/carnival/projlook/lookRules';
 import { recoiled } from '../../scenes/carnival/onebomb/recoil';
 import { pickOpen } from '../../scenes/carnival/pick/offerPick';
+import { wheelCovers } from '../../scenes/carnival/wheel/wheelCover';
 import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
 import { Bomb3d } from '../bomb/Bomb3d';
@@ -146,9 +147,8 @@ export class R3dCarnivalHost {
 
   private _frame(dt: number): void {
     const { _rig: rig, _fire: fire, _hand: lesson, state } = sceneInside(this._scene);
-    const playing = !!rig && !!fire && state?.mode === 'play' && !pickOpen();
-    const here = playing || (!!rig && state?.mode === 'results' && !pickOpen()); // held through the win and into the next world
-    this._layer.shown = here;
+    const clear = !!rig && !pickOpen() && !wheelCovers(), playing = clear && !!fire && state?.mode === 'play'; // the wheel's flight fills the screen
+    this._layer.shown = playing || (clear && state?.mode === 'results'); // held through the win and into the next world
     if (!rig || !fire) return;
     const now = this._scene.time.now;
     const r = rigInside(rig);
@@ -172,7 +172,7 @@ export class R3dCarnivalHost {
       },
       dt,
     );
-    if (!here) return this._air.clear();
+    if (!this._layer.shown) return this._air.clear();
     // A real pull, or the lesson's demonstration of one: the 3D band follows either.
     const demo = !dragging && lesson?._band?._pouch.visible ? lesson._band : null;
     const pull = demo ? demoPull(demo._back, rig.muzzle().y) : r._shown;

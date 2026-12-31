@@ -25,7 +25,7 @@ import { cardSeam, type CardDecor } from './cardSeam';
 import { CollectionPip } from './CollectionPip';
 import { JourneyCard } from './JourneyCard';
 import { buildWheelCard, wheelPress, wheelWon } from '../wheel/wheelWin';
-import type { WheelCard } from '../wheel/WheelCard';
+import type { WheelCardLike as WheelCard } from '../wheel/wheelMake';
 import { hopWindow, journeyIndex } from './journeyRules';
 import { WIN_DEPTH, WIN_LOOK, WIN_PIP_OPENS_BAND } from './win.data';
 import { bakeWinArt } from './winArt';

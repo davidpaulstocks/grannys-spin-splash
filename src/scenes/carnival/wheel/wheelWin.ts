@@ -14,8 +14,8 @@ import type { Rect } from '../win/winLayout';
 import { keptChoice, won } from './wheelState';
 import { wheelOn } from './wheelArm';
 import { pressTarget } from './wheelFrame';
-import { WheelCard } from './WheelCard';
-import { WHEEL_TIME } from './wheel.data';
+import { makeWheelCard, type WheelCardLike } from './wheelMake';
+import { wheelTimes } from './wheelUplift';
 
 /** The notes a peg tick climbs through (degrees of the band's scale). */
 const TICK_DEGREES = 7;
@@ -28,16 +28,17 @@ export function buildWheelCard(
   placeId: string,
   next: string | null,
   accent: () => void,
-): WheelCard | null {
+): WheelCardLike | null {
   if (!next || !wheelOn()) return null;
   const choice = keptChoice(placeId);
   if (!choice || choice.id !== next) return null;
-  return new WheelCard(scene, rect, depth, choice, placeId, WHEEL_T0_MS, {
+  return makeWheelCard(scene, rect, depth, choice, placeId, WHEEL_T0_MS, {
     tick: (n) => stickerNote(1 + (n % TICK_DEGREES)),
     land: (gold) => {
       winSound.stamp();
       if (gold) accent();
     },
+    fly: (ms) => winSound.whoosh(ms),
   });
 }
 
@@ -46,7 +47,7 @@ export function wheelPress(c: WinClock): boolean {
   if (!c.wheel || c.skippedAt !== null) return false;
   const wt = c.t - WHEEL_T0_MS;
   if (wt < 0) return false;
-  const target = pressTarget(wt, WHEEL_TIME);
+  const target = pressTarget(wt, wheelTimes());
   if (target === null) return false;
   c.t = WHEEL_T0_MS + target;
   return true;

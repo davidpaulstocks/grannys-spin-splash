@@ -14,7 +14,7 @@
  */
 
 import { cueEnd, totalMs, type BeatSpec, type CueSpec, type PartKind } from './beatRules';
-import { WHEEL_TIME } from '../wheel/wheel.data';
+import { UPLIFT_TIME, WHEEL_TIME } from '../wheel/wheel.data';
 
 /** Everything the end of a place and the welcome back can show. */
 export type WinPart = 'burst' | 'singer' | 'coin' | 'pip' | 'card' | 'world';
@@ -42,6 +42,17 @@ export const WHEEL_BEATS: readonly BeatSpec<WinPart>[] = [
   {
     id: 'next',
     ms: WHEEL_TIME.idleMs + WHEEL_TIME.spinMs + WHEEL_TIME.landMs + WHEEL_TIME.flightMs,
+    shows: ['card', 'pip'],
+  },
+  { id: 'go', ms: 500, shows: ['card', 'world'] },
+];
+
+/** The same under the uplifted wheel: a longer card beat for the spin through many worlds and the aeroplane's flight over the map. */
+export const UPLIFT_BEATS: readonly BeatSpec<WinPart>[] = [
+  { id: 'freed', ms: 800, shows: ['burst', 'singer', 'coin', 'pip'] },
+  {
+    id: 'next',
+    ms: UPLIFT_TIME.idleMs + UPLIFT_TIME.spinMs + UPLIFT_TIME.landMs + UPLIFT_TIME.flightMs,
     shows: ['card', 'pip'],
   },
   { id: 'go', ms: 500, shows: ['card', 'world'] },
