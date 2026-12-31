@@ -92,6 +92,7 @@ const FETCH: Readonly<Record<string, Fetch>> = {
   disco: () => import('./disco/discoStage').then((m) => m.DISCO_STAGE),
   stadium: () => import('./stadium/stadiumStage').then((m) => m.STADIUM_STAGE),
   car: () => import('./car/carStage').then((m) => m.CAR_STAGE),
+  train: () => import('./train/trainStage').then((m) => m.TRAIN_STAGE),
 };
 
 export const PLACE_STAGES: Readonly<Record<string, LazyStage>> = Object.fromEntries(

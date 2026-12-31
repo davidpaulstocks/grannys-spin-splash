@@ -6,6 +6,7 @@ import type { BowlRig } from '../worlds/bowling/bowlingRigs.data';
 import type { DiscoRig } from './rigs.disco.data';
 import type { CarRigId } from '../worlds/car/car.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
+import type { TrainRigId } from '../worlds/train/train.rigs.data';
 
 /** The kill switch. False: every creature is the instanced model it was. `?rigged=0` in a test-link build does the same. */
 export const RIGGED_ON = true;
@@ -40,7 +41,9 @@ export type RigId =
   | 'referee_rig'
   | StadiumRig
   | 'rev_rig'
-  | CarRigId;
+  | CarRigId
+  | 'cinder_rig'
+  | TrainRigId;
 
 /** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`): the Garden's, the villains', and those of each place whose pack is in (`addRigs`). */
 export const RIG_IDS: readonly RigId[] = [
@@ -63,6 +66,7 @@ export const RIG_IDS: readonly RigId[] = [
   'glitter_rig',
   'referee_rig',
   'rev_rig',
+  'cinder_rig',
 ];
 export type RigMotion = 'fly' | 'ground';
 

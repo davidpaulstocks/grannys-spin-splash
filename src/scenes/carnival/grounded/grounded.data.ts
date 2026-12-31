@@ -20,6 +20,7 @@ export const GROUNDED_PLACES: readonly string[] = [
   'disco',
   'stadium',
   'car',
+  'train',
 ];
 
 /**

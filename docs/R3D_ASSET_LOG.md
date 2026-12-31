@@ -464,3 +464,21 @@ Route K (keyed rigs): our own Blender scripts in `tools/r3d/rig/` (shared kit `c
 | `public/r3d/creatures/ca_key.glb` | `tools/r3d/rig/ca_key.py` | 1970 | 9 | 51552 | 88363c3f47fd6af8 |
 | `public/r3d/creatures/ca_sweets.glb` | `tools/r3d/rig/ca_sweets.py` | 2414 | 9 | 59652 | 543615735859a216 |
 | `public/r3d/creatures/rev_rig.glb` | `tools/r3d/rig/rev_rig.py` | 5172 | 21 | 115696 | 94c626ac9d265d95 |
+
+## On the Train (2026-12-31, branch `w_train`, docs/WORLD_TRAIN_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/train/`) and has no file. Packed by `node tools/r3d/rig/build-rig.mjs tr_<id>` and `node tools/r3d/rig/build-boss-b.mjs cinder_rig`.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/tr_bag.glb` | `tools/r3d/rig/tr_bag.py, train_plan.py` | 2190 | 6 | 43384 | bb434217370e7461 |
+| `public/r3d/creatures/tr_punch.glb` | `tools/r3d/rig/tr_punch.py, train_plan.py` | 1902 | 6 | 41056 | ba09fad5007f71df |
+| `public/r3d/creatures/tr_pigeon.glb` | `tools/r3d/rig/tr_pigeon.py, train_plan.py` | 2590 | 8 | 51476 | b4dfbb3866d3dd0f |
+| `public/r3d/creatures/tr_puff.glb` | `tools/r3d/rig/tr_puff.py, train_plan.py` | 2452 | 7 | 43564 | eeda4064ea9d29c1 |
+| `public/r3d/creatures/tr_ticket.glb` | `tools/r3d/rig/tr_ticket.py, train_plan.py` | 2264 | 6 | 43756 | 250fa3505aa050f1 |
+| `public/r3d/creatures/tr_mouse.glb` | `tools/r3d/rig/tr_mouse.py, train_plan.py` | 2514 | 8 | 52112 | ad8914f07b0f662e |
+| `public/r3d/creatures/tr_lamp.glb` | `tools/r3d/rig/tr_lamp.py, train_plan.py` | 1806 | 7 | 43940 | acde6ff9942401eb |
+| `public/r3d/creatures/tr_trolley.glb` | `tools/r3d/rig/tr_trolley.py, train_plan.py` | 2450 | 9 | 53708 | 746db4a0e18ed97b |
+| `public/r3d/creatures/tr_buffer.glb` | `tools/r3d/rig/tr_buffer.py, train_plan.py` | 2450 | 8 | 54508 | f316d62c0a4575ac |
+| `public/r3d/creatures/tr_stack.glb` | `tools/r3d/rig/tr_stack.py, train_plan.py` | 2534 | 9 | 56252 | e15f00db90bdc152 |
+| `public/r3d/creatures/cinder_rig.glb` | `tools/r3d/rig/cinder_rig.py, bosskit_b.py` | 5176 | 21 | 126752 | e5707cd14a256b62 |
