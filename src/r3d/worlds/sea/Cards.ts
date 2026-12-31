@@ -2,7 +2,7 @@
 
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, type Scene, type Texture } from 'three';
 
-import { BOXES, SHEET, type SeaProp } from './sea.data';
+import { BOXES, SHEET, WATER, type SeaProp } from './sea.data';
 
 export type P3 = readonly [number, number, number];
 /** Corners: upper left, upper right, lower right, lower left. */
@@ -32,7 +32,13 @@ export interface CardLook {
   readonly rows?: readonly [number, number];
 }
 
+const WATER_GLSL = `{
+  float far = clamp((vFar / uD - 1.0) / ${WATER.full.toFixed(2)}, 0.0, 1.0);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(${WATER.rgb.map((v) => v.toFixed(3)).join(', ')}), far * ${WATER.share.toFixed(2)});
+}`;
+
 export class Cards {
+  private readonly _d = { value: 1 };
   readonly mesh: Mesh;
   private readonly _at: BufferAttribute;
   private readonly _uv: BufferAttribute;
@@ -58,7 +64,14 @@ export class Cards {
     const m = new MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: 2 });
     // The still stage writes its colours as they are painted; so do these, or every card would come out paler than the sand it stands on.
     m.onBeforeCompile = (sh): void => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <colorspace_fragment>', '');
+      sh.uniforms['uD'] = this._d;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vFar;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvFar = -mvPosition.z;');
+      // The water between: the farther behind the play plane, the bluer.
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vFar;\nuniform float uD;')
+        .replace('#include <colorspace_fragment>', WATER_GLSL);
     };
     this.mesh = new Mesh(g, m);
     this.mesh.frustumCulled = false;
@@ -66,7 +79,9 @@ export class Cards {
     _scene.add(this.mesh);
   }
 
-  begin(): void {
+  /** From the start again, for an eye `d` px from the play plane. */
+  begin(d: number): void {
+    this._d.value = d;
     this._n = 0;
   }
 

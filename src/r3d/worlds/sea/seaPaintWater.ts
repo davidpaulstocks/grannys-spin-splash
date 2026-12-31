@@ -91,7 +91,7 @@ export function net(c: Ctx, x: number, y: number, w: number, h: number): void {
         if (d < a) [a, b] = [d, a];
         else if (d < b) b = d;
       }
-      const k = Math.max(0, 1 - (b - a) / 11);
+      const k = Math.max(0, 1 - (b - a) / 17);
       const o = (j * n + i) * 4;
       img.data[o] = 236;
       img.data[o + 1] = 255;

@@ -35,7 +35,7 @@ export const BOXES = {
   star: [150, 556, 90, 80],
   fish_a: [250, 556, 110, 70],
   fish_b: [366, 556, 110, 70],
-  whale: [482, 490, 330, 140],
+  whale: [482, 500, 330, 134],
   net: [4, 640, 256, 256],
   ridge: [270, 640, 800, 180],
   bubble: [1080, 640, 90, 90],
@@ -92,13 +92,16 @@ export const THINGS_WIDE: readonly Placed[] = [
 /** The sand: one tile's size on the floor, its picture's side, how far back it runs. */
 export const SAND = { tile: 420, tilePx: 256, far: -2.6 } as const;
 
+/** The water between the eye and a thing: its colour, how much of it there is at most, and how far behind the play plane that is. */
+export const WATER = { rgb: [0.1, 0.44, 0.76], share: 0.72, full: 2.3 } as const;
+
 /** The net of light the surface throws on the floor: two layers of tiles whose corners wander (`size` a share of the eye's distance), fading out toward `far`. */
 export const NET = {
   far: -1.9,
   near: 0.34,
   layers: [
-    { size: 0.46, a: 0.5, wander: 0.09, speed: 0.55, slide: 0.012 },
-    { size: 0.33, a: 0.34, wander: 0.08, speed: -0.42, slide: -0.016 },
+    { size: 0.42, a: 1, wander: 0.09, speed: 0.55, slide: 0.012 },
+    { size: 0.3, a: 0.7, wander: 0.08, speed: -0.42, slide: -0.016 },
   ],
 } as const;
 
@@ -114,7 +117,7 @@ export const FAR = {
 /** The wreck: its middle, half its length as a share of the view's width as seen, its height and beam as shares of that half length; `yaw`, `list` and `trim` in radians. */
 export const WRECK = {
   tall: { x: 0.3, z: -1.86, half: 0.4 },
-  wide: { x: 0.24, z: -1.8, half: 0.25 },
+  wide: { x: 0.2, z: -1.9, half: 0.19 },
   high: 0.4,
   beam: 0.34,
   yaw: 0.42,
@@ -145,13 +148,13 @@ export interface Rock {
   readonly cut: readonly number[];
   readonly grows: readonly Growth[];
 }
-const STACK = [1, 0.92, 0.7, 0.76, 0.52, 0.3] as const;
+const STACK = [1, 0.92, 0.76, 0.68, 0.5, 0.3] as const;
 const LOW = [1, 0.94, 0.72, 0.36] as const;
 const LEFT: readonly Growth[] = [
   { prop: 'coral_blue', u: 0.5, v: 0.4, h: 0.22 },
   { prop: 'coral_branch', u: -0.05, v: 0.94, h: 0.4 },
   { prop: 'coral_tube', u: 0.1, v: 0.14, h: 0.28 },
-  { prop: 'coral_brain', u: 0.5, v: 0.66, h: 0.12 },
+  { prop: 'anemone', u: 0.42, v: 0.64, h: 0.13 },
   { prop: 'grass', u: 0.78, v: 0.04, h: 0.17 },
 ];
 const RIGHT: readonly Growth[] = [

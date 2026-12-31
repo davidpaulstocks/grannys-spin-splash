@@ -112,12 +112,13 @@ export function coralBrain(c: Ctx, x: number, y: number, w: number, h: number): 
 /** An anemone: a red foot and a head of soft pink fingers. */
 export function anemone(c: Ctx, x: number, y: number, w: number, h: number): void {
   c.beginPath();
-  c.moveTo(x + w * 0.26, y + h);
-  c.quadraticCurveTo(x + w * 0.34, y + h * 0.7, x + w * 0.24, y + h * 0.52);
-  c.lineTo(x + w * 0.76, y + h * 0.52);
-  c.quadraticCurveTo(x + w * 0.66, y + h * 0.7, x + w * 0.74, y + h);
+  c.moveTo(x + w * 0.1, y + h);
+  c.bezierCurveTo(x + w * 0.3, y + h * 0.94, x + w * 0.24, y + h * 0.7, x + w * 0.16, y + h * 0.56);
+  c.quadraticCurveTo(x + w * 0.5, y + h * 0.44, x + w * 0.84, y + h * 0.56);
+  c.bezierCurveTo(x + w * 0.76, y + h * 0.7, x + w * 0.7, y + h * 0.94, x + w * 0.9, y + h);
   c.closePath();
-  paint(c, x + w * 0.24, y + h * 0.5, w * 0.5, h * 0.5, '#e8485e', 4);
+  paint(c, x + w * 0.1, y + h * 0.5, w * 0.8, h * 0.5, '#f0705c', 4);
+  for (let i = 1; i < 6; i++) stroke(c, [[x + w * (0.2 + i * 0.1), y + h * 0.6], [x + w * (0.24 + i * 0.087), y + h * 0.95]], 'rgba(255,214,170,0.6)', 4, false);
   for (const [n, l, col] of [[13, 0.5, '#ff8fa8'], [11, 0.36, '#ffc4d2']] as const)
     for (let i = 0; i < n; i++) {
       const a = -1.45 + (i / (n - 1)) * 2.9;

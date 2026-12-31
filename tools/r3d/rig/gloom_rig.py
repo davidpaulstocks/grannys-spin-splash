@@ -26,7 +26,7 @@ BONES = {
     'lid_r': ((160, 42, 54), (180, 38, 54), 'head'),
     'daze': ((128, 60, 24), (128, 50, 24), 'head'),
     'lure': ((128, 40, 22), (136, 14, 34), 'head'),
-    'bulb': ((196, 24, 62), (198, 44, 62), 'lure'),
+    'bulb': ((214, 18, 40), (216, 40, 40), 'lure'),
     'fin_l': ((74, 92, -6), (34, 86, -16), 'head'),
     'fin_r': ((182, 92, -6), (222, 86, -16), 'head'),
     'arm_l': ((86, 160, 14), (58, 178, 30), 'chest'),
@@ -108,11 +108,11 @@ def head(m):
         X = lambda d: 128 + s * d
         m.tube([(X(10), 48, EZ + 10, 5.6), (X(24), 38, EZ + 13, 7.6), (X(40), 33, EZ + 6, 7.2), (X(53), 38, EZ - 6, 4.2)], SCALE, 7)
     m.part('lure')
-    m.tube(spline([(128, 44, 22, 8), (132, 24, 34, 6), (150, 12, 48, 5), (176, 12, 58, 4.4), (196, 24, 62, 4)], 8), STALK, 7)
+    m.tube(spline([(128, 44, 22, 8), (134, 22, 28, 6), (158, 8, 34, 5), (190, 6, 38, 4.4), (214, 18, 40, 4)], 8), STALK, 7)
     m.part('bulb')
-    m.tube([(196, 24, 62, 6.4), (198, 33, 62, 8.6)], BRASS, 9)
-    m.ball((199, 48, 62), (15.5, 17, 15.5), BULB, 10, 6)
-    m.ball((194, 42, 74), (5, 6, 4), BULB_LT, 6, 3)
+    m.tube([(214, 18, 40, 6.4), (216, 27, 40, 8.6)], BRASS, 9)
+    m.ball((217, 42, 40), (15.5, 17, 15.5), BULB, 10, 6)
+    m.ball((212, 36, 52), (5, 6, 4), BULB_LT, 6, 3)
 
 
 def jaw(m):
@@ -222,11 +222,11 @@ def clips():
     cocked = over(squat(12), dict(hips=(-4, 0, 0, 0, 3, 0), chest=(-12, 5, 10), head=(-8, 0, 0), jaw=(30, 0, 0), tongue=(-16, 0, 0), lure=(-46, -16, 0), bulb=(-50, 0, 0), lid_l=(0, 10, 0), lid_r=(0, -10, 0),
                                   arm_l=(-34, 26, 0), fore_l=(-20, 0, 0), arm_r=(-34, -26, 0), fore_r=(-20, 0, 0), fin_l=(0, 26, 0), fin_r=(0, -26, 0), tail=(0, 14, 14), tail_b=(0, 14, 20)))
     shake = lambda k: over(cocked, dict(chest=(0, 2 * k, 0), head=(2 * k, 3 * k, 4 * k), jaw=(-5 * k, 0, 0), tongue=(6 * k, 0, 9 * k), bulb=(0, 20 * k, 0), arm_l=(0, 9 * k, 0), arm_r=(0, 9 * k, 0), fin_l=(0, 14 * k, 0), fin_r=(0, 14 * k, 0), tail_b=(0, 0, 18 * k)))
-    gather = over(squat(30), dict(chest=(16, 0, 0), head=(8, 0, 0), jaw=(-3, 0, 0), arm_l=(10, 0, 0), arm_r=(10, 0, 0), lid_l=(0, 8, 0), lid_r=(0, -8, 0), lure=(14, 0, 0), fin_l=(0, -20, 0), fin_r=(0, 20, 0), tail=(0, -8, 0)))
+    gather = over(squat(18), dict(chest=(9, 0, 0), head=(2, 0, 0), jaw=(-3, 0, 0), arm_l=(10, 0, 0), arm_r=(10, 0, 0), lid_l=(0, 8, 0), lid_r=(0, -8, 0), lure=(14, 0, 0), fin_l=(0, -20, 0), fin_r=(0, 20, 0), tail=(0, -8, 0)))
     attack = once(24, [(0, {}), (5, gather), (10, shake(1)), (13, shake(-1)), (16, shake(1)), (20, shake(-1)), (24, shake(0))])
-    fling = over(squat(18), dict(hips=(6, 0, 0, 0, -8, -1), chest=(24, 0, -6), head=(2, 0, 0), jaw=(26, 0, 0), tongue=(14, 0, 0), lure=(34, -12, 0), bulb=(60, 0, 0), arm_l=(40, 14, 0), arm_r=(40, -14, 0), fore_l=(30, 0, 0), fore_r=(30, 0, 0),
+    fling = over(squat(8), dict(hips=(2, 0, 0, 0, -4, 0), chest=(6, 0, -5), head=(-6, 0, 0), jaw=(26, 0, 0), tongue=(14, 0, 0), lure=(34, -12, 0), bulb=(60, 0, 0), arm_l=(40, 14, 0), arm_r=(40, -14, 0), fore_l=(30, 0, 0), fore_r=(30, 0, 0),
                                  lid_l=(0, 10, 0), lid_r=(0, -10, 0), fin_l=(0, -26, 0), fin_r=(0, 26, 0), tail=(0, 18, 0), tail_b=(0, 22, 0)))
-    after = over(squat(20), dict(chest=(12, 0, 0), head=(4, 0, 0), jaw=(8, 0, 0), arm_l=(10, 0, 0), arm_r=(10, 0, 0), lure=(16, 0, 0), bulb=(-20, 0, 0), tail=(0, -8, 0)))
+    after = over(squat(6), dict(chest=(2, 0, 0), head=(-2, 0, 0), jaw=(8, 0, 0), arm_l=(10, 0, 0), arm_r=(10, 0, 0), lure=(16, 0, 0), bulb=(-20, 0, 0), tail=(0, -8, 0)))
     throw = once(15, [(0, shake(0)), (4, fling), (6, over(fling, dict(chest=(4, 0, 0), bulb=(20, 0, 0)))), (10, after), (15, {})])
     limp = dict(arm_l=(20, -10, 0), fore_l=(40, 0, 0), arm_r=(20, 10, 0), fore_r=(40, 0, 0), tail=(0, -14, 0), tail_b=(0, -26, 0), fin_l=(0, -40, 0), fin_r=(0, 40, 0))
     knock = over(DAZE, dict(hips=(-6, 0, 0, 0, 4, 1), chest=(-18, -8, 10), head=(-16, 10, 12), jaw=(22, 0, 0), tongue=(-26, 0, 16), lure=(-40, -20, 0), bulb=(-60, 0, 0), arm_l=(-20, 30, 0), fore_l=(-20, 0, 0), arm_r=(-20, -26, 0), fore_r=(-20, 0, 0),

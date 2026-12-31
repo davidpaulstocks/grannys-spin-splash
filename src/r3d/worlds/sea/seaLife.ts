@@ -88,7 +88,7 @@ export function seaLife(scene: Scene, _sparks: unknown, low: boolean): AmbientLi
         seen = s;
         reef = reefItems(s, low);
       }
-      cards.begin();
+      cards.begin(s.d);
       drawFar(cards, s, t);
       drawNet(cards, s, t, low);
       drawSchools(cards, s, t, low, dart);

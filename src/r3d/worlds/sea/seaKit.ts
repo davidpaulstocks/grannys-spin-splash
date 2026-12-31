@@ -19,7 +19,7 @@ export const tallAt = (s: Stage, h: number, z: number): number => (h * s.height)
 type Rgb = readonly [number, number, number];
 /** What the water does to a colour at depth `z` (0 the play plane, -2.4 as far as one sees): it takes the red out first. */
 export function deep(z: number, lit = 1): Rgb {
-  const k = Math.max(0, Math.min(1, -z / 2.4)) * 0.62;
+  const k = Math.max(0, Math.min(1, -z / 2.4)) * 0.3;
   return [(1 - 0.72 * k) * lit, (1 - 0.34 * k) * lit, (1 - 0.06 * k) * lit];
 }
 

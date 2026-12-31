@@ -27,7 +27,7 @@ export function rockRings(cut: readonly number[], h: number, r: number, seed: nu
   );
 }
 
-function facets(c: Cards, at: P3, rings: readonly (readonly P3[])[], z: number): void {
+function facets(c: Cards, eye: P3, at: P3, rings: readonly (readonly P3[])[], z: number): void {
   const p = (i: number, j: number): P3 => {
     const q = rings[i]?.[j % SIDES] ?? [0, 0, 0];
     return [at[0] + q[0], at[1] + q[1], at[2] + q[2]];
@@ -40,7 +40,8 @@ function facets(c: Cards, at: P3, rings: readonly (readonly P3[])[], z: number):
       const m = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
       const l = Math.hypot(m[0] ?? 0, m[1] ?? 0, m[2] ?? 0) || 1;
       const [nx, ny, nz] = m.map((v) => v / l) as [number, number, number];
-      if (nz < -0.05) continue;
+      // Only what faces the eye: nothing here hides one side behind another.
+      if (nx * (eye[0] - e[0]) + ny * (eye[1] - e[1]) + nz * (eye[2] - e[2]) <= 0) continue;
       const lit = 0.5 + 0.72 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
       // Ledges and tops wear a pink crust; the steep sides are bare stone.
       c.put(ny > 0.42 ? 'crust' : 'rock', [a, b, d, e], { rgb: deep(z, lit), cut: [(j % 3) / 3, ((j % 3) + 1) / 3] });
@@ -60,7 +61,7 @@ function rock(s: Stage, r: Rock, seed: number): Item[] {
     const f = v * span - i;
     return rad * ((r.cut[i] ?? 0) * (1 - f) + (r.cut[i + 1] ?? 0) * f);
   };
-  const body: Item = { z: r.z, draw: (c) => facets(c, at, rings, r.z) };
+  const body: Item = { z: r.z, draw: (c) => facets(c, [0, s.eyeY, s.d], at, rings, r.z) };
   const grown = [...r.grows]
     .sort((a, b) => b.v - a.v)
     .map((g, i): Item => {

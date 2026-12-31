@@ -97,12 +97,12 @@ export function bakeSand(scale: number): Texture {
   const t = SAND.tilePx;
   const { c, g } = canvasOf(Math.round(t * scale), Math.round(t * scale));
   g.scale(scale, scale);
-  g.fillStyle = '#ecd9b0';
+  g.fillStyle = '#a9bcc0';
   g.fillRect(0, 0, t, t);
   const turn = (Math.PI * 2) / t;
   for (let i = 0; i < 7; i++) {
     const y = ((i + 0.5) * t) / 7;
-    for (const [dy, col, wide] of [[0, 'rgba(150,140,140,0.26)', 9], [-9, 'rgba(255,250,226,0.5)', 6]] as const) {
+    for (const [dy, col, wide] of [[0, 'rgba(60,104,150,0.2)', 9], [-9, 'rgba(238,240,216,0.3)', 6]] as const) {
       g.strokeStyle = col;
       g.lineWidth = wide;
       g.beginPath();
@@ -112,7 +112,7 @@ export function bakeSand(scale: number): Texture {
   }
   const r = seeded(29);
   for (let i = 0; i < 480; i++) {
-    g.fillStyle = r() < 0.5 ? 'rgba(255,255,240,0.6)' : 'rgba(120,120,140,0.3)';
+    g.fillStyle = r() < 0.5 ? 'rgba(240,250,236,0.5)' : 'rgba(120,120,140,0.3)';
     g.fillRect(r() * t, r() * t, 1.8, 1.8);
   }
   return textureOf(c, true);
@@ -124,7 +124,7 @@ export function bakeWater(scale: number): Texture {
   const { c, g } = canvasOf(px, px);
   g.scale(scale, scale);
   const down = g.createLinearGradient(0, 0, 0, WATER_PX);
-  for (const [k, col] of [[0, '#6fdcf2'], [0.1, '#3fbbe8'], [0.24, '#2492d6'], [0.38, '#1d74be'], [0.5, '#2a86c6'], [0.56, '#4aa6d8'], [1, '#4aa6d8']] as const) down.addColorStop(k, col);
+  for (const [k, col] of [[0, '#5fd2ee'], [0.1, '#2fa9e0'], [0.24, '#1a7fcc'], [0.38, '#1560ae'], [0.5, '#1a70bc'], [0.56, '#2c8acb'], [1, '#2c8acb']] as const) down.addColorStop(k, col);
   g.fillStyle = down;
   g.fillRect(0, 0, WATER_PX, WATER_PX);
   const sun = g.createRadialGradient(236, -30, 0, 236, -30, 250);
@@ -133,6 +133,21 @@ export function bakeWater(scale: number): Texture {
   sun.addColorStop(1, 'rgba(140,226,246,0)');
   g.fillStyle = sun;
   g.fillRect(0, 0, WATER_PX, WATER_PX);
+  // Shafts standing in the far water; the moving ones in front are the air's, which a slow device goes without.
+  for (const [at, half, a] of [[-0.62, 16, 0.3], [-0.34, 26, 0.36], [-0.08, 18, 0.42], [0.14, 30, 0.34], [0.42, 17, 0.36], [0.72, 28, 0.26]] as const) {
+    const ray = g.createLinearGradient(0, 0, 0, 268);
+    ray.addColorStop(0, `rgba(214,250,255,${a})`);
+    ray.addColorStop(1, 'rgba(150,226,250,0)');
+    for (const w of [1, 0.55]) {
+      g.fillStyle = ray;
+      g.beginPath();
+      g.moveTo(236 + at * 150 - half * w * 0.4, 0);
+      g.lineTo(236 + at * 150 + half * w * 0.4, 0);
+      g.lineTo(236 + at * 330 + half * w, 268);
+      g.lineTo(236 + at * 330 - half * w, 268);
+      g.fill();
+    }
+  }
   const r = seeded(41);
   for (let i = 0; i < 46; i++) {
     const y = 4 + r() * r() * 90;

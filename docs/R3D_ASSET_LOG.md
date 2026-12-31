@@ -678,3 +678,39 @@ Pictures: stills of three of those models, rendered in Blender by `tools/r3d/rig
 | beach_castle_flung.webp | 12046 | 1eadd3de8edb2d40 |
 | beach_chair.webp | 12098 | 44767678cfba60bb |
 | beach_chair_flung.webp | 11494 | 67c4e7056c848923 |
+
+## Under the Sea (2026-12-31, branch `w_sea`, docs/WORLD_SEA_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/sea/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/se_clam.glb` | `tools/r3d/rig/se_clam.py, sea_plan.py` | 2564 | 8 | 55232 | 840cdadb74b3733a |
+| `public/r3d/creatures/se_clown.glb` | `tools/r3d/rig/se_clown.py, sea_plan.py` | 1816 | 9 | 47760 | 8e0ee32438e6df76 |
+| `public/r3d/creatures/se_horse.glb` | `tools/r3d/rig/se_horse.py, sea_plan.py` | 2350 | 8 | 49656 | bb3000e23bb78cd6 |
+| `public/r3d/creatures/se_jelly.glb` | `tools/r3d/rig/se_jelly.py, sea_plan.py` | 2430 | 9 | 50652 | b8891a3564d21fc6 |
+| `public/r3d/creatures/se_octo.glb` | `tools/r3d/rig/se_octo.py, sea_plan.py` | 2444 | 10 | 52088 | c86a9d5ec3d3d126 |
+| `public/r3d/creatures/se_puffer.glb` | `tools/r3d/rig/se_puffer.py, sea_plan.py` | 1986 | 8 | 45168 | 677942714053f994 |
+| `public/r3d/creatures/se_star.glb` | `tools/r3d/rig/se_star.py, sea_plan.py` | 2084 | 7 | 48300 | d1a6bb003429d25a |
+| `public/r3d/creatures/se_sword.glb` | `tools/r3d/rig/se_sword.py, sea_plan.py` | 1204 | 7 | 37224 | ecf1859fbd968281 |
+| `public/r3d/creatures/se_turtle.glb` | `tools/r3d/rig/se_turtle.py, sea_plan.py` | 2308 | 8 | 53760 | 271063d7ba5b42c3 |
+| `public/r3d/creatures/se_urchin.glb` | `tools/r3d/rig/se_urchin.py, sea_plan.py` | 2074 | 7 | 50308 | fd218c7dc76331ee |
+| `public/r3d/creatures/gloom_rig.glb` | `tools/r3d/rig/gloom_rig.py, bosskit_b.py` | 5176 | 23 | 123368 | 4a9eaebbb79453f1 |
+| `public/r3d/creatures/golden_seahorse.glb` | `tools/r3d/models/c_golden_seahorse.py` | 1404 | - | 13848 | e6dc64b1e3d30fc6 |
+
+Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI; the swordfish turned with `R3D_PICTURE_YAW=58`), 256 px WebP in `public/sprites/visitors/`, fetched only when the place is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| sea_clown.webp | 12992 | 3487451b181cef57 |
+| sea_clown_flung.webp | 11568 | 57657d29846f722d |
+| sea_horse.webp | 13524 | 1a98f82ca3af7be3 |
+| sea_horse_flung.webp | 9244 | 1159c439445e43ce |
+| sea_star.webp | 12576 | 4e2d62e1e0081d9a |
+| sea_star_flung.webp | 12094 | c8686a92809fd64b |
+| sea_sword.webp | 9468 | b098e8d1b6062df6 |
+| sea_sword_flung.webp | 9392 | d1c8d39e74cb4d83 |
+| sea_turtle.webp | 12758 | ca3c510b78b48c95 |
+| sea_turtle_flung.webp | 12214 | 0bcd40a1f8dc515d |
+| sea_urchin.webp | 17184 | c6f928230dbc8ce2 |
+| sea_urchin_flung.webp | 14092 | 702640e503bd4d64 |

@@ -179,7 +179,7 @@ export const SEA_SET: GangSet = {
   members: MEMBERS,
   loot: ['trophy', 'crown'],
   themes: {
-    stampede: { icon: 'gang_se_urchin', pool: ['gang_se_urchin', 'gang_se_star', 'gang_se_turtle'] },
+    stampede: { icon: 'gang_se_urchin', pool: ['gang_se_urchin', 'gang_se_star', 'gang_se_clown'] },
     bouncy: { icon: 'gang_se_star', pool: ['gang_se_star', 'gang_se_urchin', 'gang_se_puffer'] },
     flyers: { icon: 'gang_se_clown', pool: ['gang_se_clown', 'gang_se_jelly', 'gang_se_sword'] },
     treats: { icon: 'trophy', pool: ['trophy', 'crown', 'gang_se_sword'] },

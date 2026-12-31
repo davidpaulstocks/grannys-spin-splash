@@ -13,7 +13,7 @@ export const SEA_AIR: AirSpec = {
       { x: 0.3, w: 0.22, z: -1.5, a: 0.8, lean: -0.05 },
       { x: 0.66, w: 0.12, z: -1.05, a: 0.66, lean: -0.13 },
     ],
-    alpha: 0.72,
+    alpha: 1.7,
     topShare: 0.94,
   },
   DAPPLE: null,

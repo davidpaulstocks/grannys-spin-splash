@@ -47,6 +47,18 @@ export function wreckStill(s: Stage, c: Cards): void {
     const full = 0.34 + 0.66 * v ** 0.55;
     return at(k, H * (keel + (topAt(k) - keel) * v), way * beamAt(k) * full * WRECK.beam);
   };
+  /** How far up her side the sand comes: what is under it is not drawn, as nothing hides one card behind another. */
+  const sandAt = (i: number): number => {
+    let [a, b] = [0, 1];
+    if (side(i, 0, 1)[1] >= s.floorY) return 0;
+    for (let k = 0; k < 9; k++) {
+      const m = (a + b) / 2;
+      if (side(i, m, 1)[1] < s.floorY) a = m;
+      else b = m;
+    }
+    return b;
+  };
+  const sand = [...Array(n + 1).keys()].map(sandAt);
   const cut = (i: number): readonly [number, number] => [1 - (i + 1) / n, 1 - i / n];
   // Seen past her near rail: the far side's inside, then the deck.
   for (let i = 0; i < n; i++) c.put('hull_in', [side(i + 1, 1, -1), side(i, 1, -1), side(i, 0.6, -1), side(i + 1, 0.6, -1)], { cut: cut(i), rgb: deep(z, 0.7) });
@@ -61,8 +73,9 @@ export function wreckStill(s: Stage, c: Cards): void {
   for (let r = 0; r < WRECK.rows; r++)
     for (let i = 0; i < n; i++) {
       const [v0, v1] = [r / WRECK.rows, (r + 1) / WRECK.rows];
+      const over = (j: number, v: number): number => Math.max(v, Math.min(1, sand[j] ?? 0));
       const turn = 1 - 0.16 * Math.max(0, u(i + 1)) ** 2;
-      c.put('hull', [side(i + 1, v1, 1), side(i, v1, 1), side(i, v0, 1), side(i + 1, v0, 1)], { cut: cut(i), rows: [1 - v1, 1 - v0], rgb: deep(z, (0.74 + 0.4 * v1) * turn) });
+      c.put('hull', [side(i + 1, over(i + 1, v1), 1), side(i, over(i, v1), 1), side(i, over(i, v0), 1), side(i + 1, over(i + 1, v0), 1)], { cut: cut(i), rows: [1 - v1, 1 - v0], rgb: deep(z, (0.74 + 0.4 * v1) * turn) });
     }
   const on = (k: number, v: number, half2: number, up: number): Four => {
     const p = (a: number, b: number): P3 => {
