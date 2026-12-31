@@ -60,7 +60,7 @@ export class ClarityDirector {
     private readonly _place: string,
   ) {
     this.spot = clear('spot') ? new Spotlight(_scene) : null;
-    this._plants = new PlantPlay(_scene);
+    this._plants = new PlantPlay(_scene, _place);
     postPrize.made = clear('postprize') ? new PostPrize(_scene) : null;
     if (!clear('fencerun') && !clear('ledge')) return;
     _scene.time.delayedCall(2_500, () =>

@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { coverBoard, CoverState } from '../../../r3d/diorama/cover/CoverState';
 import { MID } from '../../../r3d/project';
+import { groundBits } from '../../../r3d/worlds/groundBits.data';
 import { lightFx } from '../../../systems/lightFx';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
@@ -35,7 +36,11 @@ export class PlantPlay {
   private _wave = -1;
   private _now = 0;
 
-  constructor(scene: Phaser.Scene) {
+  /** What flies from the ground of a place with no lawn. */
+  private readonly _ground: readonly number[] | undefined;
+
+  constructor(scene: Phaser.Scene, place = '') {
+    this._ground = groundBits(place);
     coverBoard.state = clear('coverbreak') ? new CoverState() : null;
     if (!clear('leaves')) return;
     bakeGraphics(scene, BLADE, 9, (g) => {
@@ -103,7 +108,9 @@ export class PlantPlay {
       view.portrait,
     );
     const grass = !!lawn && l.y >= lawn.footY;
-    if (bed || grass) this._tuft(l.x, l.y, bed ? [...GREENS, ...PETALS] : GREENS);
+    if (this._ground) {
+      if (grass) this._tuft(l.x, l.y, this._ground);
+    } else if (bed || grass) this._tuft(l.x, l.y, bed ? [...GREENS, ...PETALS] : GREENS);
   }
 
   private _tuft(x: number, y: number, tints: readonly number[]): void {
