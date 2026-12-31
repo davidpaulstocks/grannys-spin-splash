@@ -21,6 +21,7 @@ import {
   type DuelState,
   type DuelStep,
 } from './duelRules';
+import { sparesLast } from './spare';
 import { planFor, type DuelPlan } from './ladder';
 
 /** What a duel reads from the game. */
@@ -84,6 +85,11 @@ export class DuelFight {
 
   get goldLeftMs(): number {
     return goldLeftMs(this._s);
+  }
+
+  /** A blow now would not take her last heart. */
+  get spares(): boolean {
+    return sparesLast(this._s, this._plan);
   }
 
   /** How close a throw must come to the gold thing, px. */

@@ -163,11 +163,13 @@ describe('a series', () => {
     const two = back(until(one.s, c, goldUp));
     expect(two.events).toMatchObject([{ type: 'struck' }, { type: 'open', why: 'full' }]);
   });
-  it('half an answer opens him for 1.5 s, either way round', () => {
+  it('half an answer opens him for 1.5 s; a blow ends the round there', () => {
     const missLast = landDuel(until(back(flying(c)).s, c, goldUp), c);
     expect(missLast.events[1]).toMatchObject({ type: 'open', why: 'partial', ms: 1500 });
-    const missFirst = back(until(landDuel(flying(c), c).s, c, goldUp));
-    expect(missFirst.events.at(-1)).toMatchObject({ type: 'open', why: 'partial' });
+    const missFirst = landDuel(flying(c), c);
+    expect(types(missFirst)).toEqual(['landed']);
+    expect(missFirst.s.lenMs).toBe(BEAT.restMs + c.plan.gloatMs);
+    expect(missFirst.s.series).toEqual([]);
   });
   it('three are always mixed, and the second round of a fight has a lunge', () => {
     for (const r of [0, 0.3, 0.6, 0.99])
@@ -246,7 +248,7 @@ describe('the stages and the ladder', () => {
     const at = [1, 2, 3, 4, 8, 9, 16, 17, 25, 40].map((n) => planFor(n));
     expect(at.map((p) => p.questions)).toEqual([1, 1, 1, 1, 1, 2, 2, 3, 3, 3]);
     expect(at.map((p) => p.warnMs)).toEqual([
-      1400, 1300, 1200, 1100, 1100, 1000, 1000, 900, 900, 900,
+      1400, 1300, 1200, 1100, 1100, 1100, 1080, 900, 900, 900,
     ]);
     for (let n = 1; n <= 30; n++)
       for (let ko = 0; ko < 5; ko++)
@@ -255,13 +257,13 @@ describe('the stages and the ladder', () => {
   });
   it('each knock-out helps more', () => {
     const at = [0, 1, 2, 3, 9].map((ko) => planFor(20, ko));
-    expect(at.map((p) => p.warnMs)).toEqual([900, 1125, 1350, 1350, 1350]);
-    expect(at.map((p) => p.questions)).toEqual([3, 3, 2, 2, 2]);
-    expect(at.map((p) => p.selfOpens)).toEqual([false, false, false, true, true]);
+    expect(at.map((p) => p.warnMs)).toEqual([900, 1350, 1530, 1530, 1530]);
+    expect(at.map((p) => p.questions)).toEqual([3, 2, 1, 1, 1]);
+    expect(at.map((p) => p.selfOpens)).toEqual([false, false, true, true, true]);
     expect(planFor(1, 3).questions).toBe(1);
   });
   it('the third rung opens him after a throw that landed', () => {
-    const c = ctx(planFor(1, 3));
+    const c = ctx(planFor(1, 2));
     expect(landDuel(flying(c), c).events[1]).toMatchObject({ type: 'open', why: 'self' });
   });
   it('on a slow page a hit on him answers a throw, even in his hand', () => {

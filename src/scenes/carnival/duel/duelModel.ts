@@ -21,6 +21,7 @@ import {
   type DuelCtx,
   type DuelStep,
 } from './duelRules';
+import { sparesLast } from './spare';
 import { planFor } from './ladder';
 
 export interface DuelPlayer {
@@ -28,8 +29,8 @@ export interface DuelPlayer {
   readonly everyMs: number;
   readonly accuracy: number;
   readonly weakShare: number;
-  /** The share of gold things sent back, and how long after the gold shows she does it, ms. */
-  readonly returns: number;
+  /** The share of gold things sent back with a warning of 0.9 s and with one of 1.4 s (even steps between and on past it), and how long after the gold shows she does it, ms. */
+  readonly returns: readonly [number, number];
   readonly reactMs: number;
   /** The share of heart balloons she pops. */
   readonly balloons: number;
@@ -40,7 +41,7 @@ export const RETURNER: DuelPlayer = {
   everyMs: 1000,
   accuracy: 0.9,
   weakShare: 0.85,
-  returns: 1,
+  returns: [1, 1],
   reactMs: 700,
   balloons: 1,
 };
@@ -50,7 +51,7 @@ export const PLAIN_CASUAL: DuelPlayer = {
   everyMs: 1200,
   accuracy: 0.65,
   weakShare: 0.7,
-  returns: 0,
+  returns: [0, 0],
   reactMs: 0,
   balloons: 0.5,
 };
@@ -60,6 +61,28 @@ export const PLAIN_CHILD: DuelPlayer = {
   accuracy: 0.5,
   weakShare: 0.6,
 };
+
+/** Guesses of the assessment (section 7, D5), to be fitted to what real players do. */
+export const DECENT: DuelPlayer = { ...RETURNER, returns: [0.7, 0.95] };
+export const TAPPING_CHILD: DuelPlayer = {
+  everyMs: 1500,
+  accuracy: 0.6,
+  weakShare: 0.6,
+  returns: [0.4, 0.75],
+  reactMs: 800,
+  balloons: 0.5,
+};
+
+/** The warnings the two shares are for, ms; a player who can miss still misses one in twenty however long she has. */
+const RETURN_WARN_MS = [900, 1400] as const;
+const RETURN_BEST = 0.95;
+
+/** The chance she sends back a question with `warnMs` of warning. */
+export function returnChance(p: Pick<DuelPlayer, 'returns'>, warnMs: number): number {
+  const [a, b] = p.returns;
+  const k = Math.max(0, (warnMs - RETURN_WARN_MS[0]) / (RETURN_WARN_MS[1] - RETURN_WARN_MS[0]));
+  return Math.min(Math.max(b, RETURN_BEST), a + (b - a) * k);
+}
 
 export interface DuelTold {
   readonly won: boolean;
@@ -74,7 +97,7 @@ export interface DuelTold {
 const STEP_MS = 16;
 const MAX_HP = 18;
 /** After a knock-out his next round is this far off, ms. */
-const RETRY_MS = 1500;
+const RETRY_MS = 2500;
 
 /** The fight at `stage` against `p`. */
 export function playDuel(
@@ -107,6 +130,7 @@ export function playDuel(
     if (hearts > 1) return void (hearts -= 1);
     if (mercy && hp <= MAX_HP * MERCY.bossShare)
       return void ((mercy = false), (safeMs = MERCY.safeMs));
+    if (sparesLast(s, plan)) return;
     hearts = 0;
   };
   const take = (r: DuelStep): void => {
@@ -117,7 +141,7 @@ export function playDuel(
       if (e.type === 'struck') hp -= e.damage;
       if (e.type === 'landed') blow(e);
       const gold = e.type === 'flight' || (e.type === 'windup' && e.q.kind === 'lunge');
-      if (gold) willReturn = rng() < p.returns;
+      if (gold) willReturn = rng() < returnChance(p, e.q.warnMs);
     }
   };
   for (; ms < capMs && hp > 0; ms += STEP_MS) {
@@ -142,7 +166,7 @@ export function playDuel(
     if (ms < throwAt || hp <= 0) continue;
     throwAt = ms + p.everyMs;
     // A throw while something is gold went at that.
-    if (p.returns > 0 && goldUp(s)) continue;
+    if (p.returns[1] > 0 && goldUp(s)) continue;
     if (rng() >= p.accuracy) continue;
     const h = hitDuel(s, { weak: rng() < p.weakShare }, ctx());
     hp -= h.damage;

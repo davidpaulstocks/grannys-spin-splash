@@ -23,6 +23,12 @@ export interface DuelTier {
   /** On his last pair of hearts: his rests are this share as long, and a perfect return takes the pair. */
   readonly lastRest: number;
   readonly perfectFinishes: boolean;
+  /** Added to his rest after a round she sent nothing back of: he gloats, so a miss is not followed at once by the next blow, ms. */
+  readonly gloatMs: number;
+  /** A blow that lands ends the round there (a series never costs her more than one heart). */
+  readonly blowEnds: boolean;
+  /** Whose last heart a blow does not take: nobody's, one's who throws at him and has not yet sent anything back, or any thrower's. */
+  readonly spares: 'none' | 'learner' | 'always';
 }
 
 export const DUEL_TIERS: readonly DuelTier[] = [
@@ -37,6 +43,9 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: false,
     lastRest: 1,
     perfectFinishes: false,
+    gloatMs: 1000,
+    blowEnds: false,
+    spares: 'learner',
   },
   {
     upTo: 3,
@@ -49,6 +58,9 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: false,
     lastRest: 1,
     perfectFinishes: false,
+    gloatMs: 2500,
+    blowEnds: false,
+    spares: 'learner',
   },
   {
     upTo: 8,
@@ -61,11 +73,14 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: false,
     lastRest: 1,
     perfectFinishes: false,
+    gloatMs: 3000,
+    blowEnds: false,
+    spares: 'none',
   },
   {
     upTo: 16,
     questions: 2,
-    warnMs: [1000, 1000],
+    warnMs: [1100, 1080],
     poseMs: 600,
     kinds: ['throw', 'lunge'],
     shield: true,
@@ -73,6 +88,9 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: true,
     lastRest: 1,
     perfectFinishes: false,
+    gloatMs: 3000,
+    blowEnds: true,
+    spares: 'none',
   },
   {
     upTo: 25,
@@ -85,6 +103,9 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: true,
     lastRest: 0.7,
     perfectFinishes: true,
+    gloatMs: 3000,
+    blowEnds: true,
+    spares: 'none',
   },
 ];
 
@@ -97,14 +118,36 @@ export interface DuelRung {
   /** He opens by himself after every throw. */
   readonly selfOpens: boolean;
   readonly extraHearts: number;
+  /** She cannot lose again: a blow never takes her last heart while she throws at him. */
+  readonly sure: boolean;
 }
 
-/** By knock-outs in this world: none, one (his things at 0.8 speed), two, three or more. */
+/** By knock-outs in this world: the first try, the second, the third (which cannot be lost by anyone who throws) and any after. */
 export const DUEL_RUNGS: readonly DuelRung[] = [
-  { warnScale: 1, fewerQuestions: 0, circleScale: 1, selfOpens: false, extraHearts: 0 },
-  { warnScale: 1.25, fewerQuestions: 0, circleScale: 1, selfOpens: false, extraHearts: 0 },
-  { warnScale: 1.5, fewerQuestions: 1, circleScale: 1.2, selfOpens: false, extraHearts: 0 },
-  { warnScale: 1.5, fewerQuestions: 1, circleScale: 1.2, selfOpens: true, extraHearts: 1 },
+  {
+    warnScale: 1,
+    fewerQuestions: 0,
+    circleScale: 1,
+    selfOpens: false,
+    extraHearts: 0,
+    sure: false,
+  },
+  {
+    warnScale: 1.5,
+    fewerQuestions: 1,
+    circleScale: 1.2,
+    selfOpens: false,
+    extraHearts: 0,
+    sure: false,
+  },
+  {
+    warnScale: 1.7,
+    fewerQuestions: 2,
+    circleScale: 1.2,
+    selfOpens: true,
+    extraHearts: 1,
+    sure: true,
+  },
 ];
 
 /** A page too slow for timing (`slow` in `planFor`): the warning is longer and any hit on him in a wind-up is the return. */

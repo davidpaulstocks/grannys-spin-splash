@@ -4,7 +4,8 @@ import { MIN_WARN_MS } from './duel.data';
 import { DUEL_RUNGS, DUEL_TIERS, SLOW_PAGE, type DuelRung, type DuelTier } from './duelTiers.data';
 
 /** Everything a round is played by. */
-export interface DuelPlan extends Omit<DuelTier, 'upTo' | 'warnMs'>, Omit<DuelRung, 'warnScale'> {
+export interface DuelPlan
+  extends Omit<DuelTier, 'upTo' | 'warnMs'>, Omit<DuelRung, 'warnScale' | 'sure'> {
   readonly warnMs: number;
   /** Any hit on him while a question is open counts as the return. */
   readonly anyHitReturns: boolean;
@@ -33,13 +34,14 @@ export function rungFor(knockOuts: number): DuelRung {
 /** The plan of a round at `stage` after `knockOuts`, on a page too `slow` for timing or not. */
 export function planFor(stage: number, knockOuts = 0, slow = false): DuelPlan {
   const { warnMs: _band, upTo: _upTo, ...tier } = duelTierFor(stage);
-  const { warnScale, ...rung } = rungFor(knockOuts);
+  const { warnScale, sure, ...rung } = rungFor(knockOuts);
   const warn = tierWarnMs(stage) * warnScale * (slow ? SLOW_PAGE.warnScale : 1);
   return {
     ...tier,
     ...rung,
     questions: Math.max(1, tier.questions - rung.fewerQuestions),
     warnMs: Math.max(MIN_WARN_MS, Math.round(warn)),
+    spares: sure ? 'always' : tier.spares,
     anyHitReturns: slow,
   };
 }

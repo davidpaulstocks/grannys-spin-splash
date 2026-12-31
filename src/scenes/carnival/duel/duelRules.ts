@@ -37,6 +37,9 @@ export interface DuelState {
   readonly asked: number;
   readonly seriesDone: number;
   readonly rounds: number;
+  /** Throws sent back in the whole fight (a lunge is met by any hit on him, so it does not count), and whether she has thrown at him at all (him or his shield). */
+  readonly sentBack: number;
+  readonly engaged: boolean;
   /** Taken from him in this window. */
   readonly taken: number;
   /** The most this window may take. */
@@ -75,6 +78,8 @@ export function newDuel(plan: Pick<DuelPlan, 'shield'>): DuelState {
     asked: 0,
     seriesDone: 0,
     rounds: 0,
+    sentBack: 0,
+    engaged: false,
     taken: 0,
     room: 0,
     ageMs: 0,
@@ -135,9 +140,9 @@ function restMs(ctx: DuelCtx): number {
   return BEAT.restMs * (lastPair(ctx.hp, ctx.maxHp) ? ctx.plan.lastRest : 1);
 }
 
-/** The question is settled (`sinceMs` ago it was answered or landed): the next one, or the end of the series. */
-function settled(s: DuelState, ctx: DuelCtx, sinceMs: number): DuelStep {
-  if (s.index + 1 < s.series.length)
+/** The question is settled (`sinceMs` ago it was answered or landed): the next one, or the end of the series (at once when this was its `last`). */
+function settled(s: DuelState, ctx: DuelCtx, sinceMs: number, last = false): DuelStep {
+  if (!last && s.index + 1 < s.series.length)
     return {
       s: to(s, 'rest', Math.max(0, BEAT.betweenMs - sinceMs), { index: s.index + 1 }),
       events: [],
@@ -148,7 +153,7 @@ function settled(s: DuelState, ctx: DuelCtx, sinceMs: number): DuelStep {
   if (all) why = s.perfects > 0 ? 'perfect' : 'full';
   else if (ctx.plan.selfOpens) why = 'self';
   else if (s.returned > 0) why = 'partial';
-  if (!why) return { s: to(done, 'rest', restMs(ctx), NO_SERIES), events: [] };
+  if (!why) return { s: to(done, 'rest', restMs(ctx) + ctx.plan.gloatMs, NO_SERIES), events: [] };
   const ms = OPEN_MS[why];
   const round = s.rounds + 1;
   const events: DuelEvent[] = [];
@@ -224,6 +229,7 @@ export function answerDuel(s: DuelState, leftMs = goldLeftMs(s), early = false):
     s: to(s, 'returned', ms, {
       perfect,
       returned: s.returned + 1,
+      sentBack: s.sentBack + (s.q.kind === 'throw' ? 1 : 0),
       perfects: s.perfects + (perfect ? 1 : 0),
     }),
     events: [{ type: 'returned', q: s.q, perfect, ms }],
@@ -232,7 +238,7 @@ export function answerDuel(s: DuelState, leftMs = goldLeftMs(s), early = false):
 
 function blowLands(s: DuelState, ctx: DuelCtx, stalled: boolean): DuelStep {
   if (s.beat !== 'flight' || !s.q) return { s, events: [] };
-  const next = settled(s, ctx, 0);
+  const next = settled(s, ctx, 0, ctx.plan.blowEnds);
   return { s: next.s, events: [{ type: 'landed', q: s.q, stalled }, ...next.events] };
 }
 
@@ -250,9 +256,9 @@ export function hitDuel(
   const plain = plainScale(s0.ageMs, s0.ageMs - s0.plainAt);
   const damage = duelDamage(hit, open, s0.taken, ctx.maxHp, s0.room, plain);
   const events: DuelEvent[] = [{ type: 'hit', open, weak: hit.weak, damage }];
-  let s = open
-    ? { ...s0, taken: s0.taken + damage }
-    : { ...s0, plainAt: hit.chunk === undefined ? s0.ageMs : s0.plainAt };
+  let s: DuelState = open
+    ? { ...s0, engaged: true, taken: s0.taken + damage }
+    : { ...s0, engaged: true, plainAt: hit.chunk === undefined ? s0.ageMs : s0.plainAt };
   const asked = s.q?.kind === 'lunge' ? goldUp(s) : s.beat === 'windup' || s.beat === 'flight';
   let next: DuelStep = { s, events: [] };
   if (open && windowSpent(s.taken, ctx.maxHp, s.room)) next = recover(s, true);
@@ -267,7 +273,10 @@ export function hitDuel(
 export function hitShieldDuel(s: DuelState): DuelStep {
   if (!s.shield.up || s.beat === 'over') return { s, events: [] };
   const { shield, change } = crackShield(s.shield);
-  return { s: { ...s, shield }, events: [{ type: 'shield', change, cracks: shield.cracks }] };
+  return {
+    s: { ...s, shield, engaged: true },
+    events: [{ type: 'shield', change, cracks: shield.cracks }],
+  };
 }
 
 /** A retry or a gloat: the air is cleared and the next round starts after `restMsFor`. */

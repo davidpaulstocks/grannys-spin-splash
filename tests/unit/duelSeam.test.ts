@@ -128,7 +128,7 @@ describe('the fight', () => {
     expect(f.plan.warnMs).toBe(1400);
     expect(f.circlePx(true)).toBe(60);
     f.cancel(500);
-    expect(f.plan.warnMs).toBe(2100);
+    expect(f.plan.warnMs).toBe(2380);
     expect(f.circlePx(true)).toBeCloseTo(72, 6);
   });
 });

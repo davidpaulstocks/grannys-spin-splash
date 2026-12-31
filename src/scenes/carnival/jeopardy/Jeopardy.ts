@@ -14,6 +14,7 @@ import { view } from '../../../utils/view';
 import { startPlay, stopPlay } from '../../show/showState';
 import type { MissileLaunch } from '../bossRules';
 import { playBottom } from '../playArea';
+import { duelHeart, duelSpares } from '../duel/duelHelp';
 import { DamageFx } from './DamageFx';
 import { Floaters } from './Floaters';
 import { GrannyHealth } from './GrannyHealth';
@@ -63,7 +64,6 @@ const PHEW_COLOUR = '#7FD9A8';
 /** Bombs reach the floor this far above the view's bottom edge (the missile pool's landing line). */
 const FLOOR_INSET_PX = 50;
 const FREEZE_HOLD_MS = 100;
-const RNG = (): number => Math.random();
 
 export class Jeopardy {
   readonly health: GrannyHealth;
@@ -128,7 +128,7 @@ export class Jeopardy {
       grannyX,
       landY: view.bottom - FLOOR_INSET_PX,
       lineY: playBottom(),
-      rng: RNG,
+      rng: Math.random,
       maxAimed,
     });
   }
@@ -188,7 +188,8 @@ export class Jeopardy {
 
   /** The taster world never takes the last heart: the hit still lands (custard, a thump, a blink), no heart goes. */
   private _spared(): boolean {
-    if (this.health.invincible || !keepsLastHeart(this._world, this.health.hearts)) return false;
+    const { hearts, invincible } = this.health;
+    if (invincible || !(keepsLastHeart(this._world, hearts) || duelSpares(hearts))) return false;
     this.health.mercyMs = HEALTH.mercyMs;
     this._fx.splat(1.5);
     this._fx.hurt(false);
@@ -196,12 +197,9 @@ export class Jeopardy {
   }
 
   private _checkGentle(): void {
-    if (this._c.gentle) return;
-    const on = gentleFor(
-      { world: this._world, koInWorld: this._c.koInWorld, hitTimes: this._c.hitTimes },
-      this._c.liveMs,
-    );
-    if (!on) return;
+    const { gentle, koInWorld, hitTimes, liveMs } = this._c;
+    const h = { world: this._world, koInWorld, hitTimes };
+    if (gentle || !(duelHeart(koInWorld) || gentleFor(h, liveMs))) return;
     this._c.gentle = true;
     this.health.growSlot();
     this._hud.set(this.health.hearts, this.health.max);

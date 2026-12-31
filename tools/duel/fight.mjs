@@ -1,6 +1,6 @@
 /**
  * Whole boss fights with every part of the duel together, hand-stepped in headless Chrome with real touches or clicks, watched every frame.
- *   node tools/duel/fight.mjs <out dir> [place] [phone|desk] [stage] [port] [--play=all|none|idle|child] [--after=600] [--extra=&duel=0] [--shots=1] [--slow]
+ *   node tools/duel/fight.mjs <out dir> [place] [phone|desk] [stage] [port] [--play=all|none|idle|child] [--after=600] [--extra=&duel=0] [--shots=1]
  * all: sends back every question; none: only throws at him; idle: never throws; child: sends back every other one.
  * Prints the beats, the most gold things at once, what stood round him while he was open and shut (by picture), hearts, page errors and
  * the order of Poki's start and stop calls, and with --shots writes NN-<beat>.jpg. --after: frames watched after he falls.
@@ -36,7 +36,7 @@ const INPAGE = `(async () => {
         if (!/ring|a2_|big-|guard|shield|lock|chance|orbit|bc_star|glow|cross|cursor|ready/i.test(key)) continue;
         if (Math.hypot(o.x - t.x, o.y - t.y) < t.size * 0.6) seen.add(key); }
       const beat = k === 'open' ? k : 'shut'; for (const key of seen) this.census[beat][key] = (this.census[beat][key] ?? 0) + 1;
-      const sh = f.state.shield.up; if (seen.has('guard-plate') && f.stage < 4) this.bad.push('plate at stage ' + f.stage); },
+      if (seen.has('guard-plate') && f.stage < 4) this.bad.push('plate at stage ' + f.stage); },
     now() { const s = S(), b = s?._boss, f = this.fight(); const st = s?.debug?.().state(); const o = { mode: st?.mode, state: b?.state, beaten: b?.beaten, n: this.log.length };
       if (!b) return o; const r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView; const at = (p) => ({ x: r.left + (p.x - v.x) / v.width * r.width, y: r.top + (p.y - v.y) / v.height * r.height });
       const g = live.goldThing(), m = g && b.missiles.find((q) => q.id === g.id); return { ...o, hp: +(b.hp / b.maxHp).toFixed(3), beat: f?.state.beat, kind: f?.state.q?.kind, id: f?.state.q?.id, ms: f?.state.ms, gold: m ? at(m) : null, isGold: !!f?.gold, left: f?.goldLeftMs, weak: at(b.weakNow()), hearts: jr.activeJeopardy()?.health.hearts, stage: f?.stage, shield: f?.state.shield, card: !!jr.activeJeopardy()?.ko.cardUp }; } };
