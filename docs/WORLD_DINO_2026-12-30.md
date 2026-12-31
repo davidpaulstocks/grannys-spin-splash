@@ -44,7 +44,7 @@ Rex Rumble, 23 bones, seven clips (idle, attack, throw, hit, dizzy, defeat, gloa
 
 ## Size
 
-Everything is fetched where it is played (`placeStages.ts`, `packLoaders.ts`: one line each). BUDGET_LINE
+Everything is fetched where it is played (`placeStages.ts`, `packLoaders.ts`: one line each). The headroom under the 8 MB cap was 371.9 KB before and is 371.2 KB after (370.6 and 369.9 with the Desert merged): what is left there is this place's lines in the shared tables. The stage's code is 25 KB and the pack 4 KB.
 
 ## Checks and frames
 
