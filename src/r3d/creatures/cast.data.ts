@@ -11,6 +11,7 @@ import { SALOON_CREATURES } from './cast.saloon.data';
 import { JUNGLE_CREATURES } from './cast.jungle.data';
 import { DINO_CREATURES } from './cast.dino.data';
 import { BEACH_CREATURES } from './cast.beach.data';
+import { SPEEDBOAT_CREATURES } from './cast.speedboat.data';
 import { SEA_CREATURES } from './cast.sea.data';
 import { CASTLE_CREATURES } from './cast.castle.data';
 import { STADIUM_CREATURES } from './cast.stadium.data';
@@ -280,6 +281,7 @@ export const CREATURES = {
   ...JUNGLE_CREATURES,
   ...DINO_CREATURES,
   ...BEACH_CREATURES,
+  ...SPEEDBOAT_CREATURES,
   ...SEA_CREATURES,
   ...CASTLE_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).

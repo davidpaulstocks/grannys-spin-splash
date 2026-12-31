@@ -99,6 +99,7 @@ const FETCH: Readonly<Record<string, Fetch>> = {
   jungle: () => import('./jungle/jungleStage').then((m) => m.JUNGLE_STAGE),
   dino: () => import('./dino/dinoStage').then((m) => m.DINO_STAGE),
   beach: () => import('./beach/beachStage').then((m) => m.BEACH_STAGE),
+  speedboat: () => import('./speedboat/speedboatStage').then((m) => m.SPEEDBOAT_STAGE),
   sea: () => import('./sea/seaStage').then((m) => m.SEA_STAGE),
   castle: () => import('./castle/castleStage').then((m) => m.CASTLE_STAGE),
 };
