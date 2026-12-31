@@ -6,6 +6,7 @@ import type { BowlRig } from '../worlds/bowling/bowlingRigs.data';
 import type { DiscoRig } from './rigs.disco.data';
 import type { CarRigId } from '../worlds/car/car.rigs.data';
 import type { SaloonRigId } from '../worlds/saloon/saloon.rigs.data';
+import type { BeachRigId } from '../worlds/beach/beach.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
 import type { CricketRig } from '../worlds/cricket/cricketRigs.data';
 import type { TrainRigId } from '../worlds/train/train.rigs.data';
@@ -49,7 +50,9 @@ export type RigId =
   | 'cinder_rig'
   | TrainRigId
   | 'bart_rig'
-  | SaloonRigId;
+  | SaloonRigId
+  | 'fin_rig'
+  | BeachRigId;
 
 /** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`): the Garden's, the villains', and those of each place whose pack is in (`addRigs`). */
 export const RIG_IDS: readonly RigId[] = [
@@ -75,6 +78,7 @@ export const RIG_IDS: readonly RigId[] = [
   'rev_rig',
   'cinder_rig',
   'bart_rig',
+  'fin_rig',
 ];
 export type RigMotion = 'fly' | 'ground';
 

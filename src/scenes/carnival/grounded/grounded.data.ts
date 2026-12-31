@@ -23,6 +23,7 @@ export const GROUNDED_PLACES: readonly string[] = [
   'car',
   'train',
   'saloon',
+  'beach',
 ];
 
 /**
