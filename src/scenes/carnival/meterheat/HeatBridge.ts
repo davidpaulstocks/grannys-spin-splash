@@ -11,12 +11,13 @@ import { buzzFor, heatColour, shakeAt, stageOf, tickHz, tickSteps, type Ticks } 
 import { heatBuzz, heatSound } from './heatSound';
 
 export class HeatBridge {
-  private readonly _fx: HeatFx;
+  private readonly _fx: HeatFx | null;
   private _stage = 0 as 0 | 1 | 2 | 3;
   private _level = 0;
 
-  constructor(scene: Phaser.Scene, depth: number) {
-    this._fx = new HeatFx(scene, depth);
+  /** `fx` false: colour, shake and sounds only, with no bubbles or steam. */
+  constructor(scene: Phaser.Scene, depth: number, fx = true) {
+    this._fx = fx ? new HeatFx(scene, depth) : null;
   }
 
   /** The liquid's colour this frame (also what the landing mark and ghost take), and the shake. */
@@ -34,7 +35,7 @@ export class HeatBridge {
 
   /** Bubbles and steam, and the sounds on the way up (only while pulling). */
   step(f: HeatFrame, level: number, pulling: boolean): void {
-    this._fx.update(f);
+    this._fx?.update(f);
     pullSound.update(level, pulling, superCharge.share);
     if (pulling) {
       const steps = tickSteps(this._level, level);
@@ -48,7 +49,7 @@ export class HeatBridge {
   }
 
   hide(): void {
-    this._fx.hide();
+    this._fx?.hide();
     pullSound.release();
     heatHook.colour = null;
     this._stage = 0;
@@ -56,7 +57,7 @@ export class HeatBridge {
   }
 
   destroy(): void {
-    this._fx.destroy();
+    this._fx?.destroy();
     if (heatHook.colour !== null) heatHook.colour = null;
   }
 }
