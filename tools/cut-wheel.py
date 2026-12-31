@@ -1,5 +1,5 @@
 """Cuts the wheel-of-worlds pictures from the Flow downloads in _art_inbox/wheel/ (rim.jpg, hub.jpg,
-bus.jpg, peg.jpg, seg_frame.jpg, seg_gold.jpg, burst.jpg, backdrop.jpg; 2048 px, on white) into
+bus.jpg, jet.jpg, peg.jpg, seg_frame.jpg, seg_gold.jpg, burst.jpg, backdrop.jpg; 2048 px, on white) into
 public/sprites/wheel/*.webp. The wheel_glow picture is drawn here, not painted.
 
 Every picture is edited, not copied: the white ground is flooded out from the border (and from the
@@ -25,6 +25,7 @@ SPECS = {
     "wheel_rim": ("rim.jpg", 1024, True, 1.06, 1.04),
     "wheel_hub": ("hub.jpg", 512, False, 1.06, 1.04),
     "wheel_pointer": ("bus.jpg", 512, False, 1.08, 1.04),
+    "jet": ("jet.jpg", 512, False, 1.14, 1.06),
     "wheel_peg": ("peg.jpg", 128, False, 1.06, 1.04),
     "wheel_seg_frame": ("seg_frame.jpg", 512, True, 1.06, 1.04),
     "wheel_seg_gold": ("seg_gold.jpg", 512, True, 1.10, 1.06),
@@ -89,6 +90,18 @@ def soft_matte(rgb, clear_centre):
     return out, Image.fromarray((a * 255).astype(np.uint8))
 
 
+INKED = {"jet"}  # pictures whose outer edge is re-inked, so no pale or ragged pixel is left on the outline
+INK = np.array([52, 26, 30], np.float32)
+INK_PX = 7
+
+
+def reink(rgb, alpha):
+    """Pulls the outermost pixels of a cut picture to the game's warm ink, fading inward over INK_PX."""
+    inside = ndimage.distance_transform_edt(np.asarray(alpha) > 127)
+    k = np.clip(1 - (inside - 2) / INK_PX, 0, 1)[..., None] * 0.9
+    return (rgb.astype(np.float32) * (1 - k) + INK * k).astype(np.uint8)
+
+
 def cut(name, src, size, clear_centre, sat, con):
     """Cuts one picture and returns the shipped RGBA image."""
     im = Image.open(os.path.join(SRC, src)).convert("RGB")
@@ -97,6 +110,8 @@ def cut(name, src, size, clear_centre, sat, con):
         im = Image.fromarray(out)
     else:
         a = matte(np.asarray(im), clear_centre)
+        if name in INKED:
+            im = Image.fromarray(reink(np.asarray(im), a))
     im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(sat)).enhance(con)
     rgba = im.convert("RGBA")
     rgba.putalpha(a)

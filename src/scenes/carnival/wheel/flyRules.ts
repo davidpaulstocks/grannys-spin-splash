@@ -49,7 +49,10 @@ export function placePx(g: MapGeo, id: string): Pt | null {
   return p ? { x: p.x * g.w, y: p.y * g.h } : null;
 }
 
-/** The arc from `a` to `b`: a curve bowed sideways by a fifth of its length, toward the map's middle. */
+/** The most the arc bows, as a share of the map's short side: on a long hop a fifth of the length would carry the plane off the painting and off the screen. */
+const BOW_MAX = 0.14;
+
+/** The arc from `a` to `b`: a curve bowed sideways by a fifth of its length (never more than `BOW_MAX`), toward the map's middle. */
 export function arcAt(g: MapGeo, a: Pt, b: Pt, t: number): Pt {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -61,7 +64,7 @@ export function arcAt(g: MapGeo, a: Pt, b: Pt, t: number): Pt {
   // Bow toward the map's centre across its short side (so the arc stays on the painting).
   const toward = g.wide ? (my < g.h / 2 ? ny : -ny) : mx < g.w / 2 ? nx : -nx;
   const sign = (g.wide ? ny : nx) === 0 ? 1 : toward >= 0 ? 1 : -1;
-  const bow = len * 0.2 * sign;
+  const bow = Math.min(len * 0.2, (g.wide ? g.h : g.w) * BOW_MAX) * sign;
   const cx = mx + nx * bow * 2;
   const cy = my + ny * bow * 2;
   const u = 1 - t;
@@ -140,8 +143,10 @@ export function flyAt(k: number, g: MapGeo, a: Pt, b: Pt, w: number, h: number):
   // Slow off the ground, quick in the middle, easing as it arrives.
   const tPlane = smooth(u);
   const p = arcAt(g, a, b, tPlane);
+  // The heading is the arc's own direction, looked at a little back from its end so the nose never snaps round on arrival.
+  const from = arcAt(g, a, b, Math.min(0.985, tPlane));
   const ahead = arcAt(g, a, b, Math.min(1, tPlane + 0.015));
-  const heading = tPlane >= 1 ? 0 : Math.atan2(ahead.x - p.x, -(ahead.y - p.y));
+  const heading = Math.atan2(ahead.x - from.x, -(ahead.y - from.y));
   // The camera follows a little behind the plane, then settles on the destination for the dive.
   const cam = arcAt(g, a, b, clamp01(tPlane - 0.05 * (1 - smooth(clamp01((c - 0.6) / 0.16)))));
   const lift = smooth(clamp01(c / T_LIFT));

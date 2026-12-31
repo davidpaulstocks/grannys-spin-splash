@@ -73,4 +73,32 @@ describe('the aeroplane fly-over rules', () => {
       prev = s;
     }
   });
+
+  it('keeps the plane on the screen for the whole flight, between any two places, either way up', () => {
+    for (const [w, h] of [[720, 1560], [1280, 720], [1040, 1280]] as const) {
+      const g = mapGeo(w > h);
+      for (const from of g.places) {
+        for (const to of g.places) {
+          if (from.id === to.id) continue;
+          const a = placePx(g, from.id) as { x: number; y: number };
+          const b = placePx(g, to.id) as { x: number; y: number };
+          for (let k = 0.12; k <= 0.9; k += 0.02) {
+            const f = flyAt(k, g, a, b, w, h);
+            const x = Math.abs((f.planeX - f.camX) * f.scale) / (w / 2);
+            const y = Math.abs((f.planeY - f.camY) * f.scale) / (h / 2);
+            expect(Math.max(x, y), `${from.id} to ${to.id} at ${k.toFixed(2)}`).toBeLessThan(0.9);
+          }
+        }
+      }
+    }
+  });
+
+  it('does not snap the nose round as the plane arrives', () => {
+    const g = mapGeo(false);
+    const a = placePx(g, 'garden') as { x: number; y: number };
+    const b = placePx(g, 'sea') as { x: number; y: number };
+    const before = flyAt(0.75, g, a, b, 720, 1560).heading;
+    const after = flyAt(0.78, g, a, b, 720, 1560).heading;
+    expect(Math.abs(after - before)).toBeLessThan(0.1);
+  });
 });
