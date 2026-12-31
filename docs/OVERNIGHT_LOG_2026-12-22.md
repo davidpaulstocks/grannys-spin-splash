@@ -120,3 +120,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 11:14 UTC 2026-12-31 (heartbeat): 31c desktop playtest finished (10 recordings); Fable helper started reading it (docs/PLAYTEST_31C_DESKTOP_2026-12-31.md). Next: one PFT, Fable assessment, optimise.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 11:31 UTC 2026-12-31: blackworld merged (f13c4975): 31c launcher regression (R3dLayer.shown getter) + recorder canvas stack fix. 31c playtests/PFT should NOT run; next: build 31d upload, Inspector, PFT.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
