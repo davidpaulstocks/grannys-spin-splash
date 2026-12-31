@@ -15,6 +15,9 @@ export function introSwitchedOff(search: string): boolean {
   return TEST_LINKS_ENABLED && new URLSearchParams(search).get('wheelintro') === '0';
 }
 
+/** Where the intro's bus flies from: a far-off world, so the first spin shows the whole map and lands on the Garden. */
+const INTRO_FROM = 'castle';
+
 /** A fixed choice for the intro: it always lands on the Garden, which is what the first-ever launch plays. */
 export function introChoice(): WheelNext {
   const others = SHOWCASE.filter((id) => id !== 'garden').slice(0, 7);
@@ -28,7 +31,11 @@ export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
   const save = saveManager.load();
   if (isFirstLaunch(save)) {
     if (!WHEEL_FIRST_INTRO || introSwitchedOff(pageSearch())) return;
-    scene.scene.launch(WHEEL_LAUNCH_SCENE, { choice: introChoice(), from: 'garden', intro: true });
+    scene.scene.launch(WHEEL_LAUNCH_SCENE, {
+      choice: introChoice(),
+      from: INTRO_FROM,
+      intro: true,
+    });
     return;
   }
   const plan = launchPlan(save);
