@@ -42,6 +42,7 @@ import { CarnivalScene } from './scenes/CarnivalScene';
 import { PauseScene } from './scenes/PauseScene';
 import { WheelLaunchScene } from './scenes/carnival/wheel/WheelLaunchScene';
 import { LAZY_RETIRED_SCENES } from './scenes/retiredScenes.flag';
+import { ResizeGuard } from './systems/resizeGuard';
 import { installScreenPunch } from './systems/screenPunch';
 import { carnivalLaunch, pageSearch } from './systems/testSave';
 import { canvasConfig, shareWith } from './r3d/lean/oneCanvas';
@@ -160,7 +161,10 @@ async function boot(): Promise<void> {
     game.scale.getParentBounds();
     game.scale.refresh();
   };
+  const pageSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+  const guard = new ResizeGuard(pageSize());
   const applySize = (): void => {
+    if (!guard.take(pageSize(), performance.now())) return; // a frame Poki has folded away is no size
     const next = windowViewSize();
     const turned = next.portrait !== view.portrait;
     const resized = resizeIfChanged(game, next.width * RENDER_SCALE, next.height * RENDER_SCALE);

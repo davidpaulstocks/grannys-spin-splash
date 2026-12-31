@@ -43,12 +43,16 @@ export function restartOnTurn(scene: Phaser.Scene): void {
     else if (plan === 'wait') scene.events.on(Phaser.Scenes.Events.UPDATE, check);
   };
   // The drawing context came back (systems/gameGuards.ts): the world is rebuilt on the same wave.
+  // Lost during a wrap-up or behind the pause screen it waits for play, as a turn does (a paused scene has no updates).
   const rebuild = (): void => {
-    if (state.mode === 'play') go();
+    scene.events.off(Phaser.Scenes.Events.UPDATE, rebuild);
+    if (state.mode === 'play' && scene.sys.isActive()) go();
+    else scene.events.on(Phaser.Scenes.Events.UPDATE, rebuild);
   };
   const off = (): void => {
     scene.scale.off(Phaser.Scale.Events.RESIZE, check);
     scene.events.off(Phaser.Scenes.Events.UPDATE, check);
+    scene.events.off(Phaser.Scenes.Events.UPDATE, rebuild);
     scene.game.events.off(CONTEXT_REBUILD, rebuild);
   };
   scene.scale.on(Phaser.Scale.Events.RESIZE, check);
