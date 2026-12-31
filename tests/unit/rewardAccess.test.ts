@@ -6,6 +6,7 @@ import { audioBus } from '../../src/audio/AudioBus';
 import * as poki from '../../src/poki';
 import * as ads from '../../src/systems/AdManager';
 import { LeaveWatch, currentPhase, setCurrentPhase } from '../../src/systems/phaseWatch';
+import { stageShown } from '../../src/r3d/diorama/dioramaFlag';
 import { WheelGate, WHEEL_UP_MS } from '../../src/r3d/diorama/WheelGate';
 import { beginPlay } from '../../src/scenes/carnival/carnivalPlay';
 import { BUZZ } from '../../src/scenes/carnival/feel/feel.data';
@@ -18,6 +19,7 @@ import { killingBlow, winHeld, worldOpens } from '../../src/scenes/carnival/rewa
 afterEach(() => {
   setReward(null);
   worldOpens();
+  stageShown.covered = false;
   poki.gameplayStop();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -86,6 +88,10 @@ describe('one stop and one start', () => {
     expect(s.ownShots).toBe(1);
     worldOpens();
     expect(heard).toEqual(['start', 'stop']); // never by itself
+    stageShown.covered = true; // the curtain is still shut over it
+    beginPlay(s);
+    expect(heard).toEqual(['start', 'stop']);
+    stageShown.covered = false;
     beginPlay(s);
     beginPlay(s);
     expect(heard).toEqual(['start', 'stop', 'start']);

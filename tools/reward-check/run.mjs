@@ -30,14 +30,14 @@ const query = `?verb=carnival&r3d=1&diorama=1&creatures3d=1&arm=hud:lean&arm=dep
 /** Runs in the page: marks each change of what is on screen in the same log as Poki's events. */
 const WATCH = `(async () => {
   const at = (p) => import('/src/' + p);
-  const [seam, cover, play, phase, stage] = await Promise.all([at('scenes/carnival/reward/rewardSeam.ts'), at('scenes/carnival/wheel/wheelCover.ts'), at('scenes/carnival/reward/winPlay.ts'), at('systems/phaseWatch.ts'), at('r3d/diorama/StageLayer.ts')]);
+  const [seam, cover, play, phase, stage, flag] = await Promise.all([at('scenes/carnival/reward/rewardSeam.ts'), at('scenes/carnival/wheel/wheelCover.ts'), at('scenes/carnival/reward/winPlay.ts'), at('systems/phaseWatch.ts'), at('r3d/diorama/StageLayer.ts'), at('r3d/diorama/dioramaFlag.ts')]);
   if (${stub}) seam.rewardSeam.bigWin ??= (h, done) => { setTimeout(done, 2100); return true; };
   const w = (window.__rw = { draws: 0, frames: 0, slowest: 0, phases: [], parts: Object.keys(seam.rewardSeam).filter((k) => seam.rewardSeam[k]) });
   const mark = (what) => window.PokiSDK.measure('mark', what, '');
   let upAt = 0;
   const old = new WeakSet(); // the won world's stage (the next world's may draw its first picture behind the wheel)
   const draw = stage.StageLayer.prototype.render;
-  stage.StageLayer.prototype.render = function (t) { if (!upAt) old.add(this); else if (old.has(this) && performance.now() - upAt > 500) { w.draws++; mark('3D draw of ' + this._place); } return draw.call(this, t); };
+  stage.StageLayer.prototype.render = function (t) { if (!upAt) old.add(this); else if (cover.wheelCovers() && old.has(this) && performance.now() - upAt > 500) { w.draws++; mark('3D draw of ' + this._place); } return draw.call(this, t); };
   const place0 = window.__carnivalScene._placeId;
   let covers = false, held = false, there = false, ph = '', last = performance.now();
   const step = () => {
@@ -47,8 +47,8 @@ const WATCH = `(async () => {
     const s = window.__carnivalScene;
     if (play.winHeld() !== held) { held = !held; mark(held ? 'killing blow' : 'win let go'); }
     if (cover.wheelCovers() !== covers) { covers = !covers; upAt = covers ? now : 0; mark(covers ? 'wheel up' : 'wheel gone'); }
-    if (phase.currentPhase() !== ph) { ph = phase.currentPhase(); w.phases.push(ph); mark('leave phase ' + ph); }
-    if (!there && s && s._placeId !== place0 && s.sys.isActive() && s.state.mode === 'play' && !covers) { there = true; mark('next world playable'); }
+    if (phase.currentPhase() !== ph) { ph = phase.currentPhase(); if (ph === 'win') mark('killing blow (old ending)'); w.phases.push(ph); mark('leave phase ' + ph); }
+    if (!there && s && s._placeId !== place0 && s.sys.isActive() && s.state.mode === 'play' && !covers && !flag.stageShown.covered) { there = true; mark('next world playable'); }
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

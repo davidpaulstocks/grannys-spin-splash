@@ -7,6 +7,7 @@
  */
 
 import * as poki from '../../poki';
+import { stageShown } from '../../r3d/diorama/dioramaFlag';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { winHeld } from './reward/winPlay';
 import { isGloating } from './win/loss/gloatHook';
@@ -30,7 +31,8 @@ export function playHeld(): boolean {
 
 /** A shot was fired: play is live, the player's own shots are counted, and Poki hears it once. */
 export function beginPlay(state: { live: boolean; mode: string; ownShots?: number }): void {
-  if (state.mode !== 'play' || playHeld()) return;
+  // Behind the curtain of a change of world nothing moves yet: play begins with a throw the player can see.
+  if (state.mode !== 'play' || playHeld() || stageShown.covered) return;
   state.live = true;
   if (state.ownShots !== undefined) state.ownShots++;
   poki.gameplayStart();
