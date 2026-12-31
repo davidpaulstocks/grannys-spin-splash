@@ -20,14 +20,20 @@ import type { WheelHooks } from '../WheelCard';
 import { sessionStreak } from '../wheelState';
 import { finishFor } from './finishRules';
 import { LiteWheel } from './LiteWheel';
+import { PegCoins } from './PegCoins';
 import { PointerGlow } from './PointerGlow';
+import { payPull } from './powerPay';
+import { loudnessFor } from './powerRules';
 import { ARRIVE, PEG_BUZZ, SPIN } from './spin.data';
 import { SpinPull } from './SpinPull';
 import { SpinRun } from './SpinRun';
 import { StreakStars } from './StreakStars';
+import { WheelGauge } from './WheelGauge';
 
 const STREAK = 3;
 const HAND_MS = 1500;
+/** Where in its stroke the hand rests while it rides the knob the wheel pulls itself. */
+const HAND_RIDES = 0.12;
 const DROP_MS = 240;
 const SINK_MS = 340;
 
@@ -69,6 +75,8 @@ export class EarnedSpin {
   private readonly _pull: SpinPull;
   private readonly _glow: PointerGlow;
   private readonly _stars: StreakStars;
+  private readonly _gauge: WheelGauge;
+  private readonly _coins: PegCoins;
   private readonly _winner: number;
   private readonly _height: number;
   private _ticks = 0;
@@ -110,7 +118,7 @@ export class EarnedSpin {
       _scene,
       screen,
       {
-        press: () => this._press(),
+        press: (px) => this._press(px),
         drag: (px) => this.run?.drag(px),
         release: () => {
           if (this.run?.release()) this._released();
@@ -120,7 +128,17 @@ export class EarnedSpin {
     );
     const at = this._pull.starsAt(l);
     this._stars = new StreakStars(_scene, at.x, at.y, streak);
-    this.root = _scene.add.container(0, 0, [this.deck.root, this._stars.root, this._pull.root]);
+    const { lite, reduced } = this.mode;
+    const hub = { x: l.cx, y: Math.min(lite ? l.cy - l.rc : l.cy, screen.bottom - 40) };
+    this._gauge = new WheelGauge(_scene, screen, this._pull.knob, hub, this.mode);
+    const peg = { x: l.cx, y: l.busY + l.busSize / 2 };
+    this._coins = new PegCoins(_scene, screen, peg, lite, !reduced);
+    const parts = [this.deck, this._stars, this._pull, this._gauge, this._coins];
+    this.root = _scene.add.container(
+      0,
+      0,
+      parts.map((p) => p.root),
+    );
   }
 
   /** How far the backdrop has wiped up, 0 to 1. */
@@ -140,7 +158,9 @@ export class EarnedSpin {
     const run = (this.run ??= this._begin(ms));
     if (this.revealing) return this._sink(ms);
     if (run.step(ms)) this._released();
-    if (run.pulling) {
+    // A first win's untouched wheel shows what the pull is for, so it is heard as one.
+    const shows = this.first && run.byItself && !run.plan;
+    if (run.pulling || shows) {
       rewardSeam.sound?.pull(run.drawn);
       if (this.mode.buzz) buzzCharge(run.drawn);
     }
@@ -156,13 +176,16 @@ export class EarnedSpin {
         this._height *
         ARRIVE.from,
     );
+    this._gauge.update(ms, run.drawn);
+    this._coins.update(ms);
     const readyFor = ms - this._upMs;
+    const hand = readyFor >= 0 && readyFor < HAND_MS && !spinning ? readyFor / HAND_MS : null;
     this._pull.update({
       shown: spinning ? 1 - clamp01((ms - run.spunAt - 60) / DROP_MS) : 1,
       drawn: run.drawn,
       pulling: run.pulling,
       readyLeft: run.readyLeft,
-      hand: readyFor >= 0 && readyFor < HAND_MS && !spinning ? readyFor / HAND_MS : null,
+      hand: shows ? HAND_RIDES : hand,
     });
     if (run.beat === 'landed') this._land(ms);
   }
@@ -183,16 +206,23 @@ export class EarnedSpin {
     });
   }
 
-  private _press(): void {
-    if (this.run?.press() === 'landWheel') rewardSeam.sound?.tickPlan(this.run.pegs);
+  private _press(px = 0): void {
+    const act = this.run?.press();
+    if (act === 'pull') this._gauge.side(px);
+    if (!this.run || act !== 'landWheel') return;
+    rewardSeam.sound?.tickPlan(this.run.pegs, loudnessFor(this.run.charge));
+    this._coins.hurry(this.run.spunAt);
   }
 
   private _released(): void {
     const run = this.run;
     if (!run) return;
     this._ticks = 0;
+    // Banked first: whatever happens to the show, the pull is paid.
+    this._coins.release(run, payPull(this._scene, run.charge));
+    this._gauge.release(run.spunAt, run.charge);
     rewardSeam.sound?.release(run.charge);
-    rewardSeam.sound?.tickPlan(run.pegs);
+    rewardSeam.sound?.tickPlan(run.pegs, loudnessFor(run.charge));
     if (!rewardSeam.sound) this._hooks.fly?.(CHARGE.tapMs * 2);
     if (this.mode.buzz) rewardSeam.buzz?.release();
   }
@@ -257,6 +287,7 @@ export class EarnedSpin {
   /** The old flight has begun: what the wheel does not take with it goes. */
   leave(): void {
     this._stars.root.setVisible(false);
+    this._coins.root.setVisible(false);
   }
 
   destroy(): void {

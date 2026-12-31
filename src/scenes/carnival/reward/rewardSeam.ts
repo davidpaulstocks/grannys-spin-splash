@@ -54,8 +54,8 @@ export interface RewardSound {
   landing(n: 1 | 2 | 3 | 4): void;
   /** One soft wooden tick: the wheel idling under the pointer (no note). Optional so a stand-in may leave it out. */
   idle?(): void;
-  /** Schedules the spin's ticks: each peg's time in ms from now, in order. */
-  tickPlan(times: readonly number[]): void;
+  /** Schedules the spin's ticks: each peg's time in ms from now, in order; `loud` over 1 for a hard pull. */
+  tickPlan(times: readonly number[], loud?: number): void;
   /** The pull is at `k` (0 to 1): the ratchet and the riser. */
   pull(k: number): void;
   release(k: number): void;

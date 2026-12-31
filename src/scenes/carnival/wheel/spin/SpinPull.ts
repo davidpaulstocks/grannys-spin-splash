@@ -16,7 +16,8 @@ import { bakeDot, bakeHub, pictureOr } from '../wheelArt';
 import { PULL } from './spin.data';
 
 export interface PullHooks {
-  press(): void;
+  /** `px`: how far right of the knob the finger is (0 for a key). */
+  press(px?: number): void;
   drag(px: number): void;
   release(): void;
 }
@@ -112,6 +113,11 @@ export class SpinPull {
     i.keyboard?.on('keyup', this._keyUp);
   }
 
+  /** The middle of the knob at rest. */
+  get knob(): { readonly x: number; readonly y: number } {
+    return { x: this._x, y: this._y };
+  }
+
   /** Where the streak's stars go: on the wheel's hub where that shows, else in the top corner, clear of every card. */
   starsAt(l: WheelLayout): { x: number; y: number } {
     const hub = l.cy - l.hubR * 0.35;
@@ -124,7 +130,7 @@ export class SpinPull {
     if (this._id !== null) return;
     this._id = p.id;
     this._downY = p.worldY;
-    this._hooks.press();
+    this._hooks.press(p.worldX - this._x);
   };
 
   private readonly _move = (p: Phaser.Input.Pointer): void => {

@@ -101,11 +101,12 @@ export const rewardSound: RewardSound = {
     const e = env();
     if (e) buildPeg(e.ctx, e.bus, e.t, 1, null);
   },
-  tickPlan(times) {
+  tickPlan(times, loud = 1) {
     const e = env();
     if (!e) return;
     dropPlan(e.ctx);
     plan = e.ctx.createGain();
+    plan.gain.value = loud;
     plan.connect(e.bus);
     const { tonic, mode } = wonKey();
     for (const p of tickLadder(times, tonic, mode))

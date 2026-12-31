@@ -6,17 +6,12 @@
  */
 
 import { CHARGE, PRESS } from '../../reward/reward.data';
-import {
-  pressAct,
-  spinLook,
-  timesFor,
-  type PressAct,
-  type SpinLook,
-} from '../../reward/rewardRules';
+import { pressAct, timesFor, type PressAct, type SpinLook } from '../../reward/rewardRules';
 import { SETTLE_AT } from '../upliftRules';
 import { pegsPassed } from '../wheelFrame';
 import { cardsPerS, landingNext, spinAngle, type Finish, type SpinPlan } from './finishRules';
 import { pegTimes } from './pegTimes';
+import { powerLook, selfPull } from './powerRules';
 import { chargeFor, drawnK, planSpin, windOf } from './pullRules';
 import { PULL, SPIN } from './spin.data';
 
@@ -85,11 +80,17 @@ export class SpinRun {
     return this._pullAt !== null && !this._self && !this._plan;
   }
 
+  /** The wheel is drawing its own knob, or let it go by itself with no press. */
+  get byItself(): boolean {
+    return this._self;
+  }
+
   /** How far the knob is drawn, 0 to 1. */
   get drawn(): number {
     if (this._pullAt === null || this._plan) return 0;
     const held = this._ms - this._pullAt;
-    return this._self ? CHARGE.tap * Math.min(1, held / PULL.selfMs) : drawnK(held, this._drag);
+    const own = selfPull(this._i.first);
+    return this._self ? own.charge * Math.min(1, held / own.ms) : drawnK(held, this._drag);
   }
 
   /** What the cards show (`nextShown`): other worlds flick past until the last turn, then each card is the ring's own before it comes back into sight; at once on a hurried wheel. */
@@ -124,15 +125,16 @@ export class SpinRun {
     this._ms = Math.max(this._ms, ms);
     if (this._plan) return false;
     const end = this._readyEnd;
-    if (this._pullAt === null && this._ms >= end - PULL.selfMs) {
-      this._hold = (SPIN.idleSpeed * (end - PULL.selfMs - this._i.startMs)) / 1000;
-      this._pullAt = end - PULL.selfMs;
+    const own = selfPull(this._i.first);
+    if (this._pullAt === null && this._ms >= end - own.ms) {
+      this._hold = (SPIN.idleSpeed * (end - own.ms - this._i.startMs)) / 1000;
+      this._pullAt = end - own.ms;
       this._self = true;
     }
     if (this._pullAt === null) return false;
     const due = this._self ? end : Math.max(end, this._pullAt + CHARGE.fullMs + PULL.overMs);
     if (this._ms < due) return false;
-    this._letGo(this._self ? CHARGE.tap : 1, this._ms);
+    this._letGo(this._self ? own.charge : 1, this._ms);
     return true;
   }
 
@@ -166,7 +168,7 @@ export class SpinRun {
     const { n, winner, finish, first, reduced } = this._i;
     const from = this.angle;
     this.charge = charge;
-    this.look = spinLook(charge, first, reduced);
+    this.look = powerLook(charge, first, reduced, this._self);
     this._start(planSpin(this.look, { n, winner, from, finish, reduced }), at);
   }
 
