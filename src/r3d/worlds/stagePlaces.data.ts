@@ -20,6 +20,8 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   disco: 'discostage',
   stadium: 'stadiumstage',
   cricket: 'cricketstage',
+  train: 'trainstage',
+  saloon: 'saloonstage',
 };
 
 export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);

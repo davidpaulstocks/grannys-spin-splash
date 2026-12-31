@@ -181,6 +181,7 @@ async function main() {
         funfair: 'gang_ff_',
         office: 'gang_of_',
         cricket: 'gang_cr_',
+        train: 'gang_tr_',
         garden: 'gang_',
       }[place] ?? 'gang_';
     const strays = [...seen.keys()].filter((id) => !id.startsWith(prefix));

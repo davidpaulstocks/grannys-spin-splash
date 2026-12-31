@@ -11,6 +11,7 @@ import {
   preloadWorldBackground,
   preloadWorldThumb,
 } from '../../entities/world/worldBackgrounds';
+import { fetchCovers } from '../../worldflash/curtainDoor';
 import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 import { fetchStage } from './warm/backstageGate';
@@ -25,6 +26,7 @@ export const PREFETCH_DELAY_MS = 2500;
 export function fetchNextCode(nextId: string): void {
   void loadPack(nextId);
   fetchStage(nextId);
+  void fetchCovers();
 }
 
 /** Queues the next world's small picture now and, a little later, fetches its backdrop and its code (its gang's pack, and its stage where the 3D plays; a no-op with no next world). */

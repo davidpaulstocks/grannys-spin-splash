@@ -2,6 +2,7 @@
 
 import { floorSize } from '../../scenes/carnival/farvisible/farVisibleRules';
 import { DRAMA, stage3dOn } from '../stage/stage3d.data';
+import { polish2On } from '../../polish2/polish2';
 import { ACTORS, EYE, FENCE, FLOOR, type Place } from './diorama.data';
 
 export interface Stage {
@@ -17,6 +18,10 @@ export interface Stage {
 
 /** The furthest the eye may slide sideways, a share of its distance: the fence and the lawn reach this far past the view. */
 export const slideReach = (): number => (stage3dOn() ? DRAMA.maxSlideX : EYE.swayX);
+
+/** How far past the view a wall or a floor's far edge at depth `z` must run, a share of the eye's distance, or its end shows as the eye slides: at least `least`, what it was. */
+export const pastView = (z: number, least: number): number =>
+  polish2On('wall') ? Math.max(least, -z * slideReach() * 1.25) : least;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 

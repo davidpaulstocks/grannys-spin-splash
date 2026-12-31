@@ -4,7 +4,6 @@ import { DirectionalLight, type Scene } from 'three';
 
 import { TOON } from '../r3d.data';
 import { bossRigOf, isBossRig } from '../rigged/boss/bossRig';
-import { BOSS_RIGS } from '../rigged/boss/boss3d.data';
 import { bossModelId } from './bossLook';
 import { creatureHere } from '../worlds/creatureOwners.data';
 import { CREATURES, type CreatureId } from './cast.data';
@@ -20,11 +19,15 @@ import { whenLoadingScreenGone } from '../../systems/loadingScreen';
 import { holdsBack } from './holdRules';
 import { unify3dOn } from './unify3d';
 import { planNow } from '../quality/tierNow';
+import { villainRig } from '../worlds/placeRigs';
+import { stageShown } from '../diorama/dioramaFlag';
 import { RiggedPool } from '../rigged/RiggedPool';
 import { riggedAsked } from '../rigged/riggedFlag';
 
 /** The longest the rest of the cast waits for the loading screen to go, ms. */
 const REST_WAIT_CAP_MS = 6000;
+/** The most of one frame that is spent making skeletons while nobody is looking, ms. */
+const HURRY_MS = 30;
 
 /** Only the scarecrow model in use is fetched (the smooth one, or the first one when the kill switch is off), and a villain with a skeleton only where he rules. */
 const wanted = (id: CreatureId, place: string): boolean =>
@@ -57,6 +60,9 @@ export class CreatureStock {
   private readonly _waiting: [CreatureId, CreatureShape][] = [];
   private _rest = 0;
   private _over = false;
+  /** The first screen's models are in (or will not come). */
+  private _firstIn = false;
+  private _first: readonly string[] = [];
   private readonly _place: string;
   private _done = false;
   private readonly _born = performance.now();
@@ -71,8 +77,8 @@ export class CreatureStock {
     _stage.add(this._light);
     this._place = place;
     // His clips are baked while the loading screen is up, not as he lands.
-    const boss = bossRigOf(place);
-    if (boss) this.rigs?.assetsOf(BOSS_RIGS[boss].rig);
+    const villain = villainRig(place);
+    if (villain) this.rigs?.assetsOf(villain);
     const { first, rest } = modelsFor(place);
     const grab = (ids: readonly string[]): Promise<unknown> =>
       Promise.all(
@@ -82,7 +88,11 @@ export class CreatureStock {
           }),
         ),
       );
-    this.ready = grab(first);
+    this.ready = grab(first).then(() => void (this._firstIn = true));
+    this._first = first;
+    stageShown.bodies = false;
+    // Behind a shut curtain the gang is dressed before it parts, not as each walks on.
+    if (stageShown.covered) this.rigs?.askAll();
     // The rest are asked for only once the first screen's models are in and the loading screen has gone,
     // so they do not share the line with what the first frame still needs (WP4).
     const after = (): Promise<void> =>
@@ -128,13 +138,27 @@ export class CreatureStock {
 
   /** Stands up the next one that has arrived, one every few frames; true when it did. */
   step(): boolean {
-    if (this.rigs?.step()) return true;
-    if (this._rest > 0) this._rest--;
+    stageShown.bodies ||= this._firstUp();
+    if (this.rigs?.step()) return this._hurry();
+    if (this._rest > 0 && !stageShown.covered) this._rest--;
     else if (this.standNext()) {
       this._rest = BODY_EVERY;
       return true;
     }
     return false;
+  }
+
+  /** The first screen's models all stand, and every skeleton asked for so far is ready to wear. */
+  private _firstUp(): boolean {
+    if (!this._firstIn || !(this.rigs?.settled ?? true)) return false;
+    return !this._waiting.some(([id]) => this._first.includes(id));
+  }
+
+  /** Behind a shut curtain as many skeletons as fit in `HURRY_MS` are made in one frame, not one. */
+  private _hurry(): true {
+    const t0 = performance.now();
+    while (stageShown.covered && performance.now() - t0 < HURRY_MS && this.rigs?.step());
+    return true;
   }
 
   /** Stands the next one up now; false when none is waiting. */
@@ -161,7 +185,7 @@ export class CreatureStock {
   }
 
   destroy(): void {
-    this._over = true;
+    this._over = stageShown.bodies = true;
     this.rigs?.destroy();
     for (const b of this.batches.values()) b.destroy();
     this.batches.clear();

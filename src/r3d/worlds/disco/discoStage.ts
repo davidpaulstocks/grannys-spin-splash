@@ -3,7 +3,7 @@
 import type { BufferGeometry } from 'three';
 
 import { EYE, FLOOR } from '../../diorama/diorama.data';
-import { seenAt, seenY, standAt, type Stage } from '../../diorama/dioramaRules';
+import { pastView, seenAt, seenY, standAt, type Stage } from '../../diorama/dioramaRules';
 import type { StageArt } from '../../diorama/stageArt';
 import { Builder } from '../../diorama/stageBuilder';
 import { lawn } from '../../diorama/stageGround';
@@ -32,7 +32,7 @@ const DISCO_PROPS: PropSetData = { boxes: DISCO_BOXES, size: DISCO_SIZE, flat: D
 function curtain(b: Builder, s: Stage): void {
   const z = DISCO_WALL.z;
   const k = seenAt(z);
-  const w = s.width / 2 / k + s.d * 0.3;
+  const w = s.width / 2 / k + s.d * pastView(z, 0.3);
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
   const low = s.floorY - s.d * 0.4;
   const foot = s.floorY + (s.height * 0.035) / k;

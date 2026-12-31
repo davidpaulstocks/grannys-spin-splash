@@ -7,6 +7,7 @@ import type { TargetField } from '../../scenes/carnival/TargetField';
 import { ART } from '../../scenes/carnival/carnivalArt';
 import { SPLAT_KEY } from '../../scenes/carnival/depthfire/fenceSplat.data';
 import { nearness } from '../../scenes/carnival/depth/depthRules';
+import { polish2On } from '../../polish2/polish2';
 import { actorSize } from '../diorama/dioramaRules';
 import { GLOW_KEY } from '../../scenes/carnival/cast2/cast2.data';
 import { COVER_DEPTH } from '../diorama/occluder.data';
@@ -14,6 +15,7 @@ import { FIELD_DEPTH, FLOCK_DEPTH, LIFTED_DEPTH } from './creatures.data';
 import type { Seen } from './creatureLife';
 import { BOSS_CLIP } from '../bossrig/bossB.data';
 import { bossOf, type BossRead } from '../bossrig/bossB';
+import { isBossRig } from '../rigged/boss/bossRig';
 import { bodyOf, type Body } from './pictures';
 import type { Wear } from './portraits/Worn';
 import { canLay } from './StickerQuads';
@@ -94,9 +96,9 @@ function loose(img: Img, body: Body | null): Actor {
 }
 
 /** A villain's picture wherever it hangs (the cold open holds it in a box): stood where it is seen. */
-function looseBoss(img: Img, boss: BossRead): Actor {
+function looseBoss(img: Img, boss: BossRead | null, body: Body | null = null): Actor {
   const m = img.getWorldTransformMatrix();
-  const own = loose(img, null);
+  const own = loose(img, body);
   return { ...own, boss, x: m.tx, y: m.ty, size: Math.max(img.width, img.height) * m.scaleY, rot: m.rotation };
 }
 
@@ -105,6 +107,8 @@ export function gather(
   scene: Phaser.Scene,
   field: TargetField | undefined,
   wearOf: (key: string) => Wear | null = () => null,
+  /** Whether a big surprise's picture is one of the place's skeletons: it is stood up like the rest, not left a painting. */
+  rigged: (key: string) => boolean = () => false,
 ): Gathered {
   const out: Gathered = { actors: [], halos: [], glows: [], above: [], flat: [] };
   const taken = new Set<Img>();
@@ -138,6 +142,10 @@ export function gather(
       out.actors.push(looseBoss(o, boss));
       return;
     }
+    if (!inside && o.depth <= LIFTED_DEPTH && rigged(o.texture.key)) {
+      out.actors.push(loose(o, bodyOf(o.texture.key)));
+      return;
+    }
     const wear = wearOf(o.texture.key);
     if (wear) {
       out.flat.push({ img: o, wear });
@@ -145,6 +153,11 @@ export function gather(
     }
     const body = bodyOf(o.texture.key);
     if (!body) return;
+    // A villain with a skeleton enters as himself: his turning portrait is still to be taken as the curtain parts.
+    if (inside && depth <= BOSS_CLIP.stageDepth && isBossRig(body.id) && polish2On('curtain')) {
+      out.actors.push(looseBoss(o, null, body));
+      return;
+    }
     const flock = body.id === 'crow_dive' || body.id === 'crow_cage';
     if (!inside && !body.gold && o.depth <= (flock ? FLOCK_DEPTH : LIFTED_DEPTH))
       out.actors.push(loose(o, body));

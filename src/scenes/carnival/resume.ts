@@ -12,7 +12,7 @@ import { adManager } from '../../systems/AdManager';
 import { nextPlace, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import type { SaveData } from '../../types/save';
-import { raiseWorldCurtain } from '../../worldflash/worldCurtain';
+import { raiseWorldCurtain } from '../../worldflash/curtainDoor';
 import { withPack } from './worlds/worldPacks';
 
 /** The stars a freed world is kept at (all of its padlocks). */

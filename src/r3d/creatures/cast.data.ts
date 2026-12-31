@@ -6,6 +6,7 @@ import { BOSS_CREATURES } from './cast.bossa.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
 import { FUNFAIR_CREATURES } from './cast.funfair.data';
 import { LOOT_CREATURES } from './cast.loot.data';
+import { SALOON_CREATURES } from './cast.saloon.data';
 import { STADIUM_CREATURES } from './cast.stadium.data';
 import { CRICKET_CREATURES } from './cast.cricket.data';
 import { WORKSHOP_CREATURES } from './cast.workshop.data';
@@ -52,6 +53,8 @@ export interface CreatureKind {
   readonly idle?: { readonly nod: number; readonly sway: number; readonly rise: number };
   /** A thing that turns round and round as it goes, radians a second (loot). */
   readonly spin?: number;
+  /** It is made of gold, and stays gold under a coloured light. */
+  readonly gold?: boolean;
   /** A hit rocks its lean: radians at a full hit, and rocks a second. */
   readonly jolt?: { readonly roll: number; readonly hz: number };
 }
@@ -266,6 +269,7 @@ export const CREATURES = {
   ...BOSS_CREATURES,
   ...STADIUM_CREATURES,
   ...CRICKET_CREATURES,
+  ...SALOON_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
