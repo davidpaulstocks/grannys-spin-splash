@@ -93,7 +93,7 @@ export class BuyButton {
     const lit = this._deal === 'buy' && t >= this._litMs;
     const gone = this._deal === 'buy' ? m.flyMs : m.landMs - 60;
     const out = through(t, gone - 140, 140);
-    this._box.setVisible(t >= BIG_WIN.burstMs + 120 && out < 1);
+    this._box.setVisible(t >= BIG_WIN.blasterFromMs + 120 && out < 1);
     if (!this._box.visible) return;
     const w = this._gold.frame.realWidth;
     this._gold.setCrop(0, 0, w * (lit ? 1 : clamp01(share)), this._gold.frame.realHeight);
@@ -101,7 +101,7 @@ export class BuyButton {
     const breath = waits && !this._reduced ? 0.045 * Math.sin((t - m.stampMs) / 75) : 0;
     const pop = lit ? 0.92 + 0.08 * popAt(through(t, this._litMs, 220)) * 1.4 - 0.032 : 0.92;
     const press = t >= m.spendMs ? 0.1 * (1 - through(t, m.spendMs + 90, 120)) : 0;
-    const rise = popAt(through(t, BIG_WIN.burstMs + 120, 200));
+    const rise = popAt(through(t, BIG_WIN.blasterFromMs + 120, 200));
     this._box.setScale((pop + breath - press) * rise * (1 - out));
     this._box.y = this._l.y + press * 60;
     this._rays.setVisible(lit).setRotation(t / 800);

@@ -3,12 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { bigWinLayout } from '../../src/scenes/carnival/reward/bigwin/bigwinLayout';
 import {
   BIG_WIN,
-  barPose,
   blasterPose,
   blasterWon,
   bankShown,
   drawnMs,
-  friendPose,
   goldShown,
   goldSteps,
   litAt,
@@ -21,23 +19,22 @@ import { coinSpot } from '../../src/scenes/carnival/reward/bigwin/spendRules';
 import { blowFreezeMs } from '../../src/scenes/carnival/BossDefeat';
 import { DEFEAT, WON_FREEZE_MS, wonLook } from '../../src/scenes/carnival/bossDefeatRules';
 import { MIDDLING, payoutPlan } from '../../src/scenes/carnival/payout/payoutRules';
+import { PRESS } from '../../src/scenes/carnival/reward/reward.data';
 import { rewardSeam } from '../../src/scenes/carnival/reward/rewardSeam';
 
 const spot = (x: number, y: number, h: number) => ({ x, y, h });
-const CAGE = spot(80, 90, 60);
 const HERO = spot(400, 500, 300);
-const PIP = spot(700, 700, 40);
 
 const DEALS: readonly Deal[] = ['buy', 'save', 'none'];
 
 describe('the Big Win’s beats', () => {
   it.each([
-    [false, 2740, 3100],
-    [true, 3340, 3750],
+    [false, 2970, 3330],
+    [true, 3820, 4230],
   ])('buys, drains and lands the blaster before the wheel (first: %s)', (first, done, end) => {
     const m = winMarks(first);
     expect(m).toMatchObject({ doneMs: done, endMs: end });
-    expect(m.spendMs - m.stampMs).toBeGreaterThanOrEqual(1000); // time to press it
+    expect(m.spendMs - PRESS.winGuardMs).toBeGreaterThanOrEqual(950); // time to press it
     expect(m.drainedMs - m.spendMs).toBeGreaterThanOrEqual(350); // time to see it go
     expect(m.landMs).toBeGreaterThanOrEqual(m.drainedMs);
     expect(m.landMs).toBeLessThan(m.doneMs);
@@ -82,18 +79,6 @@ describe('the Big Win’s beats', () => {
 });
 
 describe('the prizes’ paths', () => {
-  it('takes the friend from the cage to the middle to the pip', () => {
-    const at = (t: number, first = false) => friendPose(t, winMarks(first), CAGE, HERO, PIP);
-    expect(at(BIG_WIN.burstMs - 1).on).toBe(false);
-    expect(at(BIG_WIN.burstMs)).toMatchObject({ ...CAGE, on: true });
-    expect(at(BIG_WIN.friendOutMs).x).toBe(HERO.x);
-    const last = at(winMarks(false).pipMs - 0.01);
-    expect(last.x).toBeCloseTo(PIP.x, 0);
-    expect(last.h).toBeCloseTo(PIP.h, 0);
-    expect(at(winMarks(false).pipMs).on).toBe(false);
-    expect(at(winMarks(false).pipMs, true).x).toBe(HERO.x); // the first win holds
-  });
-
   it('hangs the blaster for sale, level, until it is paid for, then brings it to her hands', () => {
     const m = winMarks(false);
     const at = (t: number) => blasterPose(t, m, spot(500, 200, 200), spot(600, 300, 250), HERO);
@@ -112,15 +97,6 @@ describe('the prizes’ paths', () => {
     expect(coinSpot(0, 15, 16, 400, f, to).on).toBe(false);
     for (let i = 0; i < 16; i++)
       expect(coinSpot(400, i, 16, 400, f, to)).toMatchObject({ on: false, landed: true });
-  });
-
-  it('throws the bars outward, down and away', () => {
-    expect(barPose(0, 6, 0, 100)).toMatchObject({ rot: -0, scale: 1, alpha: 1 });
-    const [l, r] = [barPose(0, 6, 500, 100), barPose(5, 6, 500, 100)];
-    expect(l.dx).toBeLessThan(0);
-    expect(r.dx).toBeGreaterThan(0);
-    expect(r.dy).toBeGreaterThan(0);
-    expect(barPose(3, 6, 700, 100).alpha).toBe(0);
   });
 });
 

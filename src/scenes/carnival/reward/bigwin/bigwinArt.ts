@@ -1,4 +1,4 @@
-/** The Big Win's baked shapes, drawn once a session: the bolt of light, the villain's cracks, the NEW flag, and its depths. */
+/** The Big Win's baked shapes, drawn once a session: the explosion's ring and splinter, the villain's cracks, the NEW flag, and its depths. */
 
 import type Phaser from 'phaser';
 
@@ -10,23 +10,28 @@ import { bakeLauncherRays } from '../../prize/prizeArt';
 import { bakeWinArt } from '../../win/winArt';
 
 export const BIG_WIN_ART = {
-  bolt: 'bigwin-bolt',
+  shock: 'bigwin-shock',
+  shard: 'bigwin-shard',
   cracks: 'bigwin-cracks',
   flag: 'bigwin-flag',
 } as const;
 
 /** Half sizes of the baked pictures, logical px. */
-export const BOLT_HALF = { w: 100, h: 16 } as const;
+export const SHOCK_R = 150;
+const SHARD_HALF = { w: 24, h: 8 } as const;
 export const CRACKS_R = 100;
 export const FLAG_HALF = { w: 52, h: 22 } as const;
 
 /** Over the world and the pip, under nothing but the flash; the wheel (33) swings up beneath the tail. */
 export const BIG_WIN_DEPTH = {
-  bars: 34,
-  bolt: 35,
+  dim: 35,
   burst: 36,
   pip: 37,
+  glow: 37.2,
+  cageBack: 37.5,
   friend: 38,
+  cageFront: 38.5,
+  pieces: 39,
   blaster: 72,
   button: 73,
   gold: 74,
@@ -64,11 +69,19 @@ export function bakeBigWinArt(scene: Phaser.Scene): void {
   bakeFreedArt(scene);
   bakePayoutArt(scene);
   bakeLauncherRays(scene);
-  bakeGraphicsRect(scene, BIG_WIN_ART.bolt, BOLT_HALF.w, BOLT_HALF.h, (g) => {
-    const { w, h } = BOLT_HALF;
-    g.fillStyle(COLOUR.sunnyGold, 0.45).fillEllipse(0, 0, w * 2, h * 2);
-    g.fillStyle(COLOUR.sunnyGold, 0.9).fillEllipse(0, 0, w * 1.9, h * 1.1);
-    g.fillStyle(PALE, 1).fillEllipse(0, 0, w * 1.75, h * 0.5);
+  bakeGraphics(scene, BIG_WIN_ART.shock, SHOCK_R + 4, (g) => {
+    for (const [w, c, a] of [
+      [34, COLOUR.sunnyGold, 0.45],
+      [20, COLOUR.sunnyGold, 1],
+      [9, PALE, 1],
+    ] as const)
+      g.lineStyle(w, c, a).strokeCircle(0, 0, SHOCK_R - 18);
+  });
+  bakeGraphicsRect(scene, BIG_WIN_ART.shard, SHARD_HALF.w + 4, SHARD_HALF.h + 4, (g) => {
+    const { w, h } = SHARD_HALF;
+    g.fillStyle(COLOUR.ink, 1).fillTriangle(-w - 3, 0, w * 0.3, -h - 3, w + 3, h + 3);
+    g.fillStyle(COLOUR.sunnyGold, 1).fillTriangle(-w, 0, w * 0.3, -h, w, h);
+    g.fillStyle(PALE, 1).fillTriangle(-w * 0.6, 0, w * 0.3, -h * 0.7, w * 0.4, 0);
   });
   bakeGraphics(scene, BIG_WIN_ART.cracks, CRACKS_R + 4, cracks);
   bakeGraphicsRect(scene, BIG_WIN_ART.flag, FLAG_HALF.w + 4, FLAG_HALF.h + 4, (g) => {

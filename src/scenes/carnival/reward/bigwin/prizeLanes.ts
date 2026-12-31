@@ -40,16 +40,7 @@ export function buildPrizeLanes(
 ): PrizeLanes {
   const { host, pay, deal, marks, mode, layout } = a;
   const v = host.villain;
-  const friend = new FriendLane(
-    scene,
-    fx,
-    host.win.placeId,
-    layout,
-    a.cage,
-    host.win.first,
-    marks,
-    pay,
-  );
+  const friend = new FriendLane(scene, fx, host.win.placeId, layout, a.cage, marks, pay);
   const gold = new GoldLane(scene, fx, layout, pay, marks, v, mode.lite);
   if (!pay.offer) return { friend, gold, blaster: null, spend: null };
   fetchPrizeArt(scene, [pay.offer]);

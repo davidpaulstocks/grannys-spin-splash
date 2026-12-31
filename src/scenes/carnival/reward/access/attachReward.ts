@@ -2,13 +2,19 @@
 
 import Phaser from 'phaser';
 
-import { buzzClaim, buzzLand, buzzPeg, buzzRelease } from '../../feel/buzz';
+import { buzzClaim, buzzCrash, buzzLand, buzzPeg, buzzRelease } from '../../feel/buzz';
 import { rewardSeam } from '../rewardSeam';
 import { restoreMusic, rewardSound } from '../sound/rewardSound';
 import { worldFps } from './reduceRules';
 
 rewardSeam.sound = rewardSound;
-rewardSeam.buzz = { release: buzzRelease, peg: buzzPeg, land: buzzLand, claim: buzzClaim };
+rewardSeam.buzz = {
+  crash: buzzCrash,
+  release: buzzRelease,
+  peg: buzzPeg,
+  land: buzzLand,
+  claim: buzzClaim,
+};
 
 export function attachReward(scene: Phaser.Scene): void {
   const { state } = scene as unknown as { state: { mode: string } };

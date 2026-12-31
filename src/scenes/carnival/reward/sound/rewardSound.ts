@@ -25,6 +25,7 @@ import {
   buildRatchet,
   type Riser,
 } from './rewardSynth';
+import { buildCrash, buildRattle } from './cageSynth';
 import { landingChord, landingNote, tickLadder } from './tickLadder';
 
 export const REWARD_BUS = 'reward';
@@ -33,6 +34,8 @@ const LEAD_S = 0.01;
 const RATCHET_STEPS = 8;
 /** The music under the landing, and how long at most if no world follows. */
 const LAND_DUCK = { to: 0.1, maxS: 5 } as const;
+/** The music under the cage's explosion. */
+const CRASH_DUCK = { to: 0.25, s: 0.45 } as const;
 const DUCK_S = 0.02;
 const RESTORE_S = 0.12;
 
@@ -96,6 +99,17 @@ export const rewardSound: RewardSound = {
     const e = env();
     const { tonic, mode } = wonKey();
     if (e) buildLanding(e.ctx, e.bus, e.t, midiHz(landingNote(n, tonic, mode)));
+  },
+  rattle(ms) {
+    const e = env();
+    if (e) buildRattle(e.ctx, e.bus, e.t, ms / 1000);
+  },
+  crash(landMs) {
+    const e = env();
+    if (!e) return;
+    duckMusic(e.ctx, CRASH_DUCK.to, CRASH_DUCK.s);
+    const { tonic, mode } = wonKey();
+    buildCrash(e.ctx, e.bus, e.t, landMs / 1000, landingChord(tonic, mode).slice(1).map(midiHz));
   },
   idle() {
     const e = env();

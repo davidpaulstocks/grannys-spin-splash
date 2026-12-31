@@ -52,6 +52,10 @@ export interface RevealContext {
 export interface RewardSound {
   /** The Big Win's landings: 1 the gold (do), 2 the friend (mi), 3 the blaster bought (sol), 4 the wheel's rim (the octave). */
   landing(n: 1 | 2 | 3 | 4): void;
+  /** The cage's bars rattle for `ms`, harder as they go. */
+  rattle?(ms: number): void;
+  /** The cage explodes; the friend lands in `landMs`. */
+  crash?(landMs: number): void;
   /** One soft wooden tick: the wheel idling under the pointer (no note). Optional so a stand-in may leave it out. */
   idle?(): void;
   /** Schedules the spin's ticks: each peg's time in ms from now, in order; `loud` over 1 for a hard pull. */
@@ -67,6 +71,8 @@ export interface RewardSound {
 }
 
 export interface RewardBuzz {
+  /** The cage explodes. */
+  crash?(): void;
   release(): void;
   peg(): void;
   land(): void;

@@ -11,9 +11,13 @@ export interface BigWinLayout {
   readonly gold: { readonly x: number; readonly y: number; readonly scale: number };
   readonly iconsY: number;
   readonly iconGap: number;
-  /** The friend's middle and height. */
+  /** Where the cage explodes, and where the friend then lands, front and centre, with its name under it: middles and heights. */
+  readonly cage: { readonly x: number; readonly y: number; readonly h: number };
+  readonly tada: { readonly x: number; readonly y: number; readonly h: number };
+  readonly tadaNameY: number;
+  /** The friend's middle and height beside the blaster (the first win). */
   readonly hero: { readonly x: number; readonly y: number; readonly h: number };
-  /** The friend's name (the first win). */
+  /** Its name there. */
   readonly nameY: number;
   /** Where the blaster spins, and its width. */
   readonly hang: { readonly x: number; readonly y: number; readonly h: number };
@@ -47,6 +51,10 @@ export function bigWinLayout(v: WinView, rigTop: number | null): BigWinLayout {
   const heroFoot = bottom + (v.portrait ? 0 : 60);
   const heroH = Math.min(v.portrait ? 340 : 250, Math.max(130, (heroFoot - under) * 0.74));
   const heroY = Math.min(under + (heroFoot - under) * 0.5, heroFoot - heroH / 2);
+  // The explosion has the stage to itself: all of it from the HUD to her launcher.
+  const foot = bottom - (v.portrait ? 96 : 34);
+  const tadaH = Math.min(v.portrait ? 520 : 340, (foot - top) * 0.9);
+  const cageH = Math.min(tadaH * 1.12, foot - top);
   const hang = {
     x: cx + (v.portrait ? v.width * 0.24 : 270),
     y: under + room * (v.portrait ? 0.24 : 0.22),
@@ -55,6 +63,9 @@ export function bigWinLayout(v: WinView, rigTop: number | null): BigWinLayout {
   const buy = v.portrait ? { w: 300, h: 116 } : { w: 270, h: 98 };
   const { pip } = winLayout(v, rigTop);
   return {
+    cage: { x: cx, y: foot - cageH / 2, h: cageH },
+    tada: { x: cx, y: foot - tadaH / 2, h: tadaH },
+    tadaNameY: foot + (v.portrait ? 44 : 24),
     gold: { x: cx, y: goldY, scale: v.portrait ? 1.5 : 1.15 },
     iconsY,
     iconGap: v.portrait ? 84 : 72,
