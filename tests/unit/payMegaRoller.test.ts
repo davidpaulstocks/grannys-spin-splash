@@ -1,6 +1,6 @@
 /**
  * The mega and the roller (the `pay` arm, docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 3.5).
- * The mega: 850 ms in the air, hanging over everything until it comes down on its marker, which
+ * The mega: 600 ms in the air, hanging over everything until it comes down on its marker, which
  * tightens to its splash while a shadow grows; a 220 px splash grown by stage (capped at 320 px for the
  * mega only); from stage 2 an aftershock ring 1.35 times as wide 180 ms later. The roller: thrown, it
  * touches nothing until it lands a third of the way; then it rolls to the aimed point and 120 px past at
@@ -121,7 +121,7 @@ describe('the mega', () => {
     // No power tier carries it on through things: it bursts where it lands.
     expect(b.pierce).toBe(0);
     expect(b.ricochets).toBe(0);
-    expect((700 / (BOLT_SPEED * (b.speed ?? 0))) * 1000).toBeCloseTo(850, 6);
+    expect((700 / (BOLT_SPEED * (b.speed ?? 0))) * 1000).toBeCloseTo(600, 6);
   });
 
   it('previews its big ring, breathing, and the aftershock’s', () => {

@@ -22,7 +22,7 @@ export interface FlightRow {
  * share of that (its roll is `ROLLER.speedPxS`). The caps let
  * every lob show in full over any throw up to 1000 px (the mega's up to its 0.22 share).
  */
-export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
+const SLOW_FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
   piercer: { ms: 170, arc: 0, arcMaxPx: 0 },
   rapid: { ms: 200, arc: 0.03, arcMaxPx: 30 },
   bomb: { ms: 240, arc: 0.045, arcMaxPx: 45 },
@@ -54,6 +54,51 @@ export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
   freeze: { ms: 320, arc: 0.065, arcMaxPx: 65 },
   vortex: { ms: 380, arc: 0.07, arcMaxPx: 70 },
 };
+
+/**
+ * The kill switch for the quicker lobs (the owner: Splash Jr's big lobbed ball "takes so long to travel
+ * through the air" and is "a little bit dissatisfying"). True: the slow lobbed payloads fly in the times
+ * of `QUICK_FLIGHT_MS` and a roller rolls at `ROLLER_QUICK_SPEED_PX_S`. False: the table above, as it was.
+ */
+export const QUICK_LOBS_ON = true;
+
+/** Longest a shot may take to a landing up to `FLIGHT_CHECK_PX` away with the quicker lobs on, ms (the unit test holds every blaster to it). */
+export const MAX_FLIGHT_MS = 800;
+/** The standard distances the cap is checked at, px (a close, a mid-field and a far throw). */
+export const FLIGHT_CHECK_PX = [300, 500, 700] as const;
+/** A roller's roll speed with the quicker lobs on, px/s (it was 700). */
+export const ROLLER_QUICK_SPEED_PX_S = 900;
+
+/**
+ * The slow payloads' new rows: ms, with the lob (arc) untouched so a lob still reads as a lob. The
+ * bouncer is Splash Jr's (and a dozen others'); the mega keeps a long hang, but a 0.6 s one.
+ */
+const QUICK_FLIGHT_MS: Readonly<Partial<Record<LauncherId, number>>> = {
+  bouncer: 240,
+  lobber: 400,
+  wide: 400,
+  volley: 400,
+  wave: 400,
+  macaron: 400,
+  mega: 600,
+};
+
+function quicken(): Record<LauncherId, FlightRow> {
+  const out = { ...SLOW_FLIGHT_BY_PAYLOAD } as Record<LauncherId, FlightRow>;
+  for (const [id, ms] of Object.entries(QUICK_FLIGHT_MS)) {
+    const row = out[id as LauncherId];
+    out[id as LauncherId] = {
+      ...row,
+      ms: ms as number,
+    };
+  }
+  return out;
+}
+
+/** The flight table in use: the quicker lobs, or the old times when `QUICK_LOBS_ON` is off. */
+export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = QUICK_LOBS_ON
+  ? quicken()
+  : SLOW_FLIGHT_BY_PAYLOAD;
 
 /**
  * A bolt's speed is its distance over its flight time, never under `floorPxS` (a short lob does not

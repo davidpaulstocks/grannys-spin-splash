@@ -3,6 +3,7 @@
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import type { ArcRow } from '../depthfire/depthfire.data';
 import { rowOf } from '../launchers/catalogRules';
+import { QUICK_LOBS_ON } from '../launchers/flight/flight.data';
 import { DIRECT_BY_RANK, FASTFIRST_ON, FASTFIRST_PARAM } from './fastfirst.data';
 
 /** Set by tests. */
@@ -10,6 +11,14 @@ let forced: boolean | null = null;
 export function forceFastFirst(on: boolean | null): void {
   forced = on;
 }
+
+/** Set by tests: false brings back the weighty calm flight the older tests pin. */
+let quickForced: boolean | null = null;
+export function forceQuickPace(on: boolean | null): void {
+  quickForced = on;
+}
+/** Whether the calm flight's time is capped at `QUICK_PACE` (the quicker lobs, `QUICK_LOBS_ON`). */
+export const quickPaceOn = (): boolean => quickForced ?? QUICK_LOBS_ON;
 
 /** Whether the fast first flight plays on this page. */
 export function fastFirstOn(

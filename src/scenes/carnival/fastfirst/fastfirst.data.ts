@@ -31,3 +31,11 @@ export const FAST_ARCS: Readonly<Record<ArcBand, ArcRow>> = {
 export const PACE_CUT = 0.85;
 /** At full directness the slow-motion before a hit dips this much less deep (0.6: it only slows to 0.8 instead of 0.5). */
 export const SLOWMO_CUT = 0.6;
+
+/**
+ * Measured on a phone (tools/freeaim/flight-probe.mjs): past the fourth launcher the Garden's weighty flight comes back in full,
+ * and Splash Jr's big lobbed ball spent 0.75 s in the air against the Shark Soaker's 0.21 s ("it takes so long to travel", the
+ * owner). With `QUICK_LOBS_ON` (flight.data.ts) no launcher's calm flight takes more than this long a base and this much more
+ * per unit of depth, seconds; the arc's height (apex) is untouched, so a lob still looks like a lob.
+ */
+export const QUICK_PACE = { s: 0.3, perU: 0.14 } as const;

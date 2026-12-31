@@ -5,6 +5,7 @@
  */
 
 import type { PayloadId } from '../catalog.types';
+import { QUICK_LOBS_ON, ROLLER_QUICK_SPEED_PX_S } from '../flight/flight.data';
 
 /** Five balloons (six, seven, nine by stage) leave this far apart and land in a row this far apart. */
 export const VOLLEY = {
@@ -47,7 +48,7 @@ export const CLUSTER = {
 export const ROLLER = {
   touchShare: 1 / 3,
   pastPx: 120,
-  speedPxS: 700,
+  speedPxS: QUICK_LOBS_ON ? ROLLER_QUICK_SPEED_PX_S : 700,
   /** It bowls through everything within this many times its width while rolling. */
   widthMul: 1.8,
   /** The small splash where it stops, px (grown by the stage as a splash is). */

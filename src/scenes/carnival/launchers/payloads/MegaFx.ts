@@ -77,7 +77,7 @@ export class MegaFx {
 
   /**
    * Bolt `b` is in flight: a mega not yet marked puts its marker down where it will land, in `tint`
-   * (`fromCup`: set off late from a trebuchet's cup, it is timed again from there for its 850 ms).
+   * (`fromCup`: set off late from a trebuchet's cup, it is timed again from there for its 600 ms).
    */
   watch(b: Bolt, tint: number, fromCup: boolean): void {
     if (!b.mega || this._marks.some((q) => q.bolt === b)) return;

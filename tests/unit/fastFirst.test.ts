@@ -7,6 +7,7 @@ import {
   directnessOf,
   directnessOfRank,
   fastFirstOn,
+  forceQuickPace,
   setDirectness,
 } from '../../src/scenes/carnival/fastfirst/fastFirst';
 import { DIRECT_BY_RANK } from '../../src/scenes/carnival/fastfirst/fastfirst.data';
@@ -14,9 +15,13 @@ import { slowShare } from '../../src/scenes/carnival/freeaim/slowmoRules';
 import { LAUNCHER_CATALOG } from '../../src/scenes/carnival/launchers/catalogRules';
 import { paceAt } from '../../src/scenes/carnival/onebomb/weightRules';
 
-beforeEach(() => forceCalm(true));
+beforeEach(() => {
+  forceCalm(true);
+  forceQuickPace(false);
+});
 afterEach(() => {
   forceCalm(null);
+  forceQuickPace(null);
   setDirectness(undefined);
 });
 

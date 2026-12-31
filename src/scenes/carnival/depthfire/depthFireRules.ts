@@ -14,10 +14,11 @@ import {
   FLAT_RANGE_MUL,
   FLIGHT_CAP_S,
   type ArcBand,
+  type ArcRow,
 } from './depthfire.data';
 import { feel } from '../pullfeel/depthFeelHook';
-import { FAST_ARCS } from '../fastfirst/fastfirst.data';
-import { directNow, mixRow } from '../fastfirst/fastFirst';
+import { FAST_ARCS, QUICK_PACE } from '../fastfirst/fastfirst.data';
+import { directNow, mixRow, quickPaceOn } from '../fastfirst/fastFirst';
 
 export interface Pt {
   readonly x: number;
@@ -40,12 +41,22 @@ export interface Lawn {
 const arcs = (): typeof ARCS => {
   const base = pick(ARCS, CALM_ARCS);
   const d = directNow();
-  if (d <= 0) return base;
-  return {
-    lob: mixRow(base.lob, FAST_ARCS.lob, d),
-    throw: mixRow(base.throw, FAST_ARCS.throw, d),
-    zinger: mixRow(base.zinger, FAST_ARCS.zinger, d),
-  };
+  const mixed =
+    d <= 0
+      ? base
+      : {
+          lob: mixRow(base.lob, FAST_ARCS.lob, d),
+          throw: mixRow(base.throw, FAST_ARCS.throw, d),
+          zinger: mixRow(base.zinger, FAST_ARCS.zinger, d),
+        };
+  if (!quickPaceOn()) return mixed;
+  // The time of a throw is never longer than the quick pace (a lob keeps its apex): later blasters no longer crawl.
+  const quick = (r: ArcRow): ArcRow => ({
+    ...r,
+    s: Math.min(r.s, QUICK_PACE.s),
+    perU: Math.min(r.perU, QUICK_PACE.perU),
+  });
+  return { lob: quick(mixed.lob), throw: quick(mixed.throw), zinger: quick(mixed.zinger) };
 };
 
 export const unit = (v: number): number => Math.max(0, Math.min(1, v));
