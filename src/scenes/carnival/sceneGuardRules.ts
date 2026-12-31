@@ -8,10 +8,12 @@ export function turnPlan(
   width: number,
   height: number,
   mode: string,
+  /** The villain is beaten and the win is playing (the mode is still 'play' for its first seconds): a restart would lose the way on. */
+  won = false,
 ): TurnPlan {
   if (height < 8 || width < 8) return 'none'; // no size at all (a page Poki has collapsed never gets this far: systems/resizeGuard.ts)
   if (height > width === builtPortrait) return 'none';
-  return mode === 'play' ? 'restart' : 'wait';
+  return mode === 'play' && !won ? 'restart' : 'wait';
 }
 
 /** What the sound should do for a page that is `hidden`, given the audio context's state. */

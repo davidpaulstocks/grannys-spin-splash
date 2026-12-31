@@ -16,6 +16,7 @@ import { audioBus } from '../../audio/AudioBus';
 import { CONTEXT_REBUILD } from '../../systems/gameGuards';
 import { hiddenAudioAction, turnPlan } from './sceneGuardRules';
 import { showScreenCover } from '../../utils/screenCover';
+import { winHeld } from './reward/winPlay';
 import { turnData } from './turn/turnResume';
 
 interface CarnivalLike {
@@ -36,7 +37,7 @@ export function restartOnTurn(scene: Phaser.Scene): void {
   };
   const check = (): void => {
     const now = scene.scale.gameSize;
-    const plan = turnPlan(builtPortrait, now.width, now.height, state.mode);
+    const plan = turnPlan(builtPortrait, now.width, now.height, state.mode, winHeld());
     scene.events.off(Phaser.Scenes.Events.UPDATE, check);
     if (plan === 'restart') go();
     // Turned during a wrap-up: look again each frame until play is back (or the phone is turned back).
@@ -46,7 +47,7 @@ export function restartOnTurn(scene: Phaser.Scene): void {
   // Lost during a wrap-up or behind the pause screen it waits for play, as a turn does (a paused scene has no updates).
   const rebuild = (): void => {
     scene.events.off(Phaser.Scenes.Events.UPDATE, rebuild);
-    if (state.mode === 'play' && scene.sys.isActive()) go();
+    if (state.mode === 'play' && !winHeld() && scene.sys.isActive()) go();
     else scene.events.on(Phaser.Scenes.Events.UPDATE, rebuild);
   };
   const off = (): void => {
