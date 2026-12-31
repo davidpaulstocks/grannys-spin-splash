@@ -4,6 +4,7 @@
  * the world's big bonus moment), so two never share the stage.
  */
 
+import { rewardOn } from '../reward/rewardSwitch';
 import {
   MOMENT_AT_MS,
   MOMENT_HOLD_MS,
@@ -128,11 +129,18 @@ export const STAGE = { cap: 6, clearMs: 1200 } as const;
 
 const plans = new Map<string, Feature[]>();
 
+/** The one a world keeps with the new win and wheel. */
+function oneFeature(all: readonly Feature[]): Feature[] {
+  const kept = all.find((f) => f.kind === 'star') ?? all.find((f) => f.kind === 'moment') ?? all[0];
+  return kept ? [kept] : [];
+}
+
 /** The features of lap `round` (0-based) in `placeId`, by wave. Pure: the same place and lap always give the same plan. */
 export function featurePlan(placeId: string, round: number): Feature[] {
   // A place's plan is another one once its gang is in (its pack arrives before it is played).
   const gang = placeId !== 'garden' && setOf(placeId) !== undefined;
-  const key = `${placeId}|${round}|${gang}`;
+  const one = rewardOn();
+  const key = `${placeId}|${round}|${gang}|${one}`;
   const had = plans.get(key);
   if (had) return had;
   const themes: WaveTheme[] = themeSequence(placeId, round);
@@ -186,6 +194,8 @@ export function featurePlan(placeId: string, round: number): Feature[] {
       holdMs: stayMs(p.move),
     });
   }
+  // One goal in the fight: the world's own star piece (its moment where it has none) and nothing else.
+  if (one) out.splice(0, out.length, ...oneFeature(out));
   out.sort((a, b) => a.wave - b.wave);
   plans.set(key, out);
   return out;

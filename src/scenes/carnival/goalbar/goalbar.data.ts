@@ -19,6 +19,8 @@ export const GOALBAR = {
   countPx: { landscape: 22, portrait: 24 },
   depth: 68,
   outline: 4,
+  /** How short of full the bar stays until it is full. */
+  shortOfFull: 0.02,
   /** The shown fill catches up with the real one at this share a second. */
   catchUp: 0.9,
   /** Fade in / out, ms. */

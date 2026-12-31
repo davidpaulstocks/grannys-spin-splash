@@ -14,6 +14,7 @@ import { view } from '../../../../utils/view';
 import type { ExtrasHost } from '../../CarnivalExtras';
 import { maxLinksFor } from '../../chain/chainRules';
 import { cageSpot, heartPoint, heartSlots } from '../../hud/hudLayout';
+import { rewardOn } from '../../reward/rewardSwitch';
 import { activeJeopardy } from '../../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../../prize/LauncherPrize';
 import { progressHost, type ProgressHost } from '../progressHost';
@@ -123,6 +124,8 @@ export class Stickers {
 
   /** `kind` has been earned now; `count` is a chain's length for its middle. */
   offer(kind: StickerKind, count?: number): void {
+    // Nothing pops up over the fight with the new win.
+    if (rewardOn()) return;
     if (count !== undefined) this._counts[kind] = count;
     this._queue.offer(kind, this._t);
   }

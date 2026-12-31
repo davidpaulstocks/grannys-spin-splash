@@ -15,14 +15,16 @@ import { rarityColour } from '../../../ui/gunRarity';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { ExtrasHost, ExtrasView } from '../CarnivalExtras';
-import { collectionLayout, launcherStepsAsideForBoss } from '../hud/hudLayout';
+import { collectionLayout } from '../hud/hudLayout';
 import type { PurseLink } from '../purse/purseLink';
 import { worldNumber } from '../jeopardy/jeopardyRules';
-import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
+import { padlocksOn, rewardOn } from '../reward/rewardSwitch';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import { NO_PRIZES, prizesOwed, type PrizeCount } from '../prize/prizeRules';
 import { commitPurchase, shopNextLauncher } from './shopNext';
 import { bankGold } from './bank';
+import { bossAside, locksGold, shopBusy } from './shopReward';
+import '../launchers/held/worldPrize'; // the blaster the villain holds
 import { PADLOCK_COINS, VILLAIN_COINS } from './launcherEconomy.data';
 import {
   LADDER,
@@ -32,6 +34,7 @@ import {
   priceOf,
   rarityRank,
   villainBurst,
+  villainGold,
   type BurstAsk,
 } from './launcherEconomy';
 import { buyGapMs, handoverOpens, isHandover } from './handover';
@@ -113,7 +116,7 @@ export class LauncherShop {
   }
 
   get steppedAside(): boolean {
-    return this._aside();
+    return bossAside(this._h.pieces);
   }
 
   /** Where the next launcher's picture is (a purchase bursts out of it). */
@@ -132,21 +135,25 @@ export class LauncherShop {
     const next = shopNextLauncher(owned, LADDER);
     this._bursts(next);
     this._villain(next);
+    if (rewardOn()) return this._keep(dtMs, now, v);
     const price = next ? priceOf(next, view.portrait) : 0;
-    const aside = this._aside();
+    const aside = bossAside(this._h.pieces);
     const t = this._ticker.step(s.gold, now);
     if (t.released > 0) this._bar.tick();
     const fill = next ? chestBarShare(p, barShare(t.shown, price), next, price) : 0; // by stage in a chest place
     const share = next ? chestBarShare(p, barShare(s.gold, price), next, price) : 0;
-    this._bar.busy = this._busy(v) || aside;
+    this._bar.busy = shopBusy(p, v, this._prize.showing) || aside;
     this._bar.nextIn = this.purse?.nextIn() ?? 1;
     const drawn = next && this.purse ? this.purse.barShare(fill, price) : fill;
     this._bar.show(next, drawn, dtMs, aside, share);
-    this._pip.update(collectionLayout(view), PIP_IN_PLAY && !aside && !this._busy(v));
+    this._pip.update(
+      collectionLayout(view),
+      PIP_IN_PLAY && !aside && !shopBusy(p, v, this._prize.showing),
+    );
     const full = next !== null && s.gold >= price && !chestHoldsAt(p.placeId, next); // the chest hands it over
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
-    const busy = this._busy(v) || aside;
+    const busy = shopBusy(p, v, this._prize.showing) || aside;
     const sinceBuyMs = affordSession.frame(dtMs, next, full);
     const emptyWall = !p.boss() && !p.field().list.some((t) => t.alive);
     // Launchers 2 to 6 are handed over: no card, their own gap (`handover.ts`); later ones as before.
@@ -168,47 +175,32 @@ export class LauncherShop {
       })
     )
       offerPick(this._h, next, (id) => this._buy(id, price));
-    if (now - this._savedAt >= BUY.saveEveryMs) {
-      this._savedAt = now;
-      bankGold(s.gold);
-    }
+    this._bank(now);
   }
 
-  /** Upright, the boss's bar takes the launcher's place beside the cage: the launcher steps aside while he is out. */
-  private _aside(): boolean {
-    const boss = this._h.pieces.boss();
-    return (
-      launcherStepsAsideForBoss(view) &&
-      boss !== null &&
-      (boss.state === 'intro' || boss.state === 'fight')
-    );
+  /** The gold is kept as it grows. */
+  private _bank(now: number): void {
+    if (now - this._savedAt < BUY.saveEveryMs) return;
+    this._savedAt = now;
+    bankGold(this._h.pieces.state.gold);
   }
 
-  /** Something has the stage: the villain's warning or entrance, the cage's climax, a show, a knock-out, the end of a world, a hit-stop. */
-  private _busy(v: ExtrasView): boolean {
+  /** One blaster a world, the villain's: no bar, no card and no sale in play, only the bank and the way into the Line-Up. */
+  private _keep(dtMs: number, now: number, v: ExtrasView): void {
     const p = this._h.pieces;
-    const s = p.state;
-    const boss = p.boss();
-    return (
-      v.mode !== 'play' ||
-      !s.live ||
-      s.coldOpenHolds ||
-      s.freezeMs > 0 ||
-      v.bursting ||
-      v.finished ||
-      (p.cage()?.active ?? false) ||
-      this._prize.showing ||
-      (v.bossUp && !boss) ||
-      (boss !== null && boss.state !== 'fight') ||
-      (activeJeopardy()?.ko.active ?? false)
-    );
+    const aside = bossAside(this._h.pieces);
+    affordSession.frame(dtMs, null, false);
+    this._bar.show(null, 0, dtMs, aside, 0);
+    const up = PIP_IN_PLAY && !aside && !shopBusy(p, v, this._prize.showing);
+    this._pip.update(collectionLayout(view), up);
+    this._bank(now);
   }
 
   /** Every padlock that has broken since the last frame bursts into gold toward the next launcher. */
   private _bursts(next: string | null): void {
     const p = this._h.pieces;
     const arc = p.arc();
-    if (!arc) return;
+    if (!arc || !padlocksOn()) return;
     const was = this._paid.round === p.state.round ? this._paid.paid : 0;
     const { owed, count } = prizesOwed(this._paid, p.state.round, arc.broken);
     this._paid = count;
@@ -234,7 +226,10 @@ export class LauncherShop {
     const boss = p.boss();
     if (!boss?.beaten || this._villainPaid === p.state.round) return;
     this._villainPaid = p.state.round;
-    const gold = villainBurst(this._ask(next));
+    const ask = this._ask(next);
+    const locks = padlocksOn() ? 0 : locksGold(ask, p.state.ownShots);
+    const gold =
+      (rewardOn() ? villainGold(next, view.portrait, ask.mul) : villainBurst(ask)) + locks;
     if (!hoardSeam.fall?.(boss.target.m, gold)) this._pay(gold, boss.target.m, VILLAIN_COINS);
   }
 

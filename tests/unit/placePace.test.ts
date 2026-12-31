@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { setReward } from '../../src/scenes/carnival/reward/rewardSwitch';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { WAVES_PER_ROUND } from '../../src/scenes/carnival/carnival.data';
 import { featurePlan } from '../../src/scenes/carnival/setpiece/setPieceRules';
@@ -95,6 +96,10 @@ describe('the pace of a world', () => {
 });
 
 describe('the round shape of the first worlds', () => {
+  // The world as it is with the new win and wheel off (on: `oneGoal.test.ts`).
+  beforeAll(() => setReward(false));
+  afterAll(() => setReward(null));
+
   it("the Garden's third wave is the golden parade: its balloons, four others, an 8 s clock", () => {
     expect(isParadeWave('garden', 3, 0)).toBe(true);
     expect(paceQuota('garden', 3, 0, themeFor('garden', 3, 0))).toBe(PARADE_WAVE.fillers);
@@ -118,6 +123,10 @@ describe('the round shape of the first worlds', () => {
 });
 
 describe('a driven player in the first three worlds', () => {
+  // The world as it is with the new win and wheel off (on: `oneGoal.test.ts`).
+  beforeAll(() => setReward(false));
+  afterAll(() => setReward(null));
+
   it(`has something to splash by ${PACE_TARGETS.firstTargetMs / 1000} s (the first wave flies in behind the villain)`, () => {
     for (const id of FIRST)
       expect(paceTimeline(id, 1).firstWaveMs, id).toBeLessThanOrEqual(PACE_TARGETS.firstTargetMs);

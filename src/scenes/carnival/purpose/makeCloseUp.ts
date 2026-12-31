@@ -13,6 +13,7 @@ import type { VillainActor } from '../coldopen/VillainActor';
 import { placeIndexOf } from '../rails/railIcons';
 import { CageCloseUp } from './CageCloseUp';
 import { closeUpDelayMs } from './closeUpRules';
+import { rewardOn } from '../reward/rewardSwitch';
 import { goalbarActive } from '../goalbar/goalbarActive';
 import { shoutFree } from './freeBanner';
 import { BANNER, PURPOSE_ON } from './purpose.data';
@@ -58,6 +59,8 @@ export class CloseUpRun {
     const scene = this._h.scene;
     holdCage(scene, false);
     noteLanded(scene);
+    // The snatch says it by itself with the new win: no words and no hand over it.
+    if (rewardOn()) return;
     if (this._kind !== 'full' || placeIndexOf(this._h.placeId) > 0) return;
     shoutFree(this._h.placeId, false);
     noteBanner(scene, scene.time.now);

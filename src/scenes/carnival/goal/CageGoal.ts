@@ -15,6 +15,7 @@ import { COLOUR } from '../../../utils/colour';
 import { ART } from '../carnivalArt';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
+import { padlocksOn } from '../reward/rewardSwitch';
 import { goalbarActive } from '../goalbar/goalbarActive';
 import { CALL, SPARKS } from './goal.data';
 import { callDue, sparkLock, sparkPoint } from './goalRules';
@@ -60,6 +61,8 @@ export class CageGoal {
     const arc = p.arc();
     const cage = p.cage();
     if (!arc || !cage || mode !== 'play') return this._hideAll();
+    // No padlocks: nothing calls, sparks or shows a lock before the climax.
+    if (!padlocksOn() && !cage.active) return this._hideAll();
     const lit = cage.lit;
     const lock = arc.isCaged ? sparkLock(arc.broken, cage.active) : null;
     this._call(dtMs, lit >= 0 || cage.active || p.boss() !== null);

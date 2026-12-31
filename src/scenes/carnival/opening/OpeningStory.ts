@@ -18,6 +18,7 @@ import { CageHand } from '../CageHand';
 import { cornerCageSpot } from '../coldopen/coldOpenHome';
 import { pipSize, pipSpot } from '../purpose/pipLayout';
 import { holdCage } from '../purpose/signals';
+import { padlocksOn, rewardOn } from '../reward/rewardSwitch';
 import type { ScenePieces } from '../sceneHosts';
 import { winSound } from '../win/winSound';
 import { ACTOR, PAYOFF } from './opening.data';
@@ -97,6 +98,14 @@ export class OpeningStory {
   payoff(hold: WaveHold): void {
     if (this._hold) return;
     this._hold = hold;
+    if (rewardOn()) {
+      // No swoop back, no bangs and no banner in the fight: the place still drains, and play goes on.
+      this._released = this._payOver = true;
+      this._payT = 0;
+      this._drainAt = this._t;
+      hold.holdWaves(false);
+      return;
+    }
     hold.holdWaves(true);
   }
 
@@ -173,8 +182,8 @@ export class OpeningStory {
       a.cage(x, y, size, landSquash(g.settleK, ACTOR.landSquash), rot, tremble);
     } else a.hideCage();
     if (g.landed && !this._landedFx) this._land();
-    this._paintLocks(g.drops, g.lockAlpha);
-    for (; this._clanked < g.clanked; this._clanked++) this._clank(this._clanked);
+    if (padlocksOn()) this._paintLocks(g.drops, g.lockAlpha);
+    for (; padlocksOn() && this._clanked < g.clanked; this._clanked++) this._clank(this._clanked);
     if (g.pipsOwn) holdCage(this._p.scene, false);
     if (g.over) {
       this._gagOver = true;

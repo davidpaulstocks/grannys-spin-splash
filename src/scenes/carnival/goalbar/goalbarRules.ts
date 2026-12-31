@@ -37,7 +37,7 @@ export function segmentOf(progress: number, round: number, broken: number): Segm
   const share = b >= G.locks ? 1 : clamp01((progress - lo) / Math.max(1e-6, hi - lo));
   const hits = Math.min(goal, Math.floor(share * goal));
   const raw = (b + share) / G.locks;
-  return { broken: b, hits, goal, fill: b >= G.locks ? 1 : Math.min(raw, 1 - 0.02) };
+  return { broken: b, hits, goal, fill: b >= G.locks ? 1 : Math.min(raw, 1 - G.shortOfFull) };
 }
 
 /** Where each padlock sits along the bar (0 to 1): the thirds, the last at the end. */

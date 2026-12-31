@@ -369,3 +369,21 @@ Each is one constant in `reward.data.ts`.
 - Whether Poki's Game Events table counts plays or events; which file sets the leave phase; where the 3D stage decides to draw.
 - The hub's stars against the existing near-miss and gold rules in `wheelState.ts` (read in outline).
 - Poki's written position on prize wheels. Section 11 is the conservative reading.
+
+## Appendix: the nine switches section 2 left unread (read for P5, 2026-12-31)
+
+Read in the code, not watched in play. The rule applied: in the fight, nothing gives a prize the player did not cause, nothing is a chest, and nothing counts toward a second goal. Each cut is behind `REWARD_V2_ON`, so `?reward2=0` brings it back.
+
+| Switch | What it does | Verdict | Why |
+|---|---|---|---|
+| `TIME_MILESTONES_ON` (`pulse/`) | At 30, 60, 90, 120 and 180 s of play it gives a prize (coin shower, surge, present, blast, golden creature); its medal is already off with the lean HUD | **CUT** (`pulse/pulseSwitch.ts`) | A prize for the clock: the player did nothing to cause it, which is the owner's complaint about "random" rewards |
+| `MYSTERY_GIFTS_ON` (`pulse/`) | Every 40 to 55 s of open play a treasure chest drifts across; popped, it gives coins, a surge, a friend, a blast, a heart or confetti | **CUT** (`pulse/pulseSwitch.ts`) | A chest before the killing blow, with contents nobody can predict |
+| `COUNTDOWN_ON` (`surprise/`) | An icon in a filling ring 4.5 s before a conga or a rainbow | **CUT** (`SurpriseDirector.ts`) | A second thing filling up beside the bar; it was already off with the lean HUD |
+| `CONGA_ON` (`surprise/`) | A line of six to eight creatures; splash the crowned leader and the line goes up | **KEEP** | Creatures to splash, no word, coins only, open play only (never with a villain) |
+| `RAINBOW_ON` (`surprise/`) | Big creatures drift down for 8 s, each worth two pops | **KEEP** | The same: something to splash, no word, open play only |
+| `ENCORE_ON` (`encore/`) | 35 pops fill rings round the band strip's faces, then the friends fire a volley | **CUT** (`attachEncore.ts`) | Its meter is drawn on the band strip, which row 10 takes out of play; without it the volley has no visible cause, and it could fire in the villain's fight. The musicians' own cues stay |
+| `SPECTACLE_ON` (`spectacle/`) | Numbers only: how many creatures the Garden throws, how big and how fast | **KEEP** | No message and no reward |
+| `CROWD_ON` (`waves/crowd.data.ts`) | Numbers only: how full the stage may be, and the creatures kept clear of the HUD | **KEEP** | It is what stops clutter |
+| `GARDEN_MOMENTS` (`moments/`) | The first pop, the chain callouts, the rainbow splash, the padlock's leap, the chest runner, the villain's landing, the finale's fireworks | **KEEP**, less two | The padlock's leap goes with the padlocks. The chest runner goes (a chest in play; its JACKPOT! word is gone from the source whatever the switch says). The callouts stay as small words at the hit, at most their plain size |
+
+**A cost to watch.** With the padlocks and all but one set piece gone, the driven model of the Garden's first lap has no set piece, padlock or villain for up to about 74 s (it was at most 36 s; a new wave still comes at least every 36 s). The conga, the rainbow, the rainbow splash and the level bar are not in that model. If players leave in the Garden's middle, this is the first place to look.

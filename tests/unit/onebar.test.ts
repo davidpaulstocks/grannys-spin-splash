@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { setReward } from '../../src/scenes/carnival/reward/rewardSwitch';
 import { launcherLayout, hudRects, type HudView } from '../../src/scenes/carnival/hud/hudLayout';
 import { barLayout } from '../../src/scenes/carnival/goalbar/goalbarLayout';
 import {
@@ -26,6 +27,10 @@ const apart = (
 ): boolean => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
 
 describe('the one bar', () => {
+  // The world as it is with the new win and wheel off (on: `oneGoal.test.ts`).
+  beforeAll(() => setReward(false));
+  afterAll(() => setReward(null));
+
   it('is on, and `?onebar=0` turns it off only in a test build', () => {
     expect(ONEBAR_ON).toBe(true);
     expect(onebarOn(true, '?onebar=0', true)).toBe(false);

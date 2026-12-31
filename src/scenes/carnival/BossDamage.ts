@@ -2,7 +2,6 @@
 
 import { weakRingDepth } from './readable/readableRules';
 import Phaser from 'phaser';
-
 import { laughLeft } from '../../r3d/bossrig/bossSeam';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
@@ -11,6 +10,7 @@ import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
 import { bandedDamage, floorDue } from './bosses/rubberBand';
+import { heldDamage } from './launchers/held/heldNow';
 import { lentBossDamage } from './lend/lendRuntime';
 import { worldNumber } from './jeopardy/jeopardyRules';
 import type { CarnivalFx } from './CarnivalFx';
@@ -113,7 +113,7 @@ export class BossDamage {
   banded(r: { damage: number; tink: boolean }, ageMs: number, maxHp: number): number {
     const floorOk = !r.tink && floorDue(ageMs, this._lastFloor);
     if (floorOk && r.damage > 0) this._lastFloor = ageMs;
-    const d = bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk);
+    const d = bandedDamage(heldDamage(r.damage, this._world), ageMs, maxHp, this._world, floorOk);
     return this.pace.hit(lentBossDamage(d, ageMs, maxHp, r.tink), ageMs);
   }
 

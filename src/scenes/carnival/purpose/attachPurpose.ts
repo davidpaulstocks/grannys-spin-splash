@@ -16,6 +16,7 @@ import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
 import { goalbarActive } from '../goalbar/goalbarActive';
 import { hudLean } from '../hud/hudLeanState';
+import { padlocksOn } from '../reward/rewardSwitch';
 import type { WrapUp } from '../win/wrapUp';
 import { CagePips } from './CagePips';
 import { PURPOSE_ON } from './purpose.data';
@@ -44,19 +45,20 @@ export function attachPurpose(scene: Phaser.Scene): void {
     hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false) || s._boss !== null;
   const peek = new VillainPeek(scene, s._placeId, s.state.round);
   // The goal bar's milestones replace the pips under the corner cage.
-  const pips = goalbarActive()
-    ? null
-    : new CagePips(
-        scene,
-        s._fx,
-        {
-          centre: () => (s._arc?.isCaged ? s._arc.cageCentre() : null),
-          broken: () => s._arc?.broken ?? 0,
-          finaleBurst: () => s._cage?.bursting ?? false,
-          away: () => hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false),
-        },
-        () => peek.show('upset'),
-      );
+  const pips =
+    goalbarActive() || !padlocksOn()
+      ? null
+      : new CagePips(
+          scene,
+          s._fx,
+          {
+            centre: () => (s._arc?.isCaged ? s._arc.cageCentre() : null),
+            broken: () => s._arc?.broken ?? 0,
+            finaleBurst: () => s._cage?.bursting ?? false,
+            away: () => hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false),
+          },
+          () => peek.show('upset'),
+        );
   const band = attachBandStrip(scene, s._placeId, s._fx, () => s._fire?.scheme ?? null);
   let seenLandings = 0;
   const tick = (_t: number, delta: number): void => {

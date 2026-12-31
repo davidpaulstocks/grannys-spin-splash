@@ -239,7 +239,7 @@ export class WaveDirector {
     const theme = themeFor(this._place, spec.inRound, spec.round);
     const beats = firstBeats(this._place, spec.inRound, spec.round, flowBeats(simpleOn()));
     return new WaveFlow({
-      quota: groupQuota(paceQuota(this._place, spec.inRound, spec.round, theme)),
+      quota: groupQuota(paceQuota(this._place, spec.inRound, spec.round, theme), this._place),
       gapMs: spec.spawnGapMs,
       shape: theme.shape,
       introHoldMs: spec.inRound === 1 ? 0 : beats.introHoldMs,

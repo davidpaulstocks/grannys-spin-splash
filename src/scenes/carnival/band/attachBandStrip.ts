@@ -17,6 +17,7 @@ import { BandStripFull } from './BandStripFull';
 import { BandStripTap, type PullTaker } from './BandStripTap';
 import { openBand } from './openBand';
 import { setStripFaces } from '../encore/stripFaces';
+import { rewardOn } from '../reward/rewardSwitch';
 import { playBottom } from '../playArea';
 import { isFirstLaunch } from '../resume';
 import { tapAllowed, zoneBelowLine } from './stripTapGate';
@@ -32,6 +33,8 @@ export function attachBandStrip(
   fx: CarnivalFx | null,
   taker: () => PullTaker | null,
 ): StripRun {
+  // The band is on the pause screen: nothing in play shows it, and no tap in play opens it.
+  if (rewardOn()) return { update: () => undefined, destroy: () => undefined };
   const save = saveManager.load();
   if (!BAND_STRIP_FULL) return new BandStrip(scene, save, placeId);
   const strip = new BandStripFull(scene, fx, save, placeId);

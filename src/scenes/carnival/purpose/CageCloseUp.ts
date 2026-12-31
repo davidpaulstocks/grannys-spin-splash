@@ -22,6 +22,7 @@ import type { CarnivalFx } from '../CarnivalFx';
 import { leaderKey } from '../carnivalLoad';
 import type { OpenKind } from '../coldopen/coldOpen.data';
 import { closeUpAt, growEase, shrinkEase } from './closeUpRules';
+import { padlocksOn } from '../reward/rewardSwitch';
 import { pipSpot } from './pipLayout';
 import { fitHeight, lockKey } from './padlockPip';
 import { BIG, LOCK_DROP, LOCKS_ON_CAGE, PLEAD, SINGER } from './purpose.data';
@@ -145,7 +146,8 @@ export class CageCloseUp {
     this._singer
       ?.setPosition(shake * PLEAD.tremblePx, SINGER.feetY * this._bigH)
       .setRotation(shake * 0.03);
-    this._paintLocks(at.drops, at.locks, at.beat === 'shrink' ? shrinkEase(at.k) : 0);
+    if (padlocksOn())
+      this._paintLocks(at.drops, at.locks, at.beat === 'shrink' ? shrinkEase(at.k) : 0);
     if (pleading) this._cry(dtMs, x, y);
     this._stepTears(dtMs);
   }

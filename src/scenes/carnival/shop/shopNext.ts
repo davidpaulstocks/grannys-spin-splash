@@ -9,6 +9,9 @@
  * her hands; a gap below is never offered, and nothing already owned is ever charged for.
  */
 
+import { CARNIVAL_LADDER } from '../launchers/catalogRules';
+import { rewardOn } from '../reward/rewardSwitch';
+
 /** The ladder rung of the best launcher in `owned` (-1 when none of them is on the ladder). */
 export function bestOwnedRung(owned: readonly string[], ladder: readonly string[]): number {
   let best = -1;
@@ -34,6 +37,21 @@ export function shopNextLauncher(
   return shopNextLaunchers(owned, ladder, 1)[0] ?? null;
 }
 
+/**
+ * The rungs a win of `id` passes on the way up, not yet owned: they become owned with it, silently
+ * (`launchers/held/worldPrize.ts`). None for the next rung, for one below the best owned, or with the
+ * new win and wheel off.
+ */
+export function passedRungs(
+  owned: readonly string[],
+  id: string,
+  ladder: readonly string[] = CARNIVAL_LADDER,
+): string[] {
+  if (!rewardOn()) return [];
+  const best = bestOwnedRung(owned, ladder);
+  return ladder.filter((g, i) => i > best && i < ladder.indexOf(id) && !owned.includes(g));
+}
+
 /** What a purchase needs from the save. */
 export interface BuySave {
   readonly unlockedGuns: readonly string[];
@@ -56,7 +74,7 @@ export function commitPurchase<T extends BuySave>(
   return {
     save: {
       ...save,
-      unlockedGuns: [...save.unlockedGuns, id],
+      unlockedGuns: [...save.unlockedGuns, ...passedRungs(save.unlockedGuns, id), id],
       selectedGunId: id,
       carnivalGold: Math.floor(left),
     },
