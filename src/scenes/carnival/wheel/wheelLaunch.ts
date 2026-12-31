@@ -25,10 +25,23 @@ export function introChoice(): WheelNext {
   return { id: 'garden', from: 'garden', gold: false, ring, spin: 0 };
 }
 
+/** `?wheeldemo=1` (test-link builds): spins the wheel at any launch, to a random showcase world, for looking at it. */
+export function demoChoice(search: string): WheelNext | null {
+  if (!TEST_LINKS_ENABLED || new URLSearchParams(search).get('wheeldemo') !== '1') return null;
+  const ids = SHOWCASE.slice(0, 8);
+  const win = ids[Math.floor(Math.random() * ids.length)] ?? 'sea';
+  return { id: win, from: 'garden', gold: false, ring: ids.map((id) => ({ id, gold: id === ids[5] })), spin: 0 };
+}
+
 /** Launches the overlay when the wheel has something to show at this launch. */
 export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
   if (!wheelOn()) return;
   const save = saveManager.load();
+  const demo = demoChoice(pageSearch());
+  if (demo) {
+    scene.scene.launch(WHEEL_LAUNCH_SCENE, { choice: demo, from: 'garden', intro: false });
+    return;
+  }
   if (isFirstLaunch(save)) {
     if (!WHEEL_FIRST_INTRO || introSwitchedOff(pageSearch())) return;
     scene.scene.launch(WHEEL_LAUNCH_SCENE, {
