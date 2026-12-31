@@ -16,10 +16,13 @@ export const SHIELD_ART = { key: 'skill-guard-shield' } as const;
 export const SHIELD_HW = 90;
 export const SHIELD_HH = 104;
 
-interface Pt {
+export interface Pt {
   x: number;
   y: number;
 }
+
+/** Bites a piece out of an outline that lies `inset` px inside the shield's edge. */
+export type Bite = (pts: Pt[], inset: number) => Pt[];
 
 /** The right half of a heater shield, top centre to the bottom point, normalised to [-1, 1]. */
 function rightHalf(): Pt[] {
@@ -90,53 +93,66 @@ const RIVETS: readonly Pt[] = [
   { x: 0, y: 0.86 },
 ];
 
-/** Bakes the shield (idempotent). */
-export function prepareShieldArt(scene: Phaser.Scene): void {
+/** Draws the shield round (0, 0); with `bite`, a piece of it is missing. */
+export function drawShield(
+  g: Phaser.GameObjects.Graphics,
+  bite: Bite = (pts) => pts,
+  gone: (x: number, y: number) => boolean = () => false,
+): void {
   const W = SHIELD_HW;
   const H = SHIELD_HH;
-  bakeGraphicsRect(scene, SHIELD_ART.key, W + 8, H + 10, (g) => {
-    const gold = COLOUR.sunnyGold;
-    const blue = shade(COLOUR.waterBlue, 0.95);
-    const deep = shade(COLOUR.waterBlue, 0.66);
-    g.fillStyle(COLOUR.ink, 0.28).fillPoints(shieldOutline(W, H, 5, 8), true);
-    g.fillStyle(COLOUR.ink, 1).fillPoints(shieldOutline(W, H), true);
-    // The bevelled gold rim: dark under, bright over, lit from the upper left.
-    g.fillStyle(shade(gold, 0.62), 1).fillPoints(shieldOutline(W - 6, H - 6, 1.5, 2), true);
-    g.fillStyle(gold, 1).fillPoints(shieldOutline(W - 9, H - 9, -1, -1.5), true);
-    g.fillStyle(shade(gold, 1.12), 1).fillPoints(shieldOutline(W - 13, H - 13, -2, -3), true);
-    g.fillStyle(gold, 1).fillPoints(shieldOutline(W - 14, H - 14), true);
-    g.fillStyle(COLOUR.ink, 1).fillPoints(shieldOutline(W - 20, H - 20), true);
-    // The field: split light and deep, a quiet inner shade along its lower edge.
-    g.fillStyle(blue, 1).fillPoints(shieldOutline(W - 24, H - 24), true);
-    g.fillStyle(deep, 1).fillPoints(rightField(W - 24, H - 24), true);
-    g.fillStyle(COLOUR.ink, 0.14).fillPoints(shieldOutline(W - 30, H - 38, 4, 10), true);
-    g.fillStyle(blue, 1).fillPoints(shieldOutline(W - 34, H - 40, -6, -8), true);
-    g.fillStyle(deep, 1).fillPoints(
+  const gold = COLOUR.sunnyGold;
+  const blue = shade(COLOUR.waterBlue, 0.95);
+  const deep = shade(COLOUR.waterBlue, 0.66);
+  const face = (inset: number, down = inset, ox = 0, oy = 0): Pt[] =>
+    bite(shieldOutline(W - inset, H - down, ox, oy), inset);
+  g.fillStyle(COLOUR.ink, 0.28).fillPoints(face(0, 0, 5, 8), true);
+  g.fillStyle(COLOUR.ink, 1).fillPoints(face(0), true);
+  // The bevelled gold rim: dark under, bright over, lit from the upper left.
+  g.fillStyle(shade(gold, 0.62), 1).fillPoints(face(6, 6, 1.5, 2), true);
+  g.fillStyle(gold, 1).fillPoints(face(9, 9, -1, -1.5), true);
+  g.fillStyle(shade(gold, 1.12), 1).fillPoints(face(13, 13, -2, -3), true);
+  g.fillStyle(gold, 1).fillPoints(face(14), true);
+  g.fillStyle(COLOUR.ink, 1).fillPoints(face(20), true);
+  // The field: split light and deep, a quiet inner shade along its lower edge.
+  g.fillStyle(blue, 1).fillPoints(face(24), true);
+  g.fillStyle(deep, 1).fillPoints(bite(rightField(W - 24, H - 24), 24), true);
+  g.fillStyle(COLOUR.ink, 0.14).fillPoints(face(30, 38, 4, 10), true);
+  g.fillStyle(blue, 1).fillPoints(face(34, 40, -6, -8), true);
+  g.fillStyle(deep, 1).fillPoints(
+    bite(
       rightField(W - 34, H - 40).map((p) => ({ x: p.x - 6, y: p.y - 8 })),
-      true,
-    );
-    // A gloss streak across the upper left.
-    g.fillStyle(COLOUR.cloud, 0.55).fillPoints(
-      [
-        { x: -W * 0.62, y: -H * 0.5 },
-        { x: -W * 0.3, y: -H * 0.66 },
-        { x: -W * 0.18, y: -H * 0.58 },
-        { x: -W * 0.52, y: -H * 0.18 },
-      ],
-      true,
-    );
-    // Rivets on the rim.
-    for (const r of RIVETS) {
-      const x = r.x * (W - 10);
-      const y = r.y * (H - 10);
-      g.fillStyle(COLOUR.ink, 1).fillCircle(x, y, 5.5);
-      g.fillStyle(shade(gold, 0.85), 1).fillCircle(x, y, 3.8);
-      g.fillStyle(COLOUR.cloud, 0.9).fillCircle(x - 1.3, y - 1.3, 1.4);
-    }
-    // The gold star a little above the middle, on an ink outline.
-    g.fillStyle(COLOUR.ink, 1).fillPoints(star(36, 0.46, 0, -10), true);
-    g.fillStyle(shade(gold, 0.78), 1).fillPoints(star(29, 0.46, 1.5, -8), true);
-    g.fillStyle(gold, 1).fillPoints(star(28, 0.46, -1, -11), true);
-    g.fillStyle(COLOUR.cloud, 0.85).fillCircle(-7, -20, 3.5);
-  });
+      34,
+    ),
+    true,
+  );
+  // A gloss streak across the upper left.
+  g.fillStyle(COLOUR.cloud, 0.55).fillPoints(
+    [
+      { x: -W * 0.62, y: -H * 0.5 },
+      { x: -W * 0.3, y: -H * 0.66 },
+      { x: -W * 0.18, y: -H * 0.58 },
+      { x: -W * 0.52, y: -H * 0.18 },
+    ],
+    true,
+  );
+  // Rivets on the rim.
+  for (const r of RIVETS) {
+    const x = r.x * (W - 10);
+    const y = r.y * (H - 10);
+    if (gone(x, y)) continue;
+    g.fillStyle(COLOUR.ink, 1).fillCircle(x, y, 5.5);
+    g.fillStyle(shade(gold, 0.85), 1).fillCircle(x, y, 3.8);
+    g.fillStyle(COLOUR.cloud, 0.9).fillCircle(x - 1.3, y - 1.3, 1.4);
+  }
+  // The gold star a little above the middle, on an ink outline.
+  g.fillStyle(COLOUR.ink, 1).fillPoints(star(36, 0.46, 0, -10), true);
+  g.fillStyle(shade(gold, 0.78), 1).fillPoints(star(29, 0.46, 1.5, -8), true);
+  g.fillStyle(gold, 1).fillPoints(star(28, 0.46, -1, -11), true);
+  g.fillStyle(COLOUR.cloud, 0.85).fillCircle(-7, -20, 3.5);
+}
+
+/** Bakes the shield (idempotent). */
+export function prepareShieldArt(scene: Phaser.Scene): void {
+  bakeGraphicsRect(scene, SHIELD_ART.key, SHIELD_HW + 8, SHIELD_HH + 10, (g) => drawShield(g));
 }

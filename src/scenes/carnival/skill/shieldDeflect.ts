@@ -12,9 +12,11 @@ import type { CarnivalBoss } from '../CarnivalBoss';
 import type { Bolt, Deflect } from '../controls/fire.types';
 import { playBottom } from '../playArea';
 import { skillOn } from './currentShot';
-import { plateContact, ricochet } from './shieldRules';
+import { plateContact, ricochet, type Plate } from './shieldRules';
 import { SHIELD_CLEAR } from './skill.data';
 import { shieldKnocked } from '../charge/shieldKnock';
+import { activeDuel } from '../duel/duelSeam';
+import { shieldLive, type LiveShield } from './shieldLive';
 
 /** The lob comes down onto the plate's face, not its rim: the bounce is shown this share of the way from where its line meets the plate toward the plate's middle height. */
 const FACE_PULL = 0.4;
@@ -36,12 +38,35 @@ export function shieldDeflect(
   dx: number,
   dy: number,
 ): Deflect {
-  if (!boss || !skillOn() || !b.shot) return 'no';
+  if (!boss) return 'no';
+  // A duel has its own shield: whatever is thrown at it, and it alone, says whether it stands in the way.
+  const duel = activeDuel();
+  if (duel) {
+    const s = shieldLive.now;
+    const plate = boss.vulnerable && !boss.dmg.quiet ? s?.plate() : null;
+    if (!s || !plate) return 'no';
+    return bounceOff(boss, isBoss, b, dx, dy, plate, s, duel.gold ? duel.circlePx(true) : 0);
+  }
+  if (!skillOn() || !b.shot) return 'no';
   // The clear shield stops every throw that meets it; the old plate only quick lobs.
   if (!SHIELD_CLEAR && b.shot.kind !== 'lob') return 'no';
   if (!boss.vulnerable || boss.atk.open || shieldKnocked() || boss.dmg.quiet) return 'no';
   const plate = boss.dmg.guardPlate();
   if (!plate) return 'no';
+  return bounceOff(boss, isBoss, b, dx, dy, plate, null, 0);
+}
+
+/** The path against `plate`; `duel` takes the bounce when it is the duel's shield. A thing of his in the air within `goldPx` of the path before the plate is met first. */
+function bounceOff(
+  boss: CarnivalBoss,
+  isBoss: boolean,
+  b: Bolt,
+  dx: number,
+  dy: number,
+  plate: Plate,
+  duel: LiveShield | null,
+  goldPx: number,
+): Deflect {
   const step = Math.hypot(dx, dy) || 1;
   const ux = dx / step;
   const uy = dy / step;
@@ -50,20 +75,23 @@ export function shieldDeflect(
   const dist = Math.hypot(ahead.x - b.x, ahead.y - b.y);
   if (dist > step) return isBoss ? 'later' : 'no';
   if (!isBoss) {
+    const inAir = (m: { on: boolean; x: number; y: number }): boolean =>
+      m.on && !!plateContact(b.x, b.y, ux, uy, dist, { x: m.x, y: m.y, r: goldPx });
+    if (goldPx > 0 && boss.missiles.some(inAir)) return 'no';
     // Met the plate this frame: it bounces only if its way on would have reached him.
     const t = boss.target;
     const him = { x: t.x, y: t.y, r: t.hitRadius };
     if (!plateContact(ahead.x, ahead.y, ux, uy, Math.max(0, b.left - dist) + REACH_PX, him))
       return 'no';
   }
-  boss.atk.counter(0, ahead.x, ahead.y);
+  if (!duel) boss.atk.counter(0, ahead.x, ahead.y);
   const hit = { x: ahead.x, y: ahead.y + (plate.y - ahead.y) * FACE_PULL };
   // A plate that has followed a big boss's belly below the play line flies its ricochet from there.
   const floor = Math.max(playBottom(), plate.y + (plate.ry ?? plate.r) + RICOCHET_ROOM);
   const stage = { left: view.left, right: view.right, top: view.top, bottom: floor };
   const out = ricochet(hit, ux, uy, plate, stage);
   const img = b.img;
-  boss.dmg.deflect(hit.x, hit.y, out, {
+  (duel ?? boss.dmg).deflect(hit.x, hit.y, out, {
     key: img.texture.key,
     frame: img.frame.name,
     scale: img.scaleX,

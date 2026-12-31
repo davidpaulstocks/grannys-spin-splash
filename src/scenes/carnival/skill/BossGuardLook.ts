@@ -41,6 +41,7 @@ import { HINT, SHIELD, SHIELD_CLEAR } from './skill.data';
 import { bandShieldOpenMs } from '../bandpower/perkState';
 import { blockOn, blockShow } from '../block/BlockShow';
 import { shiverAt } from '../block/blockRules';
+import { activeDuel } from '../duel/duelSeam';
 
 const DEPTH = 13;
 /** A ricochet's shove: the plate is pushed back (up, toward him) this share of its half-height. */
@@ -122,7 +123,8 @@ export class BossGuardLook {
 
   /** Per frame: `on` while he can be hurt, `open` his guard down, `w` his weak point, `body` him, `line` the play line. */
   update(dt: number, on: boolean, open: boolean, w: Weak, body: PlateBody, line: number): void {
-    if (!this._on) return;
+    // In a duel he holds the one shield with cracks (`DuelShield`), and this one is put away.
+    if (!this._on || activeDuel()) return;
     this._age += dt;
     this._ricochet.update(dt);
     this._blockMs += dt * 1000;
@@ -204,17 +206,18 @@ export class BossGuardLook {
   hit(px: number, py: number, open: boolean, goal: () => { x: number; y: number }): void {
     const shot = currentShot();
     if (!this._on || !shot) return;
+    const duel = activeDuel() !== null;
     if (shot.kind !== 'lob') {
       const perfect = shot.kind === 'perfect';
       playShotPing(perfect ? 1 : shot.power * 0.7);
       this._fx.ring(px, py, perfect ? 1.9 : 1.2, COLOUR.sunnyGold);
       if (perfect) this._fx.ring(px, py, 2.6, COLOUR.cloud);
       // With the clear shield a hard throw only knocks it when it meets it (`deflect`).
-      if (!open && !SHIELD_CLEAR) this._knock = 1;
+      if (!open && !SHIELD_CLEAR && !duel) this._knock = 1;
       return;
     }
     this._lobs++;
-    if (open) playLobThud();
+    if (open || duel) playLobThud();
     else {
       // Past the plate onto him while his guard is up: a small hit, so a thud (metal always means stopped).
       if (blockOn()) playLobThud();
@@ -222,7 +225,8 @@ export class BossGuardLook {
       this._fx.ring(px, py, 0.8, COLOUR.cloud);
       this._fx.splash(px, py - 10, 4, 0.5, COLOUR.waterBlue);
     }
-    this._maybeHint(goal);
+    // A tap is worth as much as a pull in a duel: nothing to teach.
+    if (!duel) this._maybeHint(goal);
   }
 
   /**
