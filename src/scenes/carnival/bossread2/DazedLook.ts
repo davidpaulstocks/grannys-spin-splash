@@ -15,6 +15,7 @@ import { BOSS_LOOK } from '../BossDamage';
 import { bossBarLayout } from '../bossBarRules';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import { shieldKnocked } from '../charge/shieldKnock';
+import { activeDuel } from '../duel/duelSeam';
 import { dazeShare, openOr } from '../duel/window/openNow';
 import type { JeopardyHost } from '../jeopardy/jeopardyHost';
 import { bossShare } from '../jeopardy/mercy/mercyRules';
@@ -113,7 +114,8 @@ export class DazedLook {
   private _drawRings(w: { x: number; y: number; r: number }): void {
     const n = lightFx() ? CHANCE.ringsLight : CHANCE.rings;
     this._rings.forEach((g, i) => {
-      const on = this._call > 0 && i < n;
+      // In a duel his weak point's own gold ring is the one sign that he is open.
+      const on = this._call > 0 && i < n && !activeDuel();
       g.setVisible(on);
       if (!on) return;
       const c = chanceRing(i, n, this._t);

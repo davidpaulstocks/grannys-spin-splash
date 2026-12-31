@@ -2,7 +2,7 @@
 
 import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from '../power.data';
 import { CTL } from './controls.data';
-import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
+import { PRIZE_CAPTURE, gapTo, goldFirst, prizeAt, type AimEntry } from './aimRules';
 import { logicalFor } from '../touchfix/touchfixRules';
 import { easyAngle } from '../easyaim/easyRules';
 import { view } from '../../../utils/view';
@@ -186,7 +186,7 @@ export function assistLine(
   }
   const toward = (e: AimEntry): number => Math.atan2(e.t.y - origin.y, e.t.x - origin.x);
   // A prize the line runs through (or by) is the target, whatever creature is nearer.
-  const prize = entries.find(
+  const prize = goldFirst(entries).find(
     (e) =>
       e.t.prize &&
       (e.t.x - origin.x) * ux + (e.t.y - origin.y) * uy >= 20 &&

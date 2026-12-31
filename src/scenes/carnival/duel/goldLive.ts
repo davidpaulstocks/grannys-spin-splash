@@ -16,14 +16,22 @@ export interface GoldThing {
 }
 
 let live: GoldThing | null = null;
+let body: number | null = null;
 
 export const goldThing = (): GoldThing | null => live;
 export function setGoldThing(g: GoldThing | null): void {
   live = g;
 }
 
-/** Whether `id` is the gold thing: no throw flies over it, at any depth or height, whatever it was aimed at. */
-export const isGoldThing = (id: number | undefined): boolean => !!live && live.id === id;
+/** The villain himself is gold (his lunge): his id while any hit on him is the return, else null. */
+export function setGoldBody(id: number | null): void {
+  body = id;
+}
+export const isGoldBody = (id: number): boolean => body === id;
+
+/** Whether `id` is the gold thing, or he himself in a lunge: no throw flies over it, at any depth or height, whatever it was aimed at. */
+export const isGoldThing = (id: number | undefined): boolean =>
+  id !== undefined && (live?.id === id || body === id);
 
 /** Whether a press at `p` is on the gold thing: it is thrown at, even where a press would take hold of the launcher. */
 export function onGoldThing(p: { readonly x: number; readonly y: number }): boolean {

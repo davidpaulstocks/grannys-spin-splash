@@ -9,6 +9,8 @@ export const WINDOW = {
   patienceMs: 100000,
   /** He opens: the gold ring that goes out from him. */
   ring: 3.4,
+  /** The one sign that he is open: a bold gold ring on his weak point, in its radii, breathing by this share this often. */
+  sign: { size: 1.45, breath: 0.1, hz: 2.5 },
 } as const;
 
 /** A hit on him while he is shut shows small: against an ordinary hit's stamp and knock back. */

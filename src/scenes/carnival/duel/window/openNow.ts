@@ -31,6 +31,9 @@ export function guardDownOr(was: boolean): boolean {
   return d ? !d.state.shield.up : was;
 }
 
+/** Whether the old thin ring on his weak point shows: in a duel the window's own bold one stands in its place (`parts/d2Window.ts`). */
+export const thinRing = (on: boolean): boolean => on && !activeDuel();
+
 /** The share of his health the dazed looks go by: in a duel he is dazed while he is open and at no other time. */
 export function dazeShare(share: number): number {
   const d = activeDuel();

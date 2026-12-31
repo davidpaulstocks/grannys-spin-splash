@@ -15,6 +15,7 @@ import { setDebugHook } from '../../../utils/debugHook';
 import { cueState, fadeStep } from '../depthcue/cueRules';
 import type { Landing } from '../depthfire/DepthFire';
 import { lawnY, type Lawn } from '../depthfire/depthFireRules';
+import { activeDuel } from '../duel/duelSeam';
 import { heatHook } from '../meterheat/heatHook';
 import { mouseFixing, ringLimits } from '../mousefix/mousefixRules';
 import { aimFeed } from './aimFeed';
@@ -79,16 +80,18 @@ export class AimMark2 {
     const a = AIM2.alpha * this._share;
     const half = ringHalves(at.splash, at.u);
     const ground = lawnY(at.u, lawn);
+    // The duel's one ring on him says he is open: aiming at him adds none, on him or on the grass before him.
+    const onHim = !!activeDuel() && aimFeed.locks.some((l) => l.boss);
     const col = columnOf({ x: at.x, y: at.y }, ground, half.top);
     this._seen = { x: at.x, y: at.y, ground, length: col.length, top: half.top, locked: at.locked };
 
     this._lawn
-      .setVisible(true)
+      .setVisible(!onHim)
       .setPosition(at.x, ground)
       .setScale((half.lawn / AIM2.lawnBakePx) * BAKED_SCALE * (1 + AIM2.breath * 0.6 * w))
       .setTint(tint)
       .setAlpha(a);
-    const cv = col.column > 0.01;
+    const cv = !onHim && col.column > 0.01;
     this._col
       .setVisible(cv)
       .setPosition(at.x, ground)
@@ -131,7 +134,9 @@ export class AimMark2 {
   }
 
   private _creatures(at: Landing, now: number, a: number): void {
-    const aimed: Seen[] = aimFeed.locks.map((l) => ({ x: l.seenX, y: l.seenY, half: l.half }));
+    const aimed: Seen[] = aimFeed.locks
+      .filter((l) => !(l.boss && activeDuel()))
+      .map((l) => ({ x: l.seenX, y: l.seenY, half: l.half }));
     const list = (this._scene as unknown as { _field?: FieldLike })._field?.list ?? [];
     const crowd: Seen[] = [];
     for (const t of list)

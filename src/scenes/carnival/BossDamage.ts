@@ -21,7 +21,7 @@ import { BossGuardLook } from './skill/BossGuardLook';
 import type { BombLook } from './skill/ShieldRicochet';
 import type { Plate } from './skill/shieldRules';
 import { shieldKnocked } from './charge/shieldKnock';
-import { blowNow, guardDownOr, openOr, posedStage } from './duel/window/openNow';
+import { blowNow, guardDownOr, openOr, posedStage, thinRing } from './duel/window/openNow';
 import { SHUT_BLOW } from './duel/window/window.data';
 import { BossPace } from './bosspace/BossPace';
 import { weakPoint } from './bossRules';
@@ -222,7 +222,7 @@ export class BossDamage {
       .setScale(BAKED_SCALE * (w.r / 28) * (WEAK_LOOK.glowScale + 0.1 * pulse))
       .setAlpha(WEAK_LOOK.glowAlpha + 0.1 * pulse);
     this._ring
-      .setVisible(on)
+      .setVisible(thinRing(on))
       .setPosition(w.x, w.y)
       .setScale((w.r / 60) * (1 + 0.12 * pulse));
     this._spark

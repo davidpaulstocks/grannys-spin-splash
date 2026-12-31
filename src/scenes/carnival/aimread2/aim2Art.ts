@@ -68,7 +68,8 @@ function bakeDot(scene: Phaser.Scene): void {
   });
 }
 
-function bakeRings(scene: Phaser.Scene): void {
+/** The thick ring and the faint one round a creature. */
+export function bakeRings(scene: Phaser.Scene): void {
   const b = AIM2.strongBake;
   const r = b * RING_SHARE;
   bakeGraphics(scene, AIM2.keys.strong, b, (g) => {

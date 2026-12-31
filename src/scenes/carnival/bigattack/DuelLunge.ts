@@ -11,6 +11,7 @@ import { activeBlow } from '../bosshit/bossHitRuntime';
 import { knockShield } from '../charge/shieldKnock';
 import type { DuelEvent, DuelHost, DuelPart } from '../duel/duel.types';
 import type { DuelFight } from '../duel/DuelFight';
+import { setGoldBody } from '../duel/goldLive';
 import { winHeld } from '../reward/winPlay';
 import { BIG_STALE_MS, LUNGE } from './bigAttack.data';
 import { GOLD_LOOK, goldNow, GUARD_DROP_MS, mixHex } from './duelLungeRules';
@@ -93,6 +94,7 @@ export class DuelLunge implements DuelPart {
     }
     if (this._ms < LUNGE.diveMs) return;
     this._stage = 'idle';
+    setGoldBody(null);
     h.missileLanded(g.x, true);
     h.fx.kick(true);
     moves.reset();
@@ -101,6 +103,7 @@ export class DuelLunge implements DuelPart {
 
   private _begin(ms: number, moves: boolean): void {
     this._stage = 'gold';
+    setGoldBody(this._d.boss.target.id);
     this._ms = 0;
     this._warnMs = ms;
     this._seenAt = this._d.h.scene.time.now;
@@ -111,6 +114,7 @@ export class DuelLunge implements DuelPart {
   private _dive(): void {
     this._stop();
     this._stage = 'dive';
+    setGoldBody(this._d.boss.target.id);
     this._ms = 0;
     this._d.moves.dive(grannyHands(this._d.h), LUNGE.diveMs);
   }
@@ -127,12 +131,14 @@ export class DuelLunge implements DuelPart {
     if (this._stage === 'gold') this._d.boss.target.tell = false;
     if (this._stage === 'dive') this._d.moves.reset();
     this._stage = 'idle';
+    setGoldBody(null);
     this._signs.hide();
     activeBlow()?.cancel();
   }
 
   destroy(): void {
     this._stage = 'idle';
+    setGoldBody(null);
     this._d.h.scene.events.off('update', this._tick);
     this._signs.destroy();
   }

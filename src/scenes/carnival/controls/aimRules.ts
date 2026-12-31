@@ -1,5 +1,6 @@
 /** Pure aim resolution for a press at a point: what the water is really aimed at (no Phaser, unit-tested). */
 
+import { isGoldThing } from '../duel/goldLive';
 import { assistedAim, type AssistTarget } from '../powerRules';
 
 export interface AimEntry {
@@ -27,6 +28,12 @@ export function prizeGap(e: AimEntry, x: number, y: number): number {
   return Math.min(led, seen) - e.t.r * PRIZE_CAPTURE;
 }
 
+/** `entries` with the gold thing first: of two prizes a throw could mean, it is always the one that would cost her a heart. */
+export function goldFirst(entries: readonly AimEntry[]): readonly AimEntry[] {
+  const g = entries.find((e) => isGoldThing(e.id));
+  return g ? [g, ...entries.filter((e) => e !== g)] : entries;
+}
+
 /** The prize (heart, coin, treat, Gong) whose capture circle holds `(x, y)` (extra `pad` px allowed), nearest first; it beats any creature there. */
 export function prizeAt(
   x: number,
@@ -39,6 +46,7 @@ export function prizeAt(
   for (const e of entries) {
     if (!e.t.prize) continue;
     const gap = prizeGap(e, x, y);
+    if (gap <= pad && isGoldThing(e.id)) return e;
     if (gap <= bestGap) {
       best = e;
       bestGap = gap;

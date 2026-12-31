@@ -1,6 +1,7 @@
 /** Where a finger's tap lands (pure, unit-tested): lifted off the thumb's contact point, then drawn onto the nearest creature within a finger's reach. */
 
 import { gapTo, type AimEntry } from '../controls/aimRules';
+import { isGoldThing } from '../duel/goldLive';
 import { TOUCHFIX } from './touchfix.data';
 import { cssPerLogical } from './touchState';
 import { logicalFor } from './touchfixRules';
@@ -28,6 +29,7 @@ export function tapPick(
   for (const e of entries) {
     if (e.t.fixed) continue;
     const gap = gapTo(e, spot.x, spot.y);
+    if (gap <= pad && isGoldThing(e.id)) return { spot: { x: e.t.x, y: e.t.y }, id: null };
     if (gap <= pad && gap - (e.t.prize ? 1000 : 0) < bestGap) {
       bestGap = gap - (e.t.prize ? 1000 : 0);
       best = e;

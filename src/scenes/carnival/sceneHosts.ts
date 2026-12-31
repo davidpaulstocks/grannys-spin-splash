@@ -54,6 +54,7 @@ import {
   noteChargeBlast,
 } from './golden/attachGolden';
 import { goldThingTargets } from './duel/goldAim';
+import { isGoldBody } from './duel/goldLive';
 import { withExtras } from './surprise/attachSurprise';
 import { withBigWin } from './reward/withBigWin';
 
@@ -216,7 +217,7 @@ export function fireHost(p: ScenePieces): FireHost {
               r: t.hitRadius,
               body,
               boss: t.isBoss,
-              prize: t.def.kind === 'treat',
+              prize: t.def.kind === 'treat' || isGoldBody(t.id),
             },
             seen: w ? { x: w.x, y: w.y } : { x: t.x, y: t.y },
           };
