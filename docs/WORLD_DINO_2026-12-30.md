@@ -55,7 +55,7 @@ All seen in headless Chrome on this Mac, driven by the capture tools, sound off,
 | `reports/dino-stage-gang.jpg` | 390x844 and 820x1180: the stage, the gang, the mini-boss |
 | `reports/dino-desk.jpg` | 1280x720: the wider valley and the gang |
 | `reports/dino-boss-phone.jpg` | 390x844: landing, idle, throw, struck, dazed, beaten |
-| `reports/dino-win-phone.jpg` | 390x844: the singer freed, the map, and the arrival from the (still painted) Jungle through the curtain |
+| `reports/dino-win-phone.jpg` | 390x844: the singer freed, the map, and the arrival from the Jungle through the curtain, up to the first wave |
 
 Also looked at: `?dinostage=0` on the painted backdrop. `hittable-log.mjs dino --secs 40`, three members level at the top (skull, egg, ammonite, then the pterodactyl), the trophy and the place's own set piece; nobody from another place. The first run had the fern on screen four times as often as anyone: a member that sways never leaves by itself, so the early pools now hold only those that cross.
 
