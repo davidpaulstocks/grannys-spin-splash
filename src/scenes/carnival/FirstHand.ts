@@ -102,6 +102,11 @@ export class FirstHand implements HintHand {
     this._img = h;
   }
 
+  /** The picture, for telling this hand from another. */
+  get image(): Phaser.GameObjects.Image | null {
+    return this._img;
+  }
+
   /** The first shot has gone: the hand leaves for good. */
   dismiss(): void {
     this._img?.destroy();

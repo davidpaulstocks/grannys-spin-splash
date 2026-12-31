@@ -8,6 +8,17 @@ import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
 
+/** Whether a hint hand other than the caller's own is drawn now: the later one waits, so no two lessons are ever acted out together. */
+export function otherHandUp(
+  scene: Pick<Phaser.Scene, 'children'>,
+  own: Phaser.GameObjects.GameObject | null,
+): boolean {
+  return scene.children.list.some((o) => {
+    const i = o as Phaser.GameObjects.Image;
+    return o !== own && i.visible && i.alpha > 0 && i.texture?.key === SPRITE_KEYS.hintHand;
+  });
+}
+
 /** Makes `hand` the only hint hand drawn until the returned function is called (or the hand is destroyed). */
 export function soloHand(scene: Phaser.Scene, hand: Phaser.GameObjects.Image): () => void {
   const hidden = new Set<Phaser.GameObjects.Image>();

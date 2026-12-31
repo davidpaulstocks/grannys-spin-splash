@@ -17,6 +17,7 @@ import type { CarnivalState } from '../carnivalState';
 import { goldThing } from '../duel/goldLive';
 import { lessonHand, lessonHurry, lessonPull } from '../first30/first30State';
 import { winHeld } from '../reward/winPlay';
+import { otherHandUp } from '../soloHand';
 import { TAP_TEACH } from '../tapfirst/tapfirst.data';
 import { tapFrame } from '../tapfirst/tapfirstRules';
 import { TapfirstLesson } from '../tapfirst/TapfirstLesson';
@@ -57,7 +58,7 @@ export class SlingTeach {
   private _kind: 'tap' | 'pull' = 'pull';
 
   constructor(
-    _scene: Phaser.Scene,
+    private readonly _scene: Phaser.Scene,
     private readonly _fire: CarnivalFire,
     private readonly _state: CarnivalState,
   ) {
@@ -177,7 +178,9 @@ export class SlingTeach {
           pressing: this._pressing,
           cageWaiting: !!this._fire.host.cageTarget?.(),
           reminders: this._reminders,
-        }));
+        })) &&
+      // One lesson at a time (the first throw's hand, the boss's pull).
+      !otherHandUp(this._scene, this._hand);
     if (!want) {
       if (this._showing) this._stop();
       return;

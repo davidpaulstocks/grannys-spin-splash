@@ -48,7 +48,7 @@ await withBrowser(tag, port, async (browser) => {
   const t0 = Date.now(); let upAt = 0; let bossed = false; let won = false; let fell = false; let n = 0; const pics = [];
   await s('Page.navigate', { url });
   const tap = async () => {
-    const at = await ev(`(()=>{const s=window.__carnivalScene;if(!s?._fire?.host||s.state.mode!=='play')return null;const h=s._boss?s._boss.weakNow():s._fire.host.hittables().find(h=>h.kind==='target');if(!h)return null;const r=s.game.canvas.getBoundingClientRect();const p=s.cameras.main.matrix.transformPoint(h.x,h.y,{x:0,y:0});return [r.left+p.x/s.scale.width*r.width,r.top+p.y/s.scale.height*r.height]})()`);
+    const at = await ev(`(()=>{const s=window.__carnivalScene;if(!s?._fire?.host||s.state.mode!=='play')return null;const h=s._boss?s._boss.weakNow():s._fire.host.hittables().find(h=>h.kind==='target');if(!h)return null;const r=s.game.canvas.getBoundingClientRect();const v=s.cameras.main.worldView;return [r.left+(h.x-v.x)/v.width*r.width,r.top+(h.y-v.y)/v.height*r.height]})()`);
     if (!at) return;
     await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at[0], y: at[1] }] }); await sleep(60);
     await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

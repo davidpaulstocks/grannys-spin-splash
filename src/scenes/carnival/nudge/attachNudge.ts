@@ -10,7 +10,9 @@ import { saveManager } from '../../../systems/SaveManager';
 import type { CtlVariant } from '../controls/variant';
 import { FirstHand } from '../FirstHand';
 import { isFirstLaunch } from '../resume';
+import { TEACH } from '../controls/slingTeachRules';
 import { winHeld } from '../reward/winPlay';
+import { otherHandUp } from '../soloHand';
 import { NUDGE, NUDGE_ON } from './nudge.data';
 import { nudgeDue } from './nudgeRules';
 
@@ -29,6 +31,8 @@ export function attachNudge(scene: Phaser.Scene): void {
   let lastShot = 0;
   let shownAt = -Infinity;
   let hand: FirstHand | null = null;
+  /** When another lesson's hand was last on screen: its loop has moments with no hand, so a whole loop is waited out. */
+  let otherAt = -Infinity;
   const drop = (): void => {
     hand?.dismiss();
     hand = null;
@@ -46,11 +50,13 @@ export function attachNudge(scene: Phaser.Scene): void {
       scene.events.off('update', onUpdate);
       return;
     }
-    if (hand && winHeld()) drop();
+    if (otherHandUp(scene, hand?.image ?? null)) otherAt = played;
+    if (hand && (winHeld() || otherAt === played)) drop();
     const live = s.state.mode === 'play' && !winHeld() && !s.state.coldOpenHolds && s._fire;
     if (
       !hand &&
       live &&
+      played - otherAt > TEACH.cycleMs &&
       nudgeDue({ playedMs: played, shots, lastShotMs: lastShot, shownAtMs: shownAt })
     ) {
       shownAt = played;
