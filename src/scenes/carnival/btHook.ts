@@ -11,11 +11,14 @@ import type Phaser from 'phaser';
 import { breakthroughSession, type BreakthroughSession } from '../../systems/btSession';
 import { stillMark } from '../../systems/funnelBreakthrough';
 import {
+  LeaveWatch,
   StillWatch,
   phaseFor,
   setCurrentPhase,
   type PhaseSnapshot,
 } from '../../systems/phaseWatch';
+import { attachReward } from './reward/access/attachReward';
+import { winHeld } from './reward/winPlay';
 import { attachBandPower } from './bandpower/attachBandPower';
 import { attachJeopardy } from './jeopardy/attachJeopardy';
 import { attachRush } from './rush/attachRush';
@@ -45,6 +48,8 @@ import { attachMoments } from './moments/attachMoments';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
 const still = new StillWatch();
+/** One for the page too: a win runs on into the next world's opening. */
+const leave = new LeaveWatch();
 
 /** The scene's fields the phase is read from (protected on the scene, so reached through a cast). */
 interface PhaseProbe {
@@ -76,7 +81,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   const onUpdate = (_time: number, delta: number): void => {
     if (document.hidden) return;
     const phase = phaseFor(snapshotOf(probe));
-    setCurrentPhase(phase);
+    setCurrentPhase(leave.frame(phase, winHeld()));
     const named = still.frame(Math.min(delta, 1000), phase, probe.state.ownShots);
     if (named) stillMark(named);
   };
@@ -115,5 +120,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachGrounded(scene);
   attachGang(scene);
   attachTapfirst(scene);
+  attachReward(scene);
   return session;
 }

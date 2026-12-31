@@ -55,6 +55,12 @@ export const BUZZ = {
   blastPart: 22,
   /** The boss's last hit. */
   bossDown: [30, 40, 60] as readonly number[],
+  /** The win and the wheel: the pull let go, a slow peg (never two within `wheelPegGapMs`), the landing, the claim. */
+  wheelRelease: 25,
+  wheelPeg: 8,
+  wheelPegGapMs: 70,
+  wheelLand: [30, 40, 80] as readonly number[],
+  wheelClaim: 20,
 } as const;
 
 /** The boss's finishing blow (the boss's own defeat keeps its exit; this frames it). */

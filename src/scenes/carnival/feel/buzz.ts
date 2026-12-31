@@ -11,6 +11,7 @@ import { BuzzGate, chargeGapMs, popBuzz } from './feelRules';
 
 const gate = new BuzzGate();
 const chargeGate = new BuzzGate(0);
+const pegGate = new BuzzGate(BUZZ.wheelPegGapMs);
 let held = false;
 let canBuzz: boolean | null = null;
 
@@ -63,4 +64,24 @@ export function buzzBlast(full: boolean): void {
 /** The boss's last hit. */
 export function buzzBossDown(): void {
   buzz(BUZZ.bossDown, 0);
+}
+
+/** The wheel's pull let go. */
+export function buzzRelease(): void {
+  buzz(BUZZ.wheelRelease, 0);
+}
+
+/** A peg passes the pointer in the slow part of the spin (the wheel says which: the last eight). */
+export function buzzPeg(): void {
+  buzz(BUZZ.wheelPeg, BUZZ.wheelPegGapMs, pegGate);
+}
+
+/** The wheel lands. */
+export function buzzLand(): void {
+  buzz(BUZZ.wheelLand, 0);
+}
+
+/** The next world is claimed. */
+export function buzzClaim(): void {
+  buzz(BUZZ.wheelClaim, 0);
 }

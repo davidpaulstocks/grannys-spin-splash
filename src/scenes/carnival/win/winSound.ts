@@ -1,15 +1,17 @@
 /** The moment's sounds in the game, through the shared audio bus (so mute and the ads' fade cover them). Silent until the browser lets sound start. */
 
 import { audioBus } from '../../../audio/AudioBus';
+import { adIsRunning } from '../../../systems/AdManager';
 import { buildNyah, buildShutter, buildStamp, buildTick, buildWhoosh } from './winSynth';
 
 const BUS = 'win';
 
 function env(): { ctx: AudioContext; dest: AudioNode } | null {
-  if (!audioBus.ready) return null;
+  if (!audioBus.ready || adIsRunning()) return null;
   const ctx = audioBus.context;
   const dest = audioBus.bus(BUS);
-  return ctx && dest ? { ctx, dest } : null;
+  // A context the browser still holds would keep every note and play them all at once.
+  return ctx && dest && ctx.state === 'running' ? { ctx, dest } : null;
 }
 
 export const winSound = {

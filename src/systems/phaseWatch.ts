@@ -61,6 +61,20 @@ export class StillWatch {
   }
 }
 
+/**
+ * The phase a player who leaves now is counted in: `between` from the killing blow (`won`) through the
+ * win, the wheel and the next world's opening, to that world's first wave; any other time the phase itself.
+ */
+export class LeaveWatch {
+  private _between = false;
+
+  frame(phase: CarnivalPhase, won: boolean): CarnivalPhase {
+    if (won) this._between = true;
+    else if (phase !== 'open' && phase !== 'between' && phase !== 'win') this._between = false;
+    return this._between ? 'between' : phase;
+  }
+}
+
 let _phase: CarnivalPhase = 'open';
 
 /** The phase the player was last seen in (read by the leave marker). */

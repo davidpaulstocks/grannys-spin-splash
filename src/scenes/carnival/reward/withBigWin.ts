@@ -9,6 +9,7 @@ import type { BossHost } from '../CarnivalBoss';
 import type { ScenePieces } from '../sceneHosts';
 import { freedCount } from '../win/album';
 import { RewardClock } from './rewardClock';
+import { killingBlow } from './winPlay';
 import { bigWinPlayed, clearWin, startBigWin } from './rewardSeam';
 
 export function withBigWin(p: ScenePieces, host: BossHost): BossHost {
@@ -16,6 +17,7 @@ export function withBigWin(p: ScenePieces, host: BossHost): BossHost {
   return {
     ...host,
     defeatImpact: () => {
+      killingBlow(p.state);
       host.defeatImpact();
       const t = p.boss()?.target;
       if (!t) return;

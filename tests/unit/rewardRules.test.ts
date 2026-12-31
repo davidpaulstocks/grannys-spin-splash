@@ -193,6 +193,7 @@ describe('the seam', () => {
     const boss = { defeatImpact: vi.fn(), cheer: vi.fn(), finished: vi.fn() };
     const p = {
       placeId: 'garden',
+      state: { round: 0 },
       boss: () => ({ target: { x: 10, y: 20, size: 200 } }),
       endRound: end,
     } as unknown as ScenePieces;

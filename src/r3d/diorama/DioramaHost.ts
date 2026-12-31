@@ -27,6 +27,7 @@ import { Life } from '../look/life/Life';
 import { lifeOn } from '../look/life/life.data';
 import { ActorDress } from './ActorDress';
 import { TierGovernor } from './TierGovernor';
+import { wheelHides } from './WheelGate';
 import { StageGateClock } from '../../phone1/StageGateClock';
 import { DIORAMA_PLACE, EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
@@ -69,7 +70,7 @@ export class DioramaHost {
   private _back: Phaser.GameObjects.Image | null = null;
   private _fill: Phaser.Display.Color | null = null;
   private _over = false;
-  /** Frames Phaser has drawn with this host and how long it has been (the stage shows only once the HUD is up: phone1). */
+  /** Frames drawn with this host and for how long (it shows only once the HUD is up: phone1). */
   private readonly _gate = new StageGateClock();
   private readonly _tiers = new TierGovernor(
     {
@@ -186,7 +187,7 @@ export class DioramaHost {
 
   private _tick(_time: number, dt: number): void {
     const layer = this._layer;
-    if (!layer) return;
+    if (!layer || wheelHides(layer, this._back)) return;
     const t0 = performance.now();
     try {
       this._frame(layer, dt);
