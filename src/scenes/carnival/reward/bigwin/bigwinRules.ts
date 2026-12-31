@@ -17,22 +17,22 @@ export const BIG_WIN = {
   /** The bolt of light from him to the cage. */
   boltMs: 220,
   /** The friend has leapt to the middle of the stage. */
-  friendOutMs: 480,
+  friendOutMs: 430,
   /** The gold number: in, its base counted, then a part every `partGapMs`. */
   goldFromMs: 500,
   goldInMs: 120,
   partsFromMs: 900,
   partGapMs: 120,
-  /** The blaster leaves the air for her hands, and is in them (just inside the plan's 1,100). */
-  blasterFlyMs: 760,
-  blasterMs: 1060,
+  /** The blaster leaves the air for her hands, and is in them (each landing a slow phone's frame inside the plan's mark). */
+  blasterFlyMs: 720,
+  blasterMs: 1010,
   /** Its NEW flag and name stay up this long after it lands. */
   nameMs: 700,
   /** The friend's flight to the band's pip. */
   friendFlyMs: 330,
   /** The friend in the pip, and the gold stamped (the first win: `firstExtraMs` later). */
-  pipMs: 1610,
-  stampMs: 1960,
+  pipMs: 1560,
+  stampMs: 1910,
   /** The first win: the friend holds the middle of the stage with its name for this much longer. */
   firstExtraMs: 400,
   /** Everything of the win's own is gone over the last stretch of its tail. */

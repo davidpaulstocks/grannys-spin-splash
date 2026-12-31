@@ -16,7 +16,8 @@ await withBrowser('p1bigwin', port, async (browser) => {
     await ev(`(()=>{const k=Object.keys(localStorage).find(k=>/save/i.test(k));const v=JSON.parse(localStorage.getItem(k));v.carnivalFreed={workshop:3};localStorage.setItem(k,JSON.stringify(v))})()`);
     await s('Page.reload'); await sleep(8000);
   }
-  await ev('window.__carnivalScene.debug().startBoss()');
+  // As if the waves were over: else they (and his looming shadow) would run on under the win.
+  await ev('(()=>{const c=window.__carnivalScene;c._director.phase="boss";c.debug().startBoss()})()');
   for (let i = 0; i < 60; i++) { if (await ev('window.__carnivalScene._boss?.state === "fight"')) break; await sleep(300); }
   await sleep(1200);
   const bank = () => ev(`(()=>{const v=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/save/i.test(k))));const st=window.__carnivalScene.state??window.__carnivalScene._state??{};return JSON.stringify({gold:v.carnivalGold,guns:v.unlockedGuns,held:v.selectedGunId,freed:v.carnivalFreed,stars:v.showStars,live:st.gold})})()`);
@@ -25,8 +26,10 @@ await withBrowser('p1bigwin', port, async (browser) => {
   // His last stand paces the damage, so his health is put at the end and hit until he goes down.
   await ev(`(async()=>{const c=window.__carnivalScene;for(let i=0;i<200&&c._boss?.state==='fight';i++){c._boss.hp=Math.min(c._boss.hp,0.5);c.debug().hurtBoss(3);await new Promise(r=>setTimeout(r,30))}})()`);
   let pressed = !press;
+  // Kept across the change of world, which starts a new log.
   const t0 = Date.now();
   let n = 0;
+  let log = [];
   while (Date.now() - t0 < 4200) {
     const st = JSON.parse((await ev('JSON.stringify(window.__bigWinDebug.state())')) ?? 'null');
     if (n === 0) console.log('state', JSON.stringify(st));
@@ -34,9 +37,11 @@ await withBrowser('p1bigwin', port, async (browser) => {
     if (rate > 1) await sleep(100);
     else await shot(join(dir, `${prof}-${which}${press ? '-press' : ''}-${String(n).padStart(2, '0')}-${st ? st.clock : 'end'}.jpg`));
     n++;
+    const now = await ev('window.__bigWinDebug.log()');
+    if (now.length >= log.length) log = now;
     if (process.env.DUMP && st && st.clock > 1500 && !globalThis.dumped) { globalThis.dumped = true; console.log(await ev(`JSON.stringify(window.__carnivalScene.children.list.filter(o=>o.visible&&o.alpha>0&&o.texture&&o.displayHeight>60&&o.y<420).map(o=>[o.texture.key,Math.round(o.x),Math.round(o.y),Math.round(o.displayHeight),+o.alpha.toFixed(2),o.depth,o.isTinted]))`)); }
   }
-  console.log('log', JSON.stringify(await ev('window.__bigWinDebug.log()')));
+  console.log('log', JSON.stringify(log));
   console.log('after', await bank());
   console.log('mode', await ev('window.__carnivalScene.debug().state?.()?.mode ?? JSON.stringify(Object.keys(window.__carnivalScene.debug()))'), 'errors', JSON.stringify(errors));
 });
