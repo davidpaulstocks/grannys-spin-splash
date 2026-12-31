@@ -90,7 +90,7 @@ export class Creatures3d {
     const { batches } = this._stock;
     this._mine.length = 0;
     this.shown = this.laid = 0;
-    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k));
+    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k), (k) => !!this._stock.rigs?.surprise(k));
     this.villain = actors.some((a) => a.boss || a.target?.isBoss || isVillain(a.body?.id ?? ''));
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));

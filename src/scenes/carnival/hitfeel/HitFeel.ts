@@ -1,6 +1,6 @@
 /** The scene's hit feel: strikes a body (white, squashed, held), lays the one splat behind it, kicks the page, and keeps what waits for the blow to be seen. */
 
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 
 import { feelTier } from '../../../systems/feelTier';
 import { screenPunch } from '../../../systems/screenPunch';
@@ -39,6 +39,7 @@ export class HitFeel {
   private readonly _splats: Splats;
   /** How the finished leave. */
   readonly exits: Exits;
+  private _gone = false;
   private readonly _later: { at: number; run: () => void }[] = [];
 
   /** `burst` hands over the burst the bomb that has just landed left waiting, if any. */
@@ -49,6 +50,8 @@ export class HitFeel {
   ) {
     this._splats = new Splats(scene);
     this.exits = new Exits(scene, fx);
+    // The next world's scene is this same object made again: what listened for the old one's hits must not hear its.
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     if (hitfeelOn()) loadFxLate(scene, [FX_ART.splat, FX_ART.splatCore, FX_ART.spark, FX_ART.mark]);
   }
 
@@ -92,6 +95,8 @@ export class HitFeel {
   }
 
   destroy(): void {
+    if (this._gone) return;
+    this._gone = true;
     this._later.length = 0;
     this._splats.destroy();
     this.exits.destroy();

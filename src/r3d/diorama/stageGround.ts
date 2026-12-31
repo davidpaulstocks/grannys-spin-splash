@@ -1,7 +1,7 @@
 /** The still ground of the stage: sky, lawn, the rails behind the boards and the sunbeams. */
 
 import { AIR, ATLAS_PX, FENCE, FLOOR, SKY_BOX } from './diorama.data';
-import { seenAt, slideReach, type Stage, type Stand } from './dioramaRules';
+import { pastView, seenAt, slideReach, type Stage, type Stand } from './dioramaRules';
 import { Builder, hazeAt } from './stageBuilder';
 import { skyStops, skyTint } from '../look/air/gradeRules';
 import { KIND } from './stageMaterial';
@@ -42,6 +42,12 @@ export function sky(b: Builder, s: Stage, art: SkyArt = GARDEN_SKY): void {
     const t0 = stops[i - 1] ?? 0;
     const t1 = stops[i] ?? 1;
     b.quad(p(-w, t0, 0), p(w, t0, 1), p(w, t1, 1), p(-w, t1, 0));
+    // It runs on past each side as its own mirror, as far as the eye can slide: the picture itself is not stretched.
+    const more = s.d * pastView(z, 0.3) - s.d * 0.3;
+    if (more <= 0) continue;
+    const u1 = more / (2 * w);
+    b.quad(p(-w - more, t0, u1), p(-w, t0, 0), p(-w, t1, 0), p(-w - more, t1, u1));
+    b.quad(p(w, t0, 1), p(w + more, t0, 1 - u1), p(w + more, t1, 1 - u1), p(w, t1, 1));
   }
 }
 
@@ -59,14 +65,15 @@ export function lawn(
   const ids: number[][] = [];
   for (let r = 0; r <= rows; r++) {
     const z = far + (FLOOR.near - far) * (r / rows);
-    const half = s.width / 2 / seenAt(z) + s.d * Math.max(0.16, -z * 0.14, slideReach() * 1.25);
+    const lit = s.width / 2 / seenAt(z) + s.d * Math.max(0.16, -z * 0.14, slideReach() * 1.25);
+    const half = s.width / 2 / seenAt(z) + s.d * pastView(z, Math.max(0.16, -z * 0.14, slideReach() * 1.25));
     ids.push([]);
     for (let c = 0; c <= cols; c++) {
-      const x = (c / cols) * 2 - 1;
+      const x = ((c / cols) * 2 - 1) * (half / lit);
       const near = Math.max(0, z / FLOOR.near);
-      const sun = 1.1 - 0.3 * near - 0.24 * x * x;
+      const sun = 1.1 - 0.3 * near - 0.24 * Math.min(1, x * x);
       const rgb = [sun * 1.02, sun, sun * (0.92 + 0.08 * near)];
-      const px = x * half;
+      const px = x * lit;
       const pz = z * s.d;
       ids[r]?.push(
         b.point(

@@ -74,7 +74,7 @@ export class CreatureBatch {
       _scene.add(mesh);
       return mesh;
     };
-    this._body = make(shape.body, creatureBody(this._uni, kind.look, !sharp), ORDER.body);
+    this._body = make(shape.body, creatureBody(this._uni, kind.look, !sharp, kind.gold), ORDER.body);
     this._ink = make(shape.ink, creatureInk(this._uni, !sharp), ORDER.ink);
   }
 

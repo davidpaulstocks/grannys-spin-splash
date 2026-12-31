@@ -19,6 +19,7 @@ import { journeyIndex } from './journeyRules';
 import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import { runWarm } from '../warm/warmRun';
+import { prefetchNextStage } from './winCurtain';
 import {
   BUS_PICTURE,
   journeyPicture,
@@ -76,7 +77,9 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
     // The next world's own pictures: which they are is in its pack (asked for earlier in the world; here again if that failed).
     if (next)
       void loadPack(next).then(() => {
-        if (scene.sys.isActive()) queueNextWorld(scene, placeId, next);
+        if (!scene.sys.isActive()) return;
+        queueNextWorld(scene, placeId, next);
+        prefetchNextStage(scene, next);
       });
   });
 }

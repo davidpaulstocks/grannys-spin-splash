@@ -29,3 +29,10 @@ export function setStagePlace(placeId: string | undefined): string {
 export const restoreGarden = (): void => void setStagePlace('garden');
 
 export { stagePlace } from './overlay';
+
+/** The files of a place built on the Garden's pipeline (its row's `ART`), into the browser's own cache. */
+export function filesOf(place: string): string[] {
+  const row = Object.hasOwn(STAGE_WORLDS, place) ? STAGE_WORLDS[place] : undefined;
+  const art = (row?.ART ?? {}) as Readonly<Record<string, unknown>>;
+  return Object.values(art).filter((v): v is string => typeof v === 'string' && v.includes('/'));
+}

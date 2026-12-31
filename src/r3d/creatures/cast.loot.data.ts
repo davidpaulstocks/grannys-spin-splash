@@ -17,8 +17,8 @@ const thing = (look: CreatureKind['look'], hz: number, wet: CreatureKind['wet'])
 });
 
 export const LOOT_CREATURES = {
-  trophy: thing('plain', 1, [0.95, 1, 1.3]),
-  crown: thing('plain', 1, [0.95, 1, 1.3]),
+  trophy: { ...thing('plain', 1, [0.95, 1, 1.3]), gold: true },
+  crown: { ...thing('plain', 1, [0.95, 1, 1.3]), gold: true },
   cupcake: thing('plain', 1.1, [0.95, 0.95, 1.1]),
   // The Office's big surprise: it keeps its icing to the front.
   doughnut: { ...thing('plain', 1.1, [0.95, 0.95, 1.1]), turn: 0.4, spin: 0 },

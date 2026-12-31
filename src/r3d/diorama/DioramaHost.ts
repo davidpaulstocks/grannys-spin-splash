@@ -257,7 +257,7 @@ export class DioramaHost {
       this._back = findBackdrop(this._scene)?.setAlpha(1) ?? null;
       return;
     }
-    this._shown = stageShown.share = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
+    this._shown = stageShown.share = Math.min(1, this._shown + (stageShown.covered ? 1 : dt / STAGE_LAYER.fadeMs));
     const back = findBackdrop(this._scene);
     if (back !== this._back) this._giveBack();
     this._back = back;

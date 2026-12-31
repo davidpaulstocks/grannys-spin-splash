@@ -29,7 +29,7 @@ import { chooseRigged } from './riggedCap';
 import { RiggedSlot } from './RiggedSlot';
 import { rigPose, type PoseIn, type PoseOut } from './rigPose';
 import { HOPPERS, RIG_KINDS, type RigSpec } from './rigArt.data';
-import { NO_SPECS, specOf, specsByPicture } from './rigSpec';
+import { isRiggedSurprise, NO_SPECS, specOf, specsByPicture } from './rigSpec';
 import { CLIPS, RIGGED_CAP, RIGGED_CAP_LOW, type RigId } from './rigged.data';
 import { bakedAsked, rigallAsked } from './riggedFlag';
 
@@ -69,7 +69,7 @@ export class RiggedPool {
     private readonly _scene: Scene,
     place: string,
   ) {
-    this._pictures = unify3dOn() ? specsByPicture(place) : NO_SPECS;
+    this._pictures = unify3dOn() && this._gang ? specsByPicture(place) : NO_SPECS;
     this._assets = new RigAssets(_scene, this._bakes);
     setDebugHook('__rigged', {
       shown: () => this.shown,
@@ -124,6 +124,14 @@ export class RiggedPool {
   askAll(): void {
     if (this._gang) for (const spec of this._pictures.values()) this._assets.want(spec.rig);
   }
+
+  /** Every skeleton asked for so far is ready to be worn, or never will be. */
+  get settled(): boolean {
+    return this._assets.settled;
+  }
+
+  /** Whether the picture `key` is a big surprise one of these skeletons is to wear. */
+  surprise = (key: string): boolean => isRiggedSurprise(key, this._pictures);
 
   private _specOf(a: Actor): RigSpec | null {
     return specOf(a, this._gang, a.img.texture.key, this._pictures);

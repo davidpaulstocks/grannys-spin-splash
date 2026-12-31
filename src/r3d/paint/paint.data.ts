@@ -176,6 +176,12 @@ export const EDGE = {
   bounce: 0.3,
 } as const;
 
+/**
+ * A thing of gold (`R3D_GOLD`, the loot) under a violet light: violet over yellow is brown, so as the light's blue rises over its green
+ * from `from` to `to` the gold is lit by `warm` instead, never darker than `least` of it. Under any other light nothing changes.
+ */
+export const GOLD_LIGHT = { from: 0.05, to: 0.13, warm: 0xffffa6, least: 1 } as const;
+
 /** Highlights laid on in thick white: where they start (the cosine to the half way), how soft, how strong. */
 export const SHINE_AT = {
   plain: { from: 0.95, soft: 0.03, gain: 0.34 },

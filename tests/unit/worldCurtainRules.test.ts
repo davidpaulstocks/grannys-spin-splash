@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curtainMayGo, curtainWanted } from '../../src/worldflash/worldCurtainRules';
+import { curtainMayGo, curtainWanted } from '../../src/r3d/worlds/curtain/paperCardRules';
 import { WORLDFLASH } from '../../src/worldflash/worldflash.data';
 
 describe('world-change cover', () => {
