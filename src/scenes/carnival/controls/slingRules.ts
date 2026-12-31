@@ -3,6 +3,9 @@
 import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from '../power.data';
 import { CTL } from './controls.data';
 import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
+import { logicalFor } from '../touchfix/touchfixRules';
+import { easyAngle } from '../easyaim/easyRules';
+import { view } from '../../../utils/view';
 import { shapedAngle, type PullLimits } from './pullMap';
 import { pullLength } from '../touchfix/pullLength';
 import { fingerNearAbove } from '../touchfix/fingerWiden';
@@ -57,7 +60,9 @@ export function pullFrom(
     : raw;
   return {
     active: len >= limits.minPx,
-    angle: shapedAngle(dx, limits.angleFullPx ?? limits.fullPx),
+    angle: limits.easy
+      ? easyAngle(dx, -dy, limits.fullPx, view.portrait, logicalFor(1))
+      : shapedAngle(dx, limits.angleFullPx ?? limits.fullPx),
     power,
     length,
     fraction: length / limits.fullPx,

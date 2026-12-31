@@ -3,7 +3,6 @@
 import { pouchWater } from '../onebomb/onebombRules';
 import { armed } from '../superbomb/superState';
 import type Phaser from 'phaser';
-
 import { playRelease } from '../juice/juiceAudio';
 
 import type { CarnivalFire } from '../CarnivalFire';
@@ -26,7 +25,7 @@ import { tapLob } from '../skill/tapLob';
 import { fingerTap } from '../touchfix/fingerTap';
 import { playEngineRelease } from '../rig/engineRelease';
 import { ChargeHook } from '../charge/ChargeHook';
-
+import { recordThrow } from '../easyaim/throwHook';
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
   private readonly _band: SlingBand;
@@ -167,6 +166,7 @@ export class SlingControl implements Scheme {
   private _launchFxNow(angle: number, power: number, back?: number): void {
     const m = this._fire.host.muzzle();
     const tint = this._fire.bombTint;
+    recordThrow(angle, this.lastPlan?.angle ?? null, power);
     this._band.release(angle, tint, this._scene.time.now, back);
     // Thrown forward: the burst's 'back' is the way the bomb goes.
     pouchWater(this._fire)?.burst(m.x, m.y, angle + Math.PI, 0, tint, 0.5 + 0.5 * power, null);
