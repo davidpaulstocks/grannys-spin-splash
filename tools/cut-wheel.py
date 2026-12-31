@@ -28,7 +28,7 @@ SPECS = {
     "wheel_peg": ("peg.jpg", 128, False, 1.06, 1.04),
     "wheel_seg_frame": ("seg_frame.jpg", 512, True, 1.06, 1.04),
     "wheel_seg_gold": ("seg_gold.jpg", 512, True, 1.10, 1.06),
-    "wheel_burst": ("burst.jpg", 1024, False, 1.12, 1.02),
+    "wheel_burst": ("burst.jpg", 768, False, 1.12, 1.02),
 }
 
 

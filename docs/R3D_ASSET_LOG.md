@@ -979,6 +979,6 @@ Painted by Claude in the owner's Google Flow project (Nano Banana 3, 2K, 0 credi
 | wheel_peg | single brass peg | peg.jpg dd1cf73e07f8dc52 | 128 px | 3914 |
 | wheel_seg_frame | square gold and cream frame, empty centre | seg_frame.jpg a87279d61940510c | 512 px | 28516 |
 | wheel_seg_gold | jewelled glowing gold jackpot frame, empty centre | seg_gold.jpg ce9b13dff7b222d1 | 512 px | 58216 |
-| wheel_burst | jackpot starburst with confetti and sparkles | burst.jpg 242fdf90667680bc | 768 px | see file |
+| wheel_burst | jackpot starburst with confetti and sparkles | burst.jpg 242fdf90667680bc | 768 px | 153704 |
 | wheel_glow | soft warm radial glow | none (drawn in code) | 512 px | 10946 |
 | wheel_backdrop | calm festive carnival stage: curtains, string lights, spotlight on empty floor | backdrop.jpg 20dbb3f2735a1e90 | 1080x1920 | 143178 |
