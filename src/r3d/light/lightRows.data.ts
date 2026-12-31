@@ -19,6 +19,7 @@ import { BEACH_LIGHT } from '../worlds/beach/beach.light.data';
 import { SPEEDBOAT_LIGHT } from '../worlds/speedboat/speedboat.light.data';
 import { SEA_LIGHT } from '../worlds/sea/sea.light.data';
 import { CASTLE_LIGHT } from '../worlds/castle/castle.light.data';
+import { SHIP_LIGHT } from '../worlds/ship/ship.light.data';
 import { STADIUM_LIGHT } from '../worlds/stadium/stadiumLight.data';
 import { CRICKET_LIGHT } from '../worlds/cricket/cricketLight.data';
 import { TRAIN_LIGHT } from '../worlds/train/train.light.data';
@@ -228,4 +229,5 @@ export const LIGHT_ROWS: Readonly<Record<string, LightRow>> = {
   speedboat: SPEEDBOAT_LIGHT,
   sea: SEA_LIGHT,
   castle: CASTLE_LIGHT,
+  ship: SHIP_LIGHT,
 };

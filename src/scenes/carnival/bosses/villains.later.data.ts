@@ -166,7 +166,8 @@ export const LATER_VILLAINS: readonly Villain[] = [
       windup: 'cutlass_windup',
       hurt: 'cutlass_hurt',
     },
-    weak: { x: 0, y: -0.28, r: 0.11 },
+    // The skull on his hat, so that the ring never lies over his face.
+    weak: { x: 0, y: -0.38, r: 0.11 },
     sizePx: 520,
   },
   {
