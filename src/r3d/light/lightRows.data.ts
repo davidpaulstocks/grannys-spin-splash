@@ -11,6 +11,7 @@ import { BOWLING_LIGHT } from '../worlds/bowling/bowling.light.data';
 import type { PlaceLight } from '../paint/paint.data';
 import { OFFICE_LIGHT } from '../worlds/office/office.light.data';
 import { CAR_LIGHT } from '../worlds/car/car.light.data';
+import { DESERT_LIGHT } from '../worlds/desert/desert.light.data';
 import { SALOON_LIGHT } from '../worlds/saloon/saloon.light.data';
 import { BEACH_LIGHT } from '../worlds/beach/beach.light.data';
 import { STADIUM_LIGHT } from '../worlds/stadium/stadiumLight.data';
@@ -215,5 +216,6 @@ export const LIGHT_ROWS: Readonly<Record<string, LightRow>> = {
   car: CAR_LIGHT,
   train: TRAIN_LIGHT,
   saloon: SALOON_LIGHT,
+  desert: DESERT_LIGHT,
   beach: BEACH_LIGHT,
 };
