@@ -13,6 +13,7 @@ import { BAKED_SCALE, bakeGraphicsRect } from '../../../../utils/bake';
 import type { Screen, WheelLayout } from '../upliftRules';
 import { WHEEL_LOOK } from '../wheel.data';
 import { bakeDot, bakeHub, pictureOr } from '../wheelArt';
+import { inviteK } from './pullRules';
 import { PULL } from './spin.data';
 
 export interface PullHooks {
@@ -29,12 +30,14 @@ export interface PullLook {
   readonly drawn: number;
   readonly pulling: boolean;
   readonly readyLeft: number;
-  /** The hand shows the pull, how far through its own stroke (null: no hand). */
+  /** The hand shows the pull, how far through its own stroke (null: no hand); the knob goes down with it. */
   readonly hand: number | null;
 }
 
 const BAND_LEN = 100;
 const BAND_W = 16;
+/** The hand comes in from the lower right, so all of it is on the screen, with its fingertip on the knob; past the knob's own way it goes this much further. */
+const HAND = { turn: -0.95, scale: 1.35, dx: 14, dy: 12, extraPx: 26 } as const;
 
 function bakeBand(scene: Phaser.Scene): string {
   const k = 'spin-band';
@@ -69,7 +72,6 @@ export class SpinPull {
     private readonly _scene: Phaser.Scene,
     s: Screen,
     private readonly _hooks: PullHooks,
-    first: boolean,
   ) {
     const tall = s.bottom - s.top > s.right - s.left;
     this._x = (s.left + s.right) / 2;
@@ -83,10 +85,10 @@ export class SpinPull {
     const band = bakeBand(_scene);
     this._bands = [-1, 1].map(() => _scene.add.image(0, 0, band).setOrigin(0, 0.5));
     this.root.add(this._bands);
-    const grey = bakeDot(_scene, 5, WHEEL_LOOK.paperColour);
+    const fuse = bakeDot(_scene, 8, WHEEL_LOOK.rimColour);
     const gold = bakeDot(_scene, 8, WHEEL_LOOK.goldColour);
     for (let i = 0; i < PULL.dots; i++) {
-      this._dots.push(_scene.add.image(0, 0, grey).setScale(BAKED_SCALE));
+      this._dots.push(_scene.add.image(0, 0, fuse).setScale(BAKED_SCALE));
       this._gold.push(_scene.add.image(0, 0, gold).setScale(BAKED_SCALE));
     }
     this._knob = _scene.add
@@ -98,12 +100,16 @@ export class SpinPull {
       .setDisplaySize(PULL.knobPx, PULL.knobPx);
     this._knobScale = this._knob.scaleX;
     this.root.add([...this._dots, ...this._gold, this._knob]);
-    this._hand =
-      first && _scene.textures.exists(SPRITE_KEYS.hintHand)
-        ? _scene.add.image(this._x, this._y, SPRITE_KEYS.hintHand).setOrigin(HAND_TIP.x, HAND_TIP.y)
-        : null;
+    this._hand = _scene.textures.exists(SPRITE_KEYS.hintHand)
+      ? _scene.add.image(this._x, this._y, SPRITE_KEYS.hintHand).setOrigin(HAND_TIP.x, HAND_TIP.y)
+      : null;
     if (this._hand)
-      this.root.add(this._hand.setScale(HAND_DISPLAY_HEIGHT / this._hand.height).setVisible(false));
+      this.root.add(
+        this._hand
+          .setScale((HAND_DISPLAY_HEIGHT * HAND.scale) / this._hand.height)
+          .setRotation(HAND.turn)
+          .setVisible(false),
+      );
     const i = _scene.input;
     i.on('pointerdown', this._down);
     i.on('pointermove', this._move);
@@ -161,14 +167,17 @@ export class SpinPull {
       .setAlpha(Math.min(1, v.shown * 1.5))
       .setY((1 - v.shown) * 260);
     if (v.shown <= 0) return;
-    const y = this._y + v.drawn * this._travel;
-    this._knob.setPosition(this._x, y).setScale(this._knobScale * (v.pulling ? 0.94 : 1));
+    const h = v.pulling ? null : v.hand;
+    const drawn = Math.max(v.drawn, inviteK(h));
+    const y = this._y + drawn * this._travel;
+    const swell = v.pulling ? 0.94 : 1 + 0.1 * Math.sin((h ?? 0) * Math.PI * 2);
+    this._knob.setPosition(this._x, y).setScale(this._knobScale * swell);
     this._bands.forEach((b, i) => {
       const x0 = this._x + (i === 0 ? -1 : 1) * this._forkX;
       const len = Math.hypot(this._x - x0, y - this._forkY);
       b.setPosition(x0, this._forkY)
         .setRotation(Math.atan2(y - this._forkY, this._x - x0))
-        .setScale((len / BAND_LEN) * BAKED_SCALE, BAKED_SCALE * (1 - 0.3 * v.drawn));
+        .setScale((len / BAND_LEN) * BAKED_SCALE, BAKED_SCALE * (1 - 0.3 * drawn));
     });
     const r = PULL.knobPx * 0.66;
     for (let i = 0; i < PULL.dots; i++) {
@@ -181,13 +190,14 @@ export class SpinPull {
         ?.setPosition(x, at)
         .setVisible(!lit && !v.pulling && i < v.readyLeft * PULL.dots);
     }
-    const h = v.pulling ? null : v.hand;
     this._hand?.setVisible(h !== null);
     if (h !== null) {
-      // Down with the knob's own stroke, then off.
-      const k = Math.min(1, h / 0.7);
+      // Down with the knob's own stroke, then off as it springs back.
+      const { drawn: whole, offFrom } = PULL.invite;
+      const down = h < offFrom ? inviteK(h) / whole : 1;
+      const at = Math.max(y, this._y + down * whole * this._travel);
       this._hand
-        ?.setPosition(this._x, y + 10 + k * k * (3 - 2 * k) * 120)
+        ?.setPosition(this._x + HAND.dx, at + HAND.dy + down * HAND.extraPx)
         .setAlpha(h < 0.8 ? Math.min(1, h * 8) : Math.max(0, (1 - h) * 5));
     }
   }

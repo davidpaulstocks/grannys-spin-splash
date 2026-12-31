@@ -15,6 +15,14 @@ export const drawnK = (heldMs: number, dragPx: number): number =>
 export const chargeFor = (heldMs: number, dragPx: number): number =>
   dragPx < PULL.dragPx * PULL.tapShare ? chargeOf(heldMs) : drawnK(heldMs, dragPx);
 
+/** How far drawn the knob is shown `h` (0 to 1) through the hand's stroke: down with the hand, then let go. */
+export function inviteK(h: number | null): number {
+  const { drawn, downShare, offFrom } = PULL.invite;
+  if (h === null || h >= offFrom) return 0;
+  const k = clamp01(h / downShare);
+  return drawn * k * k * (3 - 2 * k);
+}
+
 /** How far back the wheel is wound at `k` of a pull, radians (stiffer the further it goes). */
 export const windOf = (k: number): number =>
   ((PULL.windDeg * Math.PI) / 180) * (1 - Math.pow(1 - clamp01(k), 1.7));

@@ -6,6 +6,7 @@ import {
   LATER_TIMES,
   PRESS,
   TOTAL_CAP_MS,
+  WAIT,
 } from '../../src/scenes/carnival/reward/reward.data';
 import { RewardClock } from '../../src/scenes/carnival/reward/rewardClock';
 import {
@@ -53,10 +54,31 @@ afterEach(() => {
 
 describe('the timeline', () => {
   it('adds up to the plan and stays under the caps', () => {
-    expect(totalMs(false)).toBe(8200);
-    expect(totalMs(true)).toBe(11100);
+    expect(totalMs(false)).toBe(15930);
+    expect(totalMs(true)).toBe(20380);
     expect(totalMs(false)).toBeLessThanOrEqual(TOTAL_CAP_MS.later);
     expect(totalMs(true)).toBeLessThanOrEqual(TOTAL_CAP_MS.first);
+  });
+
+  it('waits for both presses: about 5 s and 4 s, longer on a first win, and the caps grew by just that', () => {
+    expect(WAIT).toEqual({
+      buyMs: { later: 5000, first: 6500 },
+      pullMs: { later: 4000, first: 5000 },
+    });
+    // Before: 650 and 620 ms, and 1,100 and 1,120 on a first win.
+    expect(TOTAL_CAP_MS.later - 8400).toBe(5000 - 650 + (4000 - 620));
+    expect(TOTAL_CAP_MS.first - 11500).toBe(6500 - 1100 + (5000 - 1120));
+  });
+
+  it('is as quick as it was for a player who presses', () => {
+    // BUY pressed 1.2 s after it lights, the money in (460 and 720 ms), a pull let go 1 s after the wheel is up, the claim untouched.
+    const play = (first: boolean, spendMs: number): number =>
+      totalMs(first, {
+        wheelUpMs: hurriedWheelUpAt(2960 + spendMs, first),
+        readyMs: 1000,
+      });
+    expect(play(false, 460)).toBeLessThanOrEqual(9100);
+    expect(play(true, 720)).toBeLessThanOrEqual(10700);
   });
 
   it('has beats that follow on with no gap, and the wheel arrives under the tail of the win', () => {
@@ -68,10 +90,12 @@ describe('the timeline', () => {
   });
 
   it('names the beat of a time', () => {
-    const later = [0, 3329, 3330, 3950, 5600, 5900, 6500, 8200].map((t) => beatAt(t, false).beat);
+    const later = [0, 7679, 7680, 11680, 13330, 13630, 14230, 15930].map(
+      (t) => beatAt(t, false).beat,
+    );
     expect(later).toEqual(['win', 'win', 'ready', 'spin', 'pop', 'fuse', 'flight', 'done']);
-    expect(beatAt(4330, true)).toMatchObject({ beat: 'arrive', intoMs: 100 });
-    expect(beatAt(4380, true).beat).toBe('ready');
+    expect(beatAt(9730, true)).toMatchObject({ beat: 'arrive', intoMs: 100 });
+    expect(beatAt(9780, true).beat).toBe('ready');
   });
 
   it('follows what the player did', () => {
@@ -80,7 +104,7 @@ describe('the timeline', () => {
     const a = { wheelUpMs: up, readyMs: 0, spinMs: 700, fuseMs: 0, flightMs: PRESS.flightMs };
     expect(totalMs(false, a)).toBe(2600);
     expect(beatAt(1200, false, a).beat).toBe('spin');
-    expect(hurriedWheelUpAt(3200, false)).toBe(LATER_TIMES.wheelUpMs);
+    expect(hurriedWheelUpAt(7600, false)).toBe(LATER_TIMES.wheelUpMs);
   });
 });
 

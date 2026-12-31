@@ -23,6 +23,16 @@ export const WHEEL_FOR_ALL = true;
 /** A returning launch whose last world was won: true shows the reveal and the claim only, never a spin. */
 export const LAUNCH_REVEAL_ONLY = true;
 
+/**
+ * How long the two presses wait for the player, ms (the owner, 2026-12-31, on his phone: "there wasn't really any time at all to
+ * actually buy the gun... I thought we were going to let the player press the button... to spin the wheel"). The BUY button waits
+ * this long, then buys itself; the wheel this long, then pulls itself: an idle player is never stuck, and a press is at once.
+ */
+export const WAIT = {
+  buyMs: { later: 5000, first: 6500 },
+  pullMs: { later: 4000, first: 5000 },
+} as const;
+
 /** The sequence's lengths. The blaster is bought in A (since 2026-12-31): the time that takes came out of C and D, so the whole is as long as it was. */
 export interface RewardTimes {
   /** A: the Big Win, from the killing blow to the end of its tail. */
@@ -43,10 +53,10 @@ export interface RewardTimes {
 
 /** Every win after the first. */
 export const LATER_TIMES: RewardTimes = {
-  winMs: 3330,
-  wheelFromMs: 2970,
-  wheelUpMs: 3330,
-  readyMs: 620,
+  winMs: 2680 + WAIT.buyMs.later,
+  wheelFromMs: 2320 + WAIT.buyMs.later,
+  wheelUpMs: 2680 + WAIT.buyMs.later,
+  readyMs: WAIT.pullMs.later,
   spinMs: 1650,
   popMs: 300,
   fuseMs: 600,
@@ -55,23 +65,26 @@ export const LATER_TIMES: RewardTimes = {
 
 /** A player's first win. */
 export const FIRST_TIMES: RewardTimes = {
-  winMs: 4230,
-  wheelFromMs: 3820,
-  wheelUpMs: 4380,
-  readyMs: 1120,
+  winMs: 3130 + WAIT.buyMs.first,
+  wheelFromMs: 2720 + WAIT.buyMs.first,
+  wheelUpMs: 3280 + WAIT.buyMs.first,
+  readyMs: WAIT.pullMs.first,
   spinMs: 2100,
   popMs: 400,
   fuseMs: 900,
   flightMs: 2200,
 };
 
-/** The longest an untouched sequence may be. */
-export const TOTAL_CAP_MS = { later: 8400, first: 11500 } as const;
+/** The longest an untouched sequence may be: 8,400 and 11,500 before the two presses waited (`WAIT`), and exactly what the waits added. */
+export const TOTAL_CAP_MS = { later: 16130, first: 20780 } as const;
 
 /** What a press may and may not do (the ladder is `pressAct`). */
 export const PRESS = {
-  /** A: the first presses are the last throws of the fight, still coming down: the cage has blown up and the friend stands there before one counts. */
-  winGuardMs: 1430,
+  /** A: the first presses are the last throws of the fight, still coming down: none counts until the BUY button is on the screen, and from then the first does. */
+  winGuardMs: 1550,
+  /** A press this soon after another is the same drumming of fingers, not a choice: it does not buy until `drumUntilMs`, nor cut short the money going in. */
+  drumMs: 300,
+  drumUntilMs: 2500,
   /** A hurried: the prizes land at once and the wheel is up this much later. */
   hurriedWheelUpMs: 400,
   /** D: too early to hurry, then the easing a hurried wheel still runs. */

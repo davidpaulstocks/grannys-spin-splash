@@ -21,17 +21,17 @@ import { sessionStreak } from '../wheelState';
 import { finishFor } from './finishRules';
 import { LiteWheel } from './LiteWheel';
 import { PegCoins } from './PegCoins';
+import { inviteK } from './pullRules';
 import { PointerGlow } from './PointerGlow';
 import { payPull } from './powerPay';
 import { loudnessFor } from './powerRules';
-import { ARRIVE, PEG_BUZZ, SPIN } from './spin.data';
+import { ARRIVE, PEG_BUZZ, PULL, SPIN } from './spin.data';
 import { SpinPull } from './SpinPull';
 import { SpinRun } from './SpinRun';
 import { StreakStars } from './StreakStars';
 import { WheelGauge } from './WheelGauge';
 
 const STREAK = 3;
-const HAND_MS = 1500;
 /** Where in its stroke the hand rests while it rides the knob the wheel pulls itself. */
 const HAND_RIDES = 0.12;
 const DROP_MS = 240;
@@ -114,18 +114,13 @@ export class EarnedSpin {
       this.mode.confetti ? Math.min(12, this.mode.particles) : 0,
     );
     this.deck.root.addAt(this._glow.root, this.deck.root.getIndex(this.deck.pointer));
-    this._pull = new SpinPull(
-      _scene,
-      screen,
-      {
-        press: () => this._press(),
-        drag: (px) => this.run?.drag(px),
-        release: () => {
-          if (this.run?.release()) this._released();
-        },
+    this._pull = new SpinPull(_scene, screen, {
+      press: () => this._press(),
+      drag: (px) => this.run?.drag(px),
+      release: () => {
+        if (this.run?.release()) this._released();
       },
-      this.first,
-    );
+    });
     const at = this._pull.starsAt(l);
     this._stars = new StreakStars(_scene, at.x, at.y, streak);
     const { lite, reduced } = this.mode;
@@ -176,18 +171,24 @@ export class EarnedSpin {
         this._height *
         ARRIVE.from,
     );
-    this._gauge.update(ms, run.drawn);
     this._coins.update(ms);
-    const readyFor = ms - this._upMs;
-    const hand = readyFor >= 0 && readyFor < HAND_MS && !spinning ? readyFor / HAND_MS : null;
+    const hand = this._hand(run, ms);
+    this._gauge.update(ms, Math.max(run.drawn, inviteK(hand)));
     this._pull.update({
       shown: spinning ? 1 - clamp01((ms - run.spunAt - 60) / DROP_MS) : 1,
       drawn: run.drawn,
       pulling: run.pulling,
       readyLeft: run.readyLeft,
-      hand: shows ? HAND_RIDES : hand,
+      hand,
     });
     if (run.beat === 'landed') this._land(ms);
+  }
+
+  /** The hand's stroke while the wheel waits for a pull: over and over, and riding the knob as the wheel pulls itself. */
+  private _hand(run: SpinRun, ms: number): number | null {
+    if (run.beat !== 'ready' || run.pulling) return null;
+    if (run.byItself || this.mode.reduced) return HAND_RIDES;
+    return ((ms - this._upMs) / PULL.invite.strokeMs) % 1;
   }
 
   private _begin(ms: number): SpinRun {

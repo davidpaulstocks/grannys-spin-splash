@@ -11,6 +11,7 @@ import {
   goldSteps,
   litAt,
   partMarks,
+  pressCounts,
   pressTo,
   winMarks,
   type Deal,
@@ -29,12 +30,12 @@ const DEALS: readonly Deal[] = ['buy', 'save', 'none'];
 
 describe('the Big Win’s beats', () => {
   it.each([
-    [false, 2970, 3330],
-    [true, 3820, 4230],
+    [false, 7320, 7680],
+    [true, 9220, 9630],
   ])('buys, drains and lands the blaster before the wheel (first: %s)', (first, done, end) => {
     const m = winMarks(first);
     expect(m).toMatchObject({ doneMs: done, endMs: end });
-    expect(m.spendMs - PRESS.winGuardMs).toBeGreaterThanOrEqual(950); // time to press it
+    expect(m.spendMs - PRESS.winGuardMs).toBeGreaterThanOrEqual(5000); // time to press it
     expect(m.drainedMs - m.spendMs).toBeGreaterThanOrEqual(350); // time to see it go
     expect(m.landMs).toBeGreaterThanOrEqual(m.drainedMs);
     expect(m.landMs).toBeLessThan(m.doneMs);
@@ -58,6 +59,21 @@ describe('the Big Win’s beats', () => {
     expect(pressTo(m.landMs, m, 'buy')).toBeNull();
     const s = winMarks(false, 'save');
     expect(pressTo(400, s, 'save')).toBe(s.landMs);
+  });
+
+  it('hears the first tap once the button is up, and none before: a drumming of fingers neither buys nor cuts the pour', () => {
+    expect(PRESS.winGuardMs).toBe(BIG_WIN.buttonMs);
+    for (const first of [false, true]) {
+      const m = winMarks(first);
+      expect(pressCounts(BIG_WIN.buttonMs - 1, Infinity, m)).toBe(false);
+      expect(pressCounts(BIG_WIN.buttonMs, Infinity, m)).toBe(true);
+      // Tapping five times a second through the explosion: not bought as the button pops up, and heard a second later.
+      expect(pressCounts(BIG_WIN.buttonMs + 60, 200, m)).toBe(false);
+      expect(pressCounts(PRESS.drumUntilMs, 200, m)).toBe(true);
+      // A double tap on BUY still shows the money go.
+      expect(pressCounts(m.spendMs + 150, 150, m)).toBe(false);
+      expect(pressCounts(m.spendMs + 400, 400, m)).toBe(true);
+    }
   });
 
   it('runs on from where a press puts it, never back', () => {
