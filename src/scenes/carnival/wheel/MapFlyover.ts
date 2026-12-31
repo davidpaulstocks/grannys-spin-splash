@@ -129,6 +129,12 @@ export class MapFlyover {
     }
   }
 
+  /** One hidden frame at `timeMs` before the flight: what has arrived is made ready, a little at a time. */
+  warm(timeMs: number): void {
+    this._addPanels();
+    this._backdrop.step(timeMs);
+  }
+
   /** True when the destination's and the start's panels are in (the flight can show). */
   get ready(): boolean {
     this._addPanels();
@@ -137,7 +143,7 @@ export class MapFlyover {
 
   /** The flight at `k` (0 to 1) after `dtMs` of real time since the last call. */
   update(k: number, dtMs: number, timeMs: number): void {
-    this._addPanels();
+    this.warm(timeMs);
     const f = flyAt(k, this._geo, this._a, this._b, this._w, this._h);
     const s = f.scale;
     const cx = (this._screen.left + this._screen.right) / 2;

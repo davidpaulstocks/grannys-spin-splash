@@ -178,6 +178,7 @@ export class Reveal {
     const on = (a: number, b: number): number => a + (b - a) * f.swell;
     this._card.root.setPosition(on(from.x, l.cx), on(from.y, l.cy)).setScale(on(s0, 1));
     const lit = ms >= this._t.popMs;
+    if (lit) this._fly?.warm(ms);
     this._fuse.root.setVisible(lit);
     if (lit) this._fuse.update(this._run.fuseLeft(ms), ms, mode.reduced);
     if (lit && !this._burst && mode.confetti) {

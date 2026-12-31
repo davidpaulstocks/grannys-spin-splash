@@ -23,6 +23,8 @@ const INK_PX = 4;
 const AROUND = 0xb2bfe6;
 /** The ground before a panel is in. */
 const GROUND = '#7cc24a';
+/** One panel's colours are read at a time, this far apart: each means unpacking a big painting, and eight at once stood a slow phone still for half a second. */
+const READ_GAP_MS = 60;
 let made = 0;
 
 export class FlyBackdrop {
@@ -30,6 +32,8 @@ export class FlyBackdrop {
   private readonly _canvas: Phaser.Textures.CanvasTexture | null;
   private readonly _ink: Phaser.GameObjects.Image;
   private readonly _page: Phaser.GameObjects.Image;
+  private readonly _waiting: number[] = [];
+  private _readAt = -Infinity;
 
   /** Adds itself to the map's own container (map px), under everything. */
   constructor(
@@ -62,8 +66,19 @@ export class FlyBackdrop {
     world.add([this._ink, this._page]);
   }
 
-  /** Panel `i` is in: its colours join the blur. */
+  /** Panel `i` is in: its colours join the blur in their turn (`step`). */
   take(i: number): void {
+    this._waiting.push(i);
+  }
+
+  /** One frame at `ms`: the next waiting panel's colours, when it is time. */
+  step(ms: number): void {
+    if (this._waiting.length === 0 || ms - this._readAt < READ_GAP_MS) return;
+    this._readAt = ms;
+    this._read(this._waiting.shift() as number);
+  }
+
+  private _read(i: number): void {
     const c = this._canvas?.context;
     if (!c) return;
     const src = this._scene.textures

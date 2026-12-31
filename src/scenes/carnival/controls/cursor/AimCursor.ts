@@ -14,6 +14,7 @@ import { BAKED_SCALE } from '../../../../utils/bake';
 import type { CarnivalBoss } from '../../CarnivalBoss';
 import type { CarnivalFire } from '../../CarnivalFire';
 import type { CarnivalFx } from '../../CarnivalFx';
+import { winShown } from '../../reward/winPlay';
 import { anyLocked } from '../lock/lockRegistry';
 import { AimDeclutter } from './AimDeclutter';
 import { CURSOR_ART, bakeCursorArt, reloadArtKey } from './cursorArt';
@@ -64,7 +65,7 @@ export class AimCursor {
     const p = this._scene.input.activePointer;
     const point = this._fire.scheme.variant === 'point';
     const over = this._scene.input.manager.isOver;
-    if (!point || p.wasTouch || p.moveTime === 0 || !over) return this._hide();
+    if (winShown() || !point || p.wasTouch || p.moveTime === 0 || !over) return this._hide();
     const boss = this._boss();
     const fight = !!boss && boss.state === 'fight';
     const weak = fight && boss.vulnerable ? boss.weakNow() : null;
@@ -100,7 +101,9 @@ export class AimCursor {
     if (!this._shown) return;
     this._shown = false;
     // Back to what the scheme shows of its own: the OS crosshair for the mouse scheme, none for the drawn ones.
-    this._scene.input.setDefaultCursor(this._fire.scheme.variant === 'point' ? 'crosshair' : 'none');
+    this._scene.input.setDefaultCursor(
+      this._fire.scheme.variant === 'point' ? 'crosshair' : 'none',
+    );
   }
 
   private _destroy(): void {

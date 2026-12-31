@@ -11,7 +11,6 @@ import {
   coinsFor,
   coinTimes,
   GAUGE_SPAN,
-  gaugeSide,
   gaugeSpot,
   hurriedTimes,
   loudnessFor,
@@ -28,7 +27,7 @@ import {
   WHEEL_GAUGE,
 } from '../../src/scenes/carnival/wheel/spin/spin.data';
 import { SpinRun } from '../../src/scenes/carnival/wheel/spin/SpinRun';
-import { nearest } from '../../src/scenes/carnival/wheel/upliftRules';
+import { CARD_SWELL, nearest, wheelLayout } from '../../src/scenes/carnival/wheel/upliftRules';
 
 const UP = 3100;
 const newRun = (o: { spin?: number; gold?: boolean; first?: boolean; winner?: number } = {}) =>
@@ -167,7 +166,7 @@ describe('the coins', () => {
 });
 
 describe('where the gauge stands', () => {
-  it('is clear of the knob and the edges on either side, upright and sideways', () => {
+  it('is on the curtain beside the pointer: clear of the wheel, its cards and the edges', () => {
     for (const [w, h] of [
       [720, 1560],
       [720, 1280],
@@ -176,20 +175,18 @@ describe('where the gauge stands', () => {
       [1560, 720],
     ] as const) {
       const s = { left: 640 - w / 2, right: 640 + w / 2, top: 360 - h / 2, bottom: 360 + h / 2 };
-      const knob = { x: 640, y: s.bottom - (h > w ? 140 : 82) };
-      const clear = h > w ? WHEEL_GAUGE.tall.clearPx : WHEEL_GAUGE.wide.clearPx;
-      for (const side of [1, -1] as const) {
-        const g = gaugeSpot(s, knob, side);
-        const left = g.x - (GAUGE.lengthPx / 2) * g.scale;
-        const right = left + GAUGE_SPAN * g.scale;
-        expect(g.scale).toBeGreaterThan(0.7);
-        expect(side > 0 ? left - knob.x : knob.x - right).toBeGreaterThanOrEqual(clear - 1e-6);
-        expect(left).toBeGreaterThanOrEqual(s.left + 14);
-        expect(right).toBeLessThanOrEqual(s.right - 14);
-        expect(g.y + (GAUGE.thicknessPx / 2) * g.scale).toBeLessThan(s.bottom - 16);
-      }
+      const l = wheelLayout(s, 8, true);
+      const g = gaugeSpot(s, l);
+      const left = g.x - (GAUGE.lengthPx / 2) * g.scale;
+      const right = left + GAUGE_SPAN * g.scale;
+      const cardTop = l.cy - l.rc - ((l.cardH + l.plateH) / 2) * CARD_SWELL;
+      expect(g.scale).toBeGreaterThan(0.7);
+      expect(left).toBeGreaterThan(l.cx + l.busSize * 0.36);
+      expect(right).toBeLessThanOrEqual(s.right - 14);
+      expect(g.y + (GAUGE.boltPx + 8) * g.scale).toBeLessThan(cardTop);
+      // The word MAX over it, under the name on the banner.
+      const word = g.y - (GAUGE.thicknessPx / 2 + WHEEL_GAUGE.wordUpPx + 20) * g.scale;
+      expect(word).toBeGreaterThan(l.bannerY + l.bannerSize * 0.4);
     }
-    expect([-80, 0, 40].map(gaugeSide)).toEqual([1, 1, 1]);
-    expect(gaugeSide(120)).toBe(-1);
   });
 });

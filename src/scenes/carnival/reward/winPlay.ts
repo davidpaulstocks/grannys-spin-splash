@@ -7,7 +7,7 @@
 import * as poki from '../../../poki';
 import { setCurrentPhase } from '../../../systems/phaseWatch';
 import { rewardFlash } from './access/flashGuard';
-import { clearWin } from './rewardSeam';
+import { bigWinPlayed, clearWin } from './rewardSeam';
 import { rewardOn } from './rewardSwitch';
 
 let ended: { readonly state: { readonly round: number }; readonly round: number } | null = null;
@@ -25,6 +25,9 @@ export function killingBlow(state: { readonly round: number }): void {
 export function winHeld(): boolean {
   return ended !== null && ended.state.round === ended.round;
 }
+
+/** The Big Win and all that follows it is on the screen: no aim, crosshair or count of hits is drawn over it. */
+export const winShown = (): boolean => winHeld() && bigWinPlayed();
 
 /** A world is starting: the win before it is over and the player's next throw is play. */
 export function worldOpens(): void {

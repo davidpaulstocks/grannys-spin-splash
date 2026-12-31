@@ -118,7 +118,7 @@ export class EarnedSpin {
       _scene,
       screen,
       {
-        press: (px) => this._press(px),
+        press: () => this._press(),
         drag: (px) => this.run?.drag(px),
         release: () => {
           if (this.run?.release()) this._released();
@@ -130,7 +130,7 @@ export class EarnedSpin {
     this._stars = new StreakStars(_scene, at.x, at.y, streak);
     const { lite, reduced } = this.mode;
     const hub = { x: l.cx, y: Math.min(lite ? l.cy - l.rc : l.cy, screen.bottom - 40) };
-    this._gauge = new WheelGauge(_scene, screen, this._pull.knob, hub, this.mode);
+    this._gauge = new WheelGauge(_scene, screen, l, hub, this.mode);
     const peg = { x: l.cx, y: l.busY + l.busSize / 2 };
     this._coins = new PegCoins(_scene, screen, peg, lite, !reduced);
     const parts = [this.deck, this._stars, this._pull, this._gauge, this._coins];
@@ -206,9 +206,8 @@ export class EarnedSpin {
     });
   }
 
-  private _press(px = 0): void {
+  private _press(): void {
     const act = this.run?.press();
-    if (act === 'pull') this._gauge.side(px);
     if (!this.run || act !== 'landWheel') return;
     rewardSeam.sound?.tickPlan(this.run.pegs, loudnessFor(this.run.charge));
     this._coins.hurry(this.run.spunAt);

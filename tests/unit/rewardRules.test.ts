@@ -54,7 +54,7 @@ afterEach(() => {
 describe('the timeline', () => {
   it('adds up to the plan and stays under the caps', () => {
     expect(totalMs(false)).toBe(8200);
-    expect(totalMs(true)).toBe(11300);
+    expect(totalMs(true)).toBe(11100);
     expect(totalMs(false)).toBeLessThanOrEqual(TOTAL_CAP_MS.later);
     expect(totalMs(true)).toBeLessThanOrEqual(TOTAL_CAP_MS.first);
   });

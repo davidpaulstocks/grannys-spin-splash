@@ -24,8 +24,8 @@ import {
   sparkAt,
 } from '../../powermeter/gaugeRules';
 import type { RewardMode } from '../../reward/rewardRules';
-import type { Screen } from '../upliftRules';
-import { gaugeSide, gaugeSpot, maxPull } from './powerRules';
+import type { Screen, WheelLayout } from '../upliftRules';
+import { gaugeSpot, maxPull } from './powerRules';
 import { WHEEL_GAUGE } from './spin.data';
 
 const HALF = GAUGE.lengthPx / 2;
@@ -51,8 +51,8 @@ export class WheelGauge {
 
   constructor(
     scene: Phaser.Scene,
-    private readonly _screen: Screen,
-    private readonly _knob: { readonly x: number; readonly y: number },
+    screen: Screen,
+    pointer: Pick<WheelLayout, 'cx' | 'busY' | 'busSize'>,
     private readonly _hub: { readonly x: number; readonly y: number },
     private readonly _mode: RewardMode,
   ) {
@@ -68,7 +68,12 @@ export class WheelGauge {
     this._bolt = img(k.bolt, BOLT_X);
     this._zap = img(k.zap, BOLT_X);
     this._word = scene.add
-      .text(0, -GAUGE.thicknessPx / 2 - 22, 'MAX', textStyle('buttonM', '#ffffff', '#1f2138'))
+      .text(
+        0,
+        -GAUGE.thicknessPx / 2 - WHEEL_GAUGE.wordUpPx,
+        'MAX',
+        textStyle('buttonM', '#ffffff', '#1f2138'),
+      )
       .setOrigin(0.5)
       .setScale(WHEEL_GAUGE.word)
       .setVisible(false);
@@ -86,19 +91,14 @@ export class WheelGauge {
     }
     // Over its own flash, or the word is lost in it.
     this._bar.add(this._word);
-    this.side(0);
+    const at = gaugeSpot(screen, pointer);
+    this._bar.setPosition(at.x, at.y).setScale(at.scale);
   }
 
   /** For the dev checks. */
   get debug(): { lit: number; max: boolean; alpha: number; x: number; y: number; scale: number } {
     const { x, y, scaleX: scale, alpha } = this._bar;
     return { lit: litSegments(this._level), max: maxPull(this._level), alpha, x, y, scale };
-  }
-
-  /** A press began `px` right of the knob: the gauge stands where the hand is not. */
-  side(px: number): void {
-    const at = gaugeSpot(this._screen, this._knob, gaugeSide(px));
-    this._bar.setPosition(at.x, at.y).setScale(at.scale);
   }
 
   /** The wheel was let go at `charge`: that is what the gauge shows until it has faded. */
@@ -113,7 +113,9 @@ export class WheelGauge {
     const into = this._goneAt === null ? -1 : ms - this._goneAt;
     const alpha = Math.min(
       clamp01((ms - this._from) / WHEEL_GAUGE.fadeInMs),
-      into < 0 ? 1 : clamp01(1 - into / WHEEL_GAUGE.fadeOutAfterReleaseMs),
+      into < 0
+        ? 1
+        : clamp01(1 - (into - WHEEL_GAUGE.holdAfterReleaseMs) / WHEEL_GAUGE.fadeOutAfterReleaseMs),
     );
     this._bar.setAlpha(alpha).setVisible(alpha > 0);
     this._leapTo(into);

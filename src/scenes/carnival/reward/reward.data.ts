@@ -61,7 +61,7 @@ export const FIRST_TIMES: RewardTimes = {
   readyMs: 1120,
   spinMs: 2100,
   popMs: 400,
-  fuseMs: 1100,
+  fuseMs: 900,
   flightMs: 2200,
 };
 

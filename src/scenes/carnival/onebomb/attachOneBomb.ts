@@ -21,6 +21,7 @@ import { ReleasePush } from './ReleasePush';
 import { RowShadows } from './RowShadows';
 import { glassOn } from '../../../ui/glass/glassOn';
 import { StreakPill } from '../glasshud/StreakPill';
+import { winShown } from '../reward/winPlay';
 import { StreakCount } from './StreakCount';
 import { attachSuper } from '../superbomb/attachSuper';
 
@@ -83,7 +84,7 @@ export function attachOneBomb(scene: Phaser.Scene): void {
     shots = n;
     push.update(dt);
     shadows.update(p.field());
-    count.update(dt, p.combo.chain, p.state.mode === 'play' && p.boss()?.state !== 'defeat');
+    count.update(dt, p.combo.chain, p.state.mode === 'play' && !winShown() && p.boss()?.state !== 'defeat');
   };
   const E = Phaser.Scenes.Events;
   scene.events.on(E.POST_UPDATE, after);

@@ -89,19 +89,21 @@ export interface GaugeSpot {
 /** The bar and its bolt together, end to end. */
 export const GAUGE_SPAN = GAUGE.lengthPx + GAUGE.boltPx * 2 + 12;
 
-/** Where the gauge stands: beside the knob on `side`, clear of its dots, its band and the screen's edge, drawn smaller where the screen is narrow. */
+/** Half the pointer's width, against its height. */
+const POINTER_HALF = 0.36;
+
+/** Where the gauge stands: to the right of the pointer, level with it, clear of it and of the screen's edge, drawn smaller where the screen is narrow. */
 export function gaugeSpot(
   s: Screen,
-  knob: { readonly x: number; readonly y: number },
-  side: -1 | 1,
+  pointer: { readonly cx: number; readonly busY: number; readonly busSize: number },
 ): GaugeSpot {
-  const at = s.bottom - s.top > s.right - s.left ? WHEEL_GAUGE.tall : WHEEL_GAUGE.wide;
-  const edge = side > 0 ? s.right - knob.x : knob.x - s.left;
-  const scale = Math.min(1, (edge - WHEEL_GAUGE.edgePx - at.clearPx) / GAUGE_SPAN);
-  const middle = knob.x + side * (at.clearPx + (GAUGE_SPAN * scale) / 2);
+  // The pointer's car is a little over half as wide as it is tall.
+  const from = pointer.cx + pointer.busSize * POINTER_HALF + WHEEL_GAUGE.clearPx;
+  const scale = Math.min(1, (s.right - WHEEL_GAUGE.edgePx - from) / GAUGE_SPAN);
   // The bolt is always at the right end: the bar's own middle is left of the pair's.
-  return { x: middle - (GAUGE.boltPx + 6) * scale, y: knob.y + at.downPx, scale };
+  return {
+    x: from + (GAUGE_SPAN / 2 - GAUGE.boltPx - 6) * scale,
+    y: pointer.busY,
+    scale,
+  };
 }
-
-/** Which side the gauge stands for a press `px` right of the knob: the right, unless the hand is there. */
-export const gaugeSide = (px: number): -1 | 1 => (px > WHEEL_GAUGE.handPx ? -1 : 1);

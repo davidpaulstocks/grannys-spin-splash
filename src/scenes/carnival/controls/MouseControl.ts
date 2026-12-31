@@ -28,6 +28,7 @@ import {
 import { AutoFire } from './AutoFire';
 import { DesktopHelp } from './DesktopHelp';
 import { automaticShot } from '../carnivalPlay';
+import { winShown } from '../reward/winPlay';
 import { clickAllowed } from './autoFireRules';
 import { lessonClick } from '../first30/first30State';
 import { CTL } from './controls.data';
@@ -175,8 +176,8 @@ export class MouseControl implements Scheme {
     this._help.update();
     this._sling.update(dtMs);
     const p = this._scene.input.activePointer;
-    // No ring until the mouse has actually moved over the page.
-    if (p.wasTouch || this._sling.dragging || p.moveTime === 0) return this._hide();
+    // No ring until the mouse has actually moved over the page, and none over a win.
+    if (winShown() || p.wasTouch || this._sling.dragging || p.moveTime === 0) return this._hide();
     const at = { x: p.worldX, y: p.worldY };
     const m = this._fire.host.muzzle();
     if (!aimsAtStage(at, m)) return this._hide();

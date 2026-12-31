@@ -88,17 +88,18 @@ export const POWER_SPIN = {
 /** The gauge on the wheel's screen. */
 export const WHEEL_GAUGE = {
   fadeInMs: 200,
+  /** Let go, it stands at that strength for a moment, then fades. */
+  holdAfterReleaseMs: 260,
   fadeOutAfterReleaseMs: 300,
   /** At MAX the bolt's disc leaps from the gauge to the wheel's hub. */
   boltToHubMs: 220,
-  /** Beside the knob, clear of its ring of dots and (sideways) of the band: from the knob's middle to the gauge's near end, and how far below the knob's middle its own is. */
-  tall: { clearPx: 92, downPx: 46 },
-  wide: { clearPx: 236, downPx: 0 },
+  /** It stands beside the pointer, level with it, on the curtain: the wheel's face, its cards and the hand on the knob are all below. From the pointer's edge to the gauge's near end. */
+  clearPx: 30,
   edgePx: 20,
   /** The word MAX, against its size in play (the bar is drawn smaller here). */
   word: 1.35,
-  /** A press this far to the gauge's side of the knob sends it to the other side, out from under the hand. */
-  handPx: 60,
+  /** Its middle, this far over the bar's top edge. */
+  wordUpPx: 17,
 } as const;
 
 /** The coins off the pegs and the purse they fly to. */
