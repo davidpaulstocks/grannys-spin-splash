@@ -537,3 +537,33 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | saloon_piano_flung.webp | 9278 | fbf57d00a12adce9 |
 | saloon_sock.webp | 12398 | 31b6a25f59f84192 |
 | saloon_sock_flung.webp | 11896 | c8e4d47ee6a3113f |
+
+## The Beach (2026-12-31, branch `w_beach`, docs/WORLD_BEACH_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/beach/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/be_ball.glb` | `tools/r3d/rig/be_ball.py, beach_plan.py` | 1996 | 6 | 44404 | c13a91aef857ce12 |
+| `public/r3d/creatures/be_board.glb` | `tools/r3d/rig/be_board.py, beach_plan.py` | 1772 | 7 | 47040 | 4c9663feb5b1f5cb |
+| `public/r3d/creatures/be_brolly.glb` | `tools/r3d/rig/be_brolly.py, beach_plan.py` | 1620 | 5 | 34368 | cde1a1d081224936 |
+| `public/r3d/creatures/be_castle.glb` | `tools/r3d/rig/be_castle.py, beach_plan.py` | 2364 | 7 | 51292 | 320911a0df15c58e |
+| `public/r3d/creatures/be_chair.glb` | `tools/r3d/rig/be_chair.py, beach_plan.py` | 2166 | 7 | 47920 | 649efff5ad598a42 |
+| `public/r3d/creatures/be_cone.glb` | `tools/r3d/rig/be_cone.py, beach_plan.py` | 2490 | 4 | 38264 | 2b0ddd4a227a0d03 |
+| `public/r3d/creatures/be_hermit.glb` | `tools/r3d/rig/be_hermit.py, beach_plan.py` | 2532 | 7 | 49468 | c63050db3b113c96 |
+| `public/r3d/creatures/be_jelly.glb` | `tools/r3d/rig/be_jelly.py, beach_plan.py` | 2584 | 7 | 45768 | 63e6a29d20918dd7 |
+| `public/r3d/creatures/be_pelican.glb` | `tools/r3d/rig/be_pelican.py, beach_plan.py` | 2592 | 8 | 46852 | 1902afac2216bfb0 |
+| `public/r3d/creatures/be_towel.glb` | `tools/r3d/rig/be_towel.py, beach_plan.py` | 1740 | 6 | 38972 | cc58b9da38ae6070 |
+| `public/r3d/creatures/fin_rig.glb` | `tools/r3d/rig/fin_rig.py, bosskit_b.py` | 5188 | 21 | 115740 | 4912c4a9134025dd |
+| `public/r3d/creatures/golden_starfish.glb` | `tools/r3d/models/c_golden_starfish.py` | 1160 | - | 11468 | 19dd11517b12cfdb |
+
+Pictures: stills of three of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Beach is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| beach_board.webp | 12210 | ec8698289279049f |
+| beach_board_flung.webp | 14634 | 2ff6ffa00ff17078 |
+| beach_castle.webp | 14134 | 7183496d0e972258 |
+| beach_castle_flung.webp | 12046 | 1eadd3de8edb2d40 |
+| beach_chair.webp | 12098 | 44767678cfba60bb |
+| beach_chair_flung.webp | 11494 | 67c4e7056c848923 |

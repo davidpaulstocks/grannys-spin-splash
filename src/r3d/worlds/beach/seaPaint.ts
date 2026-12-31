@@ -19,7 +19,7 @@ export function crest(c: Ctx, x: number, y: number, w: number, h: number): void 
   // Streaks up the face.
   for (let i = 0; i < 24; i++) {
     const u = (i + 0.5) / 24;
-    stroke(c, [[x + w * u, top(u) + h * 0.2], [x + w * u - 7, top(u) + h * (0.36 + 0.14 * (i % 3))]], 'rgba(225,252,250,0.75)', 4, false);
+    stroke(c, [[x + w * u, top(u) + h * 0.2], [x + w * u - 7, top(u) + h * (0.3 + 0.08 * (i % 3))]], 'rgba(225,252,250,0.45)', 3.4, false);
   }
   const n = 26;
   for (const [grow, col] of [[4, 'rgba(47,72,120,0.5)'], [0, '#ffffff']] as const) {

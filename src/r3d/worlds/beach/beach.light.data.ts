@@ -17,7 +17,7 @@ export const BEACH_LIGHT: LightRow = {
     inkDeep: 0x1f2440,
   },
   stage: {
-    sun: [1.05, 1.02, 0.97],
+    sun: [1.05, 0.98, 0.97],
     sky: [0.98, 1.01, 1.08],
     haze: [0.9, 0.96, 1.0],
     shadow: [0.36, 0.24, 0.24],

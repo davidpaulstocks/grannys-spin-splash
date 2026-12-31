@@ -34,6 +34,8 @@ export class Juice {
     private readonly _scene: Scene,
     private readonly _sparks: Sparks,
     private readonly _low: boolean,
+    /** What a splash throws up from the ground. */
+    private readonly _bits: readonly number[] = PALETTE.grass,
   ) {
     const t = ring();
     for (let i = 0; i < (_low ? SPLASH.ring.poolLow : SPLASH.ring.pool); i++) {
@@ -136,7 +138,7 @@ export class Juice {
           vz: 0,
           g: 780,
           life: 0.9,
-          rgb: pick(PALETTE.grass),
+          rgb: pick(this._bits),
           s0: 5,
           s1: 4,
           shape: FLAKE,

@@ -60,16 +60,16 @@ export interface Placed {
 /** What stands or lies about on the sand, for an upright view and a sideways one. */
 export const THINGS_TALL: readonly Placed[] = [
   { prop: 'lookout', x: 0.4, z: -1.52, h: 0.085 },
-  { prop: 'towel_a', x: -0.6, z: -0.86, h: 0.05, flat: true },
-  { prop: 'deckchair', x: -0.8, z: -0.98, h: 0.062 },
+  { prop: 'towel_a', x: -0.52, z: -0.2, h: 0.05, flat: true },
+  { prop: 'deckchair', x: -0.62, z: -1.12, h: 0.062 },
   { prop: 'prints', x: 0.3, z: -0.7, h: 0.05, flat: true, extra: true },
-  { prop: 'icebox', x: -0.9, z: -0.66, h: 0.05 },
+  { prop: 'icebox', x: -0.34, z: -1.06, h: 0.036 },
   { prop: 'towel_b', x: 0.78, z: -0.42, h: 0.05, flat: true, flip: true },
   { prop: 'sandcastle', x: 0.82, z: -0.66, h: 0.068 },
   { prop: 'bucket', x: 0.6, z: -0.52, h: 0.034, extra: true },
-  { prop: 'shells', x: -0.62, z: -0.16, h: 0.03, flat: true, extra: true },
-  { prop: 'tuft', x: -0.95, z: -0.24, h: 0.05, extra: true },
-  { prop: 'tuft', x: 0.97, z: -0.1, h: 0.05, flip: true, extra: true },
+  { prop: 'shells', x: 0.6, z: 0.06, h: 0.03, flat: true, extra: true },
+  { prop: 'tuft', x: -0.86, z: -0.3, h: 0.045, extra: true },
+  { prop: 'tuft', x: 0.88, z: -0.08, h: 0.05, flip: true, extra: true },
 ];
 export const THINGS_WIDE: readonly Placed[] = [
   { prop: 'lookout', x: 0.3, z: -1.5, h: 0.15 },
@@ -86,7 +86,7 @@ export const THINGS_WIDE: readonly Placed[] = [
 ];
 
 /** The sand: one tile's size on the floor, its picture's side, and how far back it runs under the sea. */
-export const SAND = { tile: 520, tilePx: 256, far: -2.4 } as const;
+export const SAND = { tile: 400, tilePx: 256, far: -2.4 } as const;
 
 /** The line where sea meets sand: how deep it lies in the middle, how much farther back on the right (the huts' side) and nearer on the left. */
 export const SHORE = { mid: -1.6, right: -0.34, left: 0.12, wet: 0.17 } as const;
@@ -167,7 +167,7 @@ export const PALMS = {
 
 /** The striped windbreak: its stakes (`x` seen at `z`), its seen height. */
 export const WINDBREAK = {
-  tall: { h: 0.042, stakes: [[-1.02, -0.52], [-0.84, -0.6], [-0.72, -0.5], [-0.56, -0.58]] },
+  tall: { h: 0.042, stakes: [[-1.12, -0.58], [-0.92, -0.7], [-0.72, -0.6], [-0.5, -0.72]] },
   wide: { h: 0.085, stakes: [[-1.0, -0.42], [-0.86, -0.52], [-0.76, -0.42], [-0.64, -0.52]] },
 } as const;
 

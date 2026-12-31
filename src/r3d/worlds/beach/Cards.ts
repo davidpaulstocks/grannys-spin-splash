@@ -53,10 +53,12 @@ export class Cards {
     g.setAttribute('uv', this._uv);
     g.setAttribute('color', this._rgba);
     g.setIndex(index);
-    this.mesh = new Mesh(
-      g,
-      new MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: 2 }),
-    );
+    const m = new MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: 2 });
+    // The still stage writes its colours as they are painted; so do these, or every card would come out paler than the sand it stands on.
+    m.onBeforeCompile = (sh): void => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <colorspace_fragment>', '');
+    };
+    this.mesh = new Mesh(g, m);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = order;
     _scene.add(this.mesh);

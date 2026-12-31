@@ -95,12 +95,12 @@ export function bakeSand(scale: number): Texture {
   const t = SAND.tilePx;
   const { c, g } = canvasOf(Math.round(t * scale), Math.round(t * scale));
   g.scale(scale, scale);
-  g.fillStyle = '#f7d793';
+  g.fillStyle = '#ffd0b0';
   g.fillRect(0, 0, t, t);
   const turn = (Math.PI * 2) / t;
   for (let i = 0; i < 8; i++) {
     const y = ((i + 0.5) * t) / 8;
-    for (const [dy, col, wide] of [[0, 'rgba(214,160,92,0.34)', 7], [-7, 'rgba(255,246,212,0.6)', 5]] as const) {
+    for (const [dy, col, wide] of [[0, 'rgba(206,146,92,0.2)', 7], [-7, 'rgba(255,244,218,0.42)', 5]] as const) {
       g.strokeStyle = col;
       g.lineWidth = wide;
       g.beginPath();

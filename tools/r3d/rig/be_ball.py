@@ -13,7 +13,7 @@ BONES = {
     'arm_r': ((204, 136, 10), (236, 116, 26), 'body'),
     'tail': ((176, 66, -6), (196, 42, -8), 'body'),
 }
-SKIN = ('#ff4f86~wet', '#fff3dc~wet', '#2f9fe0~wet', '#ffc22e~wet', '#fff3dc~wet', '#ff7a2f~wet')
+SKIN = ('#2f9fe0~wet', '#fff3dc~wet', '#ffc22e~wet', '#2f9fe0~wet', '#fff3dc~wet', '#ffc22e~wet')
 C, R = (128, 124), 84
 
 
@@ -41,9 +41,9 @@ def build():
         m.tube([(184, 66, -4, 4), (206, 68 + dy, -4, 8), (226, 76 + dy * 1.7, -8, 7)], CREAM if dy > 0 else CORAL, 6, 0.4)
     for s, n in ((-1, 'l'), (1, 'r')):
         m.part(f'leg_{n}')
-        stub(m, s, 128 + s * 28, 128 + s * 34, 196, 238, '#2f9fe0', 9)
+        stub(m, s, 128 + s * 28, 128 + s * 34, 196, 238, '#ffc22e', 9)
         m.part(f'arm_{n}')
-        paw(m, (128 + s * 78, 134, 8), (128 + s * 98, 140, 20), (128 + s * 108, 118, 32), 8, '#2f9fe0', '#ff4f86')
+        paw(m, (128 + s * 78, 134, 8), (128 + s * 98, 140, 20), (128 + s * 108, 118, 32), 8, '#ffc22e', '#2f9fe0')
     return m
 
 

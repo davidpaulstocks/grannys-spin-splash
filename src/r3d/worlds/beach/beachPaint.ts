@@ -249,7 +249,7 @@ export function tuft(c: Ctx, x: number, y: number, w: number, h: number): void {
     const a = (i / 12 - 0.5) * 1.5;
     const l = h * (0.55 + r() * 0.4);
     const foot = x + w * (0.35 + (i / 12) * 0.3);
-    stroke(c, [[foot, y + h * 0.92], [foot + Math.sin(a) * l * 0.4, y + h * 0.92 - l * 0.6], [foot + Math.sin(a) * l, y + h * 0.92 - l * Math.cos(a) * 0.9]], i % 3 ? '#e0bd6a' : '#c9a04e', 5);
+    stroke(c, [[foot, y + h * 0.92], [foot + Math.sin(a) * l * 0.4, y + h * 0.92 - l * 0.6], [foot + Math.sin(a) * l, y + h * 0.92 - l * Math.cos(a) * 0.9]], i % 3 ? '#e3c274' : '#b98f45', 6, i % 3 === 0);
   }
   c.beginPath();
   c.ellipse(x + w * 0.5, y + h, w * 0.46, h * 0.18, 0, Math.PI, 0);

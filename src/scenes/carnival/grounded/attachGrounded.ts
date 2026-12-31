@@ -6,6 +6,7 @@
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
+import { groundBits } from '../../../r3d/worlds/groundBits.data';
 import { setDebugHook } from '../../../utils/debugHook';
 import { depthFire } from '../depthfire/DepthFire';
 import type { ScenePieces } from '../sceneHosts';
@@ -26,7 +27,7 @@ export function attachGrounded(scene: Phaser.Scene): void {
   setFloorLawn(null);
   const p = (scene as unknown as Probe)._pieces();
   if (!groundedFor(p.placeId) || !depthFire.live) return;
-  const fx = LOW_POWER ? null : new GroundFx(scene, DUST.max);
+  const fx = LOW_POWER ? null : new GroundFx(scene, DUST.max, groundBits(p.placeId)?.[0]);
   seam.lawn = () => depthFire.live?.place.lawn ?? null;
   seam.lanes = () => p.field().lanes;
   setFloorLawn(seam.lawn);
