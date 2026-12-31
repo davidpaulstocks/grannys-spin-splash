@@ -3,7 +3,7 @@
 import type { BufferGeometry } from 'three';
 
 import { EYE, FLOOR } from '../../diorama/diorama.data';
-import { seenAt, standAt, type Stage } from '../../diorama/dioramaRules';
+import { pastView, seenAt, standAt, type Stage } from '../../diorama/dioramaRules';
 import type { StageArt } from '../../diorama/stageArt';
 import { Builder } from '../../diorama/stageBuilder';
 import { lawn } from '../../diorama/stageGround';
@@ -31,7 +31,7 @@ const TOY_SET: PropSetData = {
 function wall(b: Builder, s: Stage): void {
   const z = -2.2;
   const k = seenAt(z);
-  const w = s.width / 2 / k + s.d * 0.3;
+  const w = s.width / 2 / k + s.d * pastView(z, 0.3);
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
   const low = s.floorY - s.d * 0.4;
   const dado = s.floorY + s.height * 0.07 / k;

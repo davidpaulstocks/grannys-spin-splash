@@ -1,6 +1,7 @@
 /** Which skeleton an actor wears, if any: the Garden's gang by its member id, the crows by their picture, and anyone else dressed in a gang member's picture as that member (pure over its inputs). */
 
 import type { Actor } from '../creatures/castList';
+import { polish2On } from '../../polish2/polish2';
 import { setOf } from '../../scenes/carnival/worlds/gangSets';
 import { RIG_OF_GANG, type RigSpec } from './rigArt.data';
 import { RIGGED_KINDS } from './rigged.data';
@@ -19,6 +20,13 @@ export function specsByPicture(place: string): ReadonlyMap<string, RigSpec> {
   }
   return out;
 }
+
+/** Whether `key` is a big surprise in a picture one of `pictures`' skeletons stands for. */
+export const isRiggedSurprise = (
+  key: string,
+  pictures: ReadonlyMap<string, RigSpec>,
+  on: boolean = polish2On('surprises'),
+): boolean => on && key.startsWith('surp_big_') && pictures.has(pictureOf(key));
 
 export const NO_SPECS: ReadonlyMap<string, RigSpec> = new Map();
 

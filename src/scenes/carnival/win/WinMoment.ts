@@ -44,6 +44,7 @@ import {
   type WinFrame,
 } from './winRules';
 import { winSound } from './winSound';
+import { coversFlight } from './winCurtain';
 
 interface Parts {
   dim: Phaser.GameObjects.Image;
@@ -68,6 +69,9 @@ export class WinMoment {
   private _f: WinFrame | null = null;
   private _ticked = false;
   private _diving = false;
+  /** The curtain draws shut over the flight: the next world's painting is not shown under it. */
+  private _covered = false;
+  private _next: string | null = null;
   private readonly _press = (p?: Phaser.Input.Pointer): void => {
     // A press on the band's pip opens the Band; on a falling coin splashes it; any other skips.
     if (WIN_PIP_OPENS_BAND && p && this.active && this._p?.pip.hit(p.worldX, p.worldY)) {
@@ -194,7 +198,8 @@ export class WinMoment {
     };
     this._c = newWinClock(!next);
     this._f = null;
-    this._ticked = this._diving = false;
+    this._ticked = this._diving = this._covered = false;
+    this._next = next;
     this.active = true;
     this._p.fx.ring(l.burst.x, l.burst.y, 3);
     this._p.fx.confetti(l.burst.x, l.burst.y - l.hero.h * 0.2, 26);
@@ -227,9 +232,10 @@ export class WinMoment {
     if (f.dive > 0 && !this._diving) {
       this._diving = true;
       if (p.hasNext) winSound.whoosh(flightMs(this._c));
+      this._covered = coversFlight(this._next, flightMs(this._c));
     }
     // The next world shows through the card as it is flown into, under the sky its opening wears.
-    const there = p.hasNext ? diveFade(f.dive) : 0;
+    const there = p.hasNext && !this._covered ? diveFade(f.dive) : 0;
     p.world.setAlpha(there);
     p.tint.setAlpha(coldOpenOn() ? WIN_LOOK.openAlpha * there : 0);
     p.fx.update(dtMs / 1000);

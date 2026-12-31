@@ -3,7 +3,7 @@
 import type { BufferGeometry } from 'three';
 
 import { EYE, FLOOR } from '../../diorama/diorama.data';
-import { seenAt, standAt, type Stage } from '../../diorama/dioramaRules';
+import { pastView, seenAt, standAt, type Stage } from '../../diorama/dioramaRules';
 import type { StageArt } from '../../diorama/stageArt';
 import { Builder } from '../../diorama/stageBuilder';
 import { lawn } from '../../diorama/stageGround';
@@ -35,7 +35,7 @@ const RAIL = 0.06;
 /** The wall: pale panels over a peach skirting, from beyond the top to below the floor. */
 function wall(b: Builder, s: Stage): void {
   const k = seenAt(WALL_Z);
-  const w = s.width / 2 / k + s.d * 0.3;
+  const w = s.width / 2 / k + s.d * pastView(WALL_Z, 0.3);
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
   const low = s.floorY - s.d * 0.4;
   const rail = s.floorY + (s.height * RAIL) / k;

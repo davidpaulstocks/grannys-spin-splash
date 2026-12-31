@@ -3,6 +3,7 @@
 import type { Material, MeshBasicMaterial, MeshToonMaterial } from 'three';
 
 import { frontLitOn, type Look } from '../paint/paint.data';
+import { polish2On } from '../../polish2/polish2';
 import { outlineMaterial, toonMaterial, type ToonUniforms } from '../toon';
 
 /** `aMood`: the swing, which face (`FACES`), how solid (0 to 1). `aWet`: what its colour is multiplied by; under 0, it is cast in gold. */
@@ -65,8 +66,17 @@ function teach<M extends Material>(m: M, flat: boolean): M {
   return m;
 }
 
-export const creatureBody = (u: ToonUniforms, look: Look, flat: boolean): MeshToonMaterial =>
-  teach(toonMaterial(u, { look }), flat);
+/** `gold`: a thing of gold (the loot), which stays gold whatever colour the place's light is (`paintShader`). */
+export const creatureBody = (
+  u: ToonUniforms,
+  look: Look,
+  flat: boolean,
+  gold = false,
+): MeshToonMaterial => {
+  const m = teach(toonMaterial(u, { look }), flat);
+  if (gold && polish2On('gold')) m.defines = { ...m.defines, R3D_GOLD: 1 };
+  return m;
+};
 
 export const creatureInk = (u: ToonUniforms, flat: boolean): MeshBasicMaterial =>
   teach(outlineMaterial(u), flat);

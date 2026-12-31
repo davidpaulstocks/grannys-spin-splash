@@ -8,6 +8,7 @@ import { holdBodies, releaseBodies } from '../../../r3d/creatures/PendingBodies'
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
 import { world3dOn } from '../../../r3d/world3d/world3dArm';
 import { r3dLate } from '../../../r3d/world3d/world3dFunnel';
+import { curtainOver } from '../../../worldflash/stageCurtain';
 import { backstageDone } from './backstageGate';
 
 /** The loading screen waits no longer than this for the launcher to be in Granny's hands, ms. */
@@ -16,6 +17,7 @@ const LIFT_CAP_MS = 1500;
 /** Settles when the scene is as it will be seen: at once with no 3D, and never later than the cap. */
 export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promise<unknown> {
   const stage = dioramaWanted(placeId);
+  curtainOver(scene);
   if (!r3dAvailable() || !(r3dWanted() || stage)) return Promise.resolve();
   // The creatures' pictures stay out of sight until their bodies stand: no sticker, then a model.
   if (stage) holdBodies(scene);

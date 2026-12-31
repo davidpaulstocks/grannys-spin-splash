@@ -19,6 +19,7 @@ import { journeyIndex } from './journeyRules';
 import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import { runWarm } from '../warm/warmRun';
+import { prefetchNextStage } from './winCurtain';
 import {
   BUS_PICTURE,
   journeyPicture,
@@ -89,5 +90,6 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
       queued = scene.load.list.size > before;
     }
     if (queued && !scene.load.isLoading()) scene.load.start();
+    prefetchNextStage(scene, next);
   });
 }

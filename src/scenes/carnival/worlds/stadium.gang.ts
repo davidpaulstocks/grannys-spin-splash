@@ -5,17 +5,22 @@
  * (the fox cub, the hedgehog) come here only as his: a cub that pinches pies and a hedgehog in goal.
  */
 
+import { polish2On } from '../../../polish2/polish2';
 import type { GangMember } from '../gang/gang.data';
 import type { GangSet } from './gangSets';
 
 const member = (m: GangMember): GangMember => m;
+
+/** The flat stand-in for a body nobody painted: a still of its own model (`public/sprites/visitors/st_*.webp`, taken by `tools/worldflash/polish2.mjs`), where a borrowed painting (`was`) showed the wrong thing. */
+const still = (id: string, was: GangMember['art']): GangMember['art'] =>
+  polish2On('football') ? { type: 'regular', id } : was;
 
 export const STADIUM_GANG_MEMBERS: readonly GangMember[] = [
   member({
     id: 'gang_st_ball',
     name: 'Own Goal',
     role: 'fodder',
-    art: { type: 'visitor', id: 'bowling_ball' },
+    art: still('st_ball', { type: 'visitor', id: 'bowling_ball' }),
     kind: 'baddie',
     behaviour: 'bounce',
     size: 120,
@@ -69,7 +74,7 @@ export const STADIUM_GANG_MEMBERS: readonly GangMember[] = [
     id: 'gang_st_flag',
     name: 'Corner Flag',
     role: 'sneak',
-    art: { type: 'regular', id: 'peg_crab' },
+    art: still('st_flag', { type: 'regular', id: 'peg_crab' }),
     kind: 'baddie',
     behaviour: 'sway',
     size: 130,
@@ -105,7 +110,7 @@ export const STADIUM_GANG_MEMBERS: readonly GangMember[] = [
     id: 'gang_st_tout',
     name: 'Ticket Tout',
     role: 'thief',
-    art: { type: 'regular', id: 'bandit_teddy' },
+    art: still('st_tout', { type: 'regular', id: 'bandit_teddy' }),
     kind: 'thief',
     behaviour: 'zigzag',
     size: 130,
@@ -123,7 +128,7 @@ export const STADIUM_GANG_MEMBERS: readonly GangMember[] = [
     id: 'gang_st_whistle',
     name: 'Pea Whistle',
     role: 'shooter',
-    art: { type: 'regular', id: 'hairdryer_hornet' },
+    art: still('st_whistle', { type: 'regular', id: 'hairdryer_hornet' }),
     kind: 'baddie',
     behaviour: 'sway',
     size: 120,
@@ -141,7 +146,7 @@ export const STADIUM_GANG_MEMBERS: readonly GangMember[] = [
     id: 'gang_st_drum',
     name: 'Boom Drum',
     role: 'bruiser',
-    art: { type: 'regular', id: 'grumpy_pot' },
+    art: still('st_drum', { type: 'regular', id: 'grumpy_pot' }),
     kind: 'baddie',
     behaviour: 'drift',
     size: 145,

@@ -22,7 +22,14 @@ export function dioramaAsked(
 }
 
 /** How far the stage has faded in (0: the painted Garden shows), for what must lie on whichever lawn is seen; and whether the picture under it is the stage's own still. */
-export const stageShown = { share: 0, still: false };
+export const stageShown = {
+  share: 0,
+  still: false,
+  /** A curtain is shut over the change of world (`worldflash/stageCurtain.ts`): the stage need not fade in, and all its bodies are stood up at once. */
+  covered: false,
+  /** The place's first bodies are standing (true where it has none). */
+  bodies: true,
+};
 
 /** Whether this scene gets the stage. */
 export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked()): boolean {
