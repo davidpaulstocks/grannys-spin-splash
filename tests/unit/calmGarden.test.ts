@@ -12,6 +12,7 @@ import {
   pick,
 } from '../../src/scenes/carnival/calm/calmRules';
 import { BOLT_SPEED } from '../../src/scenes/carnival/carnival.data';
+import { forceQuickPace } from '../../src/scenes/carnival/fastfirst/fastFirst';
 import { flightSeconds } from '../../src/scenes/carnival/depthfire/depthFireRules';
 import { chaseFor, chaseStep, type Chase } from '../../src/scenes/carnival/depthfire/calmFlight';
 import { PACK_WHEN } from '../../src/scenes/carnival/charge/chargeLesson.data';
@@ -30,8 +31,14 @@ import { keepRoom, noteRoom, roomNow } from '../../src/scenes/carnival/waves/cro
 import { isParadeWave } from '../../src/scenes/carnival/waves/paceSetup';
 import { paceFor } from '../../src/scenes/carnival/waves/placePace';
 
-beforeEach(() => forceCalm(true));
-afterEach(() => forceCalm(null));
+beforeEach(() => {
+  forceCalm(true);
+  forceQuickPace(false);
+});
+afterEach(() => {
+  forceCalm(null);
+  forceQuickPace(null);
+});
 
 describe('the calm flag', () => {
   it('is the Garden alone, and off everywhere when forced off', () => {

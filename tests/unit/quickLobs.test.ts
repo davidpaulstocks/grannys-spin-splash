@@ -4,7 +4,11 @@
  * it was, and the mega still hangs longer than a plain bomb (a lob stays a lob).
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { forceCalm } from '../../src/scenes/carnival/calm/calmRules';
+import { flightSeconds } from '../../src/scenes/carnival/depthfire/depthFireRules';
+import { forceQuickPace, setDirectness } from '../../src/scenes/carnival/fastfirst/fastFirst';
 
 import { LAUNCHER_CATALOG } from '../../src/scenes/carnival/launchers/catalogRules';
 import {
@@ -39,5 +43,26 @@ describe('quicker lobs', () => {
     expect(FLIGHT_BY_PAYLOAD.mega.arc).toBeGreaterThanOrEqual(0.16);
     expect(FLIGHT_BY_PAYLOAD.lobber.arc).toBeGreaterThan(FLIGHT_BY_PAYLOAD.bomb.arc);
     expect(FLIGHT_BY_PAYLOAD.mega.ms).toBeGreaterThan(FLIGHT_BY_PAYLOAD.bomb.ms);
+  });
+});
+
+describe('quicker calm flight (measured: Splash Jr took 0.75 s in the Garden)', () => {
+  afterEach(() => {
+    forceCalm(null);
+    forceQuickPace(null);
+    setDirectness(undefined);
+  });
+
+  it('keeps a later blaster’s throw to mid-field under half a second, and its apex', () => {
+    forceCalm(true);
+    setDirectness('splashjr');
+    forceQuickPace(false);
+    const slow = flightSeconds('throw', 0.5, false, false);
+    forceQuickPace(true);
+    const fast = flightSeconds('throw', 0.5, false, false);
+    expect(slow).toBeGreaterThan(0.8);
+    expect(fast).toBeLessThanOrEqual(0.4);
+    for (const u of [0, 0.5, 1])
+      expect(flightSeconds('lob', u, false, false)).toBeLessThanOrEqual(0.45);
   });
 });
