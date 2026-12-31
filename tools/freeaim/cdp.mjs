@@ -60,7 +60,7 @@ export async function withBrowser(tag, port, body) {
       await waitFor(async () => (await fetch(`http://localhost:${port}/`)).ok, 90000, 'the dev server');
     }
     const cdp = port + 1000;
-    const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${cdp}`, `--user-data-dir=${join(tmp, 'profile')}`, '--use-angle=metal', '--ignore-gpu-blocklist', '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore', detached: true });
+    const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${cdp}`, `--user-data-dir=${join(tmp, 'profile')}`, `--use-angle=${process.env.ANGLE ?? 'metal'}`, ...(process.env.ANGLE ? ['--enable-unsafe-swiftshader'] : []), '--ignore-gpu-blocklist', '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore', detached: true });
     children.push(chrome);
     const ver = await waitFor(async () => (await fetch(`http://127.0.0.1:${cdp}/json/version`)).json(), 30000, 'chrome');
     const browser = await connect(ver.webSocketDebuggerUrl);

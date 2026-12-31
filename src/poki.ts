@@ -15,6 +15,7 @@ interface PokiSDKv2 {
   rewardedBreak: (beforeAd?: () => void) => Promise<boolean>;
   movePill: (x: number, y: number) => void;
   measure?: (category: string, what: string, action: string) => void;
+  playtestSetCanvas?: (canvases: HTMLCanvasElement[]) => void;
 }
 
 declare global {
@@ -130,6 +131,15 @@ export function measure(category: string, what: string, action: string): void {
     sdk()?.measure?.(category, what, action);
   } catch {
     // A measurement must never get in the way of play.
+  }
+}
+
+/** Says which canvases, lowest first, make the game's picture: Poki's playtest recorder films these (`r3d/recordStack.ts`). */
+export function playtestCanvases(canvases: HTMLCanvasElement[]): void {
+  try {
+    sdk()?.playtestSetCanvas?.(canvases);
+  } catch {
+    // A recording must never get in the way of play.
   }
 }
 

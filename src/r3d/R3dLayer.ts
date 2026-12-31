@@ -7,6 +7,7 @@ import { LAYER, LENS, TOON } from './r3d.data';
 import { BLINK_FROM } from './lean/lean.data';
 import { sharedGl } from './lean/SharedGl';
 import { planNow, tiersOn } from './quality/tierNow';
+import { layerChanged } from './recordStack';
 import { deviceSays, sharpWanted } from './sharpness';
 import { warmUp } from './warmUp';
 
@@ -95,10 +96,22 @@ export class R3dLayer {
     return true;
   }
 
+  /** Whether it is up (the host draws nothing while it is not). */
+  get shown(): boolean {
+    return this._on;
+  }
+
   set shown(on: boolean) {
+    const turned = on !== this._on;
     this._canvas.style.display = on ? 'block' : 'none';
     this._on = on;
+    if (turned) this._tell();
     if (!on) this._place();
+  }
+
+  /** The playtest recorder is told of a canvas of its own. */
+  private _tell(): void {
+    if (!this._lean) layerChanged(this._canvas, LAYER.zIndex, this._under);
   }
 
   /** How much of it is seen (it blinks after a hit): on the one canvas it is there or it is not. */
@@ -149,5 +162,6 @@ export class R3dLayer {
     if (this._lean) this._under.removeEventListener('webglcontextlost', this._lost);
     this._gl.dispose();
     this._canvas.remove();
+    this._tell();
   }
 }

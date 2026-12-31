@@ -15,6 +15,7 @@ import type { Stage } from './dioramaRules';
 import type { StageArt } from './stageArt';
 import { stageMaterial } from './stageMaterial';
 import { planNow, tiersOn } from '../quality/tierNow';
+import { layerChanged } from '../recordStack';
 import { Builder, blob, stageGeometry } from './stageMesh';
 import { Plate } from '../lean/Plate';
 import { sharedGl } from '../lean/SharedGl';
@@ -117,9 +118,17 @@ export class StageLayer {
 
   /** Shows or hides the canvas (hidden until the game's own picture is up: phone1). */
   show(on: boolean): void {
-    this._canvas.style.visibility = on ? 'visible' : 'hidden';
+    const v = on ? 'visible' : 'hidden';
+    const turned = v !== this._canvas.style.visibility;
+    this._canvas.style.visibility = v;
+    if (turned) this._tell();
     if (this._lean)
       this._lean.under = on ? { scene: this.world, camera: this.camera, failed: this._lost } : null;
+  }
+
+  /** The playtest recorder is told of a canvas of its own (every world has a new one). */
+  private _tell(): void {
+    if (!this._lean) layerChanged(this._canvas, STAGE_LAYER.zIndex, this._under);
   }
 
   /** The still stage is a plate that takes the game's dark sheets too, so nothing see-through covers the whole canvas. */
@@ -226,5 +235,6 @@ export class StageLayer {
     this._paint.dispose();
     this._gl.dispose();
     this._canvas.remove();
+    this._tell();
   }
 }

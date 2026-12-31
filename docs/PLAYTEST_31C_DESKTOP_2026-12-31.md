@@ -6,6 +6,12 @@ Read from each recording's data file and from frame sheets of all ten videos (8 
 
 This is a qualitative read: where players struggled or drifted off. No durations are compared with earlier batches.
 
+## Correction (later the same day, branch `blackworld`)
+
+- **Problem 1 is the recording, not the game.** Reproduced: the page shows every world correctly while Poki's recorder films black. On a computer the 3D stage and the launcher are separate canvases under and over the game's. The recorder (read in Poki's SDK script) lists the canvases it can see once, and lists them again only when one leaves the page. When the Garden's stage goes, the next one is still hidden, so from then on it films the game's see-through canvas alone: brown, then black. Players saw the world. The game now names its canvases to the recorder (`src/r3d/recordStack.ts`, `?recordstack=0`). The black frames say nothing about why `6bc9` or `84a2` left.
+- **Problem 2 is real, and was on every device.** The launcher and hands were not drawn in play at all in build 31c, phones included: `R3dLayer.shown` had lost its getter (`441ed918`), so the 3D launcher was never drawn while the painted one was hidden for it. Fixed.
+- Before and after: `reports/blackworld-before.jpg`, `reports/blackworld-after.jpg` (top row the page, bottom row what is filmed). Probe: `tools/blackworld/probe.mjs`.
+
 ## Per player
 
 Times are seconds from the recording's start. fps is Poki's own figure.
