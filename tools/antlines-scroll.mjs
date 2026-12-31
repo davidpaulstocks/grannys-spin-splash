@@ -1,0 +1,20 @@
+import { withBrowser, openPage, PROFILES, sleep } from './freeaim/cdp.mjs';
+const port = Number(process.argv[2] ?? 5871);
+await withBrowser('antscroll', port, async (browser) => {
+  const page = await openPage(browser, PROFILES.phone, `http://localhost:${port}/?verb=carnival&r3d=1&place=antarctica`);
+  const { s, ev } = page;
+  await sleep(8000);
+  const W = PROFILES.phone.w, H = PROFILES.phone.h;
+  const read = () => ev(`JSON.stringify({sy:scrollY,st:document.scrollingElement.scrollTop,vv:visualViewport.offsetTop,dh:document.documentElement.scrollHeight,ih:innerHeight,shots:window.__carnivalScene?.debug().state().shots})`);
+  console.log('before', await read());
+  await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: W / 2, y: H * 0.5 }] });
+  for (let i = 1; i <= 12; i++) await s('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: W / 2, y: H * 0.5 + i * 25 }] });
+  await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(300);
+  console.log('after drag', await read());
+  await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: W / 2, y: H * 0.35 }] });
+  await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(400);
+  console.log('after tap', await read());
+  await page.close();
+});

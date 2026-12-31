@@ -26,7 +26,9 @@ import { playPaySound } from './paySound';
 const DEPTH = 29;
 const CROWN_HALF_PX = 60;
 /** The column's look: its alpha standing, how much it wobbles in width, and how fast. */
-const ALPHA = 0.8;
+const ALPHA = 0.55;
+/** The column is water, so the blaster's paint only tints it (a full orange or lava tint read as flat bars on pale backdrops: owner, Antarctica). */
+const TINT_SHARE = 0.3;
 const WOBBLE = 0.07;
 const WOBBLE_RAD_S = 22;
 /** The crown is a flattened ring this many times the column's width. */
@@ -37,6 +39,12 @@ const UP = -Math.PI / 2;
 const BELOW_SHARE = 0.5;
 const SHAKE_MS = 140;
 const SHAKE_PER_UNIT = 0.0008;
+
+/** `tint` mostly washed to white, so a column looks like water in the blaster's colour. */
+function paleTint(tint: number): number {
+  const mix = (c: number): number => Math.round(255 - (255 - c) * TINT_SHARE);
+  return (mix((tint >> 16) & 255) << 16) | (mix((tint >> 8) & 255) << 8) | mix(tint & 255);
+}
 
 interface Eruption {
   left: number;
@@ -136,8 +144,8 @@ export class GeyserFx {
       c.life = e.load.seconds;
       c.seen.clear();
       c.bolt = { ...e.bolt, hits: new Set(), angle: UP };
-      c.img.setTint(e.tint).setPosition(x, e.y).setScale(0).setVisible(true);
-      c.crown?.setTint(e.tint).setVisible(true);
+      c.img.setTint(paleTint(e.tint)).setPosition(x, e.y).setScale(0).setVisible(true);
+      c.crown?.setTint(paleTint(e.tint)).setVisible(true);
     }
   }
 
