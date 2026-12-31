@@ -6,6 +6,7 @@
  */
 
 import { addRigs } from '../../../r3d/rigged/rigArt.data';
+import { afterSeen } from '../../../look3d/look3d';
 import { packs } from '../../../r3d/worlds/packState';
 import { addMotion } from '../grounded/grounded.data';
 import { addGang, setOf } from './gangSets';
@@ -64,10 +65,10 @@ export function withPack(place: string, then: () => void, capMs: number = PACK_C
   const go = (): void => {
     if (went) return;
     went = true;
-    clearTimeout(timer);
+    stop();
     if (!packIn(place)) packs.without = place;
     then();
   };
-  const timer = setTimeout(go, capMs);
+  const stop = afterSeen(capMs, go);
   void loadPack(place).then(go);
 }

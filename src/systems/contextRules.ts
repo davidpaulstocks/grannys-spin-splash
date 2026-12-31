@@ -9,6 +9,9 @@
 
 export const RELOAD_AFTER_MS = 5000;
 
+/** Emitted on `game.events` when the context is back and the scene on screen should rebuild its world. */
+export const CONTEXT_REBUILD = 'context-rebuild';
+
 export type ContextPlan = 'wait' | 'rebuild' | 'reload';
 
 /** `lostForMs` since the loss, whether the context is back; a hidden page waits (the browser holds GPU work for it). */

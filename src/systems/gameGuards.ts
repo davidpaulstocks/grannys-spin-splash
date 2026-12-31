@@ -7,16 +7,16 @@
 import Phaser from 'phaser';
 
 import { hideScreenCover, showScreenCover } from '../utils/screenCover';
-import { contextPlan } from './contextRules';
+import { CONTEXT_REBUILD, contextPlan } from './contextRules';
 import { newDowngrade, stepDowngrade } from './frameDowngradeRules';
 import { lightFx, tripLightFx } from './lightFx';
 import { guardLoop } from './loopGuard';
 import { installPauseWatchdog } from './pauseWatchdog';
 import { installTextureGuard } from './textureGuard';
 
-/** Emitted on `game.events` when the context is back and the scene on screen should rebuild its world. */
-export const CONTEXT_REBUILD = 'context-rebuild';
 const CHECK_MS = 500;
+
+export { CONTEXT_REBUILD };
 
 /** Installs every guard on `game`. Call once, right after the game is made. */
 export function guardGame(game: Phaser.Game): void {

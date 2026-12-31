@@ -19,6 +19,7 @@ export function takeLayer(
   under: HTMLCanvasElement,
   onLost: () => void,
 ): { layer: R3dLayer; settled: () => void } {
+  if (kept?.layer.lost) letGo();
   const k = kept;
   kept = null;
   if (!k) return { layer: new R3dLayer(under, onLost), settled: () => undefined };

@@ -20,6 +20,7 @@ import { Builder, blob, stageGeometry } from './stageMesh';
 import { Plate } from '../lean/Plate';
 import { sharedGl } from '../lean/SharedGl';
 import { freeWorld } from '../lean/freeWorld';
+import { letGo } from '../../look3d/letGo';
 
 export class StageLayer {
   readonly camera = new PerspectiveCamera();
@@ -80,6 +81,11 @@ export class StageLayer {
     this._drops.renderOrder = 1;
     this._air = airOn() ? new AirLayer(this.world, placeStage(_place)?.air) : null;
     if (!this._lean) document.body.appendChild(this._canvas);
+  }
+
+  /** Its graphics were lost while nobody was using it. */
+  get lost(): boolean {
+    return this._gl.getContext().isContextLost();
   }
 
   get sharp(): boolean {
@@ -233,6 +239,7 @@ export class StageLayer {
     this._drops.geometry.dispose();
     this._air?.destroy();
     this._paint.dispose();
+    if (!this._lean) letGo(this._gl, this._canvas, this._lost);
     this._gl.dispose();
     this._canvas.remove();
     this._tell();

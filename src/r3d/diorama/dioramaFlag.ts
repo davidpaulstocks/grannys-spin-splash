@@ -4,13 +4,12 @@ import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { keepTier, tierNow } from '../quality/tierNow';
 import { world3dOn } from '../world3d/world3dArm';
 import { r3dOffAuto } from '../world3d/world3dFunnel';
+import { stage3d, type SceneLike } from '../../look3d/look3d';
 import { inStagePlaces } from '../worlds/stagePlaces.data';
+import { packs } from '../worlds/packState';
 import { DIORAMA_ON, DIORAMA_PLACE } from './diorama.data';
 
 const PARAM = 'diorama';
-
-/** Why it left for good this session ('' while it may play). */
-let gone = '';
 
 export function dioramaAsked(
   search: string = pageSearch(),
@@ -33,12 +32,22 @@ export const stageShown = {
 
 /** Whether this scene gets the stage. */
 export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked()): boolean {
-  return asked && gone === '' && tierNow() !== 'flat' && inStagePlaces(placeId ?? DIORAMA_PLACE);
+  return asked && stage3d.gone === '' && tierNow() !== 'flat' && inStagePlaces(placeId ?? DIORAMA_PLACE);
 }
 
-/** Takes it away for the session (too slow, broken, no WebGL 2). */
-export function dioramaGone(why: string): void {
-  gone = why;
+/** Why `placeId` has no stage although the diorama is asked for ('' when it has one). */
+export function noStageWhy(placeId: string): string {
+  if (!dioramaAsked()) return '3D not asked for';
+  if (stage3d.gone) return `3D gone: ${stage3d.gone}`;
+  if (tierNow() === 'flat') return 'flat tier';
+  if (packs.without === placeId) return 'pack not in';
+  return inStagePlaces(placeId) ? '' : 'no stage here';
+}
+
+/** The stage failed in this world (a lost context, an error, too slow): it stays away for the session only when it was too slow or keeps failing; else the next world has it again. */
+export function dioramaGone(why: string, scene?: SceneLike): void {
+  if (scene) stage3d.left(scene, why);
+  else stage3d.failed(why);
   // Too slow for the stage: the session's picture is the flat one from here (phone1), so the next page load starts there.
   if (why === 'slow') keepTier('flat');
   if (world3dOn()) r3dOffAuto();

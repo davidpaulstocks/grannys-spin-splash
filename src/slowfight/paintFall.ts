@@ -6,7 +6,8 @@
 
 import type Phaser from 'phaser';
 
-import { dropLook, lookPhase } from '../looklock/lookLock';
+import { say } from '../look3d/look3d';
+import { dropLook, lookPhase, lookWorld } from '../looklock/lookLock';
 import { setDebugHook } from '../utils/debugHook';
 import {
   closeCurtain,
@@ -30,7 +31,11 @@ export const fpsOfLate = (): number => waves.fps;
 
 /** A wave is over and the next has not begun: the place for the change, when one is owed. */
 export function waveBreak(scene: Phaser.Scene, placeId: string): void {
-  if (waves.waveOver() && slowPaintOn() && !lookFallen()) oweFall();
+  const slow = waves.waveOver(lookWorld());
+  if (slow && slowPaintOn() && !lookFallen()) {
+    say(`${placeId}: slow, ${waves.fps.toFixed(1)} fps a wave: painted next`);
+    oweFall();
+  }
   if (fallDue()) change(scene, placeId);
 }
 

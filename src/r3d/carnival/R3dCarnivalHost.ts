@@ -25,6 +25,7 @@ import { keepLayer, takeLayer } from '../keptLayer';
 import type { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { r3dLeft } from '../world3d/world3dFunnel';
+import { launcher3d } from '../../look3d/look3d';
 import { lookPhase, onPainted } from '../../looklock/lookLock';
 import { lookHoldOn, modelOrWait } from '../../slowfight/lookHold';
 import { BandLoose } from './BandLoose';
@@ -35,11 +36,9 @@ import { paintedRig, picturesIn, rigInside, sceneInside, slingOf, type RigInside
 import { slowStep } from './slowStep';
 import { Wardrobe } from './Wardrobe';
 
-let gone = ''; // once broken it stays away for the session
 export class R3dCarnivalHost {
   private readonly _layer: R3dLayer;
-  /** The canvas came from the last world, its shaders made; `_settled` lets that world's things go. */
-  private readonly _settled: () => void;
+  private readonly _settled: () => void; // the canvas came from the last world: this lets that world's things go
   private readonly _launcher: Launcher3d;
   private readonly _bombs: Bomb3d;
   private readonly _air: BombsInAir;
@@ -54,14 +53,13 @@ export class R3dCarnivalHost {
   private _where: number[] = [];
   private _pose: LauncherPose | null = null;
   private _over = false;
-  /** Its shaders are made (null: not asked for yet); the paintings play until then. */
-  private _ready: boolean | null = null;
+  private _broken = false; // its canvas is not fit for the next world
+  private _ready: boolean | null = null; // its shaders are made (null: not asked for yet); painted until then
   private readonly _wardrobe: Wardrobe;
 
   constructor(
     private readonly _scene: Phaser.Scene,
-    /** Called once it has drawn (and after every frame since). */
-    private readonly _up: () => void,
+    private readonly _up: () => void, // called once it has drawn (and after every frame since)
   ) {
     lightPlace(sceneInside(_scene)._placeId);
     const l = takeLayer(_scene.game.canvas, () => this._leave('context lost'));
@@ -107,8 +105,10 @@ export class R3dCarnivalHost {
   }
 
   private _leave(why: string): void {
-    gone = r3dLeft(why);
+    r3dLeft(why);
+    launcher3d.left(this._scene, why);
     this.perf.why = why;
+    this._broken = true;
     this.destroy();
   }
 
@@ -284,7 +284,7 @@ export class R3dCarnivalHost {
     const drop = (): void => {
       for (const o of [this._launcher, this._bombs, this._wardrobe, this._hand]) o.destroy();
     };
-    if (!gone) return keepLayer(this._layer, drop);
+    if (!this._broken) return keepLayer(this._layer, drop);
     drop();
     this._layer.destroy();
   }
@@ -292,9 +292,9 @@ export class R3dCarnivalHost {
 
 /** Puts the overlay on a Carnival scene just built (nothing happens where it cannot run); settles when it takes over. */
 export function attachR3d(scene: Phaser.Scene): Promise<void> {
-  if (gone || lookPhase() === 'painted' || !scene.sys.isActive()) return Promise.resolve();
+  if (launcher3d.gone || lookPhase() === 'painted' || !scene.sys.isActive()) return Promise.resolve();
   return new Promise<void>((up) => new R3dCarnivalHost(scene, up)).catch((err: unknown) => {
-    gone = 'no WebGL';
+    launcher3d.failed('no WebGL');
     console.warn('[r3d] stays off:', err);
   });
 }

@@ -10,6 +10,7 @@ import { planNow, tiersOn } from './quality/tierNow';
 import { layerChanged } from './recordStack';
 import { deviceSays, sharpWanted } from './sharpness';
 import { warmUp } from './warmUp';
+import { letGo } from '../look3d/letGo';
 
 export class R3dLayer {
   /** What it draws; a new one for each world (`renew`). */
@@ -81,6 +82,11 @@ export class R3dLayer {
     this._gl.setPixelRatio(Math.min(cap, window.devicePixelRatio || 1));
     this._gl.setSize(r.width, r.height);
     return true;
+  }
+
+  /** Its graphics were lost while nobody was using it. */
+  get lost(): boolean {
+    return this._gl.getContext().isContextLost();
   }
 
   get sharp(): boolean {
@@ -160,6 +166,7 @@ export class R3dLayer {
     this._gone = true;
     this._place();
     if (this._lean) this._under.removeEventListener('webglcontextlost', this._lost);
+    if (!this._lean) letGo(this._gl, this._canvas, this._lost);
     this._gl.dispose();
     this._canvas.remove();
     this._tell();

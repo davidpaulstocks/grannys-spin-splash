@@ -3,7 +3,8 @@
 import type Phaser from 'phaser';
 
 import { liftWaitMs } from '../../../phone1/phoneWait';
-import { dioramaWanted } from '../../../r3d/diorama/dioramaFlag';
+import { afterSeen } from '../../../look3d/look3d';
+import { dioramaWanted, noStageWhy } from '../../../r3d/diorama/dioramaFlag';
 import { holdBodies, releaseBodies } from '../../../r3d/creatures/PendingBodies';
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
 import { world3dOn } from '../../../r3d/world3d/world3dArm';
@@ -23,12 +24,13 @@ const LIFT_CAP_MS = 1500;
  * starts in the painted look and stays there; without it, the old short cap and a stage that arrives whenever it is ready.
  */
 export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promise<unknown> {
-  const mine = beginLook(); // the world's look is decided now, under the curtain (and what a slow phone was owed for it is taken)
+  const mine = beginLook(placeId); // the world's look is decided now, under the curtain (and what a slow phone was owed for it is taken)
   const stage = dioramaWanted(placeId);
   curtainOver(scene);
   if (!r3dAvailable() || !(r3dWanted() || stage)) return Promise.resolve();
+  const none = stage ? '' : noStageWhy(placeId ?? 'garden');
   if (allPainted(stage)) {
-    settleLook('painted', mine);
+    settleLook('painted', mine, none || 'a phone that stayed slow');
     return Promise.resolve();
   }
   const lock = lookLockOn();
@@ -47,18 +49,18 @@ export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promi
   void up.then(() => world3dOn() && late && r3dLate()).catch(() => stage && releaseBodies(scene));
   if (lock) {
     const ready = Promise.all([up, stage ? whenLookReady() : undefined]).then(
-      () => settleLook('stage', mine),
-      () => settleLook('painted', mine),
+      () => settleLook('stage', mine, none),
+      (err: unknown) => settleLook('painted', mine, String(err)),
     );
-    let timer = 0;
+    let stop = (): void => undefined;
     const ceiling = new Promise((r) => {
-      timer = window.setTimeout(() => {
-        settleLook('painted', mine); // ignored when the world is already decided
+      stop = afterSeen(LOOK_CEILING_MS, () => {
+        settleLook('painted', mine, `not ready in ${LOOK_CEILING_MS} ms`); // ignored when the world is already decided
         r(undefined);
-      }, LOOK_CEILING_MS);
+      });
     });
     return Promise.race([ready, ceiling]).finally(() => {
-      window.clearTimeout(timer);
+      stop();
       releaseBodies(scene);
     });
   }

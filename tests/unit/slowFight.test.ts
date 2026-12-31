@@ -89,10 +89,10 @@ describe('the painted look for a slow phone', () => {
 
   it('is owed after two slow waves in a row, or one hopeless one', () => {
     const w = new WaveFps();
-    expect(wave(w, 12)).toBe(false);
+    expect(wave(w, 10)).toBe(false);
     expect(wave(w, 30)).toBe(false);
-    expect(wave(w, 12)).toBe(false);
-    expect(wave(w, 12)).toBe(true);
+    expect(wave(w, 10)).toBe(false);
+    expect(wave(w, 10)).toBe(true);
     expect(wave(new WaveFps(), 5)).toBe(true);
     expect(wave(new WaveFps(), FALL.slowFps + 5)).toBe(false);
   });

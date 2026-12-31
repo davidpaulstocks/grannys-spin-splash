@@ -54,7 +54,9 @@ export function takeStage(place: string): ReadyStage | null {
   const r = ready;
   if (r && r.place !== place) return null;
   ready = null;
-  return r;
+  if (!r?.layer.lost) return r;
+  r.layer.destroy(); // the page was away and lost it: the scene makes its own
+  return null;
 }
 
 /** The page may show its loading screen moving between two of these. */

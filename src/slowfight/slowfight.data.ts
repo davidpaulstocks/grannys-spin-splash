@@ -21,10 +21,14 @@ export const BITE = {
 
 /** When a phone is given the painted look: its average frame rate over whole waves. */
 export const FALL = {
-  /** `waves` in a row under `slowFps`, or one under `hopelessFps`. */
-  slowFps: 15,
+  /** `waves` in a row of one world under `slowFps`, or one under `hopelessFps`. */
+  slowFps: 12,
   waves: 2,
   hopelessFps: 8,
+  /** The longest one frame counts for, ms: a fast phone that stalls now and then (a world loading, the sound starting, a call) is not a slow one. */
+  mostMs: 500,
+  /** A world's first waves say nothing: its pictures and shaders are still going to the graphics chip. */
+  skipWaves: 1,
   /** A wave with less than this measured says nothing, ms. */
   minMs: 4000,
   /** The curtain is asked to shut over this long, and the look is changed this long after, ms. */
@@ -33,7 +37,7 @@ export const FALL = {
 } as const;
 
 /** Remembered for the page's session: this phone plays the painted look. */
-export const FALL_KEY = 'gss_painted';
+export const FALL_KEY = 'gss_painted2';
 
 /** A device under this is spared the wheel's aeroplane flight. */
 export const FLIGHT_MIN_FPS = 25;

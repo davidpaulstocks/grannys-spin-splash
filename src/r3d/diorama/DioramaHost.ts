@@ -178,8 +178,8 @@ export class DioramaHost {
 
   private _leave(why: string): void {
     // A stage that fails before the world's look is decided takes the launcher's 3D with it: the world is the painted one throughout.
-    if (lookPhase() === 'pending') settleLook('painted');
-    dioramaGone(why);
+    if (lookPhase() === 'pending') settleLook('painted', undefined, why);
+    dioramaGone(why, this._scene);
     this.perf.why = why;
     this.destroy();
   }

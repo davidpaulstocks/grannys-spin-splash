@@ -6,6 +6,7 @@
  */
 
 import { featureOn } from '../systems/featureSwitch';
+import { say } from '../look3d/look3d';
 import { setDebugHook } from '../utils/debugHook';
 import { takeFall } from '../slowfight/fallen';
 import { gearSafe } from '../slowgear/slowGear';
@@ -22,12 +23,18 @@ let whenOpen: Promise<void> = Promise.resolve();
 const painters: (() => void)[] = [];
 let deferred: Tier | null = null;
 let ticket = 0;
+/** The world being decided, for the console. */
+let world = '';
+
+/** Which world built this session this is (1 the first). */
+export const lookWorld = (): number => ticket;
 
 /** The current world's look phase. */
 export const lookPhase = (): LookPhase => phase;
 
 /** A world is being built: its look is to be decided; steps kept for it are taken now, under the curtain. */
-export function beginLook(): number {
+export function beginLook(place = ''): number {
+  world = place;
   painters.length = 0;
   ticket++;
   deferredApply();
@@ -58,11 +65,12 @@ export function onPainted(fn: () => void): void {
 }
 
 /** The world's look is decided, once (`of`: the world it was asked for, so a late timer of an earlier world decides nothing). `painted` takes every 3D part of the world away, for this world only. */
-export function settleLook(to: 'stage' | 'painted', of: number = ticket): void {
+export function settleLook(to: 'stage' | 'painted', of: number = ticket, why = ''): void {
   if (of !== ticket) return;
   const next = settled(phase, to);
   if (next === phase) return;
   phase = next;
+  say(`${world}: ${to === 'stage' && !why ? '3D' : 'painted'}${why ? ` (${why})` : ''}`); // (`why` with 'stage': the launcher alone is 3D)
   if (to === 'painted') for (const p of painters.splice(0)) p();
   stageOpened();
 }

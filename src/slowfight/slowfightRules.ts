@@ -39,21 +39,29 @@ export class WaveFps {
   private _frames = 0;
   private _slow = 0;
   private _last = 0;
+  private _world = 0;
+  private _waves = 0;
 
   frame(dtMs: number, held: boolean): void {
     if (held || !(dtMs > 0) || dtMs > BITE.longestMs) return;
-    this._ms += dtMs;
+    this._ms += Math.min(dtMs, FALL.mostMs);
     this._frames++;
   }
 
-  /** The wave is over: true when the phone should be given the painted look. */
-  waveOver(): boolean {
+  /** The wave is over: true when the phone should be given the painted look. `world`: which world built this session it was in; each is measured afresh, its first wave (and what came before it) left out. */
+  waveOver(world = this._world): boolean {
+    if (world !== this._world) {
+      this._world = world;
+      this._waves = this._slow = this._ms = this._frames = 0;
+      return false; // the break before its first wave
+    }
     if (this._ms < FALL.minMs) {
       this._ms = this._frames = 0;
       return false;
     }
     this._last = (this._frames * 1000) / this._ms;
     this._ms = this._frames = 0;
+    if (world > 0 && ++this._waves <= FALL.skipWaves) return false;
     this._slow = this._last < FALL.slowFps ? this._slow + 1 : 0;
     return this._slow >= FALL.waves || this._last < FALL.hopelessFps;
   }
