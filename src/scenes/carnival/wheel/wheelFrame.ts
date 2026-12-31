@@ -5,20 +5,24 @@
  * as the angle grows, and the spin always ends with the winner under the pointer.
  */
 
-import { IDLE_SPEED, SPIN_TURNS, WHEEL_TIME } from './wheel.data';
+import { IDLE_SPEED, SPIN_TURNS, WHEEL_TIME, type WheelTimes } from './wheel.data';
 
 const TAU = Math.PI * 2;
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /** The wheel's beat: a start-to-finish length, ms. */
-export const WHEEL_BEAT_MS =
-  WHEEL_TIME.idleMs + WHEEL_TIME.spinMs + WHEEL_TIME.landMs + WHEEL_TIME.flightMs;
+export const beatMs = (t: WheelTimes = WHEEL_TIME): number =>
+  t.idleMs + t.spinMs + t.landMs + t.flightMs;
+export const WHEEL_BEAT_MS = beatMs();
 
 export type WheelPhase = 'idle' | 'spin' | 'land' | 'fly';
 
 /** Where in the beat time `wt` (ms from its start) falls, and how far through that phase (0 to 1). */
-export function phaseAt(wt: number): { phase: WheelPhase; k: number } {
-  const { idleMs, spinMs, landMs, flightMs } = WHEEL_TIME;
+export function phaseAt(
+  wt: number,
+  times: WheelTimes = WHEEL_TIME,
+): { phase: WheelPhase; k: number } {
+  const { idleMs, spinMs, landMs, flightMs } = times;
   if (wt < idleMs) return { phase: 'idle', k: clamp01(wt / idleMs) };
   if (wt < idleMs + spinMs) return { phase: 'spin', k: (wt - idleMs) / spinMs };
   if (wt < idleMs + spinMs + landMs) return { phase: 'land', k: (wt - idleMs - spinMs) / landMs };
@@ -26,7 +30,8 @@ export function phaseAt(wt: number): { phase: WheelPhase; k: number } {
 }
 
 /** The wheel's angle at the end of the idle (it turns slowly from nothing). */
-export const idleEndAngle = (): number => (IDLE_SPEED * WHEEL_TIME.idleMs) / 1000;
+export const idleEndAngle = (times: WheelTimes = WHEEL_TIME): number =>
+  (IDLE_SPEED * times.idleMs) / 1000;
 
 /** The angle that puts segment `winner` of `n` under the pointer, past `from` by at least `SPIN_TURNS` whole turns. */
 export function landingAngle(n: number, winner: number, from: number): number {
@@ -39,10 +44,15 @@ export function landingAngle(n: number, winner: number, from: number): number {
 const easeOutQuart = (k: number): number => 1 - Math.pow(1 - k, 4);
 
 /** The wheel's angle at beat time `wt`. */
-export function angleAt(wt: number, n: number, winner: number): number {
-  const { idleMs, spinMs } = WHEEL_TIME;
+export function angleAt(
+  wt: number,
+  n: number,
+  winner: number,
+  times: WheelTimes = WHEEL_TIME,
+): number {
+  const { idleMs, spinMs } = times;
   if (wt <= idleMs) return (IDLE_SPEED * wt) / 1000;
-  const from = idleEndAngle();
+  const from = idleEndAngle(times);
   const to = landingAngle(n, winner, from);
   return from + (to - from) * easeOutQuart(clamp01((wt - idleMs) / spinMs));
 }
@@ -61,8 +71,8 @@ export function pointerFlick(angle: number, n: number): number {
 }
 
 /** What a press does at beat time `wt`: the time it jumps to (idle: the spin starts; spin: it lands), or null (nothing left to hurry: the moment skips). */
-export function pressTarget(wt: number): number | null {
-  const { idleMs, spinMs } = WHEEL_TIME;
+export function pressTarget(wt: number, times: WheelTimes = WHEEL_TIME): number | null {
+  const { idleMs, spinMs } = times;
   if (wt < idleMs) return idleMs;
   if (wt < idleMs + spinMs) return idleMs + spinMs;
   return null;

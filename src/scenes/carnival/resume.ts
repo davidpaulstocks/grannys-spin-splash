@@ -5,6 +5,8 @@
  * teaching hand. A `?place=` in a test link wins.
  */
 
+import { wheelOn } from './wheel/wheelArm';
+import { launchPlan } from './wheel/wheelState';
 import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
 import { msSinceFirstGameplayStart } from '../../poki';
 import { earlyBreakBlocked } from '../../systems/breakGate';
@@ -20,6 +22,8 @@ export const FREED_STARS = 3;
 
 /** The world a launch starts in (pure over the save): the one to play next, the Garden for a fresh save or a finished journey. */
 export function resumePlace(save: SaveData): string {
+  // Under the wheel a returning player lands where the wheel chose (a world mid-way is resumed).
+  if (wheelOn() && !isFirstLaunch(save)) return launchPlan(save).place;
   return nextPlace(save) ?? 'garden';
 }
 

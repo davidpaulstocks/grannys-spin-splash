@@ -120,17 +120,24 @@ function withoutNext(save: SaveData): SaveData {
   return rest;
 }
 
-/** The world to start a launch in under the wheel, and whether it shows the wheel first (a returning player whose last world is done). */
-export function launchPlan(save: SaveData, seed: number): { place: string; spin: boolean } {
+/** What a launch plays (pure over the save, so asking twice gives the same answer): the world, whether the wheel spins to it first (a returning player whose last world is freed; a world mid-way is resumed, a first-ever launch is the Garden), where the spin flies from, and its choice. */
+export interface LaunchPlan {
+  readonly place: string;
+  readonly spin: boolean;
+  readonly from: string;
+  readonly choice: WheelNext | null;
+}
+
+export function launchPlan(save: SaveData): LaunchPlan {
+  const done = doneIds(save);
   const cur = save.wheelCurrent;
-  if (cur && !doneIds(save).has(cur)) return { place: cur, spin: false };
-  const from = [...doneIds(save)].pop() ?? 'garden';
-  if (doneIds(save).size === 0) return { place: 'garden', spin: false };
-  const n =
-    save.wheelNext && !doneIds(save).has(save.wheelNext.id)
-      ? save.wheelNext
-      : chosenFor(withoutNext(save), from, seed);
-  return { place: n.id, spin: true };
+  if (cur && !done.has(cur)) return { place: cur, spin: false, from: cur, choice: null };
+  if (done.size === 0) return { place: 'garden', spin: false, from: 'garden', choice: null };
+  const from = [...done].pop() ?? 'garden';
+  const kept = save.wheelNext && !done.has(save.wheelNext.id) ? save.wheelNext : null;
+  const seed = save.experimentSeed || 1;
+  const choice = kept ?? chosenFor(withoutNext(save), from, seed);
+  return { place: choice.id, spin: true, from, choice };
 }
 
 /** Whether the wheel plays this session at all (the arm and the win moment it lives in). */

@@ -24,6 +24,7 @@ import {
   STARS,
   WELCOME_BEATS,
   WELCOME_CUES,
+  WHEEL_BEATS,
   WELCOME_SKIP,
   WIN_BEATS,
   WIN_CUES,
@@ -39,15 +40,20 @@ const smoothOut = (k: number): number => 1 - (1 - k) * (1 - k);
 /** The moment's clock; `last` at the journey's end (no next place: it closes instead of flying on). */
 export interface WinClock extends BeatClock {
   readonly last: boolean;
+  /** The card beat is the wheel (see `wheel/`). */
+  readonly wheel?: boolean;
 }
 
-export function newWinClock(last = false): WinClock {
-  return { ...newBeatClock(), last };
+export function newWinClock(last = false, wheel = false): WinClock {
+  return { ...newBeatClock(), last, wheel: wheel && !last };
 }
 
 /** The beat list a clock plays. */
-export function winBeats(c: { readonly last: boolean }): readonly BeatSpec<WinPart>[] {
-  return c.last ? LAST_BEATS : WIN_BEATS;
+export function winBeats(c: {
+  readonly last: boolean;
+  readonly wheel?: boolean;
+}): readonly BeatSpec<WinPart>[] {
+  return c.last ? LAST_BEATS : c.wheel ? WHEEL_BEATS : WIN_BEATS;
 }
 
 /** A press: from the guard on, before the flight, it skips to a short flight. Returns whether it did. */

@@ -24,6 +24,8 @@ import { clearLosses, freedCount, freedIndices, lossesIn, starsOf, withFreed } f
 import { cardSeam, type CardDecor } from './cardSeam';
 import { CollectionPip } from './CollectionPip';
 import { JourneyCard } from './JourneyCard';
+import { buildWheelCard, wheelPress, wheelWon } from '../wheel/wheelWin';
+import type { WheelCard } from '../wheel/WheelCard';
 import { hopWindow, journeyIndex } from './journeyRules';
 import { WIN_DEPTH, WIN_LOOK, WIN_PIP_OPENS_BAND } from './win.data';
 import { bakeWinArt } from './winArt';
@@ -55,7 +57,7 @@ interface Parts {
   rain: WinRain;
   hero: WinHero;
   pip: CollectionPip;
-  card: JourneyCard | null;
+  card: JourneyCard | WheelCard | null;
   /** What late code adds to the card (`cardSeam`). */
   decor: CardDecor | null;
   hasNext: boolean;
@@ -78,7 +80,8 @@ export class WinMoment {
     if (WIN_PIP_OPENS_BAND && p && this.active && this._p?.pip.hit(p.worldX, p.worldY)) {
       if (openBand(this._scene, { x: p.worldX, y: p.worldY })) return;
     }
-    if (this.active && !(p && this._p?.rain.press(p.worldX, p.worldY))) skipWin(this._c);
+    if (this.active && !(p && this._p?.rain.press(p.worldX, p.worldY)))
+      if (!wheelPress(this._c)) skipWin(this._c);
   };
 
   constructor(
@@ -125,6 +128,7 @@ export class WinMoment {
     const had = freedIndices(before);
     const after = withFreed(before, this._placeId, starsFor(lossesIn(this._placeId)));
     if (after !== before) saveManager.save(after);
+    wheelWon(this._placeId, lossesIn(this._placeId) === 0);
     clearLosses(this._placeId);
     const count = freedCount(after);
     // The rail steps aside (one progress picture at a time); the cage's hand, if still up, goes too.
@@ -170,10 +174,14 @@ export class WinMoment {
       () => hud.counterPoint,
       () => hud.bump(),
     );
+    const wheel = buildWheelCard(scene, l.card, WIN_DEPTH.card, this._placeId, next, () =>
+      this._h.audio.accent('cheer'),
+    );
     const card =
-      next && hopWindow(i)
+      wheel ??
+      (next && hopWindow(i)
         ? new JourneyCard(scene, l.card, i, had, WIN_DEPTH.card, placeMark(i + 1))
-        : null;
+        : null);
     const fx = new WinFx(scene);
     this._p = {
       dim,
@@ -188,18 +196,19 @@ export class WinMoment {
       hero,
       pip,
       card,
-      decor: card?.ready
-        ? (cardSeam.build?.(scene, card, {
-            placeId: this._placeId,
-            index: i,
-            stars: starsOf(after, this._placeId),
-            freed: freedIndices(after),
-          }) ?? null)
-        : null,
+      decor:
+        card instanceof JourneyCard && card.ready
+          ? (cardSeam.build?.(scene, card, {
+              placeId: this._placeId,
+              index: i,
+              stars: starsOf(after, this._placeId),
+              freed: freedIndices(after),
+            }) ?? null)
+          : null,
       hasNext: !!next,
       cardY: l.card.y,
     };
-    this._c = newWinClock(!next);
+    this._c = newWinClock(!next, !!wheel);
     this._f = null;
     this._ticked = this._diving = this._covered = false;
     this._next = next;

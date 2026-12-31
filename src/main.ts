@@ -39,6 +39,7 @@ import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { CarnivalScene } from './scenes/CarnivalScene';
 import { PauseScene } from './scenes/PauseScene';
+import { WheelLaunchScene } from './scenes/carnival/wheel/WheelLaunchScene';
 import { LAZY_RETIRED_SCENES } from './scenes/retiredScenes.flag';
 import { installScreenPunch } from './systems/screenPunch';
 import { carnivalLaunch, pageSearch } from './systems/testSave';
@@ -107,7 +108,7 @@ async function boot(): Promise<void> {
     // few (spec audit, 2026-09-12): a thumb resting on the letterbox bar beside the canvas ate a
     // slot, so "hold move button + tap to fire" dropped the fire tap. Spare pointers are cheap.
     input: { activePointers: 4 },
-    scene: [BootScene, CarnivalScene, ...retired, PauseScene],
+    scene: [BootScene, CarnivalScene, ...retired, PauseScene, WheelLaunchScene],
   });
   shareWith(game);
   keepCanvasFocused(game); // so Space and the keys work from the first move, in Poki's frame too

@@ -18,14 +18,26 @@ export const SEGMENTS_MIN = 2;
 /** Timings of the spin, ms (the beat is `idle + spin + land`). */
 export const WHEEL_TIME = {
   /** The wheel turns slowly and waits for a pull this long, then spins by itself. */
-  idleMs: 1200,
-  /** From the pull to the stop. */
-  spinMs: 1500,
-  /** The winning segment swells and the world's name shows. */
-  landMs: 450,
-  /** The map flight to the landed world (about the length of the old hop and bus ride, a little over). */
-  flightMs: 1500,
-} as const;
+  idleMs: 700,
+  spinMs: 1200,
+  landMs: 350,
+  /** The map flight after the landing (the bus swoops to the world; a press skips). */
+  flightMs: 1000,
+};
+
+/** The wheel's timings (`WHEEL_TIME` or `INTRO_TIME`). */
+export interface WheelTimes {
+  readonly idleMs: number;
+  readonly spinMs: number;
+  readonly landMs: number;
+  readonly flightMs: number;
+}
+
+/** The first-ever launch's intro: the wheel spins by itself, as if someone else were pulling it, and lands on the Garden (about 2.2 s, a press skips). */
+export const INTRO_TIME: WheelTimes = { idleMs: 250, spinMs: 1000, landMs: 300, flightMs: 700 };
+
+/** Show the wheel spin by itself at a first-ever launch (the `wheel` arm's on side only; `?wheelintro=0` in test-link builds). It is dropped, never waited for, if its pictures are not in by the time the Garden is ready. */
+export const WHEEL_FIRST_INTRO = true;
 
 /** The wheel turns this many whole turns in a spin (before the landing angle). */
 export const SPIN_TURNS = 2;
@@ -155,3 +167,31 @@ export const WHEEL_LOOK = {
   inkColour: 0x1f2138,
   sliceColours: [0x4db3e5, 0xffc93c, 0x7fd9a8, 0xff8a3d] as readonly number[],
 } as const;
+
+/** Which of the painted pictures are in `public/sprites/wheel/` (a test keeps this in step with the folder). Anything not listed is drawn by the baked fallback and never requested. */
+export const WHEEL_ART_READY: readonly (keyof typeof WHEEL_PICTURES)[] = [
+  'rim',
+  'hub',
+  'pointer',
+  'peg',
+  'segFrame',
+  'segGold',
+  'burst',
+  'glow',
+  'backdrop',
+];
+
+/** The pictures the wheel on the win card fetches (the backdrop is the launch screen's). */
+export const WHEEL_CARD_ART: readonly (keyof typeof WHEEL_PICTURES)[] = [
+  'rim',
+  'hub',
+  'pointer',
+  'peg',
+  'segFrame',
+  'segGold',
+  'burst',
+  'glow',
+];
+
+/** The wheel overlay scene's key (kept here so launching it does not load the scene's code). */
+export const WHEEL_LAUNCH_SCENE = 'WheelLaunchScene';

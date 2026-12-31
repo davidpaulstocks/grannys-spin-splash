@@ -10,6 +10,7 @@
  */
 
 import { resumePlace } from './carnival/resume';
+import { startWheelOverlay } from './carnival/wheel/wheelLaunch';
 import { lateAudioOn } from './carnival/warm/lateAudio';
 import { startBackstage } from './carnival/warm/backstageGate';
 import { withPack } from './carnival/worlds/worldPacks';
@@ -200,7 +201,10 @@ export class BootScene extends Phaser.Scene {
       const { placeLinked, ...data } = carnival;
       const place = placeLinked ? carnival.placeId : resumePlace(save);
       // Its gang's pack was asked for with the start-up art; the loading screen stays up for it.
-      withPack(place, () => this.scene.start('CarnivalScene', { ...data, placeId: place }));
+      withPack(place, () => {
+        this.scene.start('CarnivalScene', { ...data, placeId: place });
+        startWheelOverlay(this, place);
+      });
       return;
     }
     if (restoreActive()) {

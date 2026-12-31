@@ -1,0 +1,40 @@
+/** Starting the wheel overlay at a launch (the Carnival itself starts as usual underneath: the wheel adds no wait). */
+
+import type Phaser from 'phaser';
+
+import { saveManager } from '../../../systems/SaveManager';
+import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
+import { SHOWCASE, WHEEL_FIRST_INTRO, WHEEL_LAUNCH_SCENE } from './wheel.data';
+import { wheelOn } from './wheelArm';
+import { launchPlan } from './wheelState';
+import type { WheelNext } from '../../../types/save';
+import { isFirstLaunch } from '../resume';
+
+/** `?wheelintro=0` (test-link builds) turns the first-ever intro off. */
+export function introSwitchedOff(search: string): boolean {
+  return TEST_LINKS_ENABLED && new URLSearchParams(search).get('wheelintro') === '0';
+}
+
+/** A fixed choice for the intro: it always lands on the Garden, which is what the first-ever launch plays. */
+export function introChoice(): WheelNext {
+  const others = SHOWCASE.filter((id) => id !== 'garden').slice(0, 7);
+  const ring = [{ id: 'garden', gold: false }, ...others.map((id) => ({ id, gold: false }))];
+  return { id: 'garden', from: 'garden', gold: false, ring, spin: 0 };
+}
+
+/** Launches the overlay when the wheel has something to show at this launch. */
+export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
+  if (!wheelOn()) return;
+  const save = saveManager.load();
+  if (isFirstLaunch(save)) {
+    if (!WHEEL_FIRST_INTRO || introSwitchedOff(pageSearch())) return;
+    scene.scene.launch(WHEEL_LAUNCH_SCENE, { choice: introChoice(), from: 'garden', intro: true });
+    return;
+  }
+  const plan = launchPlan(save);
+  const choice = plan.choice;
+  if (!plan.spin || plan.place !== place || !choice) return;
+  // Kept, so a reload cannot spin to somewhere else.
+  if (save.wheelNext?.id !== choice.id) saveManager.save({ ...save, wheelNext: choice });
+  scene.scene.launch(WHEEL_LAUNCH_SCENE, { choice, from: plan.from, intro: false });
+}

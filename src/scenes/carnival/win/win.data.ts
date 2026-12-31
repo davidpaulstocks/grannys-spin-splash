@@ -14,6 +14,7 @@
  */
 
 import { cueEnd, totalMs, type BeatSpec, type CueSpec, type PartKind } from './beatRules';
+import { WHEEL_TIME } from '../wheel/wheel.data';
 
 /** Everything the end of a place and the welcome back can show. */
 export type WinPart = 'burst' | 'singer' | 'coin' | 'pip' | 'card' | 'world';
@@ -34,6 +35,20 @@ export const WIN_BEATS: readonly BeatSpec<WinPart>[] = [
   { id: 'next', ms: 1100, shows: ['card', 'pip'] },
   { id: 'go', ms: 500, shows: ['card', 'world'] },
 ];
+
+/** The end of a place under the wheel (the `wheel` arm): the same three beats, the card beat holding the whole wheel: a wait for a pull, the spin, the landing and the map flight. */
+export const WHEEL_BEATS: readonly BeatSpec<WinPart>[] = [
+  { id: 'freed', ms: 800, shows: ['burst', 'singer', 'coin', 'pip'] },
+  {
+    id: 'next',
+    ms: WHEEL_TIME.idleMs + WHEEL_TIME.spinMs + WHEEL_TIME.landMs + WHEEL_TIME.flightMs,
+    shows: ['card', 'pip'],
+  },
+  { id: 'go', ms: 500, shows: ['card', 'world'] },
+];
+
+/** The wheel's time zero on the moment's clock: when the card beat begins. */
+export const WHEEL_T0_MS = 800;
 
 /** At the journey's end there is no next place and no card: the singer is freed, then it all closes. */
 export const LAST_BEATS: readonly BeatSpec<WinPart>[] = [

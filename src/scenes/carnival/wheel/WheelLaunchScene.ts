@@ -1,0 +1,134 @@
+/**
+ * The wheel at a launch, an overlay over the Carnival while it loads (so it adds no wait): a returning
+ * player sees the wheel pick the world already chosen and saved; a first-ever player sees it spin by
+ * itself, as if someone else were pulling, and land on the Garden every time, so worlds being a spin
+ * is learned from minute one. A press hurries it (the pull, then the landing, then away); it ends in
+ * a fade and stops itself. Painted pictures are fetched here on demand; the baked ones stand in.
+ */
+
+import Phaser from 'phaser';
+
+import { COLOUR } from '../../../utils/colour';
+import { view } from '../../../utils/view';
+import type { WheelNext } from '../../../types/save';
+import { stickerNote } from '../progress/stickers/stickerSound';
+import { winSound } from '../win/winSound';
+import {
+  INTRO_TIME,
+  WHEEL_CARD_ART,
+  WHEEL_PICTURES,
+  WHEEL_TIME,
+  type WheelTimes,
+} from './wheel.data';
+import { loadWheelArt, painted } from './wheelArt';
+import { beatMs, pressTarget } from './wheelFrame';
+import { WheelCard } from './WheelCard';
+
+/** What starts the overlay. */
+export interface WheelLaunchData {
+  readonly choice: WheelNext;
+  /** The world the wheel flies from (the last one freed, or the Garden). */
+  readonly from: string;
+  /** A first-ever launch: the intro's quicker timings. */
+  readonly intro: boolean;
+}
+
+const FADE_MS = 260;
+const TAIL_MS = 150;
+/** Pictures that fail to arrive by now are left to the baked stand-ins. */
+const ART_WAIT_MS = 500;
+
+export class WheelLaunchScene extends Phaser.Scene {
+  private _card: WheelCard | null = null;
+  private _t = 0;
+  private _times: WheelTimes = WHEEL_TIME;
+  private _ending = false;
+  private _data!: WheelLaunchData;
+
+  constructor() {
+    super(WHEEL_LAUNCH_SCENE);
+  }
+
+  init(data: WheelLaunchData): void {
+    this._data = data;
+    this._card = null;
+    this._t = 0;
+    this._ending = false;
+    this._times = data.intro ? INTRO_TIME : WHEEL_TIME;
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+    let built = false;
+    const build = (): void => {
+      if (built || !this.sys.isActive()) return;
+      built = true;
+      this._build();
+    };
+    loadWheelArt(this, [...WHEEL_CARD_ART, 'backdrop'], build);
+    this.time.delayedCall(ART_WAIT_MS, build);
+  }
+
+  private _build(): void {
+    const w = Math.min(view.width - 48, 640);
+    const rect = { x: view.centreX, y: view.centreY, w, h: w / 1.1 };
+    const back = painted(this, 'backdrop')
+      ? this.add
+          .image(view.centreX, view.centreY, WHEEL_PICTURES.backdrop.key)
+          .setScale(Math.max(view.width / 1080, view.height / 1920))
+      : this.add.rectangle(
+          view.centreX,
+          view.centreY,
+          view.width + 8,
+          view.height + 8,
+          COLOUR.cloud,
+        );
+    back.setDepth(0);
+    // The overlay owns the press: nothing below it hears it.
+    back.setInteractive();
+    back.on('pointerdown', () => this._press());
+    this.input.keyboard?.on('keydown-SPACE', () => this._press());
+    this._card = new WheelCard(
+      this,
+      rect,
+      1,
+      this._data.choice,
+      this._data.from,
+      0,
+      {
+        tick: (n) => stickerNote(1 + (n % 7)),
+        land: (gold) => {
+          winSound.stamp();
+          if (gold) winSound.stamp();
+        },
+      },
+      this._times,
+    );
+    this._t = 0;
+  }
+
+  private _press(): void {
+    if (this._ending) return;
+    const target = pressTarget(this._t, this._times);
+    if (target === null) this._end();
+    else this._t = target;
+  }
+
+  override update(_time: number, delta: number): void {
+    const card = this._card;
+    if (!card || this._ending) return;
+    this._t += delta;
+    card.update({ cardIn: Math.min(1, this._t / 240), dive: 0, tMs: this._t }, { x: 0, y: 0 });
+    if (this._t >= beatMs(this._times) + TAIL_MS) this._end();
+  }
+
+  private _end(): void {
+    if (this._ending) return;
+    this._ending = true;
+    this.cameras.main.fadeOut(FADE_MS, 245, 242, 232);
+    this.time.delayedCall(FADE_MS + 30, () => {
+      this._card?.destroy();
+      this.scene.stop();
+    });
+  }
+}

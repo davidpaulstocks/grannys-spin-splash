@@ -16,6 +16,8 @@ import { queueCarnivalArt } from '../carnivalLoad';
 import { bakeFreedArt } from '../freed/freedArt';
 import { prizeOn } from '../verb/verbArms';
 import { journeyIndex } from './journeyRules';
+import { nextPlaceId } from '../freed/freedRules';
+import { wheelOn } from '../wheel/wheelArm';
 import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import { runWarm } from '../warm/warmRun';
@@ -44,8 +46,15 @@ const PRIZES_AHEAD = 1;
 export function winPictures(placeId: string): Picture[] {
   const i = journeyIndex(placeId);
   if (i < 0) return [];
-  const next = placeAt(i + 1);
+  // Under the wheel the next world is the one it chose (kept in the save), and no map card is drawn.
+  const next = wheelOn() ? (nextPlaceId(placeId) ?? '') : placeAt(i + 1);
   if (!next) return [];
+  if (wheelOn()) {
+    const ahead: Picture[] = [singerPicture(next), sadPicture(next)];
+    const v = villainPicture(next);
+    if (v) ahead.push(v);
+    return ahead;
+  }
   const out: Picture[] = [
     journeyPicture(i),
     pencilPicture(i),
@@ -62,7 +71,7 @@ export function winPictures(placeId: string): Picture[] {
 export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
   scene.time.delayedCall(WIN_PREFETCH_MS, () => {
     if (!scene.sys.isActive()) return;
-    const next = placeAt(journeyIndex(placeId) + 1);
+    const next = wheelOn() ? nextPlaceId(placeId) : placeAt(journeyIndex(placeId) + 1);
     // A bake a frame (the three together were one 32 ms frame mid-wave on a phone slowed four times).
     runWarm(scene, [
       { name: 'win art', run: () => bakeWinArt(scene) },
@@ -97,6 +106,6 @@ function queueNextWorld(scene: Phaser.Scene, placeId: string, next: string): voi
     : [];
   for (const g of coming) queueCarnivalArt(scene, next, g);
   // The one thing the next world's own gate would still ask for: the small picture of the world after it.
-  preloadWorldThumb(scene, placeAt(journeyIndex(placeId) + 2));
+  if (!wheelOn()) preloadWorldThumb(scene, placeAt(journeyIndex(placeId) + 2));
   if (scene.load.list.size > before && !scene.load.isLoading()) scene.load.start();
 }
