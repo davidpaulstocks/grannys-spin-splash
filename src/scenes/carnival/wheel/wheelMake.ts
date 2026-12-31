@@ -6,8 +6,8 @@ import type { Rect } from '../win/winLayout';
 import type { WheelNext } from '../../../types/save';
 import { WheelCard, type WheelHooks } from './WheelCard';
 import { WheelShow } from './WheelShow';
-import { UPLIFT_TIME, WHEEL_TIME, type WheelTimes } from './wheel.data';
-import { upliftOn } from './wheelUplift';
+import type { WheelTimes } from './wheel.data';
+import { upliftOn, wheelTimes } from './wheelUplift';
 
 /** Either card: the win moment and the launch overlay drive them through the same calls. */
 export type WheelCardLike = WheelCard | WheelShow;
@@ -23,6 +23,6 @@ export function makeWheelCard(
   hooks: WheelHooks,
   times?: WheelTimes,
 ): WheelCardLike {
-  if (upliftOn()) return new WheelShow(scene, rect, depth, choice, fromId, t0, hooks, times ?? UPLIFT_TIME);
-  return new WheelCard(scene, rect, depth, choice, fromId, t0, hooks, times ?? WHEEL_TIME);
+  if (upliftOn()) return new WheelShow(scene, rect, depth, choice, fromId, t0, hooks, times ?? wheelTimes());
+  return new WheelCard(scene, rect, depth, choice, fromId, t0, hooks, times ?? wheelTimes());
 }

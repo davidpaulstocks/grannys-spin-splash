@@ -11,6 +11,7 @@ import { r3dLate } from '../../../r3d/world3d/world3dFunnel';
 import { LOOK_CEILING_MS } from '../../../looklock/lookLock.data';
 import { beginLook, lookLockOn, settleLook, whenLookReady } from '../../../looklock/lookLock';
 import { curtainOver } from '../../../worldflash/curtainDoor';
+import { allPainted } from '../../../slowfight/lookHold';
 import { backstageDone } from './backstageGate';
 
 /** The loading screen waits no longer than this for the launcher to be in Granny's hands, ms. */
@@ -26,6 +27,10 @@ export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promi
   const stage = dioramaWanted(placeId);
   curtainOver(scene);
   if (!r3dAvailable() || !(r3dWanted() || stage)) return Promise.resolve();
+  if (allPainted(stage)) {
+    settleLook('painted', mine);
+    return Promise.resolve();
+  }
   const lock = lookLockOn();
   // The creatures' pictures stay out of sight until their bodies stand: no sticker, then a model.
   if (stage) holdBodies(scene);

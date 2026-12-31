@@ -8,6 +8,7 @@
 import { lookPhase } from '../../../looklock/lookLock';
 import type Phaser from 'phaser';
 
+import { lookHoldOn } from '../../../slowfight/lookHold';
 import { WORLD_DEFS } from '../../../entities/world/world.data';
 import { dioramaWanted, stageShown } from '../../diorama/dioramaFlag';
 import { paintHalf, paintPelmet, paintPlaque } from './curtainArt';
@@ -106,6 +107,10 @@ export function changeUnder(next: string): void {
   if (!up) {
     up = take(next);
     document.body.appendChild(up.el);
+    shut(up, 0);
+    up.el.dataset.k = '1';
+  } else if (lookHoldOn() && !up.parting && up.el.dataset.k !== '1') {
+    // A slow phone gets here before the halves have met: nothing of the change may show between them.
     shut(up, 0);
     up.el.dataset.k = '1';
   }

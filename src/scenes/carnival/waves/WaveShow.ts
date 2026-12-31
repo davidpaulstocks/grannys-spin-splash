@@ -6,6 +6,7 @@
  */
 
 import { gearSafe } from '../../../slowgear/slowGear';
+import { waveBreak } from '../../../slowfight/paintFall';
 import { view } from '../../../utils/view';
 import { carnivalWave } from '../../../systems/funnelCarnival';
 import type { CarnivalTarget } from '../CarnivalTarget';
@@ -61,6 +62,7 @@ export class WaveShow {
     if (out.newWave !== null) {
       carnivalWave(out.newWave);
       gearSafe(); // a safe moment: a slow phone's waiting gear is engaged
+      waveBreak(this._p.scene, this._p.placeId);
     }
     this._wash.update(dtMs);
     this._flock.frame(this.director, dtMs);
@@ -71,7 +73,10 @@ export class WaveShow {
       if (ev === 'intro') this._intro();
       else if (ev === 'clear') this._clear(out.clearReason);
       else if (ev === 'tease') this._tease();
-      else if (ev === 'calm') this._calm();
+      else if (ev === 'calm') {
+        this._calm();
+        waveBreak(this._p.scene, this._p.placeId); // the last break before the boss
+      }
       else if (ev === 'boss') this._shadow.end();
     }
     if (chainHeld(this.director.phase, st.phase, this._p.boss()?.state))

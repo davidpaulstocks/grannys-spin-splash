@@ -31,6 +31,9 @@ export const WHEEL_TIME = {
 /** The uplifted wheel's beat: a quick wait, a spin through many worlds, the landing, then the aeroplane's fly-over of the map (about 3.5 s; a press hurries it). */
 export const UPLIFT_TIME = { idleMs: 100, spinMs: 1150, landMs: 300, flightMs: 1900 };
 
+/** The uplifted wheel on a slow device: a shorter spin, and no flight after the landing (`flightMs` 0; `src/slowfight/quickStart.ts` says when). */
+export const LIGHT_TIME = { idleMs: 100, spinMs: 900, landMs: 300, flightMs: 0 };
+
 /** The uplifted wheel's first-ever intro: a little quicker (about 3.1 s; a press skips). */
 export const UPLIFT_INTRO_TIME: WheelTimes = { idleMs: 200, spinMs: 1100, landMs: 300, flightMs: 1500 };
 
