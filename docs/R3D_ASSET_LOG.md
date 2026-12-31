@@ -447,6 +447,25 @@ Route P (procedural): our own Blender scripts, no AI service, no network, no bou
 | `public/r3d/creatures/referee_rig.glb` | `tools/r3d/rig/referee_rig.py, bosskit_b.py` | 5198 | 19 | 114512 | 0f9fadbac074efa3 |
 | `public/r3d/creatures/golden_football.glb` | `tools/r3d/models/c_golden_football.py` | 1464 | - | 12424 | 99ab9c9b209e7a7b |
 
+## The Cricket Pitch (2026-12-31, branch `w_cricket`, docs/WORLD_CRICKET_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/cricket/`) and has no file. Packed by `node tools/r3d/rig/build-rig.mjs cr_<id>`, `node tools/r3d/rig/build-boss-b.mjs howzat_rig` and `node tools/r3d/build-models.mjs c_golden_cricket_ball`.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/cr_ball.glb` | `tools/r3d/rig/cr_ball.py, a_cricket.py` | 1818 | 6 | 42368 | 88223c4a942cc658 |
+| `public/r3d/creatures/cr_stumps.glb` | `tools/r3d/rig/cr_stumps.py, a_cricket.py` | 2358 | 7 | 62868 | bbc3944a096da780 |
+| `public/r3d/creatures/cr_scone.glb` | `tools/r3d/rig/cr_scone.py, a_cricket.py` | 2580 | 7 | 51352 | e0d59f55cef5a49b |
+| `public/r3d/creatures/cr_gull.glb` | `tools/r3d/rig/cr_gull.py, a_cricket.py` | 2596 | 8 | 49996 | cb78e4a70de02f72 |
+| `public/r3d/creatures/cr_coat.glb` | `tools/r3d/rig/cr_coat.py, a_cricket.py` | 2546 | 8 | 50872 | e19796aec71351d4 |
+| `public/r3d/creatures/cr_glove.glb` | `tools/r3d/rig/cr_glove.py, a_cricket.py` | 2556 | 8 | 62936 | 28193db8f0a80d60 |
+| `public/r3d/creatures/cr_urn.glb` | `tools/r3d/rig/cr_urn.py, a_cricket.py` | 2274 | 9 | 59612 | 6e0cab16b5aa180e |
+| `public/r3d/creatures/cr_bat.glb` | `tools/r3d/rig/cr_bat.py, a_cricket.py` | 2344 | 7 | 49964 | 7b7945b688a431db |
+| `public/r3d/creatures/cr_roller.glb` | `tools/r3d/rig/cr_roller.py, a_cricket.py` | 2430 | 6 | 47048 | 42881cd059f0b207 |
+| `public/r3d/creatures/cr_duck.glb` | `tools/r3d/rig/cr_duck.py, a_cricket.py` | 2562 | 9 | 56568 | 5fb399a059d1025a |
+| `public/r3d/creatures/howzat_rig.glb` | `tools/r3d/rig/howzat_rig.py, bosskit_b.py` | 4974 | 21 | 117948 | af89b57583ace102 |
+| `public/r3d/creatures/golden_cricket_ball.glb` | `tools/r3d/models/c_golden_cricket_ball.py` | 1456 | - | 11484 | 86a14b7b6611c33c |
+
 ## The Car's gang and Roadhog Rev (2026-12-31, branch `w_car`, docs/WORLD_CAR_2026-12-30.md)
 
 Route K (keyed rigs): our own Blender scripts in `tools/r3d/rig/` (shared kit `car_plan.py` over `office_plan.py` and `rigkit.py`; the boss over `bosskit_b.py`), vertex colours and bones only, no texture. No AI service, no network, no bought or downloaded part; modelled by eye (Rev on his own painting). Licence: ours. Packed by `node tools/r3d/rig/build-rig.mjs ca_<id>` and `node tools/r3d/rig/build-boss-b.mjs rev_rig`. The Car's stage has no asset file: its atlases, carpet, lining, skyline and road are painted on canvases at load (`src/r3d/worlds/car/`).

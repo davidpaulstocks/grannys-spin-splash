@@ -13,6 +13,7 @@ export const PACKS: Readonly<Record<string, Fetch>> = {
   bowling: () => import('./bowling.pack'),
   disco: () => import('./disco.pack'),
   stadium: () => import('./stadium.pack'),
+  cricket: () => import('./cricket.pack'),
   car: () => import('./car.pack'),
   train: () => import('./train.pack'),
   saloon: () => import('./saloon.pack'),

@@ -6,7 +6,7 @@ import type { CreatureKind } from '../creatures/cast.data';
 export const BOSS3D_B_ON = true;
 export const BOSS3D_B_PARAMS = ['boss3d', 'boss3dB'] as const;
 
-export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'rev_rig' | 'cinder_rig' | 'bart_rig';
+export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'howzat_rig' | 'rev_rig' | 'cinder_rig' | 'bart_rig';
 
 /** Which rig stands in for whose pictures: the first word of the picture's id (`visitor_jack_windup`). */
 export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
@@ -16,6 +16,7 @@ export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
   gutter: 'gutter_rig',
   glitter: 'glitter_rig',
   referee: 'referee_rig',
+  howzat: 'howzat_rig',
   rev: 'rev_rig',
   cinder: 'cinder_rig',
   bart: 'bart_rig',
@@ -41,6 +42,7 @@ export const BOSS_KINDS_B: Readonly<Record<BossRigB, CreatureKind>> = {
   gutter_rig: villain(1.3),
   glitter_rig: villain(1.4),
   referee_rig: villain(1.3),
+  howzat_rig: villain(1.3),
   rev_rig: villain(1.3),
   cinder_rig: villain(1.3),
   bart_rig: villain(1.3),

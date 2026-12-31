@@ -180,6 +180,7 @@ async function main() {
         toyshop: 'gang_toy_',
         funfair: 'gang_ff_',
         office: 'gang_of_',
+        cricket: 'gang_cr_',
         car: 'gang_car_',
         train: 'gang_tr_',
         garden: 'gang_',
