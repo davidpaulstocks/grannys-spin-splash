@@ -3,7 +3,6 @@
 import { pouchWater } from '../onebomb/onebombRules';
 import { armed } from '../superbomb/superState';
 import type Phaser from 'phaser';
-
 import { playRelease } from '../juice/juiceAudio';
 
 import type { CarnivalFire } from '../CarnivalFire';
@@ -27,7 +26,6 @@ import { fingerTap } from '../touchfix/fingerTap';
 import { playEngineRelease } from '../rig/engineRelease';
 import { ChargeHook } from '../charge/ChargeHook';
 import { recordThrow } from '../easyaim/throwHook';
-
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
   private readonly _band: SlingBand;
