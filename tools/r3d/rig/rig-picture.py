@@ -27,7 +27,7 @@ def look(self, arm, clips, out):
     scene.collection.objects.link(cam)
     scene.camera = cam
     cam.data.angle = 0.52
-    yaw = math.radians(12)
+    yaw = math.radians(float(os.environ.get('R3D_PICTURE_YAW', '12')))  # a body that is all length (a fish) is taken from the side
     cam.location = (math.sin(yaw) * 2.5, -math.cos(yaw) * 2.5, 0.0)
     cam.rotation_euler = (math.pi / 2, 0, yaw)
     for name, clip, frame in (('stand', 'idle', 0), ('flung', 'hit', 2)):

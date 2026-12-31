@@ -8,6 +8,7 @@ import { JUNGLE_CREATURES } from '../creatures/cast.jungle.data';
 import { DINO_CREATURES } from '../creatures/cast.dino.data';
 import { BEACH_CREATURES } from '../creatures/cast.beach.data';
 import { SPEEDBOAT_CREATURES } from '../creatures/cast.speedboat.data';
+import { SEA_CREATURES } from '../creatures/cast.sea.data';
 import { STADIUM_CREATURES } from '../creatures/cast.stadium.data';
 import { CRICKET_CREATURES } from '../creatures/cast.cricket.data';
 import { WORKSHOP_CREATURES } from '../creatures/cast.workshop.data';
@@ -33,6 +34,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   dino: Object.keys(DINO_CREATURES),
   beach: Object.keys(BEACH_CREATURES),
   speedboat: Object.keys(SPEEDBOAT_CREATURES),
+  sea: Object.keys(SEA_CREATURES),
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Office's gang wear their own skeletons; these two are the painted stand-ins' models with the skeletons off.
   office: ['penny_pincher', 'plug_imp'],

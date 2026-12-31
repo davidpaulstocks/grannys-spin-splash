@@ -6,6 +6,8 @@ const GROUND_BITS: Readonly<Record<string, readonly number[]>> = {
   // Spray off the wet deck.
   speedboat: [0xffffff, 0xbfe9f5, 0x5cb8e0],
   desert: [0xf6cfa2, 0xe5a88c, 0xffe3bd],
+  // Bubbles, and a little sand.
+  sea: [0xe2f8ff, 0x9fe4f7, 0xf1dfb4],
 };
 
 export const groundBits = (place: string): readonly number[] | undefined => GROUND_BITS[place];

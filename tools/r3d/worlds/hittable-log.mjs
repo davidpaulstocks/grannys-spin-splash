@@ -187,6 +187,7 @@ async function main() {
         dino: 'gang_di_',
         beach: 'gang_be_',
         speedboat: 'gang_sb_',
+        sea: 'gang_se_',
         garden: 'gang_',
       }[place] ?? 'gang_';
     const strays = [...seen.keys()].filter((id) => !id.startsWith(prefix));
