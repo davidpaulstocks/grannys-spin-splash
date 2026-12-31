@@ -446,3 +446,21 @@ Route P (procedural): our own Blender scripts, no AI service, no network, no bou
 | `public/r3d/creatures/st_hand.glb` | `tools/r3d/rig/st_hand.py, a_stadium.py` | 1888 | 7 | 38000 | 32b78a624000990d |
 | `public/r3d/creatures/referee_rig.glb` | `tools/r3d/rig/referee_rig.py, bosskit_b.py` | 5198 | 19 | 114512 | 0f9fadbac074efa3 |
 | `public/r3d/creatures/golden_football.glb` | `tools/r3d/models/c_golden_football.py` | 1464 | - | 12424 | 99ab9c9b209e7a7b |
+
+## The Car's gang and Roadhog Rev (2026-12-31, branch `w_car`, docs/WORLD_CAR_2026-12-30.md)
+
+Route K (keyed rigs): our own Blender scripts in `tools/r3d/rig/` (shared kit `car_plan.py` over `office_plan.py` and `rigkit.py`; the boss over `bosskit_b.py`), vertex colours and bones only, no texture. No AI service, no network, no bought or downloaded part; modelled by eye (Rev on his own painting). Licence: ours. Packed by `node tools/r3d/rig/build-rig.mjs ca_<id>` and `node tools/r3d/rig/build-boss-b.mjs rev_rig`. The Car's stage has no asset file: its atlases, carpet, lining, skyline and road are painted on canvases at load (`src/r3d/worlds/car/`).
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/ca_dice.glb` | `tools/r3d/rig/ca_dice.py` | 2576 | 9 | 55744 | ff1956700f804014 |
+| `public/r3d/creatures/ca_cone.glb` | `tools/r3d/rig/ca_cone.py` | 1988 | 8 | 49672 | 0ac8126b57e8f697 |
+| `public/r3d/creatures/ca_dog.glb` | `tools/r3d/rig/ca_dog.py` | 2476 | 11 | 59800 | 97a602a76a320b20 |
+| `public/r3d/creatures/ca_map.glb` | `tools/r3d/rig/ca_map.py` | 1472 | 8 | 42556 | aafa4d847eb5513e |
+| `public/r3d/creatures/ca_sat.glb` | `tools/r3d/rig/ca_sat.py` | 1752 | 6 | 39796 | 9124fcd69ea20ff8 |
+| `public/r3d/creatures/ca_belt.glb` | `tools/r3d/rig/ca_belt.py` | 1822 | 6 | 41892 | 19430cf7bab015f2 |
+| `public/r3d/creatures/ca_crisps.glb` | `tools/r3d/rig/ca_crisps.py` | 1922 | 8 | 53756 | 7770879a89c8e048 |
+| `public/r3d/creatures/ca_wiper.glb` | `tools/r3d/rig/ca_wiper.py` | 1758 | 8 | 48292 | 58f2461a161cbedc |
+| `public/r3d/creatures/ca_key.glb` | `tools/r3d/rig/ca_key.py` | 1970 | 9 | 51552 | 88363c3f47fd6af8 |
+| `public/r3d/creatures/ca_sweets.glb` | `tools/r3d/rig/ca_sweets.py` | 2414 | 9 | 59652 | 543615735859a216 |
+| `public/r3d/creatures/rev_rig.glb` | `tools/r3d/rig/rev_rig.py` | 5172 | 21 | 115696 | 94c626ac9d265d95 |
