@@ -13,6 +13,7 @@ import { CASTLE_CREATURES } from '../creatures/cast.castle.data';
 import { SPACE_CREATURES } from '../creatures/cast.space.data';
 import { SHIP_CREATURES } from '../creatures/cast.ship.data';
 import { MOUNTAINS_CREATURES } from '../creatures/cast.mountains.data';
+import { ANTARCTICA_CREATURES } from '../creatures/cast.antarctica.data';
 import { STADIUM_CREATURES } from '../creatures/cast.stadium.data';
 import { CRICKET_CREATURES } from '../creatures/cast.cricket.data';
 import { WORKSHOP_CREATURES } from '../creatures/cast.workshop.data';
@@ -43,6 +44,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   space: Object.keys(SPACE_CREATURES),
   ship: Object.keys(SHIP_CREATURES),
   mountains: Object.keys(MOUNTAINS_CREATURES),
+  antarctica: Object.keys(ANTARCTICA_CREATURES),
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Office's gang wear their own skeletons; these two are the painted stand-ins' models with the skeletons off.
   office: ['penny_pincher', 'plug_imp'],

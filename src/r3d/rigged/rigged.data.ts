@@ -16,6 +16,7 @@ import type { CastleRigId } from '../worlds/castle/castle.rigs.data';
 import type { SpaceRigId } from '../worlds/space/space.rigs.data';
 import type { ShipRigId } from '../worlds/ship/ship.rigs.data';
 import type { MountainsRigId } from '../worlds/mountains/mountains.rigs.data';
+import type { AntarcticaRigId } from '../worlds/antarctica/antarctica.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
 import type { CricketRig } from '../worlds/cricket/cricketRigs.data';
 import type { TrainRigId } from '../worlds/train/train.rigs.data';
@@ -76,6 +77,8 @@ export type RigId =
   | CastleRigId
   | 'cutlass_rig'
   | ShipRigId
+  | 'fang_rig'
+  | AntarcticaRigId
   | 'zorp_rig'
   | SpaceRigId
   | 'grizzle_rig'
@@ -113,6 +116,7 @@ export const RIG_IDS: readonly RigId[] = [
   'gloom_rig',
   'clank_rig',
   'cutlass_rig',
+  'fang_rig',
   'zorp_rig',
   'grizzle_rig',
 ];

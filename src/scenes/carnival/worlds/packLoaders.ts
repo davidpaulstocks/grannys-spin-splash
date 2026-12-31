@@ -27,4 +27,5 @@ export const PACKS: Readonly<Record<string, Fetch>> = {
   space: () => import('./space.pack'),
   ship: () => import('./ship.pack'),
   mountains: () => import('./mountains.pack'),
+  antarctica: () => import('./antarctica.pack'),
 };

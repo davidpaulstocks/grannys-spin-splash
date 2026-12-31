@@ -33,6 +33,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   space: 'spacestage',
   ship: 'shipstage',
   mountains: 'mountainsstage',
+  antarctica: 'antarcticastage',
 };
 
 export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);

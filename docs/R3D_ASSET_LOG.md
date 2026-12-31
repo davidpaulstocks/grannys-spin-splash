@@ -831,7 +831,7 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | ship_wheel.webp | 16854 | 7bc45f6be0dcd523 |
 | ship_wheel_flung.webp | 15790 | b5186a7930bfc920 |
 
-## The Space Station (2026-12-31, branch `w_space`, docs/WORLD_SPACE_2026-12-30.md)
+## Antarctica (2026-12-31, branch `w_antarctica`, docs/WORLD_ANTARCTICA_2026-12-30.md)
 
 Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; vertex colours only. The villain had no painting: he is designed in his script. The stage is built and painted in code at load (`src/r3d/worlds/space/`) and has no file.
 
