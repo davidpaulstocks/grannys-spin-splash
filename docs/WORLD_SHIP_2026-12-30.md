@@ -41,7 +41,7 @@ His weak point moved up from -0.28 to -0.38, on to the skull on his hat, so that
 
 ## Checked (headless Chrome on the owner's Mac, sound off)
 
-- 390x844: the stage; the ten of the gang; the set piece and the big surprises; the boss's entrance, idle, wind-up, throw, hit, laugh, daze and fall; the opened cage, the map card and the arrival on the next place; the arrival from the Speedboat. No console error from the game.
+- 390x844: the stage; the ten of the gang; the set piece and the big surprises; the boss's entrance, idle, wind-up, throw, hit, laugh, daze and fall; the opened cage, the singer's card, the map card and the arrival Under the Sea; the arrival from the Speedboat (both on the code with those two worlds merged). No console error from the game.
 - 1280x720 and 820x1180: the stage and some of the gang. The boss (standing and throwing) on 1280x720 only.
 - 60 fps on this Mac when it is idle, at most 27 draws and 47,425 triangles. That says nothing about a phone.
 - `hittable-log.mjs ship`, 40 s, twice: eight of the ten members in each run, nine between them (the giant comes later and was not thrown), the trophy, the place's own star and the piggy zeppelin every world shares. No other place's creature. The commonest member is Short Fuse, 47 of 176 and 44 of 166 gang sightings; the trophy is seen most (about 95), because loot is not shot by the tool.
@@ -49,6 +49,8 @@ His weak point moved up from -0.28 to -0.38, on to the skull on his hat, so that
 - `tests/unit/worldShip.test.ts` (rows, rigs, clips, sizes, the roll's sums, the deck's edge, the boss's weak point).
 
 Sheets: `reports/ship-stage.jpg` (last frame: the switch off), `ship-wide.jpg`, `ship-gang.jpg`, `ship-surprises.jpg`, `ship-boss.jpg`, `ship-win.jpg`, `ship-arrival.jpg`.
+
+The place's code is two late chunks (`place-shipStage` 32 KB, `place-ship.pack` 4 KB), fetched where it is played. Headroom under the 8 MB cap: 366.9 KB on `main`, 366.1 KB with this world.
 
 ## Known, and not checked
 

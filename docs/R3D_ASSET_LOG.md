@@ -679,6 +679,42 @@ Pictures: stills of three of those models, rendered in Blender by `tools/r3d/rig
 | beach_chair.webp | 12098 | 44767678cfba60bb |
 | beach_chair_flung.webp | 11494 | 67c4e7056c848923 |
 
+## The Speedboat (2026-12-31, branch `w_speedboat`, docs/WORLD_SPEEDBOAT_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/speedboat/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/mine_rig.glb` | `tools/r3d/rig/mine_rig.py, bosskit_b.py` | 4864 | 16 | 91760 | 94e2e78c2bc5fb20 |
+| `public/r3d/creatures/sb_anchor.glb` | `tools/r3d/rig/sb_anchor.py, speedboat_plan.py` | 2412 | 7 | 48592 | fce982832cc8bf71 |
+| `public/r3d/creatures/sb_buoy.glb` | `tools/r3d/rig/sb_buoy.py, speedboat_plan.py` | 1540 | 7 | 45852 | 77d1f4d57ed31a35 |
+| `public/r3d/creatures/sb_can.glb` | `tools/r3d/rig/sb_can.py, speedboat_plan.py` | 1755 | 7 | 44848 | a394d8e7ec54fabe |
+| `public/r3d/creatures/sb_corm.glb` | `tools/r3d/rig/sb_corm.py, speedboat_plan.py` | 2486 | 9 | 52992 | 2a4a88e733c72f51 |
+| `public/r3d/creatures/sb_dolph.glb` | `tools/r3d/rig/sb_dolph.py, speedboat_plan.py` | 1942 | 8 | 42116 | 19e0768b49744c4a |
+| `public/r3d/creatures/sb_fish.glb` | `tools/r3d/rig/sb_fish.py, speedboat_plan.py` | 1948 | 8 | 43720 | 5a9fed834bf98fba |
+| `public/r3d/creatures/sb_horn.glb` | `tools/r3d/rig/sb_horn.py, speedboat_plan.py` | 2122 | 8 | 53044 | 5bc7bb0556aede91 |
+| `public/r3d/creatures/sb_jet.glb` | `tools/r3d/rig/sb_jet.py, speedboat_plan.py` | 2082 | 6 | 42292 | 8be4b249827a5dec |
+| `public/r3d/creatures/sb_ring.glb` | `tools/r3d/rig/sb_ring.py, speedboat_plan.py` | 1966 | 7 | 48064 | 3fdf5bc5152a97a0 |
+| `public/r3d/creatures/sb_wave.glb` | `tools/r3d/rig/sb_wave.py, speedboat_plan.py` | 2158 | 8 | 52128 | a97341d431753b87 |
+| `public/r3d/creatures/golden_anchor.glb` | `tools/r3d/models/c_golden_anchor.py` | 1034 | - | 8060 | dd050e506f828b06 |
+
+Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Speedboat is played.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| air_horn.webp | 11226 | 56860ca446b970e2 |
+| air_horn_flung.webp | 9252 | 43999c13be77aa19 |
+| channel_buoy.webp | 11958 | a766a6f5a174d092 |
+| channel_buoy_flung.webp | 11216 | d8c74f9558d8a1d1 |
+| flying_fish.webp | 12234 | 6b3453eb315fad99 |
+| flying_fish_flung.webp | 11246 | 6ccd09c9b946b63c |
+| iron_anchor.webp | 14718 | ac15d1c2b56ebeb9 |
+| iron_anchor_flung.webp | 11924 | 8e78e5d54345d425 |
+| jerry_can.webp | 12656 | c1565d7ea673068b |
+| jerry_can_flung.webp | 10372 | c1c5c7f0c6dda2fd |
+| jet_ski.webp | 12538 | 4c86f074b9466b88 |
+| jet_ski_flung.webp | 9408 | 5771d89631dc7014 |
+
 ## Under the Sea (2026-12-31, branch `w_sea`, docs/WORLD_SEA_2026-12-30.md)
 
 Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/sea/`) and has no file.
