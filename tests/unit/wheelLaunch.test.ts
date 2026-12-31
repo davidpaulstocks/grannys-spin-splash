@@ -10,6 +10,7 @@ vi.mock('../../src/systems/testSave', () => ({
   TEST_LINKS_ENABLED: true,
   pageSearch: () => env.search,
 }));
+vi.mock('../../src/slowfight/quickStart', () => ({ skipsOpeningWheel: () => false }));
 vi.mock('../../src/scenes/carnival/wheel/wheelArm', () => ({ wheelOn: () => true }));
 
 import { startWheelOverlay } from '../../src/scenes/carnival/wheel/wheelLaunch';

@@ -7,8 +7,8 @@ import type { WheelNext } from '../../../types/save';
 import { WheelCard, type WheelHooks } from './WheelCard';
 import { rewardOn } from '../reward/rewardSwitch';
 import { WheelShow } from './WheelShow';
-import { UPLIFT_TIME, WHEEL_TIME, type WheelTimes } from './wheel.data';
-import { upliftOn } from './wheelUplift';
+import type { WheelTimes } from './wheel.data';
+import { upliftOn, wheelTimes } from './wheelUplift';
 
 /** Either card: the win moment and the launch overlay drive them through the same calls. */
 export type WheelCardLike = WheelCard | WheelShow;
@@ -26,6 +26,6 @@ export function makeWheelCard(
 ): WheelCardLike {
   // Without times of its own it is the wheel of a win, and its spin is earned (`spin/`).
   const earned = !times && rewardOn();
-  if (upliftOn()) return new WheelShow(scene, rect, depth, choice, fromId, t0, hooks, times ?? UPLIFT_TIME, earned);
-  return new WheelCard(scene, rect, depth, choice, fromId, t0, hooks, times ?? WHEEL_TIME);
+  if (upliftOn()) return new WheelShow(scene, rect, depth, choice, fromId, t0, hooks, times ?? wheelTimes(), earned);
+  return new WheelCard(scene, rect, depth, choice, fromId, t0, hooks, times ?? wheelTimes());
 }

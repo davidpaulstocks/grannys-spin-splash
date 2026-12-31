@@ -9,6 +9,7 @@
 
 import type Phaser from 'phaser';
 
+import { momentMs } from '../../../slowfight/quickStart';
 import { saveManager } from '../../../systems/SaveManager';
 import { view } from '../../../utils/view';
 import { coldOpenOn } from '../coldopen/coldOpenArm';
@@ -217,7 +218,7 @@ export class WinMoment {
   update(dtMs: number): boolean {
     const p = this._p;
     if (!this.active || !p) return false;
-    stepWheel(this._c, dtMs, p.card);
+    stepWheel(this._c, momentMs(this._scene, dtMs), p.card);
     this._h.quietLure();
     const t = this._c.t;
     const f = winFrame(this._c);

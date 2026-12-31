@@ -26,11 +26,12 @@ import type { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { r3dLeft } from '../world3d/world3dFunnel';
 import { lookPhase, onPainted } from '../../looklock/lookLock';
+import { lookHoldOn, modelOrWait } from '../../slowfight/lookHold';
 import { BandLoose } from './BandLoose';
 import { BombsInAir } from './bombsInAir';
 import { Hidden2d } from './Hidden2d';
 import { SpareBackdrop, demoPull, mouseAim } from './readAim';
-import { picturesIn, rigInside, sceneInside, slingOf, type RigInside } from './sceneProbe';
+import { paintedRig, picturesIn, rigInside, sceneInside, slingOf, type RigInside } from './sceneProbe';
 import { slowStep } from './slowStep';
 import { Wardrobe } from './Wardrobe';
 
@@ -59,7 +60,7 @@ export class R3dCarnivalHost {
 
   constructor(
     private readonly _scene: Phaser.Scene,
-    /** Called once it has everything it draws with. */
+    /** Called once it has drawn (and after every frame since). */
     private readonly _up: () => void,
   ) {
     lightPlace(sceneInside(_scene)._placeId);
@@ -121,6 +122,7 @@ export class R3dCarnivalHost {
       return this._leave('error');
     }
     this.perf.frame(performance.now() - t0);
+    this._up(); // only now is it on screen
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
     if (slowStep(this.perf, this._layer) === 'leave') return this._leave('slow');
     this._watch();
@@ -128,14 +130,14 @@ export class R3dCarnivalHost {
 
   /** Everything it draws with is made before it takes over, so its first frame is no longer than any other. */
   private _prepare(): void {
-    const { _fire } = sceneInside(this._scene);
+    const { _fire, _rig } = sceneInside(this._scene);
+    if (_rig && lookHoldOn()) this._hidden.add(paintedRig(_rig)); // never the painted one first
     if (!_fire || this._ready !== null) return;
     this._ready = false;
-    this._wardrobe.wear(_fire.launcher);
-    void this._layer.warm().finally(() => {
+    const worn = modelOrWait(this._wardrobe.wear(_fire.launcher));
+    void worn.then(() => this._layer.warm()).finally(() => {
       this._ready = true;
       this._settled();
-      this._up();
     });
   }
 
@@ -153,14 +155,14 @@ export class R3dCarnivalHost {
     const now = this._scene.time.now;
     const r = rigInside(rig);
     const sling = slingOf(fire);
-    this._hidden.add([r._image, ...picturesIn(r._frames)]);
+    this._hidden.add(paintedRig(rig));
     this._hidden.add(fire._bolts.map((b) => b.img));
     const bands = [sling?._band, lesson?._band].filter((b) => !!b);
     for (const { _look, _whip, _pouch } of bands)
       this._hidden.add([_pouch, ...picturesIn(_look), ...picturesIn(_whip)]);
     if (lesson?._hand) this._hidden.add([lesson._hand]);
     const dragging = !!sling?.dragging;
-    if (!dragging) this._wardrobe.wear(fire.launcher);
+    if (!dragging) void this._wardrobe.wear(fire.launcher);
     const pointer = this._scene.input.activePointer;
     this._cam.step(
       {
@@ -263,12 +265,10 @@ export class R3dCarnivalHost {
     this.perf.drew(calls, triangles);
   }
 
-  /** The pose last drawn (read by the dev checks). */
   get pose(): LauncherPose | null {
     return this._pose;
   }
 
-  /** Takes the overlay away and shows the paintings again. */
   destroy(): void {
     if (this._over) return;
     this._over = true;

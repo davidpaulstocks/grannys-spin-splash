@@ -5,6 +5,7 @@
  */
 
 import { JOURNEY, isMilestone } from '../progress/progressRules';
+import { wheelFlies } from '../../../slowfight/wheelFlight';
 import { upliftOn } from '../wheel/wheelUplift';
 import {
   beatAt,
@@ -22,6 +23,7 @@ import {
 } from './beatRules';
 import {
   LAST_BEATS,
+  LIGHT_BEATS,
   STARS,
   WELCOME_BEATS,
   WELCOME_CUES,
@@ -60,7 +62,9 @@ export function winBeats(c: {
   readonly last: boolean;
   readonly wheel?: boolean;
 }): readonly BeatSpec<WinPart>[] {
-  return c.last ? LAST_BEATS : c.wheel ? (upliftOn() ? UPLIFT_BEATS : WHEEL_BEATS) : WIN_BEATS;
+  if (c.last) return LAST_BEATS;
+  if (!c.wheel) return WIN_BEATS;
+  return upliftOn() ? (wheelFlies() ? UPLIFT_BEATS : LIGHT_BEATS) : WHEEL_BEATS;
 }
 
 /** A press: from the guard on, before the flight, it skips to a short flight. Returns whether it did. */

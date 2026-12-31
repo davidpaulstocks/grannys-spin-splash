@@ -91,7 +91,7 @@ export class WheelShow {
     if (earned) this._back.setInteractive(); // nothing under the wheel hears a press
     // The map's panels are asked for at once (the win's prefetch has usually done it); a hop needs only some of them.
     queueThumbs(scene, [..._choice.ring.map((c) => c.id), ...ALL_WORLDS]); // the decoys that flick past too
-    queueFlightPanels(scene, _fromId, _choice.id, view.width, view.height);
+    if (_times.flightMs > 0) queueFlightPanels(scene, _fromId, _choice.id, view.width, view.height);
     if (!scene.load.isLoading() && scene.load.list.size > 0) scene.load.start();
   }
 
@@ -148,7 +148,7 @@ export class WheelShow {
 
   /** The map for the flight, once its panels are in. */
   private _makeMap(): void {
-    if (this._map) return;
+    if (this._map || this._times.flightMs <= 0) return;
     const done = doneIds(saveManager.load()).add(this._fromId);
     this._map = MapFlyover.tryMake(this._scene, this._screen, this._fromId, this._choice.id, done);
     if (this._map) this._box.add(this._map.root);

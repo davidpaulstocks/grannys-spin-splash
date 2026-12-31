@@ -7,6 +7,7 @@
 
 import { featureOn } from '../systems/featureSwitch';
 import { setDebugHook } from '../utils/debugHook';
+import { takeFall } from '../slowfight/fallen';
 import { gearSafe } from '../slowgear/slowGear';
 import { keepTier } from '../r3d/quality/tierNow';
 import type { Tier } from '../r3d/quality/quality.data';
@@ -30,6 +31,7 @@ export function beginLook(): number {
   painters.length = 0;
   ticket++;
   deferredApply();
+  takeFall(); // a phone owed the painted look has it from this world on
   gearSafe();
   if (!lookLockOn()) {
     phase = 'off';
@@ -63,6 +65,13 @@ export function settleLook(to: 'stage' | 'painted', of: number = ticket): void {
   phase = next;
   if (to === 'painted') for (const p of painters.splice(0)) p();
   stageOpened();
+}
+
+/** A slow phone gives the 3D up behind the shut curtain (`src/slowfight/paintFall.ts`, the only caller): every 3D part goes, and the world is the painted one. */
+export function dropLook(): void {
+  if (phase !== 'stage') return;
+  phase = 'painted';
+  for (const p of painters.splice(0)) p();
 }
 
 /** The watch wants `t` for the picture; with the lock on it waits for the next world. False when the lock is off (the caller steps now). */

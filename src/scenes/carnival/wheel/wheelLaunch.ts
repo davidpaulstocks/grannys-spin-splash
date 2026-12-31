@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { skipsOpeningWheel } from '../../../slowfight/quickStart';
 import { saveManager } from '../../../systems/SaveManager';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import { SHOWCASE, WHEEL_FIRST_INTRO, WHEEL_LAUNCH_SCENE } from './wheel.data';
@@ -43,7 +44,7 @@ export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
     return;
   }
   if (isFirstLaunch(save)) {
-    if (!WHEEL_FIRST_INTRO || introSwitchedOff(pageSearch())) return;
+    if (!WHEEL_FIRST_INTRO || skipsOpeningWheel() || introSwitchedOff(pageSearch())) return;
     scene.scene.launch(WHEEL_LAUNCH_SCENE, {
       choice: introChoice(),
       from: INTRO_FROM,

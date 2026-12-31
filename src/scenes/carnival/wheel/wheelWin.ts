@@ -5,6 +5,7 @@
 
 import type Phaser from 'phaser';
 
+import { decideFlight } from '../../../slowfight/quickStart';
 import { saveManager } from '../../../systems/SaveManager';
 import { stickerNote } from '../progress/stickers/stickerSound';
 import { UPLIFT_T0_MS, WHEEL_T0_MS, WIN_SKIP } from '../win/win.data';
@@ -39,6 +40,7 @@ export function buildWheelCard(
   if (!next || !wheelOn()) return null;
   const choice = keptChoice(placeId);
   if (!choice || choice.id !== next) return null;
+  decideFlight(false);
   return makeWheelCard(scene, rect, depth, choice, placeId, t0(), {
     tick: (n) => stickerNote(1 + (n % TICK_DEGREES)),
     land: (gold) => {
