@@ -11,6 +11,7 @@ import { SALOON_CREATURES } from './cast.saloon.data';
 import { JUNGLE_CREATURES } from './cast.jungle.data';
 import { DINO_CREATURES } from './cast.dino.data';
 import { BEACH_CREATURES } from './cast.beach.data';
+import { SEA_CREATURES } from './cast.sea.data';
 import { STADIUM_CREATURES } from './cast.stadium.data';
 import { CRICKET_CREATURES } from './cast.cricket.data';
 import { WORKSHOP_CREATURES } from './cast.workshop.data';
@@ -278,6 +279,7 @@ export const CREATURES = {
   ...JUNGLE_CREATURES,
   ...DINO_CREATURES,
   ...BEACH_CREATURES,
+  ...SEA_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;

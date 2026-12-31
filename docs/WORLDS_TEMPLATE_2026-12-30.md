@@ -50,7 +50,7 @@ A world written to the older pattern (rows spread into `gangSets.ts`, `rigArt.da
 
 ## Kill switches (test-link builds: `?name=0`)
 
-`diorama`, `creatures3d`, `gang` (every gang), `grounded`, `cast2` (Garden's second cast pass), `stage3d` (Garden stage extras), `kitchen`, `workshop`, `toystage`, `officestage`, `stageworlds` (the Funfair overlay), `bowlingstage`, `discostage`, `stadiumstage`, `carstage`, `trainstage`, `saloonstage`, `dinostage`, `desertstage`, `junglestage`, `cricketstage`, `beachstage`. Each world's switch only takes that world's 3D stage away; it then plays as the painted picture.
+`diorama`, `creatures3d`, `gang` (every gang), `grounded`, `cast2` (Garden's second cast pass), `stage3d` (Garden stage extras), `kitchen`, `workshop`, `toystage`, `officestage`, `stageworlds` (the Funfair overlay), `bowlingstage`, `discostage`, `stadiumstage`, `carstage`, `trainstage`, `saloonstage`, `dinostage`, `desertstage`, `junglestage`, `cricketstage`, `beachstage`, `seastage`. Each world's switch only takes that world's 3D stage away; it then plays as the painted picture.
 
 ## Not changed on purpose
 
