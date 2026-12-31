@@ -189,7 +189,7 @@ export function banana(c: Ctx, x: number, y: number, w: number, h: number): void
   const cx = x + w * 0.5;
   const foot = y + h * 0.98;
   for (const [len, a, col] of [
-    [0.88, -2.3, '#3f9d58'], [0.88, -0.86, '#3f9d58'], [0.95, -1.8, '#56b35a'], [0.93, -1.32, '#6cc35a'], [0.66, -2.75, '#7fcd56'], [0.66, -0.4, '#6cc35a'],
+    [0.82, -2.26, '#3f9d58'], [0.82, -0.88, '#3f9d58'], [0.95, -1.8, '#56b35a'], [0.93, -1.32, '#6cc35a'], [0.58, -2.66, '#7fcd56'], [0.58, -0.48, '#6cc35a'],
   ] as const)
     leaf(c, cx, foot, h * len, h * 0.24, a, col, 3.4);
   poly(c, [[cx - 12, foot], [cx - 7, foot - h * 0.4], [cx + 7, foot - h * 0.4], [cx + 12, foot]], '#9acb62', 3);
@@ -221,7 +221,7 @@ export function blooms(c: Ctx, x: number, y: number, w: number, h: number): void
 export function paradise(c: Ctx, x: number, y: number, w: number, h: number): void {
   const cx = x + w / 2;
   const foot = y + h * 0.98;
-  for (const [len, a, col] of [[0.7, -2.2, DEEP], [0.7, -0.9, MID], [0.78, -1.57, '#56b35a'], [0.5, -2.7, LIME], [0.5, -0.42, '#6cc35a']] as const)
+  for (const [len, a, col] of [[0.56, -2.15, DEEP], [0.56, -0.99, MID], [0.74, -1.57, '#56b35a'], [0.34, -2.6, LIME], [0.34, -0.54, '#6cc35a']] as const)
     leaf(c, cx, foot, h * len, h * 0.17, a, col, 3);
   for (const [dx, up, s] of [[-0.2, 0.8, -1], [0.22, 0.66, 1]] as const) {
     const [hx, hy] = [cx + dx * w, foot - up * h];

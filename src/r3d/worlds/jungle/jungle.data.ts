@@ -132,7 +132,7 @@ export const HUNG: Pair<readonly Hung[]> = {
 
 /** The temple: where its lowest step stands and its seen height; then its build in shares of that height, the lowest step first (half its width, how far its front stands behind the lowest one's, its top). */
 export const TEMPLE = {
-  at: { tall: { x: -0.1, z: -1.72, h: 0.18 }, wide: { x: -0.04, z: -1.72, h: 0.32 } },
+  at: { tall: { x: -0.1, z: -1.72, h: 0.18 }, wide: { x: -0.04, z: -1.72, h: 0.235 } },
   tiers: [
     { half: 0.72, back: 0, top: 0.2 },
     { half: 0.57, back: 0.14, top: 0.4 },
@@ -148,7 +148,7 @@ export const CAUSEWAY = { half: { tall: 0.42, wide: 0.19 }, rows: 6, near: 0.6, 
 
 /** The cliff: its foot, its seen height and its width (a share of its height), its two rocks, and the strip the water falls down (shares of the cliff's box). */
 export const CLIFF = {
-  at: { tall: { x: 0.74, z: -1.55, h: 0.17 }, wide: { x: 0.6, z: -1.6, h: 0.32 } },
+  at: { tall: { x: 0.74, z: -1.55, h: 0.17 }, wide: { x: 0.56, z: -1.6, h: 0.265 } },
   half: 0.52,
   fall: { left: -0.17, right: 0.17, top: 0.93, out: 0.05 },
   pool: { half: 0.62, deep: 0.24, out: 0.17 },

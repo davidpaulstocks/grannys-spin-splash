@@ -537,3 +537,42 @@ Pictures: stills of six of those models, rendered in Blender by `tools/r3d/rig/r
 | saloon_piano_flung.webp | 9278 | fbf57d00a12adce9 |
 | saloon_sock.webp | 12398 | 31b6a25f59f84192 |
 | saloon_sock_flung.webp | 11896 | c8e4d47ee6a3113f |
+
+## The Jungle (2026-12-31, branch `w_jungle`, docs/WORLD_JUNGLE_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/jungle/`) and has no file.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/ju_frog.glb` | `tools/r3d/rig/ju_frog.py, jungle_plan.py` | 2516 | 8 | 52692 | 7824598d4cc40b4e |
+| `public/r3d/creatures/ju_nana.glb` | `tools/r3d/rig/ju_nana.py, jungle_plan.py` | 1640 | 7 | 47844 | 3c8cb9f57fbbb0d8 |
+| `public/r3d/creatures/ju_macaw.glb` | `tools/r3d/rig/ju_macaw.py, jungle_plan.py` | 1986 | 9 | 48480 | 36401dec85e0af55 |
+| `public/r3d/creatures/ju_fruit.glb` | `tools/r3d/rig/ju_fruit.py, jungle_plan.py` | 1836 | 8 | 50304 | e8fb4a96e2501ad1 |
+| `public/r3d/creatures/ju_snake.glb` | `tools/r3d/rig/ju_snake.py, jungle_plan.py` | 2300 | 8 | 50108 | c3ae093e00f3088d |
+| `public/r3d/creatures/ju_beetle.glb` | `tools/r3d/rig/ju_beetle.py, jungle_plan.py` | 2580 | 9 | 58732 | bbd41878b616423a |
+| `public/r3d/creatures/ju_monkey.glb` | `tools/r3d/rig/ju_monkey.py, jungle_plan.py` | 2552 | 9 | 56760 | cd81dbfaeb1473c7 |
+| `public/r3d/creatures/ju_mask.glb` | `tools/r3d/rig/ju_mask.py, jungle_plan.py` | 2598 | 9 | 55688 | 255cd5f6f8ceb82c |
+| `public/r3d/creatures/ju_tiger.glb` | `tools/r3d/rig/ju_tiger.py, jungle_plan.py` | 2584 | 9 | 57824 | f78ac53f02d20b30 |
+| `public/r3d/creatures/ju_curtain.glb` | `tools/r3d/rig/ju_curtain.py, jungle_plan.py` | 2570 | 11 | 64016 | 55f9862e7fff6a7e |
+| `public/r3d/creatures/grumbo_rig.glb` | `tools/r3d/rig/grumbo_rig.py, bosskit_b.py` | 5170 | 20 | 118320 | 911ea24bfde614ba |
+| `public/r3d/creatures/golden_idol.glb` | `tools/r3d/models/c_golden_idol.py` | 1494 | - | 12608 | aac574ca6e9e3bee |
+
+Pictures: stills of seven of those models, rendered in Blender by `tools/r3d/rig/rig-pictures.py` (our models, our Ink line; no AI), 256 px WebP in `public/sprites/visitors/`, fetched only when the Jungle is played. The monkey, the bananas and the vine curtain keep the paintings the place already had.
+
+| picture | bytes | sha256 (first 16) |
+|---|---|---|
+| jungle_beetle.webp | 14520 | 16d737086d7ee110 |
+| jungle_beetle_flung.webp | 14468 | a7f45e10905c8b2c |
+| jungle_frog.webp | 14368 | bda1f541c56b010f |
+| jungle_frog_flung.webp | 14402 | 902ce8fac5ab8b7a |
+| jungle_fruit.webp | 14838 | 06b4db8aaa88fd88 |
+| jungle_fruit_flung.webp | 12906 | f4a260372b572c0d |
+| jungle_leaf.webp | 25276 | 6a54fdbc672d229c |
+| jungle_macaw.webp | 13450 | 3b1b373d167e12fa |
+| jungle_macaw_flung.webp | 10250 | 3c6fd6fcb0287977 |
+| jungle_mask.webp | 14190 | e69b95d2264d8065 |
+| jungle_mask_flung.webp | 14892 | 6e5867f01a12a31f |
+| jungle_snake.webp | 12332 | 9f0245a766d92fd6 |
+| jungle_snake_flung.webp | 11074 | 0b71d22e4076e8c6 |
+| jungle_tiger.webp | 13960 | ec035b1955ef41cb |
+| jungle_tiger_flung.webp | 13764 | 2f799bbf5ed5a872 |
