@@ -8,6 +8,7 @@
 
 import Phaser from 'phaser';
 
+import { decideFlight, momentMs } from '../../../slowfight/quickStart';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { WheelNext } from '../../../types/save';
@@ -58,6 +59,7 @@ export class WheelLaunchScene extends Phaser.Scene {
     this._card = null;
     this._t = 0;
     this._ending = false;
+    decideFlight(true);
     this._times = data.intro ? (upliftOn() ? UPLIFT_INTRO_TIME : INTRO_TIME) : wheelTimes();
   }
 
@@ -123,7 +125,7 @@ export class WheelLaunchScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     const card = this._card;
     if (!card || this._ending) return;
-    this._t += delta;
+    this._t += momentMs(this, delta);
     card.update({ cardIn: Math.min(1, this._t / 240), dive: 0, tMs: this._t }, { x: 0, y: 0 });
     if (this._t >= beatMs(this._times) + TAIL_MS) this._end();
   }

@@ -43,6 +43,7 @@ import { enterPlace } from '../worlds/placeStages';
 import { aimStage } from './stageLens';
 import { stageGlows } from './stageGlows';
 import { lookPhase, onPainted, settleLook, stageOpened } from '../../looklock/lookLock';
+import { holdsLook } from '../../slowfight/lookHold';
 import { revealAtOnce } from '../../looklock/lookLockRules';
 
 interface Inside {
@@ -249,14 +250,14 @@ export class DioramaHost {
     // While the world's look is being decided the stage shows at once, under the loading curtain, never faded in over a painting.
     const atOnce = revealAtOnce(lookPhase());
     const drawn = this._layer?.drawn ?? false;
-    const open = atOnce ? drawn : this._gate.step(Math.min(dt, STAGE_LAYER.fadeMs), drawn);
+    const open = atOnce || holdsLook() ? drawn : this._gate.step(Math.min(dt, STAGE_LAYER.fadeMs), drawn);
     this._layer?.show(open);
     if (!open) {
       stageShown.share = 0;
       this._back = findBackdrop(this._scene)?.setAlpha(1) ?? null;
       return;
     }
-    this._shown = stageShown.share = Math.min(1, this._shown + (stageShown.covered || atOnce ? 1 : dt / STAGE_LAYER.fadeMs));
+    this._shown = stageShown.share = Math.min(1, this._shown + (stageShown.covered || atOnce || holdsLook() ? 1 : dt / STAGE_LAYER.fadeMs));
     if (atOnce && stageShown.bodies) stageOpened();
     const back = findBackdrop(this._scene);
     if (back !== this._back) this._giveBack();

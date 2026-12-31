@@ -31,8 +31,16 @@ export const WHEEL_TIME = {
 /** The uplifted wheel's beat: a quick wait, a spin through many worlds, the landing, then the aeroplane's fly-over of the map (about 3.5 s; a press hurries it). */
 export const UPLIFT_TIME = { idleMs: 100, spinMs: 1150, landMs: 300, flightMs: 1900 };
 
+/** The uplifted wheel on a slow device: a shorter spin, and no flight after the landing (`flightMs` 0; `src/slowfight/quickStart.ts` says when). */
+export const LIGHT_TIME = { idleMs: 100, spinMs: 900, landMs: 300, flightMs: 0 };
+
 /** The uplifted wheel's first-ever intro: a little quicker (about 3.1 s; a press skips). */
-export const UPLIFT_INTRO_TIME: WheelTimes = { idleMs: 200, spinMs: 1100, landMs: 300, flightMs: 1500 };
+export const UPLIFT_INTRO_TIME: WheelTimes = {
+  idleMs: 200,
+  spinMs: 1100,
+  landMs: 300,
+  flightMs: 1500,
+};
 
 /** The wheel's timings (`WHEEL_TIME` or `INTRO_TIME`). */
 export interface WheelTimes {
@@ -45,8 +53,8 @@ export interface WheelTimes {
 /** The first-ever launch's intro: the wheel spins by itself, as if someone else were pulling it, and lands on the Garden (about 2.2 s, a press skips). */
 export const INTRO_TIME: WheelTimes = { idleMs: 250, spinMs: 1000, landMs: 300, flightMs: 700 };
 
-/** Show the wheel spin by itself at a first-ever launch (the `wheel` arm's on side only; `?wheelintro=0` in test-link builds). It is dropped, never waited for, if its pictures are not in by the time the Garden is ready. */
-export const WHEEL_FIRST_INTRO = true;
+/** Show the wheel spin by itself at a first-ever launch. Off since 2026-12-31 (the owner: it "spins super fast then says disco but puts me in garden"): the first wheel a player sees is the one after the Garden is won. (Was: the `wheel` arm's on side only; `?wheelintro=0` in test-link builds). It is dropped, never waited for, if its pictures are not in by the time the Garden is ready. */
+export const WHEEL_FIRST_INTRO = false;
 
 /** The wheel turns this many whole turns in a spin (before the landing angle). */
 export const SPIN_TURNS = 2;
@@ -155,6 +163,7 @@ export const WHEEL_PICTURES = {
   rim: { key: 'wheel_rim', path: 'sprites/wheel/wheel_rim.webp' },
   hub: { key: 'wheel_hub', path: 'sprites/wheel/wheel_hub.webp' },
   pointer: { key: 'wheel_pointer', path: 'sprites/wheel/wheel_pointer.webp' },
+  jet: { key: 'wheel_jet', path: 'sprites/wheel/jet.webp' },
   peg: { key: 'wheel_peg', path: 'sprites/wheel/wheel_peg.webp' },
   segFrame: { key: 'wheel_seg_frame', path: 'sprites/wheel/wheel_seg_frame.webp' },
   segGold: { key: 'wheel_seg_gold', path: 'sprites/wheel/wheel_seg_gold.webp' },
@@ -182,6 +191,7 @@ export const WHEEL_ART_READY: readonly (keyof typeof WHEEL_PICTURES)[] = [
   'rim',
   'hub',
   'pointer',
+  'jet',
   'peg',
   'segFrame',
   'segGold',
@@ -196,6 +206,7 @@ export const WHEEL_CARD_ART: readonly (keyof typeof WHEEL_PICTURES)[] = [
   'rim',
   'hub',
   'pointer',
+  'jet',
   'peg',
   'segFrame',
   'segGold',

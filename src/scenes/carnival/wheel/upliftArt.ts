@@ -134,6 +134,46 @@ export function bakeProp(scene: Phaser.Scene): string {
   return k;
 }
 
+/** An afterburner flame, 40 by 120, its root at the top: orange, gold, then a pale hot core. */
+export function bakeFlame(scene: Phaser.Scene): string {
+  const k = 'uplift-flame';
+  bakeGraphicsRect(scene, k, 20, 60, (g) => {
+    const tongue = (w: number, len: number, colour: number, alpha: number): void => {
+      const top = -58;
+      const pts = Array.from({ length: 25 }, (_, i) => {
+        const u = i / 24;
+        const side = u <= 0.5 ? 1 : -1;
+        const t = u <= 0.5 ? u * 2 : (1 - u) * 2;
+        // Narrow at the nozzle, fattest a quarter of the way down, then a point.
+        const half = w * (0.62 + 1.5 * t) * Math.pow(1 - t, 0.9);
+        return { x: side * Math.min(w, half), y: top + len * t };
+      });
+      g.fillStyle(colour, alpha);
+      g.fillPoints(pts, true);
+    };
+    tongue(19, 116, 0xff5a2b, 0.75);
+    tongue(15, 98, 0xff8a3d, 1);
+    tongue(10.5, 72, GOLD, 1);
+    tongue(6, 44, 0xfffbe0, 1);
+  });
+  return k;
+}
+
+/** A short vapour trail, 24 by 160, thick at the top and gone at the bottom. */
+export function bakeContrail(scene: Phaser.Scene): string {
+  const k = 'uplift-contrail';
+  bakeGraphicsRect(scene, k, 12, 80, (g) => {
+    for (let i = 0; i < 40; i++) {
+      const t = i / 40;
+      const w = 8 + 14 * t;
+      g.fillStyle(0xffffff, 0.55 * (1 - t));
+      g.fillRect(-w / 2, -80 + i * 4, w, 4);
+      g.fillRect(-w / 4, -80 + i * 4, w / 2, 4);
+    }
+  });
+  return k;
+}
+
 /** A gold star pin for a world freed. */
 export function bakeStarPin(scene: Phaser.Scene): string {
   const k = 'uplift-starpin';

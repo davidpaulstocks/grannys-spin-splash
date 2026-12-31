@@ -13,10 +13,14 @@ import { view } from '../../../utils/view';
 import type { BossHit } from '../bosshit/bossHitShow';
 import { ART } from '../carnivalArt';
 import type { CarnivalBoss } from '../CarnivalBoss';
+import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalState } from '../carnivalState';
 import { BOSS_PIECES, FX_ART, type FxArt } from '../hitfeel/fxArt.data';
 import { frameNow, hitfeelOn } from '../hitfeel/hitState';
 import { shotPlace, withShot } from '../impact/hitFreezeRules';
+import { BigBlow } from '../scarebig/BigBlow';
+import { BIG_BLOW } from '../scarebig/scareBig.data';
+import { scareBigAt } from '../scarebig/scareBigRules';
 import { bossRead } from './bossReadOn';
 import { HEART_BLOW, LAST_BLOW, PIECE, RECOIL, STAMP } from './bossread.data';
 import {
@@ -42,6 +46,7 @@ export interface BossReadHost {
   readonly state: Pick<CarnivalState, 'freezeMs' | 'slowMs'>;
   readonly placeId: string;
   boss(): CarnivalBoss | null;
+  fx(): CarnivalFx;
 }
 
 export class BossRead {
@@ -49,6 +54,8 @@ export class BossRead {
   private readonly _frame: Phaser.GameObjects.Image;
   private readonly _pieces: Piece[];
   private _boss: CarnivalBoss | null = null;
+  /** Every hit on this boss is a heavy blow (the Garden's, `scarebig/`); null: an ordinary one. */
+  private _big: BigBlow | null = null;
   private _share = 1;
   private _stampAt = -Infinity;
   private _stampPx = 0;
@@ -73,6 +80,7 @@ export class BossRead {
       side: 1,
       on: false,
     }));
+    if (scareBigAt(_h.placeId)) this._big = new BigBlow(_scene, _h.state, () => _h.fx());
   }
 
   private get _art(): FxArt | undefined {
@@ -90,10 +98,13 @@ export class BossRead {
     const was = t.onPlace;
     t.onPlace = (img) => {
       was?.(img);
-      const k = recoilAt(performance.now() - this._freeAt);
+      const big = this._big !== null;
+      const since = performance.now() - this._freeAt;
+      const k = recoilAt(big ? since / BIG_BLOW.recoilSlow : since);
+      const far = RECOIL.px * (big ? BIG_BLOW.recoil : 1);
       if (k <= 0) return;
-      img.x += this._way.x * RECOIL.px * k;
-      img.y += this._way.y * RECOIL.px * k;
+      img.x += this._way.x * far * k;
+      img.y += this._way.y * far * k;
       const s = 1 - RECOIL.smaller * k;
       img.setScale(img.scaleX * s, img.scaleY * s);
     };
@@ -124,13 +135,15 @@ export class BossRead {
     const hearts = bossRead.row?.struck(px, py, weak, share) ?? 0;
     const place = shotPlace();
     withShot('none', strike);
-    const blow = blowOf(weak, hearts, last);
+    const blow = blowOf(weak, hearts, last, this._big !== null);
     if (hitfeelOn() && (place !== 'none' || last)) screenPunch(blow, dx, dy, { x: px, y: py });
-    if (hearts > 0) this._holdLonger(boss, now);
+    if (hearts > 0 || this._big) this._holdLonger(boss, now);
+    this._big?.land(h, last, now);
     this._way = { x: dx / len, y: dy / len };
     this._freeAt = Math.max(now, boss.target.struck?.until ?? now);
     this._stampOn(px, py, this._share - share, weak, now);
-    for (let i = 0; i < Math.min(hearts, last ? PIECE.pool : 1); i++) this._comeOff(h, now, i);
+    const most = last ? PIECE.pool : this._big ? BIG_BLOW.pieces : 1;
+    for (let i = 0; i < Math.min(hearts, most); i++) this._comeOff(h, now, i);
     this._share = share;
     if (last) this._lastBlow(px, py, now);
   }
@@ -140,15 +153,15 @@ export class BossRead {
     if (!s || s.until <= now) return;
     boss.target.struck = {
       ...s,
-      until: Math.max(s.until, s.from + HEART_BLOW.holdMs),
-      whiteUntil: Math.max(s.whiteUntil, now + HEART_BLOW.whiteMs),
+      until: Math.max(s.until, s.from + (this._big ? BIG_BLOW : HEART_BLOW).holdMs),
+      whiteUntil: Math.max(s.whiteUntil, now + (this._big ? BIG_BLOW : HEART_BLOW).whiteMs),
     };
   }
 
   private _stampOn(x: number, y: number, share: number, weak: boolean, now: number): void {
     const key = this._painted(FX_ART.spark) ? FX_ART.spark.key : ART.spark;
     this._stampAt = now;
-    this._stampPx = stampPx(share);
+    this._stampPx = stampPx(share) * (this._big ? BIG_BLOW.stamp : 1);
     this._stamp
       .setTexture(key)
       .setTint(weak ? STAMP.gold : STAMP.white)
@@ -213,6 +226,7 @@ export class BossRead {
       if (boss) this._meet(boss);
     }
     const now = performance.now();
+    this._big?.update(now);
     if (this._stamp.visible) this._poseStamp(now);
     for (const p of this._pieces) if (p.on) this._posePiece(p, now);
     const l = this._last;
@@ -230,6 +244,7 @@ export class BossRead {
   }
 
   destroy(): void {
+    this._big?.destroy();
     for (const o of [this._stamp, this._frame, ...this._pieces.map((p) => p.img)]) o.destroy();
   }
 }

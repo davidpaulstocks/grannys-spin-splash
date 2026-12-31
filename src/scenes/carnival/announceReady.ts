@@ -17,6 +17,7 @@ import { attachPurpose } from './purpose/attachPurpose';
 import { attachIdleCue } from '../../phone1/IdleCue';
 import { raise3d } from './warm/raise3d';
 import { startAudioAfterFirstFrame } from './warm/lateAudio';
+import { attachFightGears } from '../../slowfight/fightGears';
 import { setDebugHook } from '../../utils/debugHook';
 
 export function announceReady(scene: Phaser.Scene): void {
@@ -36,6 +37,7 @@ export function announceReady(scene: Phaser.Scene): void {
   quietWhileHidden(scene);
   installCarnivalPause(scene);
   attachWin(scene);
+  attachFightGears(scene);
   attachProgress(scene);
   attachPurpose(scene);
   const cue = attachIdleCue(scene);

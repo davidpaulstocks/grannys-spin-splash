@@ -80,3 +80,9 @@ export function picturesIn(o: object | null, deep = 6): Images[] {
   visit(o, deep);
   return found;
 }
+
+/** Every picture of the painted launcher. */
+export const paintedRig = (rig: BarrelRig): Images[] => {
+  const r = rigInside(rig);
+  return [r._image, ...picturesIn(r._frames)];
+};

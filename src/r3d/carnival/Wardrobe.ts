@@ -20,12 +20,12 @@ export class Wardrobe {
     private readonly _air: BombsInAir,
   ) {}
 
-  /** Puts the blaster in play in her hands (call it between pulls). The plain sling and the archetype's shot serve until its file is in, or if it never comes. */
-  wear({ gunId, id }: { readonly gunId: string; readonly id: LauncherId }): void {
-    if (gunId === this._worn) return;
+  /** (Settles once its model is on, or has not come.) Puts the blaster in play in her hands (call it between pulls). The plain sling and the archetype's shot serve until its file is in, or if it never comes. */
+  wear({ gunId, id }: { readonly gunId: string; readonly id: LauncherId }): Promise<void> {
+    if (gunId === this._worn) return Promise.resolve();
     this._worn = gunId;
     this._throws(gunId, id, null);
-    void loadModelFor(gunId).then((m) => {
+    return loadModelFor(gunId).then((m) => {
       if (this._over || this._worn !== gunId) return;
       this._launcher.wear(
         m && {
