@@ -14,6 +14,7 @@ import { SPACE_CREATURES } from './cast.space.data';
 import { SHIP_CREATURES } from './cast.ship.data';
 import { MOUNTAINS_CREATURES } from './cast.mountains.data';
 import { ANTARCTICA_CREATURES } from './cast.antarctica.data';
+import { HAUNTED_CREATURES } from './cast.haunted.data';
 
 export const PLACES_CREATURES = {
   ...STADIUM_CREATURES,
@@ -30,4 +31,5 @@ export const PLACES_CREATURES = {
   ...SHIP_CREATURES,
   ...MOUNTAINS_CREATURES,
   ...ANTARCTICA_CREATURES,
+  ...HAUNTED_CREATURES,
 };
