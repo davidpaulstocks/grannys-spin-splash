@@ -24,6 +24,7 @@ import { fetchPrizeArt } from '../prize/prizeArt';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import type { PrizeStage } from '../prize/prizeStage';
 import { SPILL } from '../progress/hoard/hoard.data';
+import { BigWin } from '../reward/bigwin/BigWin';
 import { LADDER } from '../shop/launcherEconomy';
 import type { LauncherShop } from '../shop/LauncherShop';
 import { shopNextLauncher } from '../shop/shopNext';
@@ -49,6 +50,8 @@ export class Chest {
   private _shots = 0;
   private _card: MusicianCard | null = null;
   private _carded = false;
+  /** The win on the killing blow (`reward/bigwin/`): it has this chest's blaster and shop. */
+  private readonly _win: BigWin;
   private readonly _index: number;
   private readonly _tick = (_t: number, dt: number): void => this._frame(Math.min(dt, 50));
   private readonly _press = (): void => {
@@ -62,6 +65,7 @@ export class Chest {
   ) {
     this._index = placeIndex(_h.placeId);
     chestSeam.hold = (go) => this._hold(go);
+    this._win = new BigWin(_h, _prize);
     const scene = _h.scene;
     scene.events.on(Phaser.Scenes.Events.UPDATE, this._tick);
     scene.input.on('pointerdown', this._press);
@@ -274,6 +278,7 @@ export class Chest {
     const scene = this._h.scene;
     scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
     scene.input.off('pointerdown', this._press);
+    this._win.destroy();
     if (chestSeam.hold) chestSeam.hold = null;
     setChestOpening(false);
     chestSeam.cardsFrom = null;

@@ -24,6 +24,20 @@ import type { Pt } from './chestSeam';
 /** The coins the fall's last payment throws from the chest to the purse. */
 const OWED_COINS = 10;
 
+/** Makes `id` hers for `price` out of `gold`, saved at once. Returns the gold left, or null when nothing changed. */
+export function handOver(id: string, price: number, gold: number): number | null {
+  const done = commitPurchase(saveManager.load(), id, price, gold);
+  if (!done) {
+    console.warn(`[chest] not bought ${id} (owned, or short of ${price})`);
+    return null;
+  }
+  affordSession.bought(false);
+  saveManager.save(done.save);
+  bankGold(done.gold);
+  prizeWon();
+  return done.gold;
+}
+
 /**
  * Buys `id` for the price of `barNext` (the launcher the bar was filling for) out of the bank, topping the
  * bank up first with what the fall still owes (coins from `at`), then shows it from `at` with `stage`
@@ -46,16 +60,9 @@ export function chestBuy(
     s.roundGold += owed;
     h.fx.coins(at.x, at.y, OWED_COINS, owed);
   }
-  const done = commitPurchase(saveManager.load(), id, price, s.gold);
-  if (!done) {
-    console.warn(`[chest] not bought ${id} (owned, or short of ${price})`);
-    return false;
-  }
-  s.gold = done.gold;
-  affordSession.bought(false);
-  saveManager.save(done.save);
-  bankGold(s.gold);
-  prizeWon();
+  const left = handOver(id, price, s.gold);
+  if (left === null) return false;
+  s.gold = left;
   shop?.purse?.bought(id, price, false);
   console.info(`[chest] handed over ${id} for ${price} (fall paid ${owed})`);
   const gun = launcherDef(id);

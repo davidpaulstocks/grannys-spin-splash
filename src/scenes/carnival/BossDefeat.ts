@@ -5,10 +5,24 @@ import { view } from '../../utils/view';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { placeBossOf } from './bosses/placeBossRules';
-import { DEFEAT, defeatLook, exitFor, type DefeatExit } from './bossDefeatRules';
+import {
+  DEFEAT,
+  defeatLook,
+  exitFor,
+  WON_FREEZE_MS,
+  wonLook,
+  type DefeatExit,
+} from './bossDefeatRules';
+import { currentWin, rewardSeam } from './reward/rewardSeam';
+import { rewardOn } from './reward/rewardSwitch';
 
 const STUFFING_EVERY_MS = 90;
 const POOF_AT = 0.7;
+
+/** How long the world holds still on the killing blow: shorter when the Big Win takes it. */
+export function blowFreezeMs(): number {
+  return rewardOn() && rewardSeam.bigWin ? WON_FREEZE_MS : DEFEAT.freezeMs;
+}
 
 export class BossDefeat {
   private readonly _exit: DefeatExit;
@@ -29,14 +43,18 @@ export class BossDefeat {
     _t.hp = 0;
     _t.onPlace = (img) => {
       this._prev?.(img);
-      const look = defeatLook(this._ms, this._exit, view.height * DEFEAT.fallScreens);
+      // A Big Win on his fall: he holds still, then he is gone in its burst.
+      const win = currentWin();
+      const look = win
+        ? wonLook(win.clock.ms)
+        : defeatLook(this._ms, this._exit, view.height * DEFEAT.fallScreens);
       img
         .setPosition(img.x + look.dx, img.y + look.dy)
         .setRotation(img.rotation + look.rot)
         .setScale(img.scaleX * look.scale, img.scaleY * look.scale)
         .setAlpha(look.alpha);
       if (look.flash) img.setTintFill(0xffffff);
-      if (this._hidden) img.setVisible(false);
+      if (this._hidden || look.alpha <= 0) img.setVisible(false);
     };
   }
 
@@ -44,6 +62,7 @@ export class BossDefeat {
   update(dtMs: number): boolean {
     this._ms += dtMs;
     const t = this._t;
+    if (currentWin()) return this._ms >= DEFEAT.totalMs;
     if (this._ms >= DEFEAT.freezeMs && this._ms < DEFEAT.staggerEndMs) {
       this._stuff -= dtMs;
       if (this._stuff <= 0) {

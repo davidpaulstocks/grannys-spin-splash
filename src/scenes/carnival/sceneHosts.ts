@@ -9,7 +9,7 @@ import { withHold } from './hold/attachHold';
 import { enterRapid } from './rapidfire/rapidRules';
 import { closestOnSegment } from './bossRules';
 import { shieldDeflect } from './skill/shieldDeflect';
-import { DEFEAT } from './bossDefeatRules';
+import { blowFreezeMs } from './BossDefeat';
 import type { Bounds } from './behaviours';
 import type { BarrelRig } from '../show/rig/BarrelRig';
 import type { BossHost, CarnivalBoss } from './CarnivalBoss';
@@ -282,7 +282,7 @@ export function bossHost(p: ScenePieces): BossHost {
     shotDown: (m) => activeJeopardy()?.shotDown(m) ?? 1,
     pay: (g, x, y) => p.hits().pay(g, x, y, g > 0),
     defeatImpact: () => {
-      p.state.freezeMs = Math.max(p.state.freezeMs, DEFEAT.freezeMs);
+      p.state.freezeMs = Math.max(p.state.freezeMs, blowFreezeMs());
       p.hits().bossDown();
       p.audio.bossFinal();
     },
