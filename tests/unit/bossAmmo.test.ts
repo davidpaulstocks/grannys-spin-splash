@@ -88,10 +88,8 @@ describe('boss ammo: one painted missile per villain', () => {
     }
   });
   it('gives a place with no villain of its own the baked bomb', () => {
-    expect(ammoFor('space')).toBe(BOMB_AMMO);
     expect(ammoFor('nowhere')).toBe(BOMB_AMMO);
-    for (const b of PLACE_BOSSES)
-      expect(ammoFor(b.placeId).id === 'bomb').toBe(b.placeId === 'space');
+    for (const b of PLACE_BOSSES) expect(ammoFor(b.placeId).id, b.placeId).not.toBe('bomb');
   });
   it('makes every boss different: its own missile, sound and mix of flight, trail, tell and strike', () => {
     const defs = AMMO_IDS.map(ammoDef);

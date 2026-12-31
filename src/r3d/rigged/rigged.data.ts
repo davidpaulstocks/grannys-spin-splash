@@ -13,6 +13,7 @@ import type { BeachRigId } from '../worlds/beach/beach.rigs.data';
 import type { SpeedboatRigId } from '../worlds/speedboat/speedboat.rigs.data';
 import type { SeaRigId } from '../worlds/sea/sea.rigs.data';
 import type { CastleRigId } from '../worlds/castle/castle.rigs.data';
+import type { SpaceRigId } from '../worlds/space/space.rigs.data';
 import type { ShipRigId } from '../worlds/ship/ship.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
 import type { CricketRig } from '../worlds/cricket/cricketRigs.data';
@@ -73,7 +74,9 @@ export type RigId =
   | 'clank_rig'
   | CastleRigId
   | 'cutlass_rig'
-  | ShipRigId;
+  | ShipRigId
+  | 'zorp_rig'
+  | SpaceRigId;
 
 /** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`): the Garden's, the villains', and those of each place whose pack is in (`addRigs`). */
 export const RIG_IDS: readonly RigId[] = [
@@ -107,6 +110,7 @@ export const RIG_IDS: readonly RigId[] = [
   'gloom_rig',
   'clank_rig',
   'cutlass_rig',
+  'zorp_rig',
 ];
 export type RigMotion = 'fly' | 'ground';
 

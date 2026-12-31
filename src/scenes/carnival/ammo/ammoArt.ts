@@ -42,7 +42,7 @@ export function ammoTexture(scene: Phaser.Scene, def: AmmoDef): string {
 export function queueAmmoArt(scene: Phaser.Scene, placeId: string): void {
   const def = ammoFor(placeId);
   if (def.id !== 'bomb') queuePicture(scene, ammoKey(def.id), ammoPath(def.id));
-  else if (ammoArtOn()) queuePicture(scene, AMMO_PIC.bomb, picPath(placeId === 'space' ? 'alien' : 'bomb'));
+  else if (ammoArtOn()) queuePicture(scene, AMMO_PIC.bomb, picPath('bomb'));
   if (ammoArtOn()) {
     queuePicture(scene, AMMO_PIC.landing, picPath('landing'));
     queuePicture(scene, AMMO_PIC.warn, picPath('warn'));
