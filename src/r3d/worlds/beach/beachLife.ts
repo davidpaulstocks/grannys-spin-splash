@@ -46,7 +46,7 @@ export function beachLife(scene: Scene, _sparks: unknown, low: boolean): Ambient
     step(s: Stage, dt: number, t: number): void {
       if (s !== seen) {
         seen = s;
-        land = landItems(s, low);
+        land = landItems(s);
       }
       cards.begin();
       drawSea(cards, s, t, low);

@@ -6,7 +6,7 @@ import type { CreatureKind } from '../creatures/cast.data';
 export const BOSS3D_B_ON = true;
 export const BOSS3D_B_PARAMS = ['boss3d', 'boss3dB'] as const;
 
-export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'howzat_rig' | 'rev_rig' | 'cinder_rig' | 'bart_rig' | 'sultan_rig' | 'grumbo_rig' | 'fin_rig';
+export type BossRigB = 'jack_rig' | 'grimm_rig' | 'shred_rig' | 'gutter_rig' | 'glitter_rig' | 'referee_rig' | 'howzat_rig' | 'rev_rig' | 'cinder_rig' | 'bart_rig' | 'sultan_rig' | 'grumbo_rig' | 'rumble_rig' | 'fin_rig';
 
 /** Which rig stands in for whose pictures: the first word of the picture's id (`visitor_jack_windup`). */
 export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
@@ -22,6 +22,7 @@ export const BOSS_RIG_B: Readonly<Record<string, BossRigB>> = {
   bart: 'bart_rig',
   sultan: 'sultan_rig',
   grumbo: 'grumbo_rig',
+  rumble: 'rumble_rig',
   baronfin: 'fin_rig',
 };
 
@@ -51,6 +52,7 @@ export const BOSS_KINDS_B: Readonly<Record<BossRigB, CreatureKind>> = {
   bart_rig: villain(1.3),
   sultan_rig: villain(1.3),
   grumbo_rig: villain(1.3),
+  rumble_rig: villain(1.3),
   fin_rig: villain(1.3),
 };
 

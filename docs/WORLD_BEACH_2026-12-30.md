@@ -39,18 +39,19 @@ A burly shark in orange trunks and an open shirt, his towel round his neck, his 
 
 ## Checked (headless Chrome on the owner's Mac, sound off)
 
-- 390x844: the stage, all ten of the gang, the giant castle, the set piece and big surprises; the boss's entrance, idle, wind-up, throw, hit, daze and fall; the win, the freed singer, the map card and the arrival on the next place. No console error from the game.
+- 390x844: the stage, all ten of the gang, the giant castle, the set piece and big surprises; the boss's entrance, idle, wind-up, throw, hit, daze and fall; the win, the freed singer, the map card and the arrival on the next place; the arrival from Dinosaur Valley. No console error from the game.
 - 1280x720 and 820x1180: the stage (and the ball on 1280x720).
 - 60 fps on this Mac, at most 27 draws and 62,817 triangles. That says nothing about a phone.
 - `hittable-log.mjs beach`, 40 s, twice: all nine of the gang that waves throw, the trophy and the place's own star. No other place's creature. The commonest gang member is Shell Shock with 39 and 47 of about 220 gang sightings; the trophy is seen most (about 130), because loot is not shot by the tool.
 - `?beachstage=0`: the painted hut comes back, no error.
 - `tests/unit/worldBeach.test.ts` (rows, rigs, clips, sizes, the waves' sums).
 
-Sheets: `reports/beach-stage.jpg` (second frame: the switch off), `beach-wide.jpg`, `beach-gang.jpg`, `beach-surprises.jpg`, `beach-boss.jpg`, `beach-win.jpg`.
+Sheets: `reports/beach-stage.jpg` (second frame: the switch off), `beach-wide.jpg`, `beach-gang.jpg`, `beach-surprises.jpg`, `beach-boss.jpg`, `beach-win.jpg`, `beach-arrival.jpg`.
 
 ## Known, and not checked
 
-- Not seen: a real phone, touch, sound, a person playing it, his gloat after a lost round in the game (only in Blender), the arrival from Dinosaur Valley.
+- Not seen: a real phone, touch, sound, a person playing it, his gloat after a lost round in the game (only in Blender).
 - With the 3D off, Stinger's painting is pink (her body is purple) and the beach ball's is red, blue and white (its body is blue, yellow and cream).
 - High on the stage, Baron Fin's fin goes behind the health plate, as every tall villain's hat does.
 - The picture tool waits for the word "dizzy" from a body of the older kind, so it times out on this one; his daze was caught by its painted twin's picture instead.
+- The gang, surprises, boss and win sheets were taken just before the bucket and the two tufts of dune grass were added to the phone's sand.

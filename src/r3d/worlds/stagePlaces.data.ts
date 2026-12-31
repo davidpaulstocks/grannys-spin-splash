@@ -25,6 +25,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   saloon: 'saloonstage',
   desert: 'desertstage',
   jungle: 'junglestage',
+  dino: 'dinostage',
   beach: 'beachstage',
 };
 

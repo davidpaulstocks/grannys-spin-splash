@@ -25,6 +25,7 @@ export const GROUNDED_PLACES: readonly string[] = [
   'saloon',
   'desert',
   'jungle',
+  'dino',
   'beach',
 ];
 

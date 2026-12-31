@@ -8,6 +8,7 @@ import type { CarRigId } from '../worlds/car/car.rigs.data';
 import type { DesertRigId } from '../worlds/desert/desert.rigs.data';
 import type { JungleRigId } from '../worlds/jungle/jungle.rigs.data';
 import type { SaloonRigId } from '../worlds/saloon/saloon.rigs.data';
+import type { DinoRigId } from '../worlds/dino/dino.rigs.data';
 import type { BeachRigId } from '../worlds/beach/beach.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
 import type { CricketRig } from '../worlds/cricket/cricketRigs.data';
@@ -57,6 +58,8 @@ export type RigId =
   | SaloonRigId
   | 'grumbo_rig'
   | JungleRigId
+  | 'rumble_rig'
+  | DinoRigId
   | 'fin_rig'
   | BeachRigId;
 
@@ -86,6 +89,7 @@ export const RIG_IDS: readonly RigId[] = [
   'bart_rig',
   'sultan_rig',
   'grumbo_rig',
+  'rumble_rig',
   'fin_rig',
 ];
 export type RigMotion = 'fly' | 'ground';

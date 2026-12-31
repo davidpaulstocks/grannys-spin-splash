@@ -97,6 +97,7 @@ const FETCH: Readonly<Record<string, Fetch>> = {
   saloon: () => import('./saloon/saloonStage').then((m) => m.SALOON_STAGE),
   desert: () => import('./desert/desertStage').then((m) => m.DESERT_STAGE),
   jungle: () => import('./jungle/jungleStage').then((m) => m.JUNGLE_STAGE),
+  dino: () => import('./dino/dinoStage').then((m) => m.DINO_STAGE),
   beach: () => import('./beach/beachStage').then((m) => m.BEACH_STAGE),
 };
 

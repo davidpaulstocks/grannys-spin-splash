@@ -142,9 +142,9 @@ function wind(s: Stage): Item[] {
 }
 
 /** Everything standing on the sand for this view, farthest first. */
-export function landItems(s: Stage, low: boolean): readonly Item[] {
+export function landItems(s: Stage): readonly Item[] {
   const things = (s.tall ? THINGS_TALL : THINGS_WIDE)
-    .filter((p) => !p.flat && !(low && p.extra))
+    .filter((p) => !p.flat)
     .map((p): Item => ({
       z: p.z,
       draw: (c): void => c.stand(p.prop, xAt(s, p.x, p.z), s.floorY, p.z * s.d, tallAt(s, p.h, p.z), p.flip ? { flip: true } : {}),

@@ -53,7 +53,7 @@ export const BOUNCY_PICTURE: Readonly<Record<string, VisitorId>> = {
   saloon: 'tumbleweed',
   desert: 'meerkat',
   jungle: 'bananas',
-  dino: 'egg_shell',
+  dino: 'dino_egg',
   beach: 'ice_cream',
   speedboat: 'cormorant',
   ship: 'crab',
