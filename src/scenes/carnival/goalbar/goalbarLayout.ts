@@ -1,6 +1,7 @@
 /** Where the goal bar sits (pure, unit-tested): the top row between the pause button and the hearts. */
 
-import { heartRow, heartsRect, pauseRect, type HudView } from '../hud/hudLayout';
+import { cageSpot, heartRow, heartsRect, pauseRect, type HudView } from '../hud/hudLayout';
+import { CAGE_ASPECT } from '../arc.data';
 import { GOALBAR as G } from './goalbar.data';
 import { milestones } from './goalbarRules';
 import { onebarActive } from './onebarActive';
@@ -65,13 +66,20 @@ function goalLayout(v: HudView, slots: number): BarLayout {
   const end = endSpots(left + total, y, d);
   const w = Math.max(80, total - end.w);
   const h = G.barH[k];
+  // The number keeps clear of the corner cage, which hangs under the bar's left end (upright).
+  const cage = cageSpot(v);
+  const clear = Math.max(left, cage.x + (cage.h * CAGE_ASPECT) / 2);
   return {
     face: end.friend,
     bar: { left, w, y, h },
     locks: [],
     slot: null,
     end,
-    count: { x: left + w / 2, y: y + h / 2 + 3, px: G.countPx[k] },
+    count: {
+      x: Math.max(left + w / 2, (clear + left + w) / 2),
+      y: y + h / 2 + 3,
+      px: G.countPx[k],
+    },
     box: { x: left, y: y - d / 2, w: total, h: end.friend.y + end.friend.d / 2 - (y - d / 2) },
   };
 }
