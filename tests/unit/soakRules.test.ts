@@ -166,8 +166,8 @@ describe('a child landing one splash a second', () => {
 
   it('now outstays nothing past four seconds (the hit cap), in any round', () => {
     for (const scale of [1, 1.35, 1.7, 2.05]) {
-      expect(outstayers(TARGET_DEFS, 1, SOAK.maxSplashesGiant, scale)).toEqual([]);
-      expect(outstayers(TARGET_DEFS, 1, 3, scale).map((r) => r.id)).toEqual(
+      expect(outstayers(TARGET_DEFS, 1, SOAK.maxSplashes, scale)).toEqual([]);
+      expect(outstayers(TARGET_DEFS, 1, 2, scale).map((r) => r.id)).toEqual(
         expect.arrayContaining(['bloomers', 'piggy_zeppelin']),
       );
     }

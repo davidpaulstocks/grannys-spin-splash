@@ -13,6 +13,8 @@ import { BIG_BLOCK, BIG_BOUNCE, BIG_CUE, BIG_EXIT, BIG_ID } from './bigSurprise.
 import { BIG_ART } from './bigArt';
 import { covers, poseAt, progress, type Track } from './bigSurpriseRules';
 import type { BigRole } from './bigRoster.data';
+import { BIG_SLAM } from '../bigslam/bigSlam.data';
+import { bigSlamOn, shoveFor } from '../bigslam/bigSlamRules';
 
 type Img = Phaser.GameObjects.Image;
 type State = 'warn' | 'in' | 'flying' | 'gone';
@@ -34,6 +36,9 @@ export class BigBouncer {
   private readonly _scale: number;
   private _ms: number;
   private _knocked = 0;
+  /** What the picture shows of `_knocked` (it eases, so a shove glides). */
+  private _shown = 0;
+  private readonly _slam = bigSlamOn();
   private _punch = 0;
   private _left: number;
   private _state: State = 'warn';
@@ -113,9 +118,10 @@ export class BigBouncer {
     this._state = 'in';
     this._shadow.setAlpha(0);
     this._arrow.setAlpha(0);
-    const u = progress(this._track.role, this._ms, this._knocked);
+    this._shown += (this._knocked - this._shown) * Math.min(1, dt / 90);
+    const u = progress(this._track.role, this._ms, this._shown);
     const p = poseAt(this._track, u, this._ms);
-    const s = 1 + this._punch * 0.28;
+    const s = 1 + this._punch * (this._slam ? 0.28 + BIG_SLAM.squash : 0.28);
     this._body
       .setPosition(p.x, p.y)
       .setRotation(p.rot)
@@ -157,19 +163,28 @@ export class BigBouncer {
   private _struck(x: number, y: number): void {
     if (this._state !== 'in') return;
     this._left--;
-    this._knocked += this._track.role === 'bounce' ? BIG_BOUNCE.knockBack : BIG_BLOCK.knockBack;
+    // Big slam: a splash shoves it ON along its way (it used to knock it back, so it lingered).
+    this._knocked += this._slam
+      ? -shoveFor(this._track.role)
+      : this._track.role === 'bounce'
+        ? BIG_BOUNCE.knockBack
+        : BIG_BLOCK.knockBack;
     this._punch = 1;
     if (this._left > 0) return this._hooks.onHit(this._left, x, y);
     this._state = 'flying';
     this._hooks.onBurst(this._body.x, this._body.y);
+    const out = this._track.dir * (view.width * 0.5 + this._body.displayWidth);
+    const slam = this._slam;
     this._scene.tweens.add({
       targets: this._body,
       y: view.top - this._body.displayHeight,
-      x: this._body.x + this._track.dir * 160,
-      angle: this._body.angle + this._track.dir * 360 * BIG_EXIT.turns,
-      scale: this._scale * 0.6,
-      duration: BIG_EXIT.flyMs,
-      ease: 'Cubic.In',
+      x: slam ? this._body.x + out : this._body.x + this._track.dir * 160,
+      angle:
+        this._body.angle +
+        this._track.dir * 360 * (slam ? BIG_SLAM.slamTurns : BIG_EXIT.turns),
+      scale: this._scale * (slam ? 0.9 : 0.6),
+      duration: slam ? BIG_SLAM.slamMs : BIG_EXIT.flyMs,
+      ease: slam ? 'Quad.In' : 'Cubic.In',
       onComplete: () => {
         this._state = 'gone';
         this._body.setVisible(false);

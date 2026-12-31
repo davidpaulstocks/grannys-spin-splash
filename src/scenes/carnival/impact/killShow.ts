@@ -16,6 +16,7 @@ import { BULLSEYE_SLOW, PAID_LIFT } from '../hitfeel/hitfeel.data';
 import { afterBlow, hitfeelOn } from '../hitfeel/hitState';
 import { floatPaid } from '../hitpay/hitPayRules';
 import { isFlight, reactionFor } from '../reactions';
+import { bigSlamOn } from '../bigslam/bigSlamRules';
 import { REACTION_WORDS, type Quality, type Reaction } from '../reactions.data';
 import { COMEBACK_WORDS } from '../splash.data';
 import { isThreat } from '../splashRules';
@@ -59,7 +60,9 @@ export function killShow(c: HitCtx, k: Kill, pay: Pay): void {
   const { t, q, dx, dy, gold, exit } = k;
   const s = c.state;
   const bullseye = q === 'bullseye';
-  const reaction = exit ?? reactionFor(t.def.kind, q);
+  const slam = t.def.kind === 'giant' && !t.isBoss && bigSlamOn();
+  // Big slam: a giant always leaves spun off the stage, never the lazy flip.
+  const reaction = exit ?? (slam ? 'spinfly' : reactionFor(t.def.kind, q));
   const { x, y, size } = t;
   const later = (run: () => void): void => afterBlow(c.fx, run);
   // It leaves when its hold ends.
@@ -88,7 +91,11 @@ export function killShow(c: HitCtx, k: Kill, pay: Pay): void {
   if (reaction === 'confetti' || reaction === 'coinburst') later(() => c.fx.confetti(x, y, 20));
   if (!hitfeelOn()) c.fx.splash(t.x, t.y, KILL_DROPLETS, 1.2);
   c.fx.impact.kill(t.x, t.y, t.size, c.combo.chain, bullseye);
-  c.fx.kick(bullseye);
+  c.fx.kick(bullseye || slam);
+  if (slam) {
+    c.fx.ring(x, y, 2.6, 0xffc93c);
+    c.audio.accent('full');
+  }
   askHitFreeze(s, bullseye ? HITSTOP_BIG_MS : HITSTOP_KILL_MS, c.now());
   if (bullseye) {
     s.perfects++;

@@ -1,12 +1,13 @@
 /** Every number of a splash that does not finish its target (the soak), and of the send-off when one does. */
 
+import { BIG_SLAM, BIG_SLAM_ON } from '../bigslam/bigSlam.data';
 import { HIT_CAP } from '../hitcap/hitCap.data';
 import { TRICKLE_POOL } from '../hitcap/hitCapRules';
 
 export const SOAK = {
   /** The most splashes anything but a boss ever needs (shield included): the hit cap's (`hitcap/hitCap.data.ts`), giants too. */
   maxSplashes: HIT_CAP.max,
-  maxSplashesGiant: HIT_CAP.max,
+  maxSplashesGiant: BIG_SLAM_ON ? BIG_SLAM.giantMax : HIT_CAP.max,
   /** The recoil's force grows to this multiple by the last splash before the send-off. */
   boostMax: 1.5,
   /** The share of a target's gold handed out across the splashes that do not finish it (the hit cap's `TRICKLE_POOL`). */

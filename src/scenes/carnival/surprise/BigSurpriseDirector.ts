@@ -32,6 +32,9 @@ import {
 } from './bigSurpriseRules';
 import { BIG_BLOCK, BIG_BOUNCE } from './bigSurprise.data';
 import { bigBoing, bigWhoosh, congaTada } from './surpriseSound';
+import { BIG_SLAM } from '../bigslam/bigSlam.data';
+import { bigSlamOn, surpriseHits } from '../bigslam/bigSlamRules';
+import { hitCapCut } from '../hitcap/hitCapRules';
 import { surpriseAllowed, surpriseMustEnd } from './surpriseRules';
 
 const keyOf = (file: string): string => `surp_big_${file}`;
@@ -132,7 +135,9 @@ export class BigSurpriseDirector {
       half: w * 0.55,
       arena: { left: view.left, right: view.right, top, bottom: playBottom() },
     };
-    const hits = between(e.role === 'bounce' ? BIG_BOUNCE.hits : BIG_BLOCK.hits, r());
+    const hits = bigSlamOn()
+      ? surpriseHits(r(), hitCapCut())
+      : between(e.role === 'bounce' ? BIG_BOUNCE.hits : BIG_BLOCK.hits, r());
     this._cur = new BigBouncer(this._scene, keyOf(e.file), track, w, hits, {
       onHit: (left, x, y) => this._hit(left, x, y),
       onBurst: (x, y) => this._burst(x, y),
@@ -202,7 +207,14 @@ export class BigSurpriseDirector {
     fx.coinRain(light || view.portrait ? Math.ceil(BIG_PAY.rain / 2) : BIG_PAY.rain);
     fx.float(view.centreX, y - 70, `+${got.toLocaleString('en-GB')}`, '#FFC93C', true);
     fx.kick(true);
-    p.state.freezeMs = Math.max(p.state.freezeMs, BIG_EXIT.freezeMs);
+    p.state.freezeMs = Math.max(
+      p.state.freezeMs,
+      bigSlamOn() ? BIG_SLAM.freezeMs : BIG_EXIT.freezeMs,
+    );
+    if (bigSlamOn()) {
+      fx.kick(true);
+      bigWhoosh();
+    }
     congaTada();
   }
 

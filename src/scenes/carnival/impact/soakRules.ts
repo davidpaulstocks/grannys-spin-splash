@@ -9,6 +9,7 @@ import type { Reaction } from '../reactions.data';
 import { SOAK_HIT_GOLD } from '../splash.data';
 import type { BehaviourId, TargetKind } from '../targets.data';
 import { BONK, PIPS, SENDOFF, SOAK } from './soak.data';
+import { bigSlamOn, giantHits } from '../bigslam/bigSlamRules';
 import { bodyHits, exitShare, trickleGold } from '../hitcap/hitCapRules';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
@@ -22,10 +23,12 @@ export function capHp(
   hp: number,
   scale: number,
   shield: number,
-  _kind: TargetKind,
+  kind: TargetKind,
   cut = 0,
 ): number {
-  return bodyHits(hp, shield, scale, cut);
+  const n = bodyHits(hp, shield, scale, cut);
+  // Big slam: a giant (a boss is given its hit points elsewhere) takes 2 or 3 splashes, not 4.
+  return kind === 'giant' && bigSlamOn() ? giantHits(n, cut) : n;
 }
 
 /** How wet a target is after `taken` of `total` splashes: 0 dry, 1 when one more sends it off. */
