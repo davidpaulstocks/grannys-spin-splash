@@ -7,6 +7,9 @@
 import { COLOUR } from '../../../utils/colour';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalTarget } from '../CarnivalTarget';
+import { activeDuel } from '../duel/duelSeam';
+import { openOr } from '../duel/window/openNow';
+import { WINDOW } from '../duel/window/window.data';
 import { BossStand } from './BossStand';
 import { HitWindow, hasWindow, paceHpScale, paceWeakScale } from './bossPaceRules';
 
@@ -41,12 +44,15 @@ export class BossPace {
   step(ageMs: number, fighting: boolean): void {
     this.stand.update(Math.max(0, ageMs - this._ms) / 1000, ageMs);
     this._ms = ageMs;
+    // A duel has an open window of its own, and no stands (nothing in it asks one for).
+    if (activeDuel()) return;
     if (this._window.step(ageMs, fighting))
       this._fx.ring(this._t.x, this._t.y, 3, COLOUR.sunnyGold);
   }
 
   /** His moves' speed now (nearly still in a window). */
   get moveScale(): number {
+    if (activeDuel()) return openOr(false) ? WINDOW.moveScale : 1;
     return this._window.moveScale(this._ms) * this.stand.moveScale;
   }
 

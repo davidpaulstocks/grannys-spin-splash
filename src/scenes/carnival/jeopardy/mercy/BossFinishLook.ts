@@ -15,6 +15,7 @@ import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from '../../bossBarRules';
 import { ART } from '../../carnivalArt';
 import type { CarnivalBoss } from '../../CarnivalBoss';
 import { bossClearOn } from '../../bossread2/bossClearOn';
+import { dazeShare } from '../../duel/window/openNow';
 import { hostOf, type JeopardyHost } from '../jeopardyHost';
 import { setFinishReel } from './finishRuntime';
 import { FINISH } from './mercy.data';
@@ -65,7 +66,7 @@ export class BossFinishLook {
   private _frame(_time: number, delta: number): void {
     const boss = this._h.boss();
     if (boss !== this._boss) this._adopt(boss);
-    const share = boss ? bossShare(boss.hp, boss.maxHp) : 1;
+    const share = boss ? dazeShare(bossShare(boss.hp, boss.maxHp)) : 1;
     // A gloating villain is not fighting, but he is still nearly beaten: the stars stay, the totter is the gloat's.
     this._on = !!boss && nearlyBeaten(share, boss.state === 'fight');
     this._t += delta / 1000;

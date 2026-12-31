@@ -15,6 +15,8 @@ export const bossReadOn = (): boolean => (on ??= featureOn(BOSSREAD_PARAM, BOSSR
 /** What the row of hearts offers a hit: `struck` sends shards from (x, y) to the hearts it breaks (his health now `share`) and says how many whole ones went. */
 export interface HeartRow {
   struck(x: number, y: number, weak: boolean, share: number): number;
+  /** A round of the duel is won: the pair of hearts it took cracks off together. */
+  pairFalls?(): void;
 }
 
 /** The parts in play (null: none, or switched off). */

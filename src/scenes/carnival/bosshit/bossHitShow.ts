@@ -8,6 +8,7 @@ import { HITSTOP_KILL_MS } from '../carnival.data';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import type { HitCtx } from '../CarnivalHits';
 import { goldMultiplier } from '../carnivalRules';
+import { shownLand } from '../duel/window/openNow';
 import { afterBlow } from '../hitfeel/hitState';
 import { impacted } from '../hitfeel/hooks';
 import { floatPaid, hitPay } from '../hitpay/hitPayRules';
@@ -29,7 +30,8 @@ export interface BossHit {
 
 /** Plays it (the chain has already counted it). */
 export function bossHitShow(c: HitCtx, h: BossHit, pay: Pay): void {
-  const { boss, land, px, py, dx, dy, chain } = h;
+  const { boss, px, py, dx, dy, chain } = h;
+  const land = shownLand(h.land);
   const t = boss.target;
   if (land !== 'muted') {
     const strike = (): void =>
@@ -39,7 +41,7 @@ export function bossHitShow(c: HitCtx, h: BossHit, pay: Pay): void {
         { x: px, y: py, dx, dy },
         c.field.bounds,
       );
-    if (bossRead.show) bossRead.show.struck(h, strike);
+    if (bossRead.show) bossRead.show.struck({ ...h, land }, strike);
     else strike();
   }
   if (land === 'muted') {

@@ -21,6 +21,8 @@ import {
   lastHeartPulses,
 } from './bossHitRules';
 import { BOSSHEARTS } from './bosshit.data';
+import { HEARTS_PER_ROUND } from '../duel/duel.data';
+import { pairShift } from '../duel/window/openNow';
 import { HeartShards } from '../bossread/HeartShards';
 import { bossRead, bossReadOn } from '../bossread/bossReadOn';
 import { READ_HEARTS, SHARD } from '../bossread/bossread.data';
@@ -33,6 +35,8 @@ interface Shard {
 }
 
 const SHARD_LIFE_MS = 460;
+/** How far each heart of a won pair swells, against a single heart's pop. */
+const PAIR_POP = 1.8;
 const TEX: Record<'full' | 'half' | 'empty', string> = {
   full: HIT_ART.heartFull,
   half: HIT_ART.heartHalf,
@@ -50,6 +54,8 @@ export class BossHearts {
   private _shown: ('full' | 'half' | 'empty')[] = [];
   private _clock = 0;
   private _shakeMs = Infinity;
+  /** When the pair of a won round bursts together. */
+  private _pairAt = Infinity;
   private _layout = { cx: 0, y: 0, size: 0 };
   private _on = false;
   /** Hits send shards to big hearts (`bossread/`), and the hearts wait for them. */
@@ -126,12 +132,29 @@ export class BossHearts {
     return gone;
   }
 
+  /** A round of the duel is won: the pair it took bursts together, as the last shard arrives. */
+  pairFalls(): void {
+    if (!this._on) return;
+    this._pairAt = this._clock + SHARD.ms + BOSSHEARTS.cascadeMs;
+  }
+
+  private _pairBursts(): void {
+    if (this._clock < this._pairAt) return;
+    this._pairAt = Infinity;
+    const first = Math.ceil(this._halves / 2);
+    for (let i = first; i < Math.min(this._count, first + HEARTS_PER_ROUND); i++) {
+      this._pop[i] = PAIR_POP;
+      this._burst(this._slot(i));
+    }
+    this._shakeMs = 0;
+  }
+
   private _slot(i: number): { x: number; y: number } {
     const { cx, y, size } = this._layout;
     const step = size + this._look.gapPx;
     const total = this._count * step - this._look.gapPx;
     const left = cx - total / 2;
-    return { x: left + i * step + size / 2, y };
+    return { x: left + i * step + size / 2 + pairShift(i, this._count), y };
   }
 
   private _burst(at: { x: number; y: number }): void {
@@ -186,6 +209,7 @@ export class BossHearts {
         .setPosition(p.x + shake, p.y)
         .setScale(unit * (1 + 0.45 * (this._pop[i] ?? 0) + (last ? 0.22 * pulse : 0)));
     });
+    this._pairBursts();
     this._stepShards(dt);
     this._flying?.update(this._clock);
   }
@@ -215,6 +239,7 @@ export class BossHearts {
   hide(): void {
     this._on = false;
     this._halves = -1;
+    this._pairAt = Infinity;
     this._shakeMs = Infinity;
     for (const h of this._hearts) h.setVisible(false);
     for (const s of this._shards) {

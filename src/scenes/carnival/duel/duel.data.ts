@@ -55,7 +55,16 @@ export const HIT = {
   /** A hit off the weak point, and a PERFECT pull while he is open, against a plain hit on it. */
   body: 0.7,
   perfectPull: 1.5,
+  /** A window with less than this share of a plain open hit left after a blow gives it to that blow. */
+  crumb: 0.35,
 } as const;
+
+/**
+ * The rubber band of a duel, the silent floor for a player who never returns anything (hits while he is
+ * shut only). Plain hits closer together than `everyMs` share one hit's worth, so neither
+ * tapping fast nor a launcher that throws a handful beats returning; from `startMs` into the fight each is worth 1 more every `rampMs`.
+ */
+export const PLAIN = { everyMs: 1000, startMs: 16000, rampMs: 5000 } as const;
 
 /** His row of hearts: this many fall with each round (six in all). */
 export const HEARTS_PER_ROUND = 2;

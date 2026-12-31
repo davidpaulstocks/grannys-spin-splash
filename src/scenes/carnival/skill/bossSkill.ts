@@ -1,6 +1,7 @@
 /** The boss's one-line view of the skill pass: what the hit landing now does to him, and his hit points. */
 
 import { onWeakPoint } from '../bossRules';
+import { activeDuel } from '../duel/duelSeam';
 import { currentShot } from './currentShot';
 import { bossHitFor, type BossHit } from './shotRules';
 
@@ -28,6 +29,8 @@ export function bossHit(
   g: BossGuard,
 ): BossHit {
   const weak = onWeakPoint(wp, px, py, WEAK_SLACK);
+  // In a duel it only says where it landed: the duel decides what it takes, and what answers a lunge.
+  if (activeDuel()) return { damage: weak ? scale : body, weak, tink: false };
   const r = bossHitFor(weak, weak ? scale : body, g.open, currentShot());
   const bonus = g.counter(r.damage, px, py);
   return bonus > 0 ? { ...r, damage: r.damage + bonus } : r;

@@ -82,9 +82,9 @@ export function swoopWeight(shot: Shot | null | undefined, cap: number, cut: num
   return creatureDamage(1, cap, shot, cut);
 }
 
-/** The share of a weak-point hit's gold a boss hit pays: a lob's is smaller, a tink pays as the body does. */
-export function bossGoldScale(shot: Shot | null | undefined): number {
-  return shot?.kind === 'lob' ? LOB_BOSS_GOLD : 1;
+/** The share of a weak-point hit's gold a boss hit pays: a lob's is smaller, a tink pays as the body does; `heavy` (a duel's open window) pays a tap in full. */
+export function bossGoldScale(shot: Shot | null | undefined, heavy = false): number {
+  return !heavy && shot?.kind === 'lob' ? LOB_BOSS_GOLD : 1;
 }
 
 /** A boss's hit points at journey place `index`, counted in full-pull hits (`SKILL_HP_SCALE`). */

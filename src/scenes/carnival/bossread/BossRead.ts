@@ -20,7 +20,9 @@ import { frameNow, hitfeelOn } from '../hitfeel/hitState';
 import { shotPlace, withShot } from '../impact/hitFreezeRules';
 import { BigBlow } from '../scarebig/BigBlow';
 import { BIG_BLOW } from '../scarebig/scareBig.data';
-import { scareBigAt } from '../scarebig/scareBigRules';
+import { heavyNow, mayBeHeavy } from '../scarebig/heavyBlow';
+import { blowNow } from '../duel/window/openNow';
+import { SHUT_BLOW } from '../duel/window/window.data';
 import { bossRead } from './bossReadOn';
 import { HEART_BLOW, LAST_BLOW, PIECE, RECOIL, STAMP } from './bossread.data';
 import {
@@ -54,8 +56,11 @@ export class BossRead {
   private readonly _frame: Phaser.GameObjects.Image;
   private readonly _pieces: Piece[];
   private _boss: CarnivalBoss | null = null;
-  /** Every hit on this boss is a heavy blow (the Garden's, `scarebig/`); null: an ordinary one. */
+  /** The heavy blow (`scarebig/`) where there can be one, and whether the last hit was one (null: an ordinary one). */
+  private readonly _heavy: BigBlow | null;
   private _big: BigBlow | null = null;
+  /** The last hit was one on a villain who is shut (`duel/`): it shows small. */
+  private _small = false;
   private _share = 1;
   private _stampAt = -Infinity;
   private _stampPx = 0;
@@ -80,7 +85,7 @@ export class BossRead {
       side: 1,
       on: false,
     }));
-    if (scareBigAt(_h.placeId)) this._big = new BigBlow(_scene, _h.state, () => _h.fx());
+    this._heavy = mayBeHeavy(_h.placeId) ? new BigBlow(_scene, _h.state, () => _h.fx()) : null;
   }
 
   private get _art(): FxArt | undefined {
@@ -101,7 +106,7 @@ export class BossRead {
       const big = this._big !== null;
       const since = performance.now() - this._freeAt;
       const k = recoilAt(big ? since / BIG_BLOW.recoilSlow : since);
-      const far = RECOIL.px * (big ? BIG_BLOW.recoil : 1);
+      const far = RECOIL.px * (big ? BIG_BLOW.recoil : this._small ? SHUT_BLOW.recoil : 1);
       if (k <= 0) return;
       img.x += this._way.x * far * k;
       img.y += this._way.y * far * k;
@@ -127,6 +132,8 @@ export class BossRead {
   /** A hit on him that counts: `strike` is the blow itself (his white, his squash, his hold), whose page kick is chosen here, by what it did. */
   struck(h: BossHit, strike: () => void): void {
     const { boss, px, py, dx, dy } = h;
+    this._big = heavyNow(this._h.placeId) ? this._heavy : null;
+    this._small = blowNow() === 'small';
     const now = performance.now();
     const len = Math.hypot(dx, dy) || 1;
     const share = Math.max(0, boss.hp / boss.maxHp);
@@ -161,7 +168,8 @@ export class BossRead {
   private _stampOn(x: number, y: number, share: number, weak: boolean, now: number): void {
     const key = this._painted(FX_ART.spark) ? FX_ART.spark.key : ART.spark;
     this._stampAt = now;
-    this._stampPx = stampPx(share) * (this._big ? BIG_BLOW.stamp : 1);
+    this._stampPx =
+      stampPx(share) * (this._big ? BIG_BLOW.stamp : this._small ? SHUT_BLOW.stamp : 1);
     this._stamp
       .setTexture(key)
       .setTint(weak ? STAMP.gold : STAMP.white)
@@ -226,7 +234,7 @@ export class BossRead {
       if (boss) this._meet(boss);
     }
     const now = performance.now();
-    this._big?.update(now);
+    this._heavy?.update(now);
     if (this._stamp.visible) this._poseStamp(now);
     for (const p of this._pieces) if (p.on) this._posePiece(p, now);
     const l = this._last;
@@ -244,7 +252,7 @@ export class BossRead {
   }
 
   destroy(): void {
-    this._big?.destroy();
+    this._heavy?.destroy();
     for (const o of [this._stamp, this._frame, ...this._pieces.map((p) => p.img)]) o.destroy();
   }
 }

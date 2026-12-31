@@ -1,5 +1,7 @@
 /** The boss's rubber band as pure rules (unit-tested; numbers in `rubberBand.data.ts`). */
 
+import { activeDuel } from '../duel/duelSeam';
+import { WINDOW } from '../duel/window/window.data';
 import { worldNumber } from '../jeopardy/jeopardyRules';
 import { BAND_ROWS, FLOOR_ONCE_MS, type BandRow } from './rubberBand.data';
 
@@ -45,5 +47,6 @@ export function floorDue(ageMs: number, lastMs: number): boolean {
 
 /** How long the boss of `placeId` waits before he gives up and leaves, ms (Infinity: never). */
 export function patienceMs(placeId: string): number {
-  return bandFor(worldNumber(placeId)).patienceMs;
+  const own = bandFor(worldNumber(placeId)).patienceMs;
+  return activeDuel() ? Math.max(own, WINDOW.patienceMs) : own;
 }
