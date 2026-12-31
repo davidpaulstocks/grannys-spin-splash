@@ -2,6 +2,7 @@
 
 import {
   BOSS_DEFS,
+  BOSS_INTRO_MS,
   BOSS_HP_PER_ROUND,
   BOSS_MERCY_FLOOR,
   BOSS_MERCY_PER_TRY,
@@ -23,6 +24,13 @@ export function bossForRound(round: number): BossDefRow {
 export function bossHp(row: BossDefRow, round: number, tries = 0): number {
   const full = row.hp + BOSS_HP_PER_ROUND * round;
   return Math.max(1, Math.round(full * Math.max(BOSS_MERCY_FLOOR, 1 - BOSS_MERCY_PER_TRY * tries)));
+}
+
+/** How far down to his place he is `ms` into his entrance (0 above the stage, 1 there; a small bounce after). */
+export function introDrop(ms: number): number {
+  const land = BOSS_INTRO_MS * 0.55;
+  if (ms < land) return 1 - Math.pow(1 - ms / land, 3);
+  return 1 + 0.05 * Math.sin((ms - land) * 0.02) * Math.max(0, 1 - ms / BOSS_INTRO_MS);
 }
 
 /** The phase (0-based) for `hp` of `maxHp` left. */

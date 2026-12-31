@@ -23,8 +23,7 @@ import { launcherLayout, purseLayout } from '../hud/hudLayout';
 import { hudLean } from '../hud/hudLeanState';
 import { coinHome, hideRow } from '../hud/leanPurse';
 import type { LauncherPrize } from '../prize/LauncherPrize';
-import { shopNextLauncher } from '../shop/shopNext';
-import { LADDER, priceOf } from '../shop/launcherEconomy';
+import { goalLauncher, goalPrice } from '../shop/prizePrice';
 import type { LauncherShop } from '../shop/LauncherShop';
 import { BAR } from '../shop/shop.data';
 import { SPEND } from '../unlock/shared.data';
@@ -168,7 +167,7 @@ export class ShopPurse implements PurseLink {
     this._sinceCoin += dtMs;
     this._h.fx.counter = this.point();
     const owned = saveManager.load().unlockedGuns;
-    const next = shopNextLauncher(owned, LADDER);
+    const next = goalLauncher(owned);
     const aside = this._shop.steppedAside;
     this._fade = Math.min(1, Math.max(0, this._fade + ((aside ? -1 : 1) * dtMs) / BAR.fadeMs));
     // While it pays it stays, even for the last launcher (no next one to save for afterwards).
@@ -180,7 +179,7 @@ export class ShopPurse implements PurseLink {
     this._minusFrame();
     this._glints.update(dtMs);
     if (!on) return;
-    this._price = next ? priceOf(next, view.portrait) : 0;
+    this._price = next ? goalPrice(next, view.portrait) : 0;
     this._count(dtMs);
     this._paint(dtMs);
     if (hudLean()) hideRow([this._bag, ...this._peek, this._num.box, this._tag.box], this._chest);

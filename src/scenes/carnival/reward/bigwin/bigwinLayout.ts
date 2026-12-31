@@ -17,6 +17,13 @@ export interface BigWinLayout {
   readonly nameY: number;
   /** Where the blaster spins, and its width. */
   readonly hang: { readonly x: number; readonly y: number; readonly h: number };
+  /** The BUY button under it: its middle and size. */
+  readonly buy: {
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+  };
   /** The blaster's NEW flag and name, just over her launcher. */
   readonly flag: { readonly x: number; readonly y: number };
   readonly pip: Rect;
@@ -40,18 +47,27 @@ export function bigWinLayout(v: WinView, rigTop: number | null): BigWinLayout {
   const heroFoot = bottom + (v.portrait ? 0 : 60);
   const heroH = Math.min(v.portrait ? 340 : 250, Math.max(130, (heroFoot - under) * 0.74));
   const heroY = Math.min(under + (heroFoot - under) * 0.5, heroFoot - heroH / 2);
+  const hang = {
+    x: cx + (v.portrait ? v.width * 0.24 : 270),
+    y: under + room * (v.portrait ? 0.24 : 0.22),
+    h: v.portrait ? 250 : 220,
+  };
+  const buy = v.portrait ? { w: 300, h: 116 } : { w: 270, h: 98 };
+  const { pip } = winLayout(v, rigTop);
   return {
     gold: { x: cx, y: goldY, scale: v.portrait ? 1.5 : 1.15 },
     iconsY,
     iconGap: v.portrait ? 84 : 72,
     hero: { x: cx - (v.portrait ? v.width * 0.17 : 250), y: heroY, h: heroH },
     nameY: heroY + heroH / 2 + 26,
-    hang: {
-      x: cx + (v.portrait ? v.width * 0.24 : 220),
-      y: under + room * (v.portrait ? 0.24 : 0.22),
-      h: v.portrait ? 250 : 220,
+    hang,
+    buy: {
+      ...buy,
+      x: Math.min(hang.x, v.left + v.width - buy.w / 2 - 34),
+      y: hang.y + hang.h * 0.42 + buy.h / 2 + 24,
     },
     flag: { x: cx, y: flagY },
-    pip: winLayout(v, rigTop).pip,
+    // The band's count on the friend's side: the blaster and its button have the other.
+    pip: { ...pip, x: cx - (v.portrait ? v.width * 0.2 : 250), y: v.portrait ? pip.y : bottom },
   };
 }

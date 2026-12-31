@@ -24,12 +24,12 @@ function boxOf(l: BossBarLayout, nameW: number): Box {
   const look = bossReadOn() ? READ_HEARTS : BOSSHEARTS;
   const size = look.sizePx[side];
   const row = bossHeartsOn()
-    ? look.badgePx + heartsThatFit(l.width, size) * (size + look.gapPx)
+    ? heartsThatFit(l.width, size) * (size + look.gapPx) - look.gapPx
     : l.width;
   const drop = bossReadOn() ? READ_HEARTS.dropPx[side] : 0;
   const left = Math.min(l.cx - row / 2, l.nameX - nameW / 2) - B.padX;
   const right = Math.max(l.cx + row / 2, l.nameX + nameW / 2) + B.padX;
-  const half = Math.max(size, look.badgePx) / 2;
+  const half = size / 2;
   const top = Math.min(l.nameTop, l.barY + drop - half) - B.padY;
   const bottom = Math.max(l.nameTop + l.nameH, l.barY + drop + half) + B.padY;
   return { x: left, y: top, w: right - left, h: bottom - top };

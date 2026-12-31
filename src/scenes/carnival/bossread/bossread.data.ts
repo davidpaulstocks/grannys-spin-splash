@@ -8,7 +8,6 @@ export const BOSSREAD_PARAM = 'bossread';
 export const READ_HEARTS = {
   sizePx: { portrait: 54, landscape: 44 },
   gapPx: 9,
-  badgePx: 50,
   /** Upright the row stands this much lower than the bar did, clear of his name. */
   dropPx: { portrait: 6, landscape: 0 },
 } as const;

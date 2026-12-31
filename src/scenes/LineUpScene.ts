@@ -27,7 +27,7 @@ import {
 import { CARNIVAL_LADDER } from './carnival/launchers/catalogRules';
 import { clapperNow, launcherAfterAd } from './carnival/lineup/launcherAd';
 import { bakeLauncherRays } from './carnival/prize/prizeArt';
-import { priceOf } from './carnival/shop/launcherEconomy';
+import { goalLauncher, goalPrice } from './carnival/shop/prizePrice';
 import { LineUpArt } from './lineup/lineUpArt';
 import { bakeCardArt } from './lineup/lineUpCardArt';
 import { LineUpCarousel } from './lineup/LineUpCarousel';
@@ -118,7 +118,8 @@ export class LineUpScene extends Phaser.Scene {
       owned: save.unlockedGuns,
       selected: save.selectedGunId,
       gold: this._data.gold,
-      price: (id) => priceOf(id, view.portrait),
+      next: goalLauncher(save.unlockedGuns),
+      price: (id) => goalPrice(id, view.portrait),
     });
   }
 
