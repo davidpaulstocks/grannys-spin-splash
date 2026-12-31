@@ -43,10 +43,10 @@ export interface RewardTimes {
 
 /** Every win after the first. */
 export const LATER_TIMES: RewardTimes = {
-  winMs: 2600,
-  wheelFromMs: 2100,
-  wheelUpMs: 2600,
-  readyMs: 1200,
+  winMs: 2800,
+  wheelFromMs: 2300,
+  wheelUpMs: 2800,
+  readyMs: 1000,
   spinMs: 1800,
   popMs: 300,
   fuseMs: 800,
@@ -70,8 +70,8 @@ export const TOTAL_CAP_MS = { later: 7800, first: 10500 } as const;
 
 /** What a press may and may not do (the ladder is `pressAct`). */
 export const PRESS = {
-  /** A: the first presses are the last throw still coming down. */
-  winGuardMs: 300,
+  /** A: the first presses are the last throws of the fight, still coming down: the cage has blown up and the friend stands there before one counts. */
+  winGuardMs: 1430,
   /** A hurried: the prizes land at once and the wheel is up this much later. */
   hurriedWheelUpMs: 400,
   /** D: too early to hurry, then the easing a hurried wheel still runs. */

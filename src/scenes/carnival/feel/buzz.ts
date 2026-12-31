@@ -66,6 +66,11 @@ export function buzzBossDown(): void {
   buzz(BUZZ.bossDown, 0);
 }
 
+/** The friend's cage explodes. */
+export function buzzCrash(): void {
+  buzz(BUZZ.cageCrash, 0);
+}
+
 /** The wheel's pull let go. */
 export function buzzRelease(): void {
   buzz(BUZZ.wheelRelease, 0);

@@ -1,7 +1,7 @@
 /**
  * The Big Win (docs/WIN_AND_WHEEL_PLAN_2026-12-31.md, section 4): everything a world is won with, on the
- * killing blow. The villain cracks with light and bursts into gold; in the same frame a bolt of light
- * brings the cage down in its corner and the friend leaps out; the blaster he held spins in the air and
+ * killing blow. The villain cracks with light and bursts into gold; in the same frame the cage
+ * flies from its corner to the middle, shakes, explodes, and the friend lands front and centre; the blaster he held spins in the air and
  * drops into Granny's hands; the gold counts up and stamps; the friend flies to the band. Nothing is
  * pressed for. It runs on the sequence's wall clock, hands the round over (`done`) while its tail still
  * plays, and a press lands every prize at once. Built by `chest/Chest.ts`, which has the shop and the prize.
@@ -9,7 +9,6 @@
 
 import Phaser from 'phaser';
 
-import { lifeFreed } from '../../../../r3d/look/life/lifeBus';
 import { lightFx } from '../../../../systems/lightFx';
 import { saveManager } from '../../../../systems/SaveManager';
 import { COLOUR, COLOUR_HEX } from '../../../../utils/colour';
@@ -140,9 +139,9 @@ export class BigWin {
     const cage = new CageCollapse(
       scene,
       p.arc(),
-      v,
+      l.cage,
       { x: view.left + 80, y: view.top + 200 },
-      mode.lite,
+      mode,
     );
     const at = { x: v.x, y: v.y, h: Math.min(v.size, 260) };
     if (pay.blaster) fetchPrizeArt(scene, [pay.blaster]);
@@ -153,7 +152,7 @@ export class BigWin {
       mode,
       pay,
       cage,
-      friend: new FriendLane(scene, fx, host.win.placeId, l, cage.at, host.win.first, pay),
+      friend: new FriendLane(scene, fx, host.win.placeId, l, cage.at, marks, pay),
       blaster: pay.blaster
         ? new BlasterLane(
             scene,
@@ -166,7 +165,7 @@ export class BigWin {
           )
         : null,
       gold: new GoldLane(scene, fx, l, pay.plan, pay.extra, v, marks.stampMs, mode.lite),
-      light: new BlowLight(scene, v, mode.reduced),
+      light: new BlowLight(scene, v),
       swallow,
       shopPays,
       hurriedAt: null,
@@ -219,7 +218,7 @@ export class BigWin {
     if (t >= r.marks.endMs) this._clear();
   }
 
-  /** He bursts into gold and the cage is down, in one frame. */
+  /** He bursts into gold, and the cage leaves its corner for the middle of the stage. */
   private _burst(r: Run): void {
     r.host.pieces.hud().boss('', -1); // his bar goes with him: the gold's number stands there
     const v = r.host.villain;
@@ -227,10 +226,7 @@ export class BigWin {
     fx.coins(v.x, v.y, r.mode.lite ? 4 : 12, r.gold.total);
     fx.splash(v.x, v.y, 14, 1.5, COLOUR.sunnyGold);
     if (r.mode.confetti) fx.confetti(v.x, v.y, 18);
-    if (r.mode.jolts) fx.kick(true);
-    fx.ring(r.cage.at.x, r.cage.at.y, 2.4, COLOUR.sunnyGold);
-    lifeFreed(r.cage.at.x, r.cage.at.y);
-    this._note('burst, cage down');
+    this._note('burst, cage on its way');
   }
 
   /** The blaster is in her hands: what she throws from here on. */

@@ -224,15 +224,15 @@ export class ArcStage {
     this._warden.dismiss();
   }
 
-  /** The boss is beaten: the cage bursts and the creature celebrates. */
-  free(burst: (x: number, y: number) => void): void {
+  /** The boss is beaten: the cage bursts and the creature celebrates (`gone`: something else draws the cage from here). */
+  free(burst: (x: number, y: number) => void, gone = false): void {
     if (this._free) return;
     this._free = true;
     this._celebrate = ARC_CELEBRATE_MS;
     burst(this._cx, this._cy);
     for (const img of [this._back, this._front]) {
-      if (!img) continue;
-      swellAway(this._scene, img);
+      if (gone) img?.setVisible(false);
+      else if (img) swellAway(this._scene, img);
     }
     for (const l of this._locks) l?.setVisible(false);
     this._dim.setAlpha(0);

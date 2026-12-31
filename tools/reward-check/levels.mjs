@@ -11,11 +11,11 @@ await withBrowser('reward-levels', port, async (browser) => {
   const page = await openPage(browser, PROFILES.desk, `http://localhost:${port}/?verb=carnival`);
   const rows = await page.ev(`(async () => {
     const at = (p) => import('/src/' + p);
-    const [syn, ladder, win, scores, rules] = await Promise.all([at('scenes/carnival/reward/sound/rewardSynth.ts'), at('scenes/carnival/reward/sound/tickLadder.ts'), at('scenes/carnival/win/winSynth.ts'), at('audio/scores/index.ts'), at('scenes/carnival/unlock/unlockRules.ts')]);
+    const [syn, ladder, win, scores, rules, cage] = await Promise.all([at('scenes/carnival/reward/sound/rewardSynth.ts'), at('scenes/carnival/reward/sound/tickLadder.ts'), at('scenes/carnival/win/winSynth.ts'), at('audio/scores/index.ts'), at('scenes/carnival/unlock/unlockRules.ts'), at('scenes/carnival/reward/sound/cageSynth.ts')]);
     const RATE = 44100, MASTER = 0.65, T = 0.05, hz = rules.midiHz;
     const spin = []; for (let t = 0, gap = 55; t < 2200; t += gap, gap = Math.min(350, gap * 1.12)) spin.push(t);
     const chord = (id) => { const s = scores.resolveScore(id); return ladder.landingChord(s.tonic, s.mode).map(hz); };
-    const cases = { landing: (c, d) => syn.buildLanding(c, d, T, 784), idle: (c, d) => syn.buildPeg(c, d, T, 1, null), ratchet: (c, d) => syn.buildRatchet(c, d, T, 1),
+    const cases = { rattle: (c, d) => cage.buildRattle(c, d, T, 0.18), crash: (c, d) => cage.buildCrash(c, d, T, 0.32, chord('garden').slice(1)), landing: (c, d) => syn.buildLanding(c, d, T, 784), idle: (c, d) => syn.buildPeg(c, d, T, 1, null), ratchet: (c, d) => syn.buildRatchet(c, d, T, 1),
       spin: (c, d) => ladder.tickLadder(spin, 'G', 'major').forEach((p) => syn.buildPeg(c, d, T + p.atMs / 1000, p.level, hz(p.midi))),
       riser: (c, d) => { const r = syn.buildPullRiser(c, d, T); r.set(1); },
       ooh: (c, d) => { win.buildWhoosh(c, d, T, 0.35); syn.buildOoh(c, d, T + 0.05); }, cheer: (c, d) => syn.buildCheer(c, d, T),

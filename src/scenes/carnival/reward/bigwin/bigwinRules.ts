@@ -1,7 +1,7 @@
 /**
  * The Big Win as pure rules (no Phaser, unit-tested in `tests/unit/bigwin.test.ts`): when each prize
- * lands after the killing blow, what a hurried win does to the time, where the friend, the blaster and
- * the falling bars are at a time, and the figure the gold number shows. Times are ms on the sequence's
+ * lands after the killing blow, what a hurried win does to the time, where the blaster is at a time, and
+ * the figure the gold number shows (the cage and the friend: `blastRules.ts`). Times are ms on the sequence's
  * wall clock (docs/WIN_AND_WHEEL_PLAN_2026-12-31.md, section 4).
  */
 
@@ -12,27 +12,28 @@ import { timesFor } from '../rewardRules';
 
 /** The beats every win shares, ms from the killing blow. */
 export const BIG_WIN = {
-  /** The hit-stop: he freezes and cracks with light, then bursts, and the cage collapses in the same frame. */
+  /** The hit-stop: he freezes and cracks with light, then bursts, and the cage leaves its corner in the same frame. */
   burstMs: WON_FREEZE_MS,
-  /** The bolt of light from him to the cage. */
-  boltMs: 220,
-  /** The friend has leapt to the middle of the stage. */
-  friendOutMs: 430,
+  /** The cage, big in the middle of the stage, explodes. */
+  blastMs: 510,
+  /** The friend has leapt out of it and landed front and centre; it has the stage to itself until the blaster rises. */
+  friendOutMs: 830,
+  blasterFromMs: 1430,
   /** The gold number: in, its base counted, then a part every `partGapMs`. */
-  goldFromMs: 500,
+  goldFromMs: 1430,
   goldInMs: 120,
-  partsFromMs: 900,
-  partGapMs: 120,
+  partsFromMs: 1700,
+  partGapMs: 80,
   /** The blaster leaves the air for her hands, and is in them (each landing a slow phone's frame inside the plan's mark). */
-  blasterFlyMs: 720,
-  blasterMs: 1010,
+  blasterFlyMs: 1690,
+  blasterMs: 1950,
   /** Its NEW flag and name stay up this long after it lands. */
-  nameMs: 700,
+  nameMs: 640,
   /** The friend's flight to the band's pip. */
   friendFlyMs: 330,
   /** The friend in the pip, and the gold stamped (the first win: `firstExtraMs` later). */
-  pipMs: 1560,
-  stampMs: 1910,
+  pipMs: 1760,
+  stampMs: 2090,
   /** The first win: the friend holds the middle of the stage with its name for this much longer. */
   firstExtraMs: 400,
   /** Everything of the win's own is gone over the last stretch of its tail. */
@@ -98,54 +99,15 @@ interface Spot {
   readonly h: number;
 }
 
-const LEAP_ARC_SHARE = 0.55;
-const HOP_SHARE = 0.16;
-const HOP_MS = 300;
-
-/** The friend at `t`: out of the cage in one leap, hopping in the middle, then into the pip. Spots are its middle. */
-export function friendPose(t: number, first: boolean, cage: Spot, hero: Spot, pip: Spot): Pose {
-  const m = winMarks(first);
-  const out = through(t, BIG_WIN.burstMs, BIG_WIN.friendOutMs - BIG_WIN.burstMs);
-  const flyFrom = m.pipMs - BIG_WIN.friendFlyMs;
-  const on = t >= BIG_WIN.burstMs && t < m.pipMs;
-  if (out < 1) {
-    const k = easeOut(out);
-    return {
-      x: mix(cage.x, hero.x, k),
-      y: mix(cage.y, hero.y, k) - Math.sin(out * Math.PI) * hero.h * LEAP_ARC_SHARE,
-      h: mix(cage.h, hero.h, k),
-      rot: Math.sin(out * Math.PI) * 0.35,
-      on,
-    };
-  }
-  if (t < flyFrom) {
-    const hop = Math.abs(Math.sin(((t - BIG_WIN.friendOutMs) / HOP_MS) * Math.PI));
-    const swell = popAt(through(t, BIG_WIN.friendOutMs, 260)) * 0.12 + 0.88;
-    return {
-      x: hero.x,
-      y: hero.y - hop * hero.h * HOP_SHARE,
-      h: hero.h * swell,
-      rot: Math.sin((t / HOP_MS) * Math.PI) * 0.08,
-      on,
-    };
-  }
-  const k = smooth(through(t, flyFrom, BIG_WIN.friendFlyMs));
-  return {
-    x: mix(hero.x, pip.x, k),
-    y: mix(hero.y, pip.y, k) - Math.sin(k * Math.PI) * hero.h * 0.3,
-    h: mix(hero.h, pip.h, k),
-    rot: k * Math.PI * 2,
-    on,
-  };
-}
+const BLASTER_RISE_MS = 200;
 
 /** The blaster at `t`: thrown up where he burst, spinning at `hang`, then down into `hands`. `h` is its width there. */
 export function blasterPose(t: number, from: Spot, hang: Spot, hands: Spot): Pose {
-  const on = t >= BIG_WIN.burstMs && t < BIG_WIN.blasterMs;
-  const rise = easeOut(through(t, BIG_WIN.burstMs, 340));
+  const on = t >= BIG_WIN.blasterFromMs && t < BIG_WIN.blasterMs;
+  const rise = easeOut(through(t, BIG_WIN.blasterFromMs, BLASTER_RISE_MS));
   const fly = through(t, BIG_WIN.blasterFlyMs, BIG_WIN.blasterMs - BIG_WIN.blasterFlyMs);
   // One full turn in the air, level again exactly as it leaves for her hands.
-  const spin = through(t, BIG_WIN.burstMs, BIG_WIN.blasterFlyMs - BIG_WIN.burstMs);
+  const spin = through(t, BIG_WIN.blasterFromMs, BIG_WIN.blasterFlyMs - BIG_WIN.blasterFromMs);
   const k = fly * fly;
   return {
     x: mix(mix(from.x, hang.x, rise), hands.x, k),
@@ -153,28 +115,6 @@ export function blasterPose(t: number, from: Spot, hang: Spot, hands: Spot): Pos
     h: mix(mix(from.h * 0.5, hang.h, rise), hands.h, k),
     rot: easeOut(spin) * Math.PI * 2,
     on,
-  };
-}
-
-/** The cage swells to this many times itself as it bursts, so it is seen from a corner; it takes this long. */
-export const CAGE_SWELL = { times: 2, ms: 110 } as const;
-
-/** Bar `i` of `n` of the collapsing cage `ms` after the collapse: it swells, tips outward and drops. `h` is the cage's height. */
-export function barPose(
-  i: number,
-  n: number,
-  ms: number,
-  h: number,
-): { dx: number; dy: number; rot: number; alpha: number; scale: number } {
-  const side = n <= 1 ? 0 : (i / (n - 1)) * 2 - 1;
-  const lean = side === 0 ? 0.12 : side;
-  const s = Math.max(0, ms - CAGE_SWELL.ms) / 1000;
-  return {
-    scale: mix(1, CAGE_SWELL.times, easeOut(through(ms, 0, CAGE_SWELL.ms))),
-    dx: lean * h * 1.5 * s,
-    dy: -h * 0.6 * s + h * 5.5 * s * s,
-    rot: lean * 5 * s,
-    alpha: 1 - clamp01((ms - 420) / 240),
   };
 }
 

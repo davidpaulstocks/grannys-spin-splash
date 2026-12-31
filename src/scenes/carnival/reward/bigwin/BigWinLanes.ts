@@ -1,6 +1,6 @@
 /**
- * The Big Win's two other prizes, each a lane of its own drawn from the win's time: the friend (out of the
- * cage, a hop in the middle of the stage, into the band's pip, whose count ticks) and the blaster (left
+ * The Big Win's two other prizes, each a lane of its own drawn from the win's time: the friend (in the
+ * cage as it flies and shakes, out of its explosion to land front and centre over its name, into the band's pip, whose count ticks) and the blaster (left
  * spinning in the air where the villain burst, then down into Granny's hands with its NEW flag and name).
  */
 
@@ -29,7 +29,8 @@ import { singerPicture } from '../../win/winKeys';
 import { newWinClock, winFrame, type WinFrame } from '../../win/winRules';
 import { BIG_WIN_ART, BIG_WIN_DEPTH } from './bigwinArt';
 import type { BigWinLayout } from './bigwinLayout';
-import { BIG_WIN, blasterPose, friendPose, popAt, through, winMarks } from './bigwinRules';
+import { BLAST, friendPose, type CageSpot } from './blastRules';
+import { BIG_WIN, blasterPose, mix, popAt, through, type WinMarks } from './bigwinRules';
 
 interface Pt {
   readonly x: number;
@@ -39,7 +40,6 @@ const PIP_IN_MS = 160;
 const PIP_PULSE_MS = 300;
 const HANDS_PX = 170;
 const NAME_CLEAR_PX = 34;
-const STAR_SHARE = 1.5;
 
 /** `text` in the HUD's face, shrunk to fit the view. */
 function word(scene: Phaser.Scene, text: string, tier: 'displayM' | 'displayL') {
@@ -53,8 +53,8 @@ function word(scene: Phaser.Scene, text: string, tier: 'displayM' | 'displayL') 
 
 export class FriendLane {
   private readonly _img: Phaser.GameObjects.Image;
-  private readonly _star: Phaser.GameObjects.Image;
   private readonly _name: Phaser.GameObjects.Text | null;
+  private readonly _nameScale: number;
   private readonly _pip: CollectionPip;
   private readonly _frame: WinFrame = winFrame(newWinClock());
   private readonly _on: ReadonlySet<WinPart> = new Set<WinPart>(['pip']);
@@ -65,8 +65,8 @@ export class FriendLane {
     private readonly _fx: CarnivalFx,
     placeId: string,
     private readonly _l: BigWinLayout,
-    private readonly _cage: { readonly x: number; readonly y: number; readonly h: number },
-    private readonly _first: boolean,
+    private readonly _corner: CageSpot,
+    private readonly _m: WinMarks,
     counts: { readonly before: number; readonly after: number },
   ) {
     const key = singerPicture(placeId).key;
@@ -75,12 +75,9 @@ export class FriendLane {
     this._img = scene.add.image(0, 0, has ? key : WIN_ART.mystery).setDepth(BIG_WIN_DEPTH.friend);
     if (!has) this._img.setTint(COLOUR.grannyPink);
     this._img.setVisible(false);
-    this._star = scene.add
-      .image(_l.hero.x, _l.hero.y, WIN_ART.bigStar)
-      .setDepth(BIG_WIN_DEPTH.burst)
-      .setVisible(false);
-    const name = _first ? bandleaderFor(placeId)?.name : undefined;
-    this._name = name ? word(scene, name, 'displayM').setPosition(_l.hero.x, _l.nameY) : null;
+    const name = bandleaderFor(placeId)?.name;
+    this._name = name ? word(scene, name, 'displayL') : null;
+    this._nameScale = this._name?.scale ?? 1;
     const known = MAP_PLACES.some((p) => p.id === placeId);
     this._pip = new CollectionPip(
       scene,
@@ -93,26 +90,23 @@ export class FriendLane {
 
   /** One frame at the win's time `t`; `alpha` fades the pip out. Returns true on the frame it lands in the pip. */
   update(t: number, alpha: number): boolean {
-    const m = winMarks(this._first);
+    const m = this._m;
+    const l = this._l;
     const face = this._pip.facePoint;
-    const p = friendPose(t, this._first, this._cage, this._l.hero, {
-      x: face.x,
-      y: face.y,
-      h: face.d,
-    });
+    const pip = { x: face.x, y: face.y, h: face.d };
+    const p = friendPose(t, m, this._corner, l.cage, { tada: l.tada, aside: l.hero, pip });
     this._img
       .setVisible(p.on)
       .setPosition(p.x, p.y)
       .setRotation(p.rot)
-      .setScale(p.h / Math.max(1, this._img.height));
-    const flash = through(t, BIG_WIN.friendOutMs - 60, 420);
-    this._star
-      .setVisible(flash > 0 && flash < 1)
-      .setAlpha(1 - flash)
-      .setRotation(t / 700)
-      .setScale((this._l.hero.h * STAR_SHARE * (0.6 + 0.4 * flash)) / this._star.height);
+      .setScale((p.h * p.sx) / this._img.height, (p.h * p.sy) / this._img.height);
     const flyFrom = m.pipMs - BIG_WIN.friendFlyMs;
-    this._name?.setVisible(t >= BIG_WIN.friendOutMs + 120 && t < flyFrom);
+    // Under its feet front and centre, then beside the blaster if it stays (the first win).
+    const aside = through(t, BLAST.tadaEndMs, BLAST.asideMs);
+    this._name
+      ?.setVisible(t >= BLAST.landMs && t < Math.max(flyFrom, BLAST.tadaEndMs))
+      .setPosition(mix(l.tada.x, l.hero.x, aside), mix(l.tadaNameY, l.nameY, aside))
+      .setScale(this._nameScale * popAt(through(t, BLAST.landMs, 180)) * (1 - 0.35 * aside));
     const lands = !this._landed && t >= m.pipMs;
     if (lands) {
       this._landed = true;
@@ -133,7 +127,6 @@ export class FriendLane {
 
   destroy(): void {
     this._img.destroy();
-    this._star.destroy();
     this._name?.destroy();
     this._pip.destroy();
   }
