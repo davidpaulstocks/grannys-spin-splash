@@ -53,6 +53,7 @@ import {
   isGoldenId,
   noteChargeBlast,
 } from './golden/attachGolden';
+import { goldThingTargets } from './duel/goldAim';
 import { withExtras } from './surprise/attachSurprise';
 import { withBigWin } from './reward/withBigWin';
 
@@ -231,6 +232,7 @@ export function fireHost(p: ScenePieces): FireHost {
           t: { x: h.x, y: h.y, r: h.r, fixed: true, prize: isFloaterId(h.id) },
         })),
       ...goldenAssistTargets(),
+      ...goldThingTargets(muzzle(), p.fire()?.launcher, p.boltSpeed?.()),
     ],
     cageAim: (x, y) => {
       const c = p.cage();

@@ -10,6 +10,7 @@
 import { view } from '../../../utils/view';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import type { Bolt, Deflect } from '../controls/fire.types';
+import { isGoldThing } from '../duel/goldLive';
 import { playBottom } from '../playArea';
 import { skillOn } from './currentShot';
 import { plateContact, ricochet } from './shieldRules';
@@ -37,6 +38,8 @@ export function shieldDeflect(
   dy: number,
 ): Deflect {
   if (!boss || !skillOn() || !b.shot) return 'no';
+  // A throw meant for the duel's gold thing goes past his plate to it.
+  if (isGoldThing(b.onlyId)) return 'no';
   // The clear shield stops every throw that meets it; the old plate only quick lobs.
   if (!SHIELD_CLEAR && b.shot.kind !== 'lob') return 'no';
   if (!boss.vulnerable || boss.atk.open || shieldKnocked() || boss.dmg.quiet) return 'no';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   RICOCHET,
@@ -11,6 +11,7 @@ import {
 } from '../../src/scenes/carnival/skill/shieldRules';
 import type { CarnivalBoss } from '../../src/scenes/carnival/CarnivalBoss';
 import type { Bolt } from '../../src/scenes/carnival/controls/fire.types';
+import { setGoldThing } from '../../src/scenes/carnival/duel/goldLive';
 import { shieldDeflect } from '../../src/scenes/carnival/skill/shieldDeflect';
 import { SHIELD_CLEAR } from '../../src/scenes/carnival/skill/skill.data';
 
@@ -133,6 +134,15 @@ describe('shield deflect (the hook)', () => {
     const { boss, calls } = make(false);
     expect(shieldDeflect(boss, true, bolt('lob'), 0, -260)).toBe('bounce');
     expect(calls).toEqual({ counter: [0], deflect: 1, hit: 0 });
+  });
+
+  it('lets a throw meant for the gold thing of the duel past the plate, and only that one', () => {
+    setGoldThing({ id: 7, spot: () => ({ x: 0, y: 0, r: 0 }), aim: vi.fn(), hit: () => true });
+    const at = (onlyId?: number): Bolt => ({ ...bolt('lob'), onlyId }) as Bolt;
+    expect(shieldDeflect(make(false).boss, false, at(7), 0, -260)).toBe('no');
+    expect(shieldDeflect(make(false).boss, false, at(), 0, -260)).toBe('bounce');
+    setGoldThing(null);
+    expect(shieldDeflect(make(false).boss, false, at(7), 0, -260)).toBe('bounce');
   });
 
   it('lets it fly on untouched while the shield is still ahead', () => {

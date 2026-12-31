@@ -2,6 +2,7 @@
 
 import type { AimEntry } from './aimRules';
 import { gapTo } from './aimRules';
+import { onGoldThing } from '../duel/goldLive';
 import { CTL } from './controls.data';
 import { rapidHold } from '../rapidfire/rapidFeel';
 import type { Pt } from './slingRules';
@@ -25,7 +26,7 @@ export function inSlingZone(p: Pt, muzzle: Pt): boolean {
 
 /** Whether a cursor aims at the stage (clearly above the blaster) so the landing ring shows. */
 export function aimsAtStage(p: Pt, muzzle: Pt): boolean {
-  return muzzle.y - p.y >= MIN_RISE_PX;
+  return muzzle.y - p.y >= MIN_RISE_PX || onGoldThing(p);
 }
 
 /** The throw's power (0..1) for a landing `dist` px away when the stage's reach is `reach` px. */
@@ -58,7 +59,7 @@ export function clickSize(power: number): number {
  * The sling is built before the scheme's own listeners, so it must decide for itself and not rely on the claim.
  */
 export function pressBeginsSling(wasTouch: boolean, p: Pt, muzzle: Pt): boolean {
-  return wasTouch || inSlingZone(p, muzzle);
+  return wasTouch || (inSlingZone(p, muzzle) && !onGoldThing(p));
 }
 
 /**
