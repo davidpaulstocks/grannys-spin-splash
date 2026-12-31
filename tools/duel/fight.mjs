@@ -1,9 +1,9 @@
 /**
  * Whole boss fights with every part of the duel together, hand-stepped in headless Chrome with real touches or clicks, watched every frame.
- *   node tools/duel/fight.mjs <out dir> [place] [phone|desk] [stage] [port] [--play=all|none|idle|child] [--after=600] [--extra=&duel=0] [--shots=1]
+ *   node tools/duel/fight.mjs <out dir> [place] [phone|desk] [stage] [port] [--play=all|none|idle|child] [--after=600] [--extra=&duel=0] [--shots=1] [--field=1]
  * all: sends back every question; none: only throws at him; idle: never throws; child: sends back every other one.
  * Prints the beats, the most gold things at once, what stood round him while he was open and shut (by picture), hearts, page errors and
- * the order of Poki's start and stop calls, and with --shots writes NN-<beat>.jpg. --after: frames watched after he falls.
+ * the order of Poki's start and stop calls, and with --shots writes NN-<beat>.jpg. --after: frames watched after he falls; --field=1 leaves the creatures already out.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,7 +24,7 @@ const INPAGE = `(async () => {
   const S = () => window.__carnivalScene; let clock = 0, taken = false; const real = performance.now.bind(performance);
   const seam = await import('/src/scenes/carnival/duel/duelSeam.ts'); await import('/src/scenes/carnival/duel/duelParts.ts');
   const live = await import('/src/scenes/carnival/duel/goldLive.ts'); const jr = await import('/src/scenes/carnival/jeopardy/jeopardyRuntime.ts');
-  const w = window.__f = { log: [], t: 0, poki: [], census: { open: {}, shut: {} }, frames: { open: 0, shut: 0 }, most: 0, trace: {}, met: [], bad: [], fight: () => seam.activeDuel(),
+  const w = window.__f = { log: [], t: 0, poki: [], census: { open: {}, shut: {} }, frames: { open: 0, shut: 0 }, most: 0, trace: {}, met: [], struck: {}, bad: [], fight: () => seam.activeDuel(),
     step(n) { const loop = S().game.loop;
       if (!taken) { loop.sleep(); clock = loop.time + 100; const d0 = Date.now() - clock, p0 = real() - clock; Date.now = () => Math.round(d0 + clock); performance.now = () => p0 + clock; taken = true; }
       for (let i = 0; i < n; i++) { clock += 16.6667; this.t += 16.6667; loop.step(clock); this.look(); } return this.now(); },
@@ -41,7 +41,7 @@ const INPAGE = `(async () => {
       if (!b) return o; const r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView; const at = (p) => ({ x: r.left + (p.x - v.x) / v.width * r.width, y: r.top + (p.y - v.y) / v.height * r.height });
       const g = live.goldThing(), m = g && b.missiles.find((q) => q.id === g.id); return { ...o, hp: +(b.hp / b.maxHp).toFixed(3), beat: f?.state.beat, kind: f?.state.q?.kind, id: f?.state.q?.id, ms: f?.state.ms, gold: m ? at(m) : null, isGold: !!f?.gold, left: f?.goldLeftMs, weak: at(b.weakNow()), hearts: jr.activeJeopardy()?.health.hearts, stage: f?.stage, shield: f?.state.shield, card: !!jr.activeJeopardy()?.ko.cardUp }; } };
   seam.duelSeam.dressing = (h, f) => ({ on: (e) => { w.log.push({ t: Math.round(w.t), hp: +(h.boss.hp / h.boss.maxHp).toFixed(3), hearts: jr.activeJeopardy()?.health.hearts, type: e.type, id: e.q?.id, kind: e.q?.kind, perfect: e.perfect, why: e.why, ms: e.ms, open: e.open, weak: e.weak, change: e.change, stalled: e.stalled, spent: e.spent, damage: e.damage }); } });
-  const host = S()._fire._host, oh = host.onHit.bind(host); host.onHit = (q, ...a) => { w.met.push('hit ' + q.kind + ' ' + q.id); return oh(q, ...a); };
+  const host = S()._fire._host, oh = host.onHit.bind(host); host.onHit = (q, ...a) => { w.met.push('hit ' + q.kind + ' ' + q.id); const at = q.isBoss || q.id === S()._boss?.target.id ? 'boss' : live.isGoldThing(q.id) ? 'gold' : q.kind; w.struck[at] = (w.struck[at] ?? 0) + 1; return oh(q, ...a); };
   if (host.deflect) { const od = host.deflect.bind(host); host.deflect = (q, ...a) => { const v = od(q, ...a); if (v !== 'no') w.met.push('shield ' + v); return v; }; }
   const sdk = window.PokiSDK ??= {}; for (const k of ['gameplayStart', 'gameplayStop']) { const o = sdk[k]?.bind(sdk); sdk[k] = () => { w.poki.push((k === 'gameplayStart' ? '+' : '-') + (w.t / 1000).toFixed(1)); return o?.(); }; }
   return Object.keys(seam.duelSeam).filter((k) => seam.duelSeam[k]); })()`;
@@ -59,9 +59,12 @@ await withBrowser('duel-fight', Number(port), async (browser) => {
   await g.ev('window.__carnivalScene.debug().startBoss(); true');
   let n;
   for (let i = 0; i < 300; i++) { n = await g.ev('__f.step(6)'); await sleep(15); if (n.state === 'fight') break; }
-  await g.ev('for (const t of window.__carnivalScene._field.list) if (!t.isBoss) t.alive = false; __f.t0 = __f.t; true');
+  if (flag('field', '0') === '0') await g.ev('for (const t of window.__carnivalScene._field.list) if (!t.isBoss) t.alive = false; true');
+  await g.ev('__f.t0 = __f.t; true');
   console.log('==', place, who, 'stage', n.stage, 'play', PLAY, 'parts', parts.join(','));
+  let thrown = 0;
   const press = async ({ x, y }) => {
+    thrown++;
     if (P.touch) { await g.s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await g.ev('__f.step(2)'); await g.s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
     else for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await g.s('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
   };
@@ -86,7 +89,7 @@ await withBrowser('duel-fight', Number(port), async (browser) => {
     goldAt = null;
     if (since >= 55) { since = 0; await press(n.weak); }
   }
-  const d = await g.ev('({ log: __f.log, trace: __f.trace, most: __f.most, census: __f.census, frames: __f.frames, bad: [...new Set(__f.bad)], t0: __f.t0, t: __f.t })');
+  const d = await g.ev('({ log: __f.log, trace: __f.trace, most: __f.most, census: __f.census, frames: __f.frames, struck: __f.struck, bad: [...new Set(__f.bad)], t0: __f.t0, t: __f.t })');
   for (const e of d.log) {
     const t = ((e.t - d.t0) / 1000).toFixed(1).padStart(5);
     if (e.type === 'hit') console.log(t, e.open ? 'OPEN HIT' : 'shut hit', e.weak ? 'weak' : 'body', e.damage.toFixed(2), 'hp', e.hp);
@@ -94,6 +97,7 @@ await withBrowser('duel-fight', Number(port), async (browser) => {
   }
   for (const e of d.log) if (e.type === 'landed' && answered.includes(e.id)) { console.log('  MISSED #' + e.id); for (const r of d.trace[e.id]) console.log('   ', JSON.stringify(r)); }
   console.log(`ended ${n.state} after ${((d.t - d.t0) / 1000).toFixed(1)} s; most gold at once ${d.most}; ${JSON.stringify(d.bad)}`);
+  console.log('  what the throws met:', JSON.stringify(d.struck), 'of', thrown);
   for (const k of ['open', 'shut']) console.log(`  ${k} (${d.frames[k]} frames):`, Object.entries(d.census[k]).map(([a, b]) => `${a} ${Math.round((100 * b) / d.frames[k])}%`).join(', '));
   let modes = [], prev = '';
   for (let i = 0; i < AFTER / 6; i++) {

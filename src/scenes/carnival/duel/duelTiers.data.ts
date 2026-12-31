@@ -27,9 +27,12 @@ export interface DuelTier {
   readonly gloatMs: number;
   /** A blow that lands ends the round there (a series never costs her more than one heart). */
   readonly blowEnds: boolean;
-  /** Whose last heart a blow does not take: nobody's, one's who throws at him and has not yet sent anything back, or any thrower's. */
+  /** Whose last heart a blow does not take: nobody's, one's who throws at him and is still learning (`LEARNT_THROWS`), or any thrower's. */
   readonly spares: 'none' | 'learner' | 'always';
 }
+
+/** A player who has sent this many throws back in a fight has learnt it. One can be luck: a throw at him may meet the gold thing on the way. */
+export const LEARNT_THROWS = 2;
 
 export const DUEL_TIERS: readonly DuelTier[] = [
   {
@@ -43,7 +46,7 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: false,
     lastRest: 1,
     perfectFinishes: false,
-    gloatMs: 1000,
+    gloatMs: 300,
     blowEnds: false,
     spares: 'learner',
   },
@@ -58,7 +61,7 @@ export const DUEL_TIERS: readonly DuelTier[] = [
     movesInWindup: false,
     lastRest: 1,
     perfectFinishes: false,
-    gloatMs: 2500,
+    gloatMs: 300,
     blowEnds: false,
     spares: 'learner',
   },

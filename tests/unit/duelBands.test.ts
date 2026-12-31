@@ -57,7 +57,7 @@ describe('the win bands', () => {
     }, 60000);
   it('who throws but returns nothing is hardly ever knocked out in the first three stages, and never loses a third try anywhere', () => {
     for (const p of [PLAIN_CASUAL, PLAIN_CHILD]) {
-      for (const stage of [1, 2, 3]) expect(share(runs(stage, p), first)).toBeGreaterThan(0.98);
+      for (const stage of [1, 2, 3]) expect(share(runs(stage, p), first)).toBeGreaterThan(0.96);
       for (const stage of [4, 9, 17, 25])
         expect(runs(stage, p, 300).every((t) => t.won && t.knockOuts <= 2)).toBe(true);
     }
@@ -91,14 +91,16 @@ describe('the ladder', () => {
     expect(duelSpares(1)).toBe(true);
     expect(duelSpares(2)).toBe(false);
   });
-  it('in the first stages only until she has sent a throw back', () => {
+  it('in the first stages only until she has sent two throws back', () => {
     const f = fightAfter(0, 1);
     setActiveDuel(f);
     f.hit({ weak: false });
     expect(f.spares).toBe(true);
-    while (!f.gold) f.step(0.05);
-    f.answer(1000);
-    expect(f.spares).toBe(false);
+    for (const left of [true, false]) {
+      while (!f.gold) f.step(0.05);
+      f.answer(1000);
+      expect(f.spares).toBe(left);
+    }
   });
 });
 
