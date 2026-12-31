@@ -26,9 +26,9 @@ const DOT_GAP_PX = 27;
 const DOTS = { least: 7, most: 44 } as const;
 /** The plate: its picture's width as a share of the screen's short side at first and as the jet arrives. */
 const PLATE = {
-  from: 0.2,
-  to: 0.34,
-  picture: 200,
+  from: 0.29,
+  to: 0.44,
+  picture: 330,
   pad: 12,
   name: 54,
   ring: 0.6,

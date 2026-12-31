@@ -49,7 +49,7 @@ export const LATER_TIMES: RewardTimes = {
   readyMs: 850,
   spinMs: 1650,
   popMs: 300,
-  fuseMs: 700,
+  fuseMs: 600,
   flightMs: 1700,
 };
 
@@ -61,7 +61,7 @@ export const FIRST_TIMES: RewardTimes = {
   readyMs: 1600,
   spinMs: 2100,
   popMs: 400,
-  fuseMs: 1200,
+  fuseMs: 1100,
   flightMs: 2200,
 };
 

@@ -53,8 +53,8 @@ afterEach(() => {
 
 describe('the timeline', () => {
   it('adds up to the plan and stays under the caps', () => {
-    expect(totalMs(false)).toBe(8300);
-    expect(totalMs(true)).toBe(11400);
+    expect(totalMs(false)).toBe(8200);
+    expect(totalMs(true)).toBe(11300);
     expect(totalMs(false)).toBeLessThanOrEqual(TOTAL_CAP_MS.later);
     expect(totalMs(true)).toBeLessThanOrEqual(TOTAL_CAP_MS.first);
   });
@@ -68,7 +68,7 @@ describe('the timeline', () => {
   });
 
   it('names the beat of a time', () => {
-    const later = [0, 3099, 3100, 3950, 5600, 5900, 6600, 8300].map((t) => beatAt(t, false).beat);
+    const later = [0, 3099, 3100, 3950, 5600, 5900, 6500, 8200].map((t) => beatAt(t, false).beat);
     expect(later).toEqual(['win', 'win', 'ready', 'spin', 'pop', 'fuse', 'flight', 'done']);
     expect(beatAt(3850, true)).toMatchObject({ beat: 'arrive', intoMs: 100 });
     expect(beatAt(3900, true).beat).toBe('ready');

@@ -21,10 +21,10 @@ import {
 } from '../../src/scenes/carnival/reward/reveal/revealRules';
 
 describe('the claim', () => {
-  it('claims itself when the fuse has burnt: 700 ms after the pop, 1,200 the first time', () => {
+  it('claims itself when the fuse has burnt: 600 ms after the pop, 1,100 the first time', () => {
     for (const [t, fuse] of [
-      [LATER_TIMES, 700],
-      [FIRST_TIMES, 1200],
+      [LATER_TIMES, 600],
+      [FIRST_TIMES, 1100],
     ] as const) {
       const r = new RevealRun(t);
       expect(r.due(t.popMs + fuse - 1)).toBe(false);

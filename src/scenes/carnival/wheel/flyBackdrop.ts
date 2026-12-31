@@ -20,7 +20,7 @@ const SPREAD = 6;
 const PAGE_PX = 9;
 const INK_PX = 4;
 /** The colours round the page are held back, so the page is the bright thing. */
-const AROUND = 0x8f9bc4;
+const AROUND = 0xb2bfe6;
 /** The ground before a panel is in. */
 const GROUND = '#7cc24a';
 let made = 0;
