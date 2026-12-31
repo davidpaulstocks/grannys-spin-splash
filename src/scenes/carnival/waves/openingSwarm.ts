@@ -4,12 +4,12 @@
  * by the timeline the tests hold the worlds to, so the two agree. Nothing here is drawn.
  */
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { view } from '../../../utils/view';
 import { featureFor } from '../setpiece/setPieceRules';
 import { chainOn } from '../verb/verbArms';
 import { paceFor } from './placePace';
 import { GARDEN_BALANCE_ON, GARDEN_WAVES, SWARM, SWARM_ON } from './swarm.data';
+import { stageOf } from '../wheel/stage';
 
 /** What a wave of the swarm changes about the plain flow. */
 export interface SwarmFlow {
@@ -44,7 +44,7 @@ export function swarmCtx(): SwarmCtx {
 
 /** Whether `placeId` is one of the journey's first worlds. */
 export function isSwarmWorld(placeId: string): boolean {
-  const i = MAP_PLACES.findIndex((p) => p.id === placeId);
+  const i = stageOf(placeId);
   return i >= 0 && i < SWARM.worlds;
 }
 

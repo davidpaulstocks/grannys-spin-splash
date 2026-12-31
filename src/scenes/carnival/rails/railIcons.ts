@@ -6,6 +6,7 @@ import { INSTRUMENT_ART_READY } from '../../../entities/spinner/instrumentArt.da
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { FALLBACK_ICONS, RAIL_MAX } from './rails.data';
 import { spread } from './railRules';
+import { stageOf } from '../wheel/stage';
 
 export interface RailIcon {
   readonly icon: InstrumentIconId;
@@ -19,6 +20,11 @@ export function placeIndexOf(placeId: string): number {
     0,
     MAP_PLACES.findIndex((p) => p.id === placeId),
   );
+}
+
+/** A place's stage (worlds freed with the wheel on, its map position without): what the rails and the opening grow with. */
+export function stageIndexOf(placeId: string): number {
+  return Math.max(0, stageOf(placeId));
 }
 
 /** `count` instruments for `placeId`: one painted picture per kind of instrument the band has, spread through its line-up. */

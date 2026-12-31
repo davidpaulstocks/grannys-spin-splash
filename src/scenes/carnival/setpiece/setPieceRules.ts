@@ -4,7 +4,6 @@
  * the world's big bonus moment), so two never share the stage.
  */
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import {
   MOMENT_AT_MS,
   MOMENT_HOLD_MS,
@@ -29,6 +28,7 @@ import {
   type PieceExtras,
   type Role,
 } from './setPieces.data';
+import { stageOf } from '../wheel/stage';
 
 export interface SetPiece {
   /** Its target def's id. */
@@ -100,10 +100,7 @@ export function lateBonus(gold: number, nearness: number): number {
 
 /** A place's index on the journey (0 for an unknown place). */
 export function journeyIndex(placeId: string): number {
-  return Math.max(
-    0,
-    MAP_PLACES.findIndex((p) => p.id === placeId),
-  );
+  return Math.max(0, stageOf(placeId));
 }
 
 /** One wave's feature: what is thrown, when in the wave's run, and how long the wave waits for it. */

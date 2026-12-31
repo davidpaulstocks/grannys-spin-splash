@@ -77,6 +77,8 @@ export const DEPTHFIRE_EXPERIMENT: ExperimentDef = { name: 'depthfire', arms: ['
 export const GARDENLEN_EXPERIMENT: ExperimentDef = { name: 'gardenlen', arms: ['long', 'quick'] };
 /** The dealt 3D game (docs/SHIP3D_2026-12-30.md; its numbers are in `src/r3d/world3d/world3d.data.ts`): off is today's 2D game. Dealt by `armOf` and kept in the save; not in `LIVE_EXPERIMENTS` (its own funnel tags it). */
 export const WORLD3D_EXPERIMENT: ExperimentDef = { name: 'world3d', arms: ['off', 'on'] };
+/** The wheel of worlds (docs/WHEEL_OF_WORLDS_STRATEGY_2026-12-31.md): after a win a prize wheel picks the next world; off is the linear journey. Dealt by `armOf` and kept in the save; not in `LIVE_EXPERIMENTS` (no new event names). */
+export const WHEEL_EXPERIMENT: ExperimentDef = { name: 'wheel', arms: ['off', 'on'] };
 /** Teach a finger to tap first (docs/WP3_TAPFIRST_2026-12-30.md): dealt by `armOf` to finger players only, saved; not in `LIVE_EXPERIMENTS` (its own marks tag it). */
 export const TAPFIRST_EXPERIMENT: ExperimentDef = { name: 'tapfirst', arms: ['off', 'on'] };
 /** The Gong lost its place in the factorial to `jeop`; it stays forceable with `?arm=gong:on`. */
@@ -132,6 +134,7 @@ export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
   GONG_EXPERIMENT,
   DEPTHFIRE_EXPERIMENT,
   WORLD3D_EXPERIMENT,
+  WHEEL_EXPERIMENT,
   GARDENLEN_EXPERIMENT,
   TAPFIRST_EXPERIMENT,
   OPENING_EXPERIMENT,

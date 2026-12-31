@@ -8,7 +8,6 @@
 import { calmFlow, calmNow, enterCalm } from '../calm/calmRules';
 import { view } from '../../../utils/view';
 import { OPENING_BURST } from '../carnival.data';
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { featureFor } from '../setpiece/setPieceRules';
 import { OPENING_PACES, OPENING_WAVE_TIMEOUT_MS, PARADE_WAVE } from './placePace.data';
 import { paceFor } from './placePace';
@@ -17,6 +16,7 @@ import { setActiveSwarm, swarmCtx, swarmFlow, type SwarmFlow } from './openingSw
 import { WAVE_BEATS, type ShapeId, type WaveTheme } from './waveThemes.data';
 import { enterSpectacle, spectacleFlow, spectacleNow } from '../spectacle/spectacleRules';
 import { first10Quota } from '../first10/first10Gate';
+import { stageOf } from '../wheel/stage';
 
 /** Whether wave `inRound` of lap `round` in `placeId` carries the golden parade. */
 export function isParadeWave(placeId: string, inRound: number, round: number): boolean {
@@ -39,7 +39,7 @@ export function paceTimeoutMs(placeId: string, inRound: number, round: number): 
   if (isParadeWave(placeId, inRound, round)) return PARADE_WAVE.timeoutMs;
   const own = paceFor(placeId).timeoutMs;
   if (own) return own;
-  const i = MAP_PLACES.findIndex((p) => p.id === placeId);
+  const i = stageOf(placeId);
   return i >= 0 && i < OPENING_PACES.length ? OPENING_WAVE_TIMEOUT_MS : WAVE_BEATS.timeoutMs;
 }
 

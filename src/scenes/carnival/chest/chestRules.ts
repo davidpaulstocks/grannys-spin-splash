@@ -4,13 +4,13 @@
  * what the fall still owes, and the opening's beats frame by frame. No Phaser.
  */
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { isHandover } from '../shop/handover';
 import { CHEST_CAP, CHEST_ON, CHEST_PLACES, CHEST_SHARES, OPENING } from './chest.data';
+import { stageOf } from '../wheel/stage';
 
 /** The journey index of `placeId` (0 for the Garden), or -1 for a place off the journey (the finale). */
 export function placeIndex(placeId: string): number {
-  return MAP_PLACES.findIndex((p) => p.id === placeId);
+  return stageOf(placeId);
 }
 
 /**

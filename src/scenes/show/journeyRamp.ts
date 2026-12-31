@@ -8,6 +8,7 @@
  */
 
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { stageOf } from '../carnival/wheel/stage';
 
 /** What the journey does to one place's show. */
 export interface JourneyRamp {
@@ -103,6 +104,6 @@ export function rampAt(index: number, places: number): JourneyRamp {
 
 /** The ramp of a place's show; plain for an id that is not a place on the map (the Grand Finale). */
 export function rampFor(worldId: string): JourneyRamp {
-  const index = MAP_PLACES.findIndex((place) => place.id === worldId);
+  const index = stageOf(worldId);
   return index < 0 ? PLAIN_RAMP : rampAt(index, MAP_PLACES.length);
 }

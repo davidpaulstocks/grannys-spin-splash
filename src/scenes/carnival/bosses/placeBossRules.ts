@@ -1,6 +1,5 @@
 /** Place bosses (pure): the row for any place, its picture, its phases and its place on the journey. */
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import type { BossAttack, BossDefRow, BossPhase } from '../boss.data';
 import { bossForRound } from '../bossRules';
 import {
@@ -13,16 +12,14 @@ import {
   type PlaceBoss,
 } from './placeBosses.data';
 import { bossesOn } from './bossesArm';
+import { stageOf } from '../wheel/stage';
 
 /** The target-def id of a place boss that has no def of its own yet. */
 export const placeBossDefId = (placeId: string): string => `boss_p_${placeId}`;
 
 /** A place's index on the journey (0 is the Garden); unknown places count as the first. */
 export function journeyIndexOf(placeId: string): number {
-  return Math.max(
-    0,
-    MAP_PLACES.findIndex((p) => p.id === placeId),
-  );
+  return Math.max(0, stageOf(placeId));
 }
 
 /** The boss entry of a place; an unknown place gets the Garden's. */

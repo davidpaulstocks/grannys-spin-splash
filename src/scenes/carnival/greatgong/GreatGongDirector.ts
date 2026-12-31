@@ -9,7 +9,7 @@ import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { goldMultiplier } from '../carnivalRules';
 import type { Hittable } from '../CarnivalFire';
-import { placeIndexOf } from '../rails/railIcons';
+import { stageIndexOf } from '../rails/railIcons';
 import type { RailHost } from '../rails/RailSet';
 import type { Pt } from '../rails/railRules';
 import { MUZZLE_BELOW_BOTTOM, MUZZLE_CLEAR } from '../rails/swoop.data';
@@ -51,7 +51,7 @@ export class GreatGongDirector {
 
   constructor(private readonly _h: RailHost) {
     this._round = _h.state.round;
-    this._idx = placeIndexOf(_h.placeId);
+    this._idx = stageIndexOf(_h.placeId);
     loadGongPicture(_h.scene);
     setDebugHook('__greatGongDebug', {
       now: () => this._spawn(),

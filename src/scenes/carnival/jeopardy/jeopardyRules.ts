@@ -1,6 +1,5 @@
 /** Pure rules of the carnival's jeopardy (unit-tested): the world tiers, aimed bombs, the heart rubber band, gentle mode, and that a heart is the only thing ever lost. */
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { holdOn } from '../hold/holdState';
 import type { Rng } from '../behaviours';
 import type { MissileLaunch } from '../bossRules';
@@ -20,10 +19,11 @@ import {
   WORLD_TIERS,
   type WorldTier,
 } from './jeopardy.data';
+import { stageOf } from '../wheel/stage';
 
 /** The world's number on the journey, 1-based (an id off the journey counts as the first). */
 export function worldNumber(placeId: string): number {
-  const i = MAP_PLACES.findIndex((p) => p.id === placeId);
+  const i = stageOf(placeId);
   return i < 0 ? 1 : i + 1;
 }
 

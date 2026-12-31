@@ -24,7 +24,7 @@ import type { CarnivalAudio } from '../CarnivalAudio';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalState } from '../carnivalState';
 import type { Hittable } from '../controls/fire.types';
-import { placeIndexOf } from '../rails/railIcons';
+import { stageIndexOf } from '../rails/railIcons';
 import type { DramaRig } from '../rig/DramaRig';
 import { SOAK_HIT_GOLD } from '../splash.data';
 import type { TargetField } from '../TargetField';
@@ -94,7 +94,7 @@ export class ColdOpen {
   constructor(private readonly _h: ColdOpenHost) {
     const scene = _h.scene;
     const boss = bossRowFor(_h.placeId, _h.state.round);
-    const kind = openKind(placeIndexOf(_h.placeId), openSeen(_h.placeId));
+    const kind = openKind(stageIndexOf(_h.placeId), openSeen(_h.placeId));
     this._closeUp = makeCloseUp(_h, kind);
     this._s = newOpen(kind, this._closeUp?.delayMs ?? 0);
     this._actor = new VillainActor(

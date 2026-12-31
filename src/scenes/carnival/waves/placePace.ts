@@ -1,6 +1,5 @@
 /** A world's round shape (pure, unit-tested): which of the five wave slots it plays, and which clears light its padlocks. */
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { WAVES_PER_ROUND } from '../carnival.data';
 import { quickPace } from '../gardenlen/gardenLen';
 import {
@@ -10,12 +9,13 @@ import {
   PLAIN_PACE,
   type PlacePace,
 } from './placePace.data';
+import { stageOf } from '../wheel/stage';
 
 /** The round shape of `placeId` (an unknown place plays the plain five waves). */
 export function paceFor(placeId: string): PlacePace {
   const quick = quickPace(placeId);
   if (quick) return quick;
-  const i = MAP_PLACES.findIndex((p) => p.id === placeId);
+  const i = stageOf(placeId);
   if (i < 0) return PLAIN_PACE;
   const opening = OPENING_PACES[i];
   if (opening) return opening;

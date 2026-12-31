@@ -3,8 +3,8 @@
  * numbers live in `touchEase.data.ts`. `fingerPlayer` is injected so the rules are unit-tested.
  */
 
-import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { TOUCH_EASE, TOUCH_EASE_FROM_PLACE } from './touchEase.data';
+import { stageOf } from '../carnival/wheel/stage';
 
 /** The multipliers one show gets; all 1 when there is no ease. */
 export interface TouchEase {
@@ -22,7 +22,7 @@ export const NO_TOUCH_EASE: TouchEase = { health: 1, fill: 1, time: 1 };
  */
 export function touchEaseFor(worldId: string, fingerPlayer: boolean): TouchEase {
   if (!fingerPlayer) return NO_TOUCH_EASE;
-  const index = MAP_PLACES.findIndex((place) => place.id === worldId);
+  const index = stageOf(worldId);
   if (index < TOUCH_EASE_FROM_PLACE) return NO_TOUCH_EASE;
   return { health: TOUCH_EASE.healthScale, fill: TOUCH_EASE.fillScale, time: TOUCH_EASE.timeScale };
 }

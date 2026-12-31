@@ -20,7 +20,7 @@ import { goldMultiplier } from '../carnivalRules';
 import { leaderKey, leaderSketchKey } from '../carnivalLoad';
 import type { CarnivalState } from '../carnivalState';
 import { setRailAssist } from './railAssist';
-import { placeIndexOf } from './railIcons';
+import { stageIndexOf } from './railIcons';
 import { payFor, type Pt, type Zone } from './railRules';
 import {
   MISS_WORD,
@@ -84,7 +84,7 @@ export class RailSet {
 
   constructor(private readonly _h: RailHost) {
     this._round = _h.state.round;
-    this._idx = placeIndexOf(_h.placeId);
+    this._idx = stageIndexOf(_h.placeId);
     this._great = new GreatGongDirector(_h);
     setDebugHook('__swoopDebug', {
       list: () =>

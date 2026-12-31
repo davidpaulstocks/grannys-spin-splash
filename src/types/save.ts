@@ -13,6 +13,21 @@ export interface MapCoinSet {
   taken: number[];
 }
 
+/** One segment of the wheel: a world, and whether it wears the golden frame. */
+export interface WheelSegment {
+  readonly id: string;
+  readonly gold: boolean;
+}
+
+/** The wheel's pre-chosen result: the world, where it was chosen from, whether it is the golden show, the segments shown (in order round the wheel) and which spin it is. */
+export interface WheelNext {
+  readonly id: string;
+  readonly from: string;
+  readonly gold: boolean;
+  readonly ring: readonly WheelSegment[];
+  readonly spin: number;
+}
+
 export interface SaveData {
   /** Bump when introducing breaking schema changes; SaveManager migrates older payloads. */
   readonly version: typeof SAVE_VERSION;
@@ -114,6 +129,20 @@ export interface SaveData {
   propBests?: { hoop?: number; duck?: number; seesaw?: number };
   /** The Carnival's band album: the stars (1 to 3) each freed singer was won with, by place id (scenes/carnival/win/album.ts). Absent from older saves; read as none. */
   carnivalFreed?: Record<string, number>;
+  /** The wheel of worlds' pre-chosen next world (scenes/carnival/wheel/): chosen and saved a few seconds into a world so a reload cannot re-roll. Absent: none chosen. */
+  wheelNext?: WheelNext;
+  /** The world being played under the wheel (a reload resumes it, no spin). Absent: none. */
+  wheelCurrent?: string;
+  /** The world whose show is a gold show (double gold), won on the wheel's golden segment. Absent: none. */
+  wheelGoldWorld?: string;
+  /** Spins landed, ever (the golden segment appears from the third). Absent: 0. */
+  wheelSpins?: number;
+  /** The wheel's lap: 0 until all 25 worlds are freed, then it refills and counts up. Absent: 0. */
+  wheelLap?: number;
+  /** The worlds freed in the current lap after the first (lap one reads `carnivalFreed`). Absent: none. */
+  wheelDone?: readonly string[];
+  /** Every world started in the current lap (so the wheel offers never-started worlds before lost ones). Absent: none. */
+  wheelStarted?: readonly string[];
   /** The Carnival's line-up: up to three freed singers who stand beside Granny and give their perks (scenes/carnival/bandpower/). Absent: the three most recently freed. */
   carnivalLineup?: string[];
   /** The Carnival's gold, kept between plays: what the next launcher is bought with (scenes/carnival/shop/). Absent from older saves; read as 0. Apart from `vault`, whose coins were earned in the older games at their prices. */

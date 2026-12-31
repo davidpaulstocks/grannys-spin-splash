@@ -1,0 +1,157 @@
+/**
+ * Every number of the wheel of worlds (docs/WHEEL_OF_WORLDS_STRATEGY_2026-12-31.md): a prize wheel of
+ * world pictures after every win that reveals the next world. The next world is chosen and saved long
+ * before the spin shows (`chooser.ts`), so the spin is theatre over a fair result. Rules are pure in
+ * `chooser.ts`, `stage.ts` and `wheelFrame.ts`; the looks are in `WheelView.ts`.
+ */
+
+/** The kill switch: false and the Carnival is the linear journey for everyone (no arm is dealt). */
+export const WHEEL_ON = true;
+
+/** How many worlds the journey holds (the wheel's lap). */
+export const WHEELS_WORLDS = 25;
+
+/** Segments on the wheel at most, and the fewest worth spinning (fewer: the world just starts). */
+export const SEGMENTS_MAX = 8;
+export const SEGMENTS_MIN = 2;
+
+/** Timings of the spin, ms (the beat is `idle + spin + land`). */
+export const WHEEL_TIME = {
+  /** The wheel turns slowly and waits for a pull this long, then spins by itself. */
+  idleMs: 1200,
+  /** From the pull to the stop. */
+  spinMs: 1500,
+  /** The winning segment swells and the world's name shows. */
+  landMs: 450,
+  /** The map flight to the landed world (about the length of the old hop and bus ride, a little over). */
+  flightMs: 1500,
+} as const;
+
+/** The wheel turns this many whole turns in a spin (before the landing angle). */
+export const SPIN_TURNS = 2;
+/** The idle wheel's turn, radians a second. */
+export const IDLE_SPEED = 0.9;
+
+/**
+ * The tiers (judgement, from each world's own data; the check is the pace test at stages 2, 5 and
+ * 12). A world's numbers at a given stage are the same whichever world it is (`stage.ts`); what
+ * differs between worlds is its boss's attack kind (`placeBosses.data.ts`): `bomber` (straight
+ * volleys of 3 to 7) and `sprinkler` (rain of 6 to 14) are the gentlest to read; `fanner` fans of 5
+ * to 9 need a sideways dodge; `ringer` rings of 8 to 14 close the whole floor and are the hardest.
+ * Tier 1 is bombers and sprinklers (13 worlds), tier 2 fanners and the two earliest ringers (7), tier
+ * 3 the five other ringers.
+ */
+export const WORLD_TIER: Readonly<Record<string, 1 | 2 | 3>> = {
+  garden: 1,
+  kitchen: 1,
+  workshop: 1,
+  bowling: 1,
+  cricket: 1,
+  car: 1,
+  saloon: 1,
+  jungle: 1,
+  beach: 1,
+  sea: 1,
+  mountains: 1,
+  antarctica: 1,
+  disco: 1,
+  toyshop: 2,
+  stadium: 2,
+  train: 2,
+  dino: 2,
+  castle: 2,
+  funfair: 2,
+  office: 2,
+  desert: 3,
+  speedboat: 3,
+  ship: 3,
+  haunted: 3,
+  space: 3,
+};
+
+/**
+ * The showcase eight: tier 1 only (gentle), and as unlike each other as the worlds allow (under the
+ * water, a night club, ice, jungle, sunshine, the west, alpine, a road). Stages 2 to 4 draw only from
+ * these. Dinosaur Valley, the Pirate Ship and the Space Station are the owner's wish for world two but
+ * are fanners and ringers: swap one in by editing this line once the pace test has passed it.
+ */
+export const SHOWCASE: readonly string[] = [
+  'sea',
+  'disco',
+  'antarctica',
+  'jungle',
+  'beach',
+  'saloon',
+  'mountains',
+  'car',
+];
+
+/** The first spin of a new player is drawn from these three only. */
+export const FIRST_SPIN: readonly string[] = ['sea', 'disco', 'beach'];
+
+/** With this many worlds freed when the next is played: the showcase up to `showcaseTo`, tier 2 opens from `tier2From`, everything from `allFrom`. */
+export const POOL_STAGES = { showcaseTo: 3, tier2From: 4, allFrom: 12 } as const;
+
+/** Whether a world is indoors, and whether it is lit at night: the contrast weighting keeps the next world unlike the last. */
+export const WORLD_LOOK: Readonly<
+  Record<string, { readonly indoor: boolean; readonly night: boolean }>
+> = {
+  garden: { indoor: false, night: false },
+  kitchen: { indoor: true, night: false },
+  workshop: { indoor: true, night: false },
+  toyshop: { indoor: true, night: false },
+  funfair: { indoor: false, night: true },
+  disco: { indoor: true, night: true },
+  bowling: { indoor: true, night: true },
+  office: { indoor: true, night: false },
+  stadium: { indoor: false, night: false },
+  cricket: { indoor: false, night: false },
+  car: { indoor: true, night: false },
+  train: { indoor: true, night: false },
+  saloon: { indoor: true, night: true },
+  desert: { indoor: false, night: false },
+  jungle: { indoor: false, night: false },
+  dino: { indoor: false, night: false },
+  beach: { indoor: false, night: false },
+  speedboat: { indoor: false, night: false },
+  ship: { indoor: false, night: false },
+  sea: { indoor: true, night: false },
+  castle: { indoor: true, night: true },
+  haunted: { indoor: false, night: true },
+  mountains: { indoor: false, night: false },
+  antarctica: { indoor: false, night: false },
+  space: { indoor: true, night: true },
+};
+
+/** The golden segment: from this many spins landed a segment wears gold; one spin in 1/chance lands on it; `streakForGold` freed in a row with no villain win makes the next spin golden for certain. */
+export const GOLD = { fromSpin: 2, chance: 0.2, streakForGold: 3, goldMultiplier: 2 } as const;
+
+/** How much a world unlike the last (indoor and night each) is favoured over one like it. */
+export const CONTRAST_WEIGHT = 1;
+
+/** The wheel's pictures, painted in Google Flow and fetched on demand; each falls back to the baked drawing when its file is not there. All under `public/sprites/wheel/`. */
+export const WHEEL_PICTURES = {
+  rim: { key: 'wheel_rim', path: 'sprites/wheel/wheel_rim.webp' },
+  hub: { key: 'wheel_hub', path: 'sprites/wheel/wheel_hub.webp' },
+  pointer: { key: 'wheel_pointer', path: 'sprites/wheel/wheel_pointer.webp' },
+  peg: { key: 'wheel_peg', path: 'sprites/wheel/wheel_peg.webp' },
+  segFrame: { key: 'wheel_seg_frame', path: 'sprites/wheel/wheel_seg_frame.webp' },
+  segGold: { key: 'wheel_seg_gold', path: 'sprites/wheel/wheel_seg_gold.webp' },
+  burst: { key: 'wheel_burst', path: 'sprites/wheel/wheel_burst.webp' },
+  glow: { key: 'wheel_glow', path: 'sprites/wheel/wheel_glow.webp' },
+  backdrop: { key: 'wheel_backdrop', path: 'sprites/wheel/wheel_backdrop.webp' },
+} as const;
+
+/** The wheel's looks (shares of the wheel's radius unless said): the medallion's size and distance from the hub, the peg and hub sizes, the colours. */
+export const WHEEL_LOOK = {
+  medallion: 0.5,
+  medallionAt: 0.64,
+  pegR: 0.04,
+  hubR: 0.17,
+  pointerLen: 0.36,
+  goldColour: 0xffc93c,
+  rimColour: 0xff6ba8,
+  paperColour: 0xf5f2e8,
+  inkColour: 0x1f2138,
+  sliceColours: [0x4db3e5, 0xffc93c, 0x7fd9a8, 0xff8a3d] as readonly number[],
+} as const;

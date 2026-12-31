@@ -8,8 +8,8 @@
  */
 
 import { GUN_LADDER } from '../entities/gun/gun.data';
-import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import type { SaveData } from '../types/save';
+import { stageOf } from '../scenes/carnival/wheel/stage';
 
 /**
  * How many new rungs a place asks for, by position on the journey. The owner, 2026-12-09: with a
@@ -83,7 +83,7 @@ export function powerNeed(ownedIndex: number, placeIndex: number): PowerNeed {
 
 /** The journey position of a place, or -1 for a show that is not on the map (the Grand Finale). */
 export function placeIndexOf(worldId: string): number {
-  return MAP_PLACES.findIndex((place) => place.id === worldId);
+  return stageOf(worldId);
 }
 
 /** The star's fill scale for the show of `worldId` with this save's best blaster; 1 where the place is not on the journey. */
