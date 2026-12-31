@@ -37,7 +37,7 @@ export interface RewardTimes {
   /** E: the reveal's pop, then its fuse. */
   readonly popMs: number;
   readonly fuseMs: number;
-  /** F: the flight and the dive. */
+  /** F: the look at the whole route, the flight along it and the dive (the owner, 2026-12-31: "the zoom across the map is super fast and you barely see what's going on"). */
   readonly flightMs: number;
 }
 
@@ -49,8 +49,8 @@ export const LATER_TIMES: RewardTimes = {
   readyMs: 1200,
   spinMs: 1800,
   popMs: 300,
-  fuseMs: 800,
-  flightMs: 900,
+  fuseMs: 700,
+  flightMs: 1700,
 };
 
 /** A player's first win. */
@@ -62,11 +62,11 @@ export const FIRST_TIMES: RewardTimes = {
   spinMs: 2100,
   popMs: 400,
   fuseMs: 1200,
-  flightMs: 1200,
+  flightMs: 2200,
 };
 
 /** The longest an untouched sequence may be. */
-export const TOTAL_CAP_MS = { later: 7800, first: 10500 } as const;
+export const TOTAL_CAP_MS = { later: 8400, first: 11500 } as const;
 
 /** What a press may and may not do (the ladder is `pressAct`). */
 export const PRESS = {

@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """`npm run map`: joins the painted map panels into one tall map and one wide map and cuts each into slices.
 
-The panels are painted in the owner's Flow project (docs/DRY_SPELL_PLAN.md, section 4) and wait in
-`_art_inbox/map/` as `map-panel-1.jpg` (home and town, the bottom of the map) to `map-panel-4.jpg`
-(the sky, the top). Each fades to mist at the edges it shares with a neighbour, so they are joined
-with a cross-fade and a soft band of mist over each seam. Sideways screens get a second, wide map of
-the same journey running left to right (`mapwide-panel-1.jpg` to `mapwide-panel-4.jpg`, written as
-`mapwide_<n>.webp` and `mapwide.json`, slices being widths).
+The panels are painted in the owner's Flow project and wait in `_art_inbox/map/vivid/` (git-ignored; kept in
+the main checkout, or name another folder with `--inbox <dir>`) as `map-1-a.jpg` (home and town, the bottom of
+the map) to `map-4-a.jpg` (the sky, the top). They are the colourful repaint of 2026-12-31: the first set
+(`map-panel-<n>.jpg`) faded to white mist at every edge, which made the whole map look washed out from the
+air, so nothing here lays mist any more. Neighbours are joined by a cross-fade along a ragged line, after the
+colours on both sides of the seam have been drawn toward each other, so no straight edge shows. The landmarks
+stand exactly where they stood on the first set, and the overlap is unchanged, so `mapPlaces.data.ts` holds.
+Sideways screens get a second, wide map of the same journey running left to right (`mapwide-<n>-a.jpg`,
+written as `mapwide_<n>.webp` and `mapwide.json`, slices being widths).
 
 A phone's graphics chip may refuse a texture taller than 4096 px (some, 2048), so the joined map is
 written as slices no taller than MAX_SLICE_HEIGHT, top slice first, to `public/sprites/map/`, with
-`map.json` saying how tall each is. Also writes `_art_inbox/map/preview-<n>.jpg`: each slice with a
+`map.json` saying how tall each is. Also writes `preview-<n>.jpg` beside the panels: each slice with a
 ruled grid, for reading off where the places are.
 """
 
@@ -18,64 +21,120 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-INBOX = ROOT / "_art_inbox" / "map"
+INBOX = ROOT / "_art_inbox" / "map" / "vivid"
+if "--inbox" in sys.argv:
+    INBOX = Path(sys.argv[sys.argv.index("--inbox") + 1])
 OUT = ROOT / "public" / "sprites" / "map"
 
-PANELS_TOP_TO_BOTTOM = ["map-panel-4.jpg", "map-panel-3.jpg", "map-panel-2.jpg", "map-panel-1.jpg"]
+PANELS_TOP_TO_BOTTOM = ["map-4-a.jpg", "map-3-a.jpg", "map-2-a.jpg", "map-1-a.jpg"]
 # The wide map for sideways screens: the same journey, left (home) to right (the sky).
-PANELS_LEFT_TO_RIGHT = ["mapwide-panel-1.jpg", "mapwide-panel-2.jpg", "mapwide-panel-3.jpg", "mapwide-panel-4.jpg"]
+PANELS_LEFT_TO_RIGHT = ["mapwide-1-a.jpg", "mapwide-2-a.jpg", "mapwide-3-a.jpg", "mapwide-4-a.jpg"]
 # Width the map is shipped at: an upright phone's 720 logical px at the 1.5x handheld render cap.
 SHIP_WIDTH = 1080
 # Height the wide map is shipped at: a sideways screen's 720 logical px at the same 1.5x.
 SHIP_HEIGHT_WIDE = 1080
 # How far neighbouring panels overlap, as a share of a panel's height.
 OVERLAP_SHARE = 0.07
-# The band of mist laid over each seam: its height as a share of a panel's height and its strength.
-MIST_SHARE = 0.10
-MIST_STRENGTH = 0.55
-MIST_COLOUR = (245, 242, 232)  # Cloud
+# The size every panel is brought to before joining: the first set's, so the joined map keeps its size.
+PANEL_SHORT, PANEL_LONG = 1536, 2752
+# How far from a seam (a share of a panel's height) its neighbours' colours are drawn together, and how much.
+MATCH_SHARE = 0.2
+MATCH_STRENGTH = 0.8
+# How ragged the join is: how far the fade wanders, as a share of the overlap.
+RAGGED = 0.7
+RAGGED_SEED = 7
+# Skies painted out where a panel's sky would show as a pale stripe against its neighbour's ground or sea. Each is
+# (panel, box as left, top, right, bottom shares, the colour at the box's top and at its bottom, how the paint fades
+# across the box from left to right, only the bluish and pale pixels or every pixel).
+PAINT_OUTS = {
+    "map-1-a.jpg": [((0, 0, 1, 0.1), (112, 160, 62), (128, 176, 66), (1, 1), True)],
+    "mapwide-2-a.jpg": [((0, 0, 0.3, 0.13), (70, 135, 52), (112, 170, 62), (1, 0), True)],
+    "mapwide-4-a.jpg": [
+        ((0, 0.15, 0.17, 0.36), (28, 112, 178), (36, 150, 200), (1, 0), False),
+        ((0, 0, 0.17, 0.16), (60, 160, 226), (150, 208, 238), (0.9, 0), False),
+    ],
+}
+# The finishing grade over the whole map.
+SATURATION, CONTRAST = 1.06, 1.04
 MAX_SLICE_HEIGHT = 2048
 WEBP_QUALITY = 82
 GRID_STEP = 0.1
 
 
-def fade_mask(width: int, height: int, top_to_bottom: bool) -> Image.Image:
-    """A vertical ramp, 0 to 255 (or 255 to 0), `height` tall."""
-    ramp = Image.linear_gradient("L").resize((width, height))
-    return ramp if top_to_bottom else ramp.transpose(Image.FLIP_TOP_BOTTOM)
+def paint_out(panel: Image.Image, jobs: list) -> Image.Image:
+    """Paints the listed boxes of a panel over in a flat wash that keeps the light and dark of what was there."""
+    picture = np.asarray(panel, float).copy()
+    height, width = picture.shape[:2]
+    for (left, top, right, bottom), above, below, (start, end), sky_only in jobs:
+        x0, x1, y0, y1 = int(left * width), int(right * width), int(top * height), int(bottom * height)
+        part = picture[y0:y1, x0:x1]
+        down = np.linspace(0, 1, y1 - y0)[:, None]
+        wash = np.array(above) * (1 - down[..., None]) + np.array(below) * down[..., None]
+        light = part.mean(axis=2, keepdims=True)
+        wash = wash * (0.85 + 0.15 * light / max(light.mean(), 1))
+        across = np.linspace(0, 1, x1 - x0)[None, :]
+        ease = across * across * (3 - 2 * across)
+        mask = (start * (1 - ease) + end * ease) * np.clip((1 - down) * 3, 0, 1)
+        if sky_only:
+            red, green, blue = part[..., 0], part[..., 1], part[..., 2]
+            sky = ((blue > green * 0.86) & (light[..., 0] > 105)) | (np.minimum(red, blue) > 190)
+            soft_sky = Image.fromarray((sky * 255).astype("uint8")).filter(ImageFilter.MaxFilter(7))
+            mask = mask * np.asarray(soft_sky.filter(ImageFilter.GaussianBlur(4)), float) / 255
+        picture[y0:y1, x0:x1] = part * (1 - mask[..., None]) + wash * mask[..., None]
+    return Image.fromarray(picture.clip(0, 255).astype("uint8"))
 
 
-def mist_band(width: int, height: int) -> Image.Image:
-    """A band of mist, strongest along its middle and clear at its top and bottom edges."""
-    half = fade_mask(width, height // 2, True)
-    alpha = Image.new("L", (width, height))
-    alpha.paste(half, (0, 0))
-    alpha.paste(half.transpose(Image.FLIP_TOP_BOTTOM), (0, height - height // 2))
-    alpha = alpha.point(lambda value: int(value * MIST_STRENGTH))
-    band = Image.new("RGBA", (width, height), MIST_COLOUR + (0,))
-    band.putalpha(alpha)
-    return band
+def ragged_fade(width: int, height: int, seed: int) -> np.ndarray:
+    """The share of the lower panel at each pixel of an overlap: 0 at its top, 1 at its bottom, the line wandering."""
+    noise = np.random.default_rng(seed).random((5, 24)) * 255
+    field = Image.fromarray(noise.astype("uint8")).resize((width, height), Image.BICUBIC)
+    wander = (np.asarray(field, float) / 255 - 0.5) * RAGGED
+    ramp = np.linspace(0, 1, height)[:, None]
+    # The wander dies away at the overlap's own edges, so the panels always meet cleanly there.
+    share = np.clip((ramp + wander * np.sin(np.pi * ramp) - 0.5) * 1.8 + 0.5, 0, 1)
+    share = share * share * (3 - 2 * share)
+    return np.where(ramp < 0.02, 0, np.where(ramp > 0.98, 1, share))[..., None]
+
+
+def soft(strip: np.ndarray) -> np.ndarray:
+    """A strip's colours with every detail blurred away, one row of them across its width."""
+    row = Image.fromarray(strip.mean(axis=0, keepdims=True).clip(0, 255).astype("uint8"))
+    return np.asarray(row.resize((12, 1), Image.BOX).resize((row.width, 1), Image.BICUBIC), float)
+
+
+def match_colours(upper: np.ndarray, lower: np.ndarray, overlap: int) -> None:
+    """Draws the colours of two neighbours together toward the seam they share, fading out away from it."""
+    above, below = soft(upper[-overlap:]), soft(lower[:overlap])
+    middle = (above + below) / 2
+    reach = int(upper.shape[0] * MATCH_SHARE)
+    ease = (np.linspace(0, 1, reach) ** 2)[:, None, None] * MATCH_STRENGTH
+    upper[-reach:] += (middle - above) * ease
+    lower[:reach] += (middle - below) * ease[::-1]
 
 
 def join(panels: list[Image.Image]) -> Image.Image:
-    """Stacks the panels top to bottom with a cross-fade and mist at each seam."""
+    """Stacks the panels top to bottom, each melting into the next along a ragged line."""
     width, height = panels[0].size
     overlap = int(height * OVERLAP_SHARE)
     step = height - overlap
-    whole = Image.new("RGB", (width, step * (len(panels) - 1) + height))
-    whole.paste(panels[0], (0, 0))
-    for index, panel in enumerate(panels[1:], start=1):
+    pictures = [np.asarray(panel, float).copy() for panel in panels]
+    for upper, lower in zip(pictures, pictures[1:]):
+        match_colours(upper, lower, overlap)
+    whole = np.zeros((step * (len(panels) - 1) + height, width, 3))
+    whole[:height] = pictures[0]
+    for index, picture in enumerate(pictures[1:], start=1):
         top = step * index
-        mask = Image.new("L", (width, height), 255)
-        mask.paste(fade_mask(width, overlap, True), (0, 0))
-        whole.paste(panel, (0, top), mask)
-        mist_height = int(height * MIST_SHARE)
-        band = mist_band(width, mist_height)
-        whole.paste(band, (0, top + overlap // 2 - mist_height // 2), band)
-    return whole
+        share = ragged_fade(width, overlap, RAGGED_SEED + index)
+        seam = whole[top : top + overlap] * (1 - share) + picture[:overlap] * share
+        whole[top : top + height] = picture
+        whole[top : top + overlap] = seam
+    joined = Image.fromarray(whole.clip(0, 255).astype("uint8"))
+    joined = ImageEnhance.Contrast(ImageEnhance.Color(joined).enhance(SATURATION)).enhance(CONTRAST)
+    return joined.filter(ImageFilter.UnsharpMask(radius=2, percent=40, threshold=3))
 
 
 def build(names: list[str], prefix: str, wide: bool) -> bool:
@@ -84,7 +143,9 @@ def build(names: list[str], prefix: str, wide: bool) -> bool:
     if missing:
         print(f"Skipping {prefix}: missing in {INBOX}: {', '.join(missing)}")
         return False
-    panels = [Image.open(INBOX / name).convert("RGB") for name in names]
+    size = (PANEL_LONG, PANEL_SHORT) if wide else (PANEL_SHORT, PANEL_LONG)
+    panels = [Image.open(INBOX / name).convert("RGB").resize(size, Image.LANCZOS) for name in names]
+    panels = [paint_out(panel, PAINT_OUTS.get(name, [])) for name, panel in zip(names, panels)]
     # The wide map is joined left to right: turn it on its side, join it like the tall one, turn it back.
     if wide:
         panels = [panel.transpose(Image.TRANSPOSE) for panel in panels]

@@ -10,6 +10,7 @@ import {
   revealLayout,
   ringPoints,
 } from '../../src/scenes/carnival/reward/reveal/revealLayout';
+import { FLY_HOLD, FLY_LAND } from '../../src/scenes/carnival/wheel/flyRules';
 import {
   REVEAL,
   RevealRun,
@@ -20,9 +21,9 @@ import {
 } from '../../src/scenes/carnival/reward/reveal/revealRules';
 
 describe('the claim', () => {
-  it('claims itself when the fuse has burnt: 800 ms after the pop, 1,200 the first time', () => {
+  it('claims itself when the fuse has burnt: 700 ms after the pop, 1,200 the first time', () => {
     for (const [t, fuse] of [
-      [LATER_TIMES, 800],
+      [LATER_TIMES, 700],
       [FIRST_TIMES, 1200],
     ] as const) {
       const r = new RevealRun(t);
@@ -52,9 +53,9 @@ describe('the way in', () => {
     expect(wayIn('fade', true)).toBe('fade');
   });
 
-  it("the map's own flight is 800 ms, 1,100 the first time, and ends on the world's painting", () => {
-    expect(LATER_TIMES.flightMs - REVEAL.tipMs).toBe(800);
-    expect(FIRST_TIMES.flightMs - REVEAL.tipMs).toBe(1100);
+  it("the map's own flight is 1,600 ms, 2,100 the first time, and ends on the world's painting", () => {
+    expect(LATER_TIMES.flightMs - REVEAL.tipMs).toBe(1600);
+    expect(FIRST_TIMES.flightMs - REVEAL.tipMs).toBe(2100);
     for (const t of [LATER_TIMES, FIRST_TIMES]) {
       expect(mapWindow(0, t.flightMs)).toMatchObject({ tip: 0, open: 0, fly: 0, land: 0 });
       expect(mapWindow(1, t.flightMs)).toMatchObject({ tip: 1, open: 1, fly: 1, land: 1 });
@@ -84,15 +85,24 @@ describe('the way in', () => {
   it('with a curtain over its end the flight is shorter, so the change of world fits the cap', () => {
     const r = new RevealRun(LATER_TIMES);
     r.claim(0, 'map', true);
-    expect(r.endAt).toBeCloseTo(LATER_TIMES.flightMs * (1 - REVEAL.behindShare));
+    expect(r.endAt).toBeCloseTo(LATER_TIMES.flightMs - REVEAL.behindMs);
     expect(r.flightK(r.endAt)).toBe(1);
     expect(r.endAt).toBeGreaterThan(REVEAL.curtainMs * 2);
+  });
+
+  it('even with that curtain the route is looked at for 350 ms and flown for 650, before the curtain moves', () => {
+    for (const t of [LATER_TIMES, FIRST_TIMES]) {
+      const own = t.flightMs - REVEAL.behindMs - REVEAL.tipMs;
+      expect(FLY_HOLD * own).toBeGreaterThan(350);
+      expect((FLY_LAND - FLY_HOLD) * own).toBeGreaterThan(650);
+      expect((1 - FLY_LAND) * own).toBeLessThan(REVEAL.curtainMs + 60);
+    }
   });
 
   it('a late press never makes the flight longer', () => {
     const r = new RevealRun(LATER_TIMES);
     r.claim(0, 'map');
-    r.hurry(880);
+    r.hurry(1680);
     expect(r.endAt).toBe(LATER_TIMES.flightMs);
   });
 });

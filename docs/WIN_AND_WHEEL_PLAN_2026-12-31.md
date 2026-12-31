@@ -13,8 +13,8 @@ Design only. No source was changed and nothing was run. Timings of the game as i
 7. **The player starts the spin with the game's own gesture**: pull back and let go (finger), press and let go (mouse, Space). How long it is held sets how hard the wheel flies, never where it lands. Untouched, it spins by itself after 1.2 s.
 8. **The spin is slow enough to read**: 1.8 s (1.15 s today, which the owner could not follow), ticks that slow with the wheel, a held breath on the last peg, then the click onto the winner.
 9. **The landing reveals a place**: the world's painting fills the screen with its name, its villain holding the next caged friend, three of its gang popping up, NEW on it.
-10. **The claim has a fuse, not a wait.** A gold ring runs down round the card for 0.8 s; a press claims at once; the jet flies there and the launcher is live on the world's first frame.
-11. **Budget:** killing blow to the next world's first frame at most **7.8 s** untouched on later wins, **10.5 s** on the first (about 13 to 17 s today by the constants), about 3 s tapped through.
+10. **The claim has a fuse, not a wait.** A gold ring runs down round the card for 0.7 s; a press claims at once; the jet flies there and the launcher is live on the world's first frame.
+11. **Budget:** killing blow to the next world's first frame at most **8.4 s** untouched on later wins, **11.5 s** on the first (raised from 7.8 and 10.5 on 2026-12-31 to give the flight over the map its time: the owner, "super fast and you barely see what's going on") (about 13 to 17 s today by the constants), about 3 s tapped through.
 12. **Not gambling** (section 11), **no new event names** (section 13), and the word "JACKPOT!" that is in the game today (`moments/ChestRunner.ts`) goes.
 
 ## 1. What is wrong today
@@ -104,9 +104,9 @@ Three a world came from the three padlocks. Now: **one a world, on the killing b
 | **B. The wheel arrives** | 2,100 to 2,600 (under A's tail) | 2,700 to 3,300 | The wheel swings up, already turning, ticking slowly |
 | **C. Ready** | up to 1,200 | up to 2,200 | The pull. A hand shows it once (first win). Spins by itself at the end |
 | **D. Spin** | 1,800 (1,500 to 2,200 by charge) | 2,100 | Section 6 |
-| **E. Reveal** | 300 pop + 800 fuse | 400 pop + 1,200 fuse | Section 7 |
-| **F. Claim and flight** | 900 | 1,200 | Jet over the map, dive, the world's first frame |
-| **Total, untouched** | **7,600** (cap 7,800) | **10,400** (cap 10,500) | |
+| **E. Reveal** | 300 pop + 700 fuse | 400 pop + 1,200 fuse | Section 7 |
+| **F. Claim and flight** | 1,700 | 2,200 | A look at the whole route, the jet along it, the dive, the world's first frame |
+| **Total, untouched** | **8,300** (cap 8,400) | **11,400** (cap 11,500) | |
 | Total, tapped through | about 3,000 | about 3,400 | A 1,200, C 0, D 700, E 300, F 400 |
 
 Merged: everything in A, and B under A's last half second. Sequenced: A, the wheel, the reveal, the claim; never two of those at once.
@@ -190,7 +190,7 @@ Everything rides on the killing blow. One hit-stop, one burst; the world stays b
 - Confetti, the landing chord in **the new world's key**, a short cheer, a buzz.
 - **A gold world** wears the gold frame, a gold rain 400 ms longer and a "x2" coin badge, which then sits by the coin counter for that world.
 
-**Claim.** A gold fuse ring runs down round the card (800 ms; 1,200 ms the first time). A press anywhere claims with a thunk; otherwise it claims itself. The card tips back, Granny's jet crosses it, the card becomes the window on the painted map, the jet flies to the world (800 ms; 1,100 ms first) and dives in. No panels, no flight: the card is dived into.
+**Claim.** A gold fuse ring runs down round the card (700 ms; 1,200 ms the first time). A press anywhere claims with a thunk; otherwise it claims itself. The card tips back, Granny's jet crosses it, the card becomes the window on the painted map, the whole hop is looked at from high up (about 30% of the flight: freed worlds ticked, the dotted route laid, the next world's picture and name standing over its gold ring), the jet flies the route while the camera and the plate grow (about half), then it dives in (1,600 ms in all; 2,100 ms first; 270 ms less when a curtain closes over the end). No panels, no flight: the card is dived into.
 
 **Arrival.** The curtain opens with the band's first bar picking up from the landing chord. **The launcher is live on the first frame**; the cold open's `repeat` script plays under it. One `gameplayStop` at T = 0 and one `gameplayStart` on the first throw in the new world.
 
@@ -297,7 +297,7 @@ New folder `src/scenes/carnival/reward/`:
 - `rewardSeam.ts`: nullable hooks, so a missing package is a no-op: `bigWin(host, done)`, `bigWinPlayed()`, `worldPrize()` (the launcher the villain holds), `reveal(ctx, done)`, `sound.{landing(n), tickPlan(times), pull(k), release(k), hush(ms), land(nextId, gold), claim()}`, `buzz.{release(), peg(), land(), claim()}`.
 - `tests/unit/rewardRules.test.ts`.
 
-Accepts when: totals are 7,600 and 10,400 and under the caps; the press ladder's cases pass; with the switch off nothing behaves differently.
+Accepts when: totals are 8,300 and 11,400 and under the caps; the press ladder's cases pass; with the switch off nothing behaves differently.
 
 ### P1. The Big Win (the killing blow)
 
@@ -315,7 +315,7 @@ Accepts when: under the switch the win moment starts at the wheel (no freed beat
 
 Owns: new `reward/reveal/` (`RevealCard.ts`, `revealRules.ts`, `revealLayout.ts`, `revealArt.ts`, `ClaimFuse.ts`, `gangPictures.ts`); `wheel/MapFlyover.ts`, `wheel/WheelFlight.ts`, `wheel/FlyPlane.ts`, `wheel/flyRules.ts`, `wheel/flyPanels.ts`, `wheel/WheelBoard.ts`, `wheel/wheelLaunch.ts`, `wheel/WheelLaunchScene.ts`, `wheel/wheelState.ts`, `win/winCurtain.ts`, `win/winPrefetch.ts`, `win/winKeys.ts`, and `coldopen/`. Tests: `tests/unit/revealRules.test.ts`, the wheel state tests.
 
-Accepts when: the reveal shows painting, name, NEW, the villain with the caged friend, and the gang when loaded, and plays complete without the gang or the full backdrop; the fuse claims at 800 ms (1,200 first) and a press claims at once; the flight is 800 ms (1,100 first), skipped without panels; the launcher throws on the new world's first frame while the cold open plays; a first-ever launch shows no wheel, flight or overlay (from an empty save); a returning launch with its last world won shows the reveal and claim only; a gold world shows its frame and the x2 badge.
+Accepts when: the reveal shows painting, name, NEW, the villain with the caged friend, and the gang when loaded, and plays complete without the gang or the full backdrop; the fuse claims at 700 ms (1,200 first) and a press claims at once; the flight is 1,600 ms (2,100 first), skipped without panels; the launcher throws on the new world's first frame while the cold open plays; a first-ever launch shows no wheel, flight or overlay (from an empty save); a returning launch with its last world won shows the reveal and claim only; a gold world shows its frame and the x2 badge.
 
 ### P4. Sound, buzz, access, speed, measurement
 

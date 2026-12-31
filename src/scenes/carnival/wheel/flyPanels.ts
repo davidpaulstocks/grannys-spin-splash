@@ -7,7 +7,7 @@
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../../assets/keys';
-import { flyScales, mapGeo, panelsFor, placePx, type MapGeo } from './flyRules';
+import { mapGeo, overviewOf, panelsFor, placePx, type MapGeo } from './flyRules';
 
 /** Keys this module asked for, removed again when the flight is over (a panel is a few MB of graphics memory). */
 const owned = new Set<string>();
@@ -21,7 +21,11 @@ export function neededPanels(fromId: string, toId: string, w: number, h: number)
   const a = placePx(g, fromId);
   const b = placePx(g, toId);
   if (!a || !b) return null;
-  const reach = (g.wide ? w : h) / (2 * flyScales(g, w, h).high);
+  // Everything the overview shows, whose window is wider than the hop itself.
+  const over = overviewOf(g, a, b, w, h);
+  const half = (g.wide ? w : h) / (2 * over.scale);
+  const [mid, from, to] = g.wide ? [over.x, a.x, b.x] : [over.y, a.y, b.y];
+  const reach = Math.max(0, Math.min(from, to) - (mid - half), mid + half - Math.max(from, to));
   return panelsFor(g, a, b, reach);
 }
 
