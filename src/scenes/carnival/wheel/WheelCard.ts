@@ -171,6 +171,7 @@ export class WheelCard {
       tileOf(Math.max(0, mapIndexOf(fromId))),
       tileOf(Math.max(0, mapIndexOf(_choice.id))),
       Math.min(_rect.w, _rect.h * 1.1),
+      { x: _rect.x, y: _rect.y },
     );
     this._box.add(this._flight.root);
   }

@@ -150,6 +150,15 @@ export function chooseNext(i: ChooseInput): WheelNext & { readonly lapTwo: boole
     pool.ids.filter((id) => id !== winner),
     i.rng,
   ).slice(0, SEGMENTS_MAX - 1);
+  // A short pool is topped up with decoys so the wheel always has a full ring: worlds not yet freed first, then any but the one being played. A decoy is never the winner.
+  if (others.length < SEGMENTS_MAX - 1) {
+    const used = new Set([winner, i.current, ...others]);
+    const spare = shuffled(
+      ALL_WORLDS.filter((id) => !used.has(id)),
+      i.rng,
+    ).sort((a, b) => Number(i.done.has(a)) - Number(i.done.has(b)));
+    others.push(...spare.slice(0, SEGMENTS_MAX - 1 - others.length));
+  }
   const golden =
     i.spins >= GOLD.fromSpin && (i.streak >= GOLD.streakForGold || i.rng() < GOLD.chance);
   const ids = shuffled([winner, ...others], i.rng);

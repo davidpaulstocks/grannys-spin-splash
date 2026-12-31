@@ -6,7 +6,7 @@
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
-import { bakeDot, bakePointer, painted, pictureOr } from './wheelArt';
+import { bakeDot, bakePointer, bakeTile, painted, pictureOr } from './wheelArt';
 import { PITCH, squareThumb, WheelBoard } from './WheelBoard';
 import { flightAt, type Tile } from './wheelFrame';
 
@@ -26,10 +26,17 @@ export class WheelFlight {
     private readonly _from: Tile,
     private readonly _to: Tile,
     private readonly _view: number,
+    winAt: { x: number; y: number },
   ) {
     this._board = new WheelBoard(scene, done);
     this.root = scene.add.container(0, 0).setVisible(false);
+    // Paper under the board (the camera may look past its edge), all clipped to the card's window.
+    this.root.add(scene.add.image(0, 0, bakeTile(scene, _view, false)).setScale(BAKED_SCALE));
     this.root.add(this._board.root);
+    // The board is wider than the card: clip it to the card's window.
+    const win = scene.make.graphics({ x: 0, y: 0 }, false);
+    win.fillStyle(0xffffff, 1).fillRect(winAt.x - _view / 2, winAt.y - _view / 2, _view, _view);
+    this.root.setMask(win.createGeometryMask());
     for (let i = 0; i < TRAIL_DOTS; i++) {
       const dot = scene.add.image(0, 0, bakeDot(scene, 5, 0xff6ba8)).setScale(BAKED_SCALE);
       this._dots.push(dot.setVisible(false));
@@ -74,6 +81,7 @@ export class WheelFlight {
   }
 
   destroy(): void {
+    this.root.clearMask(true);
     this._board.destroy();
     this.root.destroy();
   }

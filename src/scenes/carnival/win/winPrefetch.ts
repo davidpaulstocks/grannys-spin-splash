@@ -18,6 +18,10 @@ import { prizeOn } from '../verb/verbArms';
 import { journeyIndex } from './journeyRules';
 import { nextPlaceId } from '../freed/freedRules';
 import { wheelOn } from '../wheel/wheelArm';
+import { keptChoice } from '../wheel/wheelState';
+import { ALL_WORLDS } from '../wheel/chooser';
+import { queueThumbs, queueWheelArt } from '../wheel/wheelArt';
+import { WHEEL_CARD_ART } from '../wheel/wheel.data';
 import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import { runWarm } from '../warm/warmRun';
@@ -46,8 +50,8 @@ const PRIZES_AHEAD = 1;
 export function winPictures(placeId: string): Picture[] {
   const i = journeyIndex(placeId);
   if (i < 0) return [];
-  // Under the wheel the next world is the one it chose (kept in the save), and no map card is drawn.
-  const next = wheelOn() ? (nextPlaceId(placeId) ?? '') : placeAt(i + 1);
+  // Under the wheel the next world is the one it chose (kept in the save; this only reads it, since it is asked for every place), and no map card is drawn.
+  const next = wheelOn() ? (keptChoice(placeId)?.id ?? '') : placeAt(i + 1);
   if (!next) return [];
   if (wheelOn()) {
     const ahead: Picture[] = [singerPicture(next), sadPicture(next)];
@@ -78,6 +82,12 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
       { name: 'freed art', run: () => bakeFreedArt(scene) },
       { name: 'blots', run: () => bakeBlots(scene) },
     ]);
+    // The wheel's pictures: every world's small one (the ring, and the board the bus flies over).
+    if (wheelOn()) {
+      queueThumbs(scene, ALL_WORLDS);
+      queueWheelArt(scene, WHEEL_CARD_ART);
+      if (!scene.load.isLoading()) scene.load.start();
+    }
     for (const p of winPictures(placeId))
       addPictureDecoded(scene, p.key, p.path, () => {
         queuePicture(scene, p.key, p.path);

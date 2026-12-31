@@ -122,8 +122,27 @@ describe('the wheel chooser over a long session', () => {
         current: 'sea',
         spins: 5,
       });
-      for (const s of next.ring) expect(pool.ids).toContain(s.id);
+      expect(pool.ids).toContain(next.id);
+      // Decoys may come from beyond the gate, but never the world being played or one already freed while another is unfreed.
+      for (const s of next.ring) {
+        expect(s.id).not.toBe('sea');
+        if (s.id !== next.id && !pool.ids.includes(s.id)) expect(s.id).not.toBe('garden');
+      }
     }
+  });
+
+  it('always shows a full ring of eight while there are enough worlds, the winner among them', () => {
+    const next = chooseNext({
+      done: new Set(),
+      started: new Set(),
+      current: 'garden',
+      spins: 0,
+      streak: 0,
+      rng: seededRng(3),
+    });
+    expect(next.ring).toHaveLength(SEGMENTS_MAX);
+    expect(next.ring.some((s) => s.id === next.id)).toBe(true);
+    expect(FIRST_SPIN).toContain(next.id);
   });
 
   it('has no golden segment before the third spin, and a streak of three is golden for certain', () => {

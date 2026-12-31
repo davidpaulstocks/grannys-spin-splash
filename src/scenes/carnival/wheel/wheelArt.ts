@@ -7,26 +7,37 @@
 import type Phaser from 'phaser';
 
 import { bakeGraphics } from '../../../utils/bake';
-import { loadPictures } from '../../../utils/onDemandArt';
+import { preloadWorldThumb } from '../../../entities/world/worldBackgrounds';
+import { queuePicture } from '../../../utils/onDemandArt';
 import { WHEEL_ART_READY, WHEEL_LOOK, WHEEL_PICTURES } from './wheel.data';
 
 type Name = keyof typeof WHEEL_PICTURES;
 
-/** Fetches painted pictures (those that are listed and not yet in) and calls `then` when they are all in (also if some fail: the fallback stands in). */
-export function loadWheelArt(scene: Phaser.Scene, names: readonly Name[], then: () => void): void {
-  const want = names.filter((n) => WHEEL_ART_READY.includes(n)).map((n) => WHEEL_PICTURES[n]);
-  const missing = want.filter((p) => !scene.textures.exists(p.key));
-  if (missing.length === 0) return then();
-  let done = false;
-  const finish = (): void => {
-    if (done) return;
-    done = true;
-    scene.load.off('loaderror', onError);
-    then();
-  };
-  const onError = (): void => undefined; // a file that fails to load is left to its fallback
-  scene.load.on('loaderror', onError);
-  loadPictures(scene, missing, finish);
+/** Queues the painted pictures (those listed and not yet in) on the scene's loader; the caller starts the loader. */
+export function queueWheelArt(scene: Phaser.Scene, names: readonly Name[]): void {
+  for (const n of names) {
+    const p = WHEEL_PICTURES[n];
+    if (WHEEL_ART_READY.includes(n)) queuePicture(scene, p.key, p.path);
+  }
+}
+
+/** Fetches painted pictures and the worlds' small ones now and calls `then` once when the loader is done (a file that fails to load is left to its baked stand-in). */
+export function loadWheelArt(
+  scene: Phaser.Scene,
+  names: readonly Name[],
+  then: () => void,
+  thumbs: readonly string[] = [],
+): void {
+  queueWheelArt(scene, names);
+  queueThumbs(scene, thumbs);
+  if (scene.load.list.size === 0) return then();
+  scene.load.once('complete', then);
+  if (!scene.load.isLoading()) scene.load.start();
+}
+
+/** Queues the small pictures of these worlds on the scene's loader (those not in yet); the caller starts the loader. */
+export function queueThumbs(scene: Phaser.Scene, ids: readonly string[]): void {
+  for (const id of ids) preloadWorldThumb(scene, id);
 }
 
 /** True when the painted picture is in (else the baked fallback is used). */

@@ -15,6 +15,7 @@ import { stickerNote } from '../progress/stickers/stickerSound';
 import { winSound } from '../win/winSound';
 import {
   INTRO_TIME,
+  WHEEL_LAUNCH_SCENE,
   WHEEL_CARD_ART,
   WHEEL_PICTURES,
   WHEEL_TIME,
@@ -65,7 +66,8 @@ export class WheelLaunchScene extends Phaser.Scene {
       built = true;
       this._build();
     };
-    loadWheelArt(this, [...WHEEL_CARD_ART, 'backdrop'], build);
+    const ids = [...new Set([this._data.from, ...this._data.choice.ring.map((r) => r.id)])];
+    loadWheelArt(this, [...WHEEL_CARD_ART, 'backdrop'], build, ids);
     this.time.delayedCall(ART_WAIT_MS, build);
   }
 
