@@ -373,3 +373,36 @@ A blaster pressed while affordable but locked (purchase lock, or not the next ru
 ### One blaster a place, the first two blasters gone, the lock fixed, a NEW in hand (2026-12-09, `econ3`; owner after playing: a place is one show now, so "80 blasters over 25 places make them feel abundant", and he was offered a second blaster on arrival before playing a show with the one he had just bought)
 
 (1) **Lock:** `purchaseLockShows` was counted down by whichever show ended next, so a blaster bought as one show ended, or on the map before the next, was cleared by the show that had just ended. A purchase now sets the lock **unarmed** (`purchaseLockArmed` false); a show opening with an unarmed lock arms it (`armAndCelebrate` in `ShowScene.create`), and only a finished show with an armed lock lifts it (`unlockAfterShow`). Unit test: buy at the end of show N, arrive (no offer rises), show N+1 starts, finishes, unlocked. (2) **Pace:** a place asks for **one** new blaster (`STRIDE_BANDS`), so a first pass climbs rungs 0 to 24 and the other **53** are prizes beyond it. A rung costs a share of what one win at the place before it pays with the rung before it (`EARLY_PRICE_SHARES` 1 / 2 / 4 for the first three new blasters, then `LATER_PRICE_SHARE` 10), about three middling shows of income once the map coins that come with each show (20% of the price) are counted; the doubling cap (`MAX_STEP`) gives the 3,700 / 7,400 / 15,000 / 30,000 / 60,000 / 120,000 / 220,000 start. Replays already pay their coins in full (only the chest is first-time); the simulation takes, when a rung short, the better of an Almost! at the place or a replay of the place before it. **Simulated middling player** (`tests/unit/journeySim.test.ts`): 1, 1, 1, then 2, 2, 2, then 3 or 4 shows a place, mean 3.1 from the fourth place; the bank never passes 0.99 of the next rung's price (cap 2.3), never two rungs affordable after one show, a whole journey pays about 3.7M (cap 9,999,999). The first new blaster is affordable after the Garden alone. (3) **The Drip Pistol and the Garden Hose are off the ladder** (`RETIRED_GUN_IDS`): new players start on the Shark Soaker; the ladder is 78 blasters; their pictures and mechanics stay and a save that owns them keeps the ids; a selected one is swapped for the default on load. `ECONOMY_VERSION` is 3: an older save's bank is cut once to 1.5 times the price of its next rung. (4) **In hand:** the blaster just bought is already equipped; a show that opens with a fresh purchase plays a sub-second "NEW! name" flourish (chime, confetti, a flag that pops and fades; `NewBlasterFlourish.ts`), never blocking. Replay pay was not reduced. Not seen on screen or played by the owner; the numbers are the simulation's.
+
+### Just enough: a world pays for its blaster (2026-12-31, branch `econfix`)
+
+The owner, on his phone with 41,486 coins at the Beach: "in the first world I generated dramatically more money than required to buy the first gun ... I should be earning just enough to afford the next gun". Prices are unchanged (upright 7,000, 14,000, 18,000, 31,000 ... 5,000,000; sideways 2,900 ... 2,100,000); what a world pays is now measured against them. With the new win switched off (`?reward2=0`) nothing below applies.
+
+**Where the surplus came from** (`tools/reward-check/bank.mjs`: a scripted player from an empty save, phone, a throw every 1.2 s): the Garden's play alone paid 19,000 to 25,000 against a price of 7,000, most of it in the first 21 seconds (the opening's stamped chains), and the win 7,900 more. 27,179 was left after the first purchase and 38,924 after the second. The price model assumed about 80 gold a second upright; the Garden paid 250 to 340. A golden world's doubling (one wheel landing in five) then made it worse (a strong player: 5.3 prices in one world, 716,000 in the bank).
+
+**The rule** (`shop/purse.curve.data.ts`, `purseCurve.ts`, `worldPurse.ts`, `reward/bigwin/winGold.ts`; 1 = the price of the blaster this villain holds):
+
+1. **Play** adds `room x u / (u + half)`, `u` the raw pay so far in prices: `half` 2.3 in the first world, 0.5 later; `room` is 1 less the bank the world began with, between 0.5 and 0.9 (0.25 for a bank already over the price). It always pays at least a coin, slows as the world goes on, and cannot reach the price by itself. A lost fight tried again does not start it over.
+2. **The villain** pays 0.75 for a middling fight, 0.4 to 1.1 by hearts, bullseyes, chain and speed (it was a fixed padlock sum with a small part for the fight). A golden world doubles it before rule 3.
+3. **What is over the price bends** toward 0.5 of it and never reaches it. A bank that would end at 0.92 or more, and every player's first win, is taken to 1.02.
+4. **An older bank is cut once** to the next blaster's price (`carnivalEconomy` 3); blasters owned are untouched. The wheel's pull still pays up to 0.1 of the next price.
+
+**Modelled, 25 worlds, 200 seeds** (`tests/unit/purseJourney.test.ts`, which locks these bands; `PURSE_TABLE=1` prints every world). Earned is in this blaster's prices; left is the bank after the purchase and the wheel, over the next price.
+
+| Player | Earned a world | Buys | Left, mean (most) |
+| --- | --- | --- | --- |
+| Weak | 0.82 to 1.03 | the first always, then 70 to 90% of worlds, never short twice running | 0.2 (0.92, when short) |
+| Middling | 1.02 to 1.17 | every world | 0.08 to 0.20 (0.22) |
+| Strong | 0.94 to 1.28 | every world | 0.24 to 0.39 (0.39) |
+
+**Played by the scripted players** (headless Chrome, 560 s from an empty save; left over this world's own price, before the wheel):
+
+| World | Phone, casual: before | after | Phone, child: after | Phone, strong: after | Desktop, casual: before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 27,179 (x3.88) | 433 (x0.06) | 247 (x0.04) | 615 (x0.09) | 7,191 (x2.48) | 124 (x0.04) |
+| 2 | 38,924 (x2.78) | 1,846 (x0.13) | 1,319 (x0.09) | 1,898 (x0.14) | 13,566 (x2.34) | 1,444 (x0.25) |
+| 3 | 39,625 (x2.20) | 1,891 (x0.11) | 1,503 (x0.08) | 2,370 (x0.13) | 15,921 (x2.12) | 1,784 (x0.24) |
+| 4 | 61,348 (x1.98) | 8,819 (x0.28) | 10,917 (x0.35) | 10,276 (x0.33) | 28,717 (x2.21) | 4,341 (x0.33) |
+| 5 | 76,158 (x2.00) | 11,055 (x0.29) | 9,201 (x0.24) | 14,949 (x0.39) | 39,256 (x2.45) | 6,145 (x0.38) |
+
+Not checked: a person, a real phone, sound. The players are scripts, one seed each. A save turned from upright to sideways keeps its upright gold (upright prices are 2.4 times the sideways ones), so it starts with a surplus that the bend works off.

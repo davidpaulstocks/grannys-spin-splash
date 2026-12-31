@@ -3,7 +3,7 @@
  * accumulated, like counted up, to make it feel like you're earning a specific amount based on
  * performance rather than just a generic treasure chest sprite showing as full").
  *
- * The villain's gold is the shop's own `villainGold` (no inflation): it is cut into a fixed base and
+ * The villain's gold is the shop's own `villainGold`, or with the new win a share of his blaster's price (`shop/purse.curve.data.ts`): it is cut into a fixed base and
  * four parts that follow how the fight went. Each part's score runs 0 to 1 and a middling player
  * scores 0.5 on every one, so the middling total is the old figure: `BASE + 0.5 x sum(weights) = 1`.
  * A flawless fight pays `BASE + sum(weights)` = 1.475 times it; a scrape-through about 0.65.

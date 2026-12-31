@@ -49,7 +49,13 @@ export interface CarnivalState {
   punch: number;
   /** The coin multiple of the launcher in hand: every payment is multiplied by it (the shop sets it; `shop/launcherEconomy.ts`). */
   coinMul: number;
+  /** The world's purse (`shop/worldPurse.ts`), in prices: the bank it began with (below 0: not read yet) and play's raw pay; and the part coins carried. */
+  purseFrom: number;
+  purseRaw: number;
+  purseCarry: number;
 }
+
+const FRESH_PURSE = { purseFrom: -1, purseRaw: 0, purseCarry: 0 } as const;
 
 export function newCarnivalState(): CarnivalState {
   return {
@@ -82,6 +88,7 @@ export function newCarnivalState(): CarnivalState {
     featureBusyAt: -1e9,
     punch: 1,
     coinMul: 1,
+    ...FRESH_PURSE,
   };
 }
 
@@ -94,7 +101,7 @@ export function startNextRound(s: CarnivalState, retry = false): void {
   s.roundGold = 0;
   s.roundLost = 0;
   // A retry keeps the story's clock: the cage stays where it is, with the padlocks it has left.
-  if (!retry) s.roundMs = 0;
+  if (!retry) Object.assign(s, { roundMs: 0 }, FRESH_PURSE);
   s.featureBusyAt = -1e9;
   s.drenches = 0;
   s.ownShots = 0;

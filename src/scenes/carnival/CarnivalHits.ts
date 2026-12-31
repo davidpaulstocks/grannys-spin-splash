@@ -41,6 +41,7 @@ import { floatPaid, hitPay, scaledPay } from './hitpay/hitPayRules';
 import { chainFlair } from './chain/chainFlair';
 import { feelPop } from './feel/feelHooks';
 import { splashDamage } from './skill/skillHits';
+import { pursePay } from './shop/worldPurse';
 import { shellBlock, showStandBlock, standBlocks } from './block/blockHits';
 
 export interface HitCtx {
@@ -84,9 +85,10 @@ export class CarnivalHits {
     const s = this._c.state;
     gold = scaledPay(gold, s.payMul, payOrientation(view.portrait), s.coinMul);
     if (gold <= 0) return 0;
+    const raw = gold / Math.max(1, s.coinMul);
+    gold = pursePay(s, gold);
     s.gold += gold;
     s.roundGold += gold;
-    const raw = gold / Math.max(1, s.coinMul);
     const n = Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(raw / GOLD_PER_COIN)));
     const { fx } = this._c;
     if (coins) afterBlow(fx, () => fx.coins(x, y, leastFeel() ? Math.min(n, MIN_COINS) : n, gold));

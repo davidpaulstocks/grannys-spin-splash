@@ -122,5 +122,5 @@ export const COIN_MULT_KNOTS: readonly (readonly [number, number])[] = [
   [89, 55000],
 ];
 
-/** The economy the saved gold is in: 2 since the multiplied ladder (an older save's gold is scaled up once, `bank.ts`). */
-export const CARNIVAL_ECONOMY = 2;
+/** The economy the saved gold is in (`bank.ts`): 2 since the multiplied ladder (older gold is scaled up once), 3 since a world pays just enough (an older bank is cut once). */
+export const CARNIVAL_ECONOMY = 3;
