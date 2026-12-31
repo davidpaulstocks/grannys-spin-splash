@@ -6,6 +6,7 @@ import { skipsOpeningWheel } from '../../../slowfight/quickStart';
 import { saveManager } from '../../../systems/SaveManager';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import { SHOWCASE, WHEEL_FIRST_INTRO, WHEEL_LAUNCH_SCENE } from './wheel.data';
+import { rewardOn } from '../reward/rewardSwitch';
 import { wheelOn } from './wheelArm';
 import { launchPlan } from './wheelState';
 import type { WheelNext } from '../../../types/save';
@@ -31,7 +32,13 @@ export function demoChoice(search: string): WheelNext | null {
   if (!TEST_LINKS_ENABLED || new URLSearchParams(search).get('wheeldemo') !== '1') return null;
   const ids = SHOWCASE.slice(0, 8);
   const win = ids[Math.floor(Math.random() * ids.length)] ?? 'sea';
-  return { id: win, from: 'garden', gold: false, ring: ids.map((id) => ({ id, gold: id === ids[5] })), spin: 0 };
+  return {
+    id: win,
+    from: 'garden',
+    gold: false,
+    ring: ids.map((id) => ({ id, gold: id === ids[5] })),
+    spin: 0,
+  };
 }
 
 /** Launches the overlay when the wheel has something to show at this launch. */
@@ -44,7 +51,8 @@ export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
     return;
   }
   if (isFirstLaunch(save)) {
-    if (!WHEEL_FIRST_INTRO || skipsOpeningWheel() || introSwitchedOff(pageSearch())) return;
+    // Never with the new win and wheel: a spin answers a win.
+    if (!WHEEL_FIRST_INTRO || rewardOn() || skipsOpeningWheel() || introSwitchedOff(pageSearch())) return;
     scene.scene.launch(WHEEL_LAUNCH_SCENE, {
       choice: introChoice(),
       from: INTRO_FROM,
@@ -54,8 +62,13 @@ export function startWheelOverlay(scene: Phaser.Scene, place: string): void {
   }
   const plan = launchPlan(save);
   const choice = plan.choice;
-  if (!plan.spin || plan.place !== place || !choice) return;
-  // Kept, so a reload cannot spin to somewhere else.
+  if (!(plan.spin || plan.reveal) || plan.place !== place || !choice) return;
+  // Kept, so a reload cannot land somewhere else.
   if (save.wheelNext?.id !== choice.id) saveManager.save({ ...save, wheelNext: choice });
-  scene.scene.launch(WHEEL_LAUNCH_SCENE, { choice, from: plan.from, intro: false });
+  scene.scene.launch(WHEEL_LAUNCH_SCENE, {
+    choice,
+    from: plan.from,
+    intro: false,
+    reveal: plan.reveal,
+  });
 }

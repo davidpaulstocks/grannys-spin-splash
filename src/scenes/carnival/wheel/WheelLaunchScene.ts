@@ -1,4 +1,8 @@
 /**
+ * What a launch shows over the Carnival. A returning player whose last world was won sees the next world's
+ * card and claims it (`launchReveal.ts`): never a spin, which answers a win. The wheel below is the old
+ * overlay, kept for `?reward2=0` and the `?wheeldemo=1` look at it.
+ *
  * The wheel at a launch, an overlay over the Carnival while it loads (so it adds no wait): a returning
  * player sees the wheel pick the world already chosen and saved; a first-ever player sees it spin by
  * itself, as if someone else were pulling, and land on the Garden every time, so worlds being a spin
@@ -23,6 +27,7 @@ import {
   WHEEL_TIME,
   type WheelTimes,
 } from './wheel.data';
+import { runLaunchReveal } from './launchReveal';
 import { loadWheelArt, painted } from './wheelArt';
 import { beatMs, pressTarget } from './wheelFrame';
 import type { WheelCardLike } from './wheelMake';
@@ -39,6 +44,8 @@ export interface WheelLaunchData {
   readonly from: string;
   /** A first-ever launch: the intro's quicker timings. */
   readonly intro: boolean;
+  /** The world's card and its claim only, with no wheel (a returning launch; `launchReveal.ts`). */
+  readonly reveal?: boolean;
 }
 
 const FADE_MS = 260;
@@ -68,6 +75,7 @@ export class WheelLaunchScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+    if (this._data.reveal) return runLaunchReveal(this, this._data.choice, this._data.from);
     let built = false;
     const build = (): void => {
       if (built || !this.sys.isActive()) return;
