@@ -13,6 +13,7 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import { vibrate } from '../jeopardy/damageAudio';
 import type { CarnivalBoss } from '../CarnivalBoss';
+import { activeDuel } from '../duel/duelSeam';
 import type { JeopardyHost } from '../jeopardy/jeopardyHost';
 import type { ThreatLike } from '../jeopardy/MinionSlam';
 import { playBoing, playBossSting, playCackle } from './bossHitAudio';
@@ -63,6 +64,7 @@ export class BossBlow {
   private _warnLen = 1;
   private _clock = 0;
   private _gone = false;
+  private _fought = false;
   /** The red ring's centre on the floor (set from the rig's floor point). */
   private _ringAt = { x: 0, y: 0 };
 
@@ -110,6 +112,9 @@ export class BossBlow {
     lineY: number,
   ): void {
     const from = boss?.state === 'fight' ? { x: boss.target.x, y: boss.target.y } : null;
+    // He was fighting and is not (beaten, gone): the warning of a blow that will not come goes with him.
+    if (this._fought && !from) this.cancel();
+    this._fought = !!from;
     this.frame(dtMs, threats, below, from, lineY);
   }
 
@@ -163,7 +168,9 @@ export class BossBlow {
     // Only the boss's blow is a fist; every other thing that can hurt keeps its own picture and gets the ring.
     if (from && this._glove)
       for (const b of below) spots.push({ ...b, w: (b.w * FIST_GLOVE_W) / FIST_TEX_W });
-    if (threats > 0 && this._warnMs === Infinity) this._beginRing(1500);
+    // In a duel the blow already landing starts no new warning (a lunge has come down: there is nothing left to warn of).
+    const news = activeDuel() ? threats > below.length : threats > 0;
+    if (news && this._warnMs === Infinity) this._beginRing(1500);
     const next = new Map<object, { x: number; y: number }>();
     this._slots.forEach((slot, i) => {
       const sp = spots[i];

@@ -127,6 +127,7 @@ describe('no heart can be lost outside the layer', () => {
     const boss = [
       'scenes/carnival/CarnivalBoss.ts',
       'scenes/carnival/bigattack/BigAttacks.ts',
+      'scenes/carnival/bigattack/DuelLunge.ts',
       'scenes/carnival/sceneHosts.ts',
       'scenes/carnival/CarnivalLosses.ts',
       'scenes/carnival/CarnivalHits.ts',
