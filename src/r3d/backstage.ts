@@ -31,6 +31,7 @@ import { planNow } from './quality/tierNow';
 import { deviceSays, sharpWanted } from './sharpness';
 
 export { fetchStageCode } from './worlds/placeStages';
+export { prefetchPlace } from './worlds/prefetchPlace';
 
 export interface Wanted {
   readonly placeId: string;

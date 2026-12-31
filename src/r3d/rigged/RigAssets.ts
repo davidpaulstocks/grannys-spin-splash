@@ -59,6 +59,13 @@ export class RigAssets {
     return false;
   }
 
+  /** Everyone asked for is ready to be drawn, or never will be. */
+  get settled(): boolean {
+    for (const st of this._by.values())
+      if (!st.failed && !(this._bake ? st.baked : st.tpl)) return false;
+    return true;
+  }
+
   /** Every arrived rig. */
   all(): IterableIterator<RigState> {
     return this._by.values();

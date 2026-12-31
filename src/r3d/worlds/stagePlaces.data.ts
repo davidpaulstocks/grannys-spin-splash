@@ -19,6 +19,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   bowling: 'bowlingstage',
   disco: 'discostage',
   stadium: 'stadiumstage',
+  train: 'trainstage',
   saloon: 'saloonstage',
 };
 

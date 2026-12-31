@@ -2,7 +2,7 @@
 
 import type { BufferGeometry } from 'three';
 
-import { seenAt, slideReach, type Stage } from '../../diorama/dioramaRules';
+import { pastView, seenAt, slideReach, type Stage } from '../../diorama/dioramaRules';
 import { Builder, blob, hazeAt, type Rgb } from '../../diorama/stageBuilder';
 import { lawn } from '../../diorama/stageGround';
 import { KIND } from '../../diorama/stageMaterial';
@@ -69,7 +69,7 @@ function plain(b: Builder, s: Stage, at: readonly [V3, V3, V3, V3], rgb: Rgb, ne
 function wall(b: Builder, s: Stage): void {
   const z = WALL.z;
   const k = seenAt(z);
-  const w = s.width / 2 / k + s.d * 0.4;
+  const w = s.width / 2 / k + s.d * pastView(z, 0.4);
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.12;
   const low = s.floorY - s.d * 0.1;
   const band = s.floorY + (s.height * 0.12) / k;

@@ -3,6 +3,7 @@
 import {
   EDGE,
   FRONT_FILL,
+  GOLD_LIGHT,
   INK_LINE,
   LOOKS,
   MARKS,
@@ -54,6 +55,17 @@ export const PAINT_FRAGMENT_HEAD = `
   varying vec4 vStroke;
   varying vec3 vOwn;
   varying vec3 vOwnN;
+
+  /** The place's light as a thing of gold takes it. */
+  vec3 r3dLight(vec3 light) {
+    #ifdef R3D_GOLD
+    float tint = smoothstep(${f(GOLD_LIGHT.from)}, ${f(GOLD_LIGHT.to)}, light.b - light.g);
+    float luma = dot(light, vec3(0.3, 0.59, 0.11));
+    return mix(light, ${rgb(GOLD_LIGHT.warm)} * max(luma, ${f(GOLD_LIGHT.least)}), tint);
+    #else
+    return light;
+    #endif
+  }
 
   float r3dShineOf(int look, float x) {
     ${SHINES}
@@ -141,7 +153,7 @@ export function paintFragment(home: Look): string {
     if (pale) push *= 0.55;
     float shade = clamp(0.5 + 0.5 * lit + 0.5 * push - (pale ? ${f(TURN_AWAY)} : 0.0), 0.01, 0.99);
     vec3 ramp = texture2D(uRamp, vec2(shade, (float(look) + 0.5) / ${f(RAMP_ROWS)})).rgb * ${f(RAMP.top)};
-    c *= ramp * mix(uFill, uKeyColour, smoothstep(0.35, 0.7, shade));
+    c *= ramp * mix(r3dLight(uFill), r3dLight(uKeyColour), smoothstep(0.35, 0.7, shade));
     float even = pale || ${is('wet')} ? ${f(STROKE.smooth)} : (${is('plain')} || ${is('straw')} ? 0.6 : 1.0);
     c *= 1.0 + even * (${f(STROKE.mottle)} * (wash.a - 0.5) + ${f(STROKE.streak)} * (wash.g - 0.5));
 
@@ -149,9 +161,9 @@ export function paintFragment(home: Look): string {
 
     float edge = 1.0 - clamp(dot(N, V), 0.0, 1.0);
     // The ground throws its colour up into the shadow, and the pigment pools at the far edge.
-    c = mix(c, c * uGround * 1.45, ${f(EDGE.bounce)} * smoothstep(0.1, 0.9, -N.y) );
+    c = mix(c, c * r3dLight(uGround) * 1.45, ${f(EDGE.bounce)} * smoothstep(0.1, 0.9, -N.y) );
     c *= 1.0 - ${f(EDGE.pool)} * smoothstep(0.45, 1.0, edge) * (1.0 - smoothstep(0.3, 0.6, shade));
-    c = mix(c, c * 0.45 + uRim * 0.6, ${f(EDGE.rimGain)} * smoothstep(${f(EDGE.rimFrom)}, 0.9, edge + 0.25 * push) * smoothstep(0.1, 0.6, lit));
+    c = mix(c, c * 0.45 + r3dLight(uRim) * 0.6, ${f(EDGE.rimGain)} * smoothstep(${f(EDGE.rimFrom)}, 0.9, edge + 0.25 * push) * smoothstep(0.1, 0.6, lit));
     ${
       small
         ? `// Light goes through a full balloon and comes out on its far side.
@@ -164,9 +176,9 @@ export function paintFragment(home: Look): string {
       float beat = 0.5 + 0.5 * sin(uTime * 6.2831853 / ${f(MARKS.glintMs)});
       gloss *= 0.55 + 0.75 * beat * beat * beat * beat;
     }
-    c = mix(c, uKeyColour, gloss);
+    c = mix(c, r3dLight(uKeyColour), gloss);
     c = mix(c, mix(uInkDeep, c, 0.18), ${f(MARKS.line)} * line * (0.7 + 0.5 * wash.r));
-    c = mix(c, uFog, uFogShare);
+    c = mix(c, r3dLight(uFog), uFogShare);
     c *= 1.0 + ${f(STROKE.paper)} * (tooth.b - 0.5) * 2.0;
     c = clamp(c, 0.0, 1.0);
     outgoingLight = c * c;

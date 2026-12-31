@@ -6,6 +6,7 @@ import type { BowlRig } from '../worlds/bowling/bowlingRigs.data';
 import type { DiscoRig } from './rigs.disco.data';
 import type { SaloonRigId } from '../worlds/saloon/saloon.rigs.data';
 import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
+import type { TrainRigId } from '../worlds/train/train.rigs.data';
 
 /** The kill switch. False: every creature is the instanced model it was. `?rigged=0` in a test-link build does the same. */
 export const RIGGED_ON = true;
@@ -39,6 +40,8 @@ export type RigId =
   | DiscoRig
   | 'referee_rig'
   | StadiumRig
+  | 'cinder_rig'
+  | TrainRigId
   | 'bart_rig'
   | SaloonRigId;
 
@@ -62,6 +65,7 @@ export const RIG_IDS: readonly RigId[] = [
   'gutter_rig',
   'glitter_rig',
   'referee_rig',
+  'cinder_rig',
   'bart_rig',
 ];
 export type RigMotion = 'fly' | 'ground';

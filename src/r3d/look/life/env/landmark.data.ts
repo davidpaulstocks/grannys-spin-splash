@@ -40,6 +40,6 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   cricket: { kit: 'pavilion', nx: -0.64, w: 0.32, tint: '#9cb89a' },
   bowling: { kit: 'pin', nx: 0.66, w: 0.2, tint: '#d99aa0' },
   car: { kit: 'billboard', nx: -0.64, w: 0.3, tint: '#b0a49a' },
-  train: { kit: 'viaduct', nx: 0.56, w: 0.42, tint: '#a6a29a' },
+  // The Train has none on purpose: its country goes by in its windows, and a viaduct stood inside the carriage.
   mountains: { kit: 'peaks', nx: -0.6, w: 0.44, tint: '#9db0c8' },
 };

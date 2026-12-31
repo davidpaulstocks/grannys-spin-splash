@@ -52,6 +52,8 @@ export interface CreatureKind {
   readonly idle?: { readonly nod: number; readonly sway: number; readonly rise: number };
   /** A thing that turns round and round as it goes, radians a second (loot). */
   readonly spin?: number;
+  /** It is made of gold, and stays gold under a coloured light. */
+  readonly gold?: boolean;
   /** A hit rocks its lean: radians at a full hit, and rocks a second. */
   readonly jolt?: { readonly roll: number; readonly hz: number };
 }

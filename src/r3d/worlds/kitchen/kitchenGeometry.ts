@@ -2,7 +2,7 @@
 
 import type { BufferGeometry } from 'three';
 
-import { seenAt, type Stage } from '../../diorama/dioramaRules';
+import { pastView, seenAt, type Stage } from '../../diorama/dioramaRules';
 import { Builder, blob, hazeAt, type Rgb } from '../../diorama/stageBuilder';
 import { atSeen } from '../../diorama/stageProps';
 import { KIND } from '../../diorama/stageMaterial';
@@ -100,7 +100,7 @@ const grey = (v: number): Rgb => [v, v, v];
 function wall(b: Builder, s: Stage): void {
   const z = WALL.z;
   const k = seenAt(z);
-  const w = s.width / 2 / k + s.d * 0.2;
+  const w = s.width / 2 / k + s.d * pastView(z, 0.2);
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
   const low = s.floorY - s.d * 0.05;
   const t = (s.height * (s.tall ? WALL.tile.tall : WALL.tile.wide)) / k;
@@ -147,7 +147,7 @@ function floor(b: Builder, s: Stage): void {
   const period = s.width * (s.tall ? 0.9 : 0.5);
   for (let r = 0; r <= rows; r++) {
     const z = far + (FLOOR3.near - far) * (r / rows);
-    const half = s.width / 2 / seenAt(z) + s.d * Math.max(0.16, -z * 0.14);
+    const half = s.width / 2 / seenAt(z) + s.d * pastView(z, Math.max(0.16, -z * 0.14));
     ids.push([]);
     for (let c = 0; c <= cols; c++) {
       const x = (c / cols) * 2 - 1;
