@@ -2,6 +2,7 @@
 
 import { KITCHEN_CREATURES } from '../creatures/cast.kitchen.data';
 import { FUNFAIR_CREATURES } from '../creatures/cast.funfair.data';
+import { SALOON_CREATURES } from '../creatures/cast.saloon.data';
 import { STADIUM_CREATURES } from '../creatures/cast.stadium.data';
 import { WORKSHOP_CREATURES } from '../creatures/cast.workshop.data';
 
@@ -19,6 +20,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   // The Disco's gang are all skeletons; it borrows only the Toy Shop's spinning top (its big one).
   disco: ['spinning_top'],
   stadium: Object.keys(STADIUM_CREATURES),
+  saloon: Object.keys(SALOON_CREATURES),
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Office's gang wear their own skeletons; these two are the painted stand-ins' models with the skeletons off.
   office: ['penny_pincher', 'plug_imp'],

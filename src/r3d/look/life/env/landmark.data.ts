@@ -27,7 +27,7 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   jungle: { kit: 'temple', nx: -0.64, w: 0.32, tint: '#7fa98a' },
   castle: { kit: 'castle', nx: 0.62, w: 0.34, tint: '#a2a7c4' },
   beach: { kit: 'lighthouse', nx: 0.68, w: 0.2, tint: '#d8a9a0' },
-  saloon: { kit: 'watertower', nx: -0.66, w: 0.24, tint: '#c49a78' },
+  // The Wild West's own street has its water tower, so its row is left out on purpose.
   haunted: { kit: 'mansion', nx: 0.62, w: 0.34, tint: '#7d7499' },
   sea: { kit: 'coral', nx: -0.64, w: 0.3, tint: '#6fb0c4' },
   dino: { kit: 'volcano', nx: 0.62, w: 0.36, tint: '#b08a78' },
