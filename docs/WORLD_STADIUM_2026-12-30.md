@@ -13,9 +13,9 @@ Its own geometry (the Kitchen's and Toy Shop's way), one mesh drawn from the bac
 | Lamps, bunting, screen | `stadiumProps.ts`, `stadiumBake.ts` | two floodlight towers, bunting over the goal, an evening sky with a low sun |
 | Pitch side | `stadiumThings.ts` | dugout, water bottles, cones, television camera, kit bag |
 | Life | `stadiumLife.ts` | cameras flash and a few fans jump up; a splash on the pitch sets them all off |
-| Air and light | `stadiumGate.data.ts`, `stadiumLight.data.ts` | warm sun from the left, white lamp beams, ticker tape |
+| Air and light | `stadiumAir.data.ts`, `stadiumLight.data.ts` | warm sun from the left, white lamp beams, ticker tape |
 
-**Download.** The set's code (`stadiumSet.ts` and what it uses, 18 KB) is imported when the place is played, from `stadiumStage.ts`'s `art()`; `tools/budget-check.ts` has a line for that chunk. Counted at start-up it had cost 17 KB more. What is left in the first download is 6 KB of rows (gang, rigs, light, switch): headroom 347.2 KB before, 341.2 KB after. The other places' stages are still counted at start-up and could move the same way. A set that fails to load leaves the painted backdrop (the shared rule for failed art; not tried here).
+**Download** (since replaced by the rule for every world, docs/LAZY_WORLDS_2026-12-30.md). The set's code (`stadiumSet.ts` and what it uses, 18 KB) is imported when the place is played, from `stadiumStage.ts`'s `art()`; `tools/budget-check.ts` has a line for that chunk. Counted at start-up it had cost 17 KB more. What is left in the first download is 6 KB of rows (gang, rigs, light, switch): headroom 347.2 KB before, 341.2 KB after. The other places' stages are still counted at start-up and could move the same way. A set that fails to load leaves the painted backdrop (the shared rule for failed art; not tried here).
 
 Kill switch: `STADIUM_STAGE_ON`, or `?stadiumstage=0` in a test-link build (the place then plays on its painted picture). The environment's old pylon landmark for this place was taken out of `landmark.data.ts`: the stage has its own towers and the two overlapped.
 

@@ -5,9 +5,6 @@
  * four ways of being in the world, and every number of what that means is here.
  */
 
-import { LATER_CLASS_OF } from './grounded.later.data';
-import { STADIUM_MOTION, STADIUM_SIDEWAYS } from '../worlds/stadium.motion';
-
 /** The kill switch: false and every creature moves and is drawn as it was. `?grounded=0` in a test-link build. */
 export const GROUNDED_ON = true;
 export const GROUNDED_PARAM = 'grounded';
@@ -33,7 +30,7 @@ export const GROUNDED_PLACES: readonly string[] = [
  */
 export type MotionClass = 'ground' | 'hover' | 'fly' | 'mixed' | 'still';
 
-/** By target id. Every creature the Garden throws is in this table; a world's other creatures take the default for their way of moving. */
+/** By target id. Every creature the Garden throws is in this table; a later place's gang joins it from its pack (`addMotion`, each member's own `motion`); a world's other creatures take the default for their way of moving. */
 export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   // Ground: walkers, scuttlers, hoppers.
   dust_bunny: 'ground',
@@ -67,52 +64,6 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_magpie: 'fly',
   gang_wasp: 'fly',
   gang_sergeant: 'hover',
-  // The Kitchen's crew (`worlds/kitchenGang.data.ts`).
-  gang_k_pot: 'ground',
-  gang_k_chicken: 'mixed',
-  gang_k_teeth: 'ground',
-  gang_k_tray: 'fly',
-  gang_k_plug: 'mixed',
-  gang_k_vacuum: 'ground',
-  gang_k_pincher: 'ground',
-  gang_k_sponge: 'ground',
-  gang_k_dryer: 'ground',
-  gang_k_mop: 'hover',
-  // The Toy Shop's gang (`worlds/toyshop/gang.toy.data.ts`).
-  gang_toy_mouse: 'ground',
-  gang_toy_teeth: 'ground',
-  gang_toy_vac: 'ground',
-  gang_toy_ted: 'ground',
-  gang_toy_robot: 'ground',
-  gang_toy_tower: 'ground',
-  gang_toy_top: 'mixed',
-  gang_toy_chick: 'mixed',
-  gang_toy_kite: 'fly',
-  gang_toy_big: 'hover',
-  // The Workshop's gang (`worlds/workshop.gang.ts`).
-  gang_wk_plug: 'ground',
-  gang_wk_mouse: 'ground',
-  gang_wk_teeth: 'ground',
-  gang_wk_crab: 'mixed',
-  gang_wk_vac: 'ground',
-  gang_wk_bot: 'fly',
-  gang_wk_hornet: 'fly',
-  gang_wk_penny: 'ground',
-  gang_wk_colander: 'ground',
-  gang_wk_dryer: 'hover',
-  // The Funfair's gang (`worlds/funfair.gang.ts`).
-  gang_ff_chomp: 'ground',
-  gang_ff_mouse: 'ground',
-  gang_ff_teddy: 'ground',
-  gang_ff_pincher: 'ground',
-  gang_ff_dodgem: 'ground',
-  gang_ff_wig: 'mixed',
-  gang_ff_plug: 'mixed',
-  gang_ff_hen: 'fly',
-  gang_ff_toucan: 'fly',
-  gang_ff_pin: 'hover',
-  ...LATER_CLASS_OF,
-  ...STADIUM_MOTION,
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',
@@ -295,4 +246,13 @@ export const HEAD = {
 } as const;
 
 /** These go sideways: they face the camera and scuttle. */
-export const SIDEWAYS: readonly string[] = ['crab', 'peg_crab', ...STADIUM_SIDEWAYS];
+export const SIDEWAYS: readonly string[] = ['crab', 'peg_crab'];
+
+/** Adds how a place's gang is in the world (its pack has arrived), and which of them go sideways. */
+export function addMotion(
+  members: readonly { readonly id: string; readonly motion: MotionClass }[],
+  sideways: readonly string[] = [],
+): void {
+  for (const m of members) (CLASS_OF as Record<string, MotionClass>)[m.id] = m.motion;
+  (SIDEWAYS as string[]).push(...sideways);
+}

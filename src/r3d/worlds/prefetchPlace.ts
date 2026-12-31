@@ -11,16 +11,10 @@ import { creaturesAsked } from '../creatures/creaturesFlag';
 import { loadRig } from '../rigged/loadRig';
 import { riggedAsked } from '../rigged/riggedFlag';
 import { rigsOf } from './placeRigs';
-import { STAGE_WORLDS } from './stageWorlds.data';
-
-/** The files of a place built on the Garden's pipeline (its row's `ART`), into the browser's own cache. */
-function filesOf(place: string): string[] {
-  const row = Object.hasOwn(STAGE_WORLDS, place) ? STAGE_WORLDS[place] : undefined;
-  const art = (row?.ART ?? {}) as Readonly<Record<string, unknown>>;
-  return Object.values(art).filter((v): v is string => typeof v === 'string' && v.includes('/'));
-}
 
 export async function prefetchPlace(place: string): Promise<void> {
+  // Only a place built on the Garden's pipeline has any, and its row is in a file of its own.
+  const { filesOf } = await import('./stagePlace');
   for (const f of filesOf(place)) await fetch(f).then((r) => r.arrayBuffer()).catch(() => undefined);
   if (!planNow().bodies || !creaturesAsked()) return;
   if (riggedAsked()) for (const id of rigsOf(place)) await loadRig(id);

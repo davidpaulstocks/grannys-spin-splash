@@ -30,6 +30,9 @@ import { R3dLayer } from './R3dLayer';
 import { planNow } from './quality/tierNow';
 import { deviceSays, sharpWanted } from './sharpness';
 
+export { fetchStageCode } from './worlds/placeStages';
+export { prefetchPlace } from './worlds/prefetchPlace';
+
 export interface Wanted {
   readonly placeId: string;
   readonly gun: { readonly gunId: string; readonly id: LauncherId } | null;

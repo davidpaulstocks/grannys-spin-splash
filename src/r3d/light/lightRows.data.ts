@@ -7,7 +7,7 @@
  */
 
 import { airOn } from '../look/air/air.data';
-import { BOWLING_LIGHT } from '../worlds/bowling/bowling.data';
+import { BOWLING_LIGHT } from '../worlds/bowling/bowling.light.data';
 import type { PlaceLight } from '../paint/paint.data';
 import { OFFICE_LIGHT } from '../worlds/office/office.light.data';
 import { STADIUM_LIGHT } from '../worlds/stadium/stadiumLight.data';

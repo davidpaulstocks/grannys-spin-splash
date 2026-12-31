@@ -4,12 +4,8 @@
  * distance (behind the play plane is negative), `h` the seen height as a share of the view's height, `lift` the foot's height in its own heights.
  */
 
-import type { LightRow } from '../../light/lightRows.data';
 import type { AirSpec } from '../airSpec';
 import type { SetProp } from '../propSet';
-
-/** The kill switch: `?bowlingstage=0` (test-link builds) puts the painted alley back. */
-export const BOWLING_PARAM = 'bowlingstage';
 
 /** The atlas of painted things: [x, y, w, h] in px of `BOWL_SIZE`. */
 export const BOWL_SIZE = { w: 1536, h: 1024 } as const;
@@ -145,30 +141,6 @@ export const BOWL_LIFE = {
   /** A splash nearer than this to the pins (logical px) sends the next ball down at once. */
   wakeNear: 130,
 } as const;
-
-/** The alley at league night: the lamps are warm, the neon pink and mint. */
-export const BOWLING_LIGHT: LightRow = {
-  time: 'night',
-  near: {
-    key: { x: -0.4, y: 0.8, z: 0.55 },
-    keyColour: 0xffe9c8,
-    fill: 0xc4e4ee,
-    rim: 0xff9cc4,
-    ground: 0xd9a468,
-    fog: 0x5f9aa0,
-    fogShare: 0.04,
-    shadow: 0x2c3558,
-    inkLit: 0x4c2c4a,
-    inkDeep: 0x1d1c40,
-  },
-  stage: {
-    sun: [1.02, 0.97, 0.93],
-    sky: [1, 0.98, 1],
-    haze: [0.42, 0.6, 0.62],
-    shadow: [0.13, 0.12, 0.26],
-    ray: [1.1, 0.85, 0.7],
-  },
-};
 
 /** The alley's air: two lamp cones, a low shine over the boards, neon motes and a little league confetti. */
 export const BOWLING_AIR: AirSpec = {

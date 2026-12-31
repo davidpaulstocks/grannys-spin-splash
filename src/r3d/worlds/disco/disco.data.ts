@@ -1,5 +1,5 @@
 /**
- * Every number of the Disco's 3D stage (docs/WORLD_DISCO_2026-12-30.md): the switch, the atlas of painted props, where each stands, the wall of
+ * Every number of the Disco's 3D stage (docs/WORLD_DISCO_2026-12-30.md): the atlas of painted props, where each stands, the wall of
  * speakers that takes the fence's place, the floor of lit tiles, the light rig's beams, the mirror ball and the room's air. Placed as the Garden's
  * flats are: `x` in half-widths of the view at rest, `z` a share of the eye's distance (behind the play plane is negative), `h` the seen height as
  * a share of the view's height, `lift` the foot's height in its own heights. Everything is painted at load: nothing is downloaded.
@@ -7,10 +7,6 @@
 
 import type { AirSpec } from '../airSpec';
 import type { SetProp } from '../propSet';
-
-/** The kill switch: false and the Disco keeps its painted backdrop. `?discostage=0` does the same in a test-link build. */
-export const DISCO_STAGE_ON = true;
-export const DISCO_STAGE_PARAM = 'discostage';
 
 /** The room's colours. The wall and floor sit back (dark and quiet), so the creatures and the water read. */
 export const DC = {

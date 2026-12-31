@@ -15,7 +15,6 @@ import {
   DISCO_LIFE,
   DISCO_SIZE,
   DISCO_STACKS,
-  DISCO_STAGE_PARAM,
   DISCO_TALL,
   DISCO_WIDE,
 } from '../../src/r3d/worlds/disco/disco.data';
@@ -36,10 +35,11 @@ const boxes = Object.entries(DISCO_BOXES);
 const set = setOf('disco');
 
 describe("the Disco's stage", () => {
-  it('has its row and its own switch', () => {
+  it('has its row and its own switch', async () => {
+    await PLACE_STAGES.disco?.code();
     expect(inStagePlaces('disco')).toBe(true);
-    expect(STAGE_SWITCH.disco).toBe(DISCO_STAGE_PARAM);
-    expect(Object.values(STAGE_SWITCH).filter((p) => p === DISCO_STAGE_PARAM)).toHaveLength(1);
+    expect(STAGE_SWITCH.disco).toBe('discostage');
+    expect(Object.values(STAGE_SWITCH).filter((p) => p === 'discostage')).toHaveLength(1);
     expect(PLACE_STAGES.disco?.life).toBeTypeOf('function');
     expect(DISCO_AIR.DAPPLE).toBeNull();
     expect(DEPTHFIRE_PLACES).toContain('disco');

@@ -1,8 +1,8 @@
 /**
- * The gangs of the places that have one: ONE ROW A WORLD (docs/WORLD_KITCHEN_2026-12-30.md). A row says who the boss's gang are, what
- * loot they leave, which creature each wave theme throws, the first seconds' pool, who may throw, the colours of their marks and who
- * stands in for the first-run lessons. The Garden's row is built from `gang/gang.data.ts`; a new world adds a file like
- * `kitchenGang.data.ts` and one line below.
+ * The gangs of the places that have one (docs/WORLD_KITCHEN_2026-12-30.md). A set says who the boss's gang are, what loot they leave,
+ * which creature each wave theme throws, the first seconds' pool, who may throw, the colours of their marks and who stands in for the
+ * first-run lessons. Only the Garden's is here from the start (built from `gang/gang.data.ts`); every other place's is in its pack
+ * (`<place>.pack.ts`), fetched when the place is about to be played and added by `worldPacks.ts` (docs/LAZY_WORLDS_2026-12-30.md).
  */
 
 import {
@@ -14,14 +14,6 @@ import {
   GARDEN_THEMES,
   type GangMember,
 } from '../gang/gang.data';
-import { KITCHEN_SET } from './kitchenGang.data';
-import { DISCO_SET } from './disco/gang.disco.data';
-import { TOY_SET } from './toyshop/gang.toy.data';
-import { BOWLING_SET } from './bowling.gang';
-import { FUNFAIR_GANG } from './funfair.gang';
-import { OFFICE_SET } from './office.gang';
-import { STADIUM_GANG } from './stadium.gang';
-import { WORKSHOP_SET } from './workshop.gang';
 
 export interface GangMarkColours {
   /** The neckerchief's cloth, its patch, the brow (and the neckerchief's edge), and the pale rim behind the brow. */
@@ -61,36 +53,38 @@ const GARDEN_SET: GangSet = {
   standIn: { rubber_duck: 'gang_mole', seagull: 'gang_crowling' },
 };
 
-/** One row a world. */
-export const GANG_SETS: Readonly<Record<string, GangSet>> = {
-  garden: GARDEN_SET,
-  kitchen: KITCHEN_SET,
-  toyshop: TOY_SET,
-  workshop: WORKSHOP_SET,
-  funfair: FUNFAIR_GANG,
-  office: OFFICE_SET,
-  bowling: BOWLING_SET,
-  disco: DISCO_SET,
-  stadium: STADIUM_GANG,
-};
+/** By place: the Garden, and each place whose pack is in. Added to by `addGang` only. */
+export const GANG_SETS: Readonly<Record<string, GangSet>> = { garden: GARDEN_SET };
 
-export const GANG_PLACE_IDS: readonly string[] = Object.keys(GANG_SETS);
+/** Every member of every gang that is in. */
+export const ALL_MEMBERS: readonly GangMember[] = [...GARDEN_SET.members];
+
+/** The loot ids of every gang that is in (no repeats). */
+export const ALL_LOOT: readonly string[] = [...GARDEN_SET.loot];
+
+type Heard = (set: GangSet) => void;
+const listeners: Heard[] = [];
+
+/** Calls `then` with every gang that is in, and with each that comes later (for tables made from them). */
+export function whenGang(then: Heard): void {
+  Object.values(GANG_SETS).forEach(then);
+  listeners.push(then);
+}
+
+/** Adds a place's gang to the tables above (its pack has arrived). A second time is nothing. */
+export function addGang(place: string, set: GangSet): void {
+  if (Object.hasOwn(GANG_SETS, place)) return;
+  (GANG_SETS as Record<string, GangSet>)[place] = set;
+  (ALL_MEMBERS as GangMember[]).push(...set.members);
+  (ALL_LOOT as string[]).push(...set.loot.filter((id) => !ALL_LOOT.includes(id)));
+  for (const then of listeners) then(set);
+}
 
 export const setOf = (place: string | undefined): GangSet | undefined =>
   place !== undefined && Object.hasOwn(GANG_SETS, place) ? GANG_SETS[place] : undefined;
 
-/** Every member of every gang. */
-export const ALL_MEMBERS: readonly GangMember[] = Object.values(GANG_SETS).flatMap(
-  (s) => s.members,
-);
-
 export const memberOf = (id: string | undefined): GangMember | undefined =>
   id === undefined ? undefined : ALL_MEMBERS.find((m) => m.id === id);
-
-/** The loot ids of every gang (no repeats). */
-export const ALL_LOOT: readonly string[] = [
-  ...new Set(Object.values(GANG_SETS).flatMap((s) => s.loot)),
-];
 
 /** The place whose gang a member id belongs to (the Garden when it is nobody's). */
 export const placeOfMember = (id: string): string =>

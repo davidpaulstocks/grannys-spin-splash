@@ -1,6 +1,6 @@
 /**
  * Every number of the Football Stadium's stage (docs/WORLD_STADIUM_2026-12-30.md): the sheet of painted things and where each stands,
- * the pitch's lines, the goal, the ad boards, the stands (the switch and the air are in `stadiumGate.data.ts`). Placed as the Garden's flats are: `x` in half-widths of the view
+ * the pitch's lines, the goal, the ad boards, the stands (the air is in `stadiumAir.data.ts`). Placed as the Garden's flats are: `x` in half-widths of the view
  * at rest, `z` a share of the eye's distance (behind the play plane is negative), `h` a seen height as a share of the view's height.
  */
 

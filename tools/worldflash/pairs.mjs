@@ -12,7 +12,8 @@ const env = (k, d) => Number(process.env[k] ?? d);
 const [w, h] = [env('W', 390), env('H', 844)];
 
 const WATCH = `(async () => {
-  const flag = await import('/src/r3d/diorama/dioramaFlag.ts');
+  // A built game has no such file: its stage's share is then not known, only what is on the screen.
+  const flag = await import('/src/r3d/diorama/dioramaFlag.ts').catch(() => ({ stageShown: { share: NaN } }));
   window.__wf = { on: false, t0: 0, log: [] };
   const f = () => {
     requestAnimationFrame(f);

@@ -14,9 +14,9 @@ import { rigsOf } from '../../src/r3d/worlds/placeRigs';
 import { rosterFor } from '../../src/scenes/carnival/surprise/bigRoster.data';
 import { regularFlungPath, regularPath } from '../../src/scenes/carnival/regulars';
 import { STADIUM_GANG_MEMBERS } from '../../src/scenes/carnival/worlds/stadium.gang';
-import { GANG_PLACE_IDS } from '../../src/scenes/carnival/worlds/gangSets';
-import { CURTAIN } from '../../src/worldflash/stageCurtain.data';
-import { closeMs, curtainReady, newCalm } from '../../src/worldflash/stageCurtainRules';
+import { PACKS } from '../../src/scenes/carnival/worlds/packLoaders';
+import { CURTAIN } from '../../src/r3d/worlds/curtain/stageCurtain.data';
+import { closeMs, curtainReady, newCalm } from '../../src/r3d/worlds/curtain/stageCurtainRules';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -75,7 +75,7 @@ describe('big surprises', () => {
     funfair: ['candyfloss'],
   };
   it('are bodies wherever there is a model or a skeleton of them', () => {
-    for (const place of GANG_PLACE_IDS) {
+    for (const place of ['garden', ...Object.keys(PACKS)]) {
       const pictures = specsByPicture(place);
       const flat = rosterFor(place)
         .map((e) => e.file)

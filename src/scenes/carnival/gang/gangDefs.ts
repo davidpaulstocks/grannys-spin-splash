@@ -8,7 +8,7 @@ import { queuePicture } from '../../../utils/onDemandArt';
 import { regularFlungPath, regularKey, regularFlungKey, regularPath } from '../regulars';
 import type { BehaviourId, TargetArt, TargetDef } from '../targets.data';
 import type { GangMember } from './gang.data';
-import { ALL_MEMBERS, setOf } from '../worlds/gangSets';
+import { setOf, whenGang } from '../worlds/gangSets';
 
 const artOf = (m: GangMember): TargetArt =>
   m.art.type === 'regular'
@@ -30,10 +30,13 @@ const defOf = (m: GangMember): TargetDef => ({
   ...(m.art.type === 'regular' ? { flung: regularFlungKey(m.art.id) } : {}),
 });
 
-/** Every gang member's def, for the place-cast lookup and the family pools. */
-export const GANG_TARGETS: readonly TargetDef[] = ALL_MEMBERS.map(defOf);
-
-export const GANG_IDS: readonly string[] = ALL_MEMBERS.map((m) => m.id);
+/** Every gang member's def, for the place-cast lookup and the family pools; and their ids. A place's join when its pack arrives. */
+export const GANG_TARGETS: readonly TargetDef[] = [];
+export const GANG_IDS: readonly string[] = [];
+whenGang((set) => {
+  (GANG_TARGETS as TargetDef[]).push(...set.members.map(defOf));
+  (GANG_IDS as string[]).push(...set.members.map((m) => m.id));
+});
 
 /** Queues the pictures of the gang of `placeId` (a no-op for a place with none). */
 export function queueGangArt(scene: Phaser.Scene, placeId: string): void {

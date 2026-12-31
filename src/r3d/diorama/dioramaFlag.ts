@@ -25,7 +25,7 @@ export function dioramaAsked(
 export const stageShown = {
   share: 0,
   still: false,
-  /** A curtain is shut over the change of world (`worldflash/stageCurtain.ts`): the stage need not fade in, and all its bodies are stood up at once. */
+  /** A curtain is shut over the change of world (`r3d/worlds/curtain/stageCurtain.ts`): the stage need not fade in, and all its bodies are stood up at once. */
   covered: false,
   /** The place's first bodies are standing (true where it has none). */
   bodies: true,

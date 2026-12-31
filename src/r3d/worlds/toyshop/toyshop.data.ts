@@ -1,14 +1,10 @@
 /**
- * Every number of the Toy Shop's diorama (docs/WORLD_TOYSHOP_2026-12-30.md): the switch, the atlas of painted props, where each stands, the shelf wall
+ * Every number of the Toy Shop's diorama (docs/WORLD_TOYSHOP_2026-12-30.md): the atlas of painted props, where each stands, the shelf wall
  * that takes the fence's place, the floor, the wall and the shop's air. Placed as the Garden's flats are: `x` in half-widths of the view at rest,
  * `z` a share of the eye's distance, `h` the seen height as a share of the view's height, `lift` the foot's height in its own heights.
  */
 
 import type { AirSpec } from '../airSpec';
-
-/** The kill switch: false and the Toy Shop keeps its painted backdrop. `?toystage=0` does the same in a test-link build. */
-export const TOYSTAGE_ON = true;
-export const TOYSTAGE_PARAM = 'toystage';
 
 /** The atlas of props: where each is painted, [x, y, w, h] in px of `TOY_SIZE`. */
 export const TOY_SIZE = { w: 1536, h: 1024 } as const;

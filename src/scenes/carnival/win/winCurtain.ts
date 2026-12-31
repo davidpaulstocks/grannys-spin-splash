@@ -3,8 +3,7 @@
 import type Phaser from 'phaser';
 
 import { dioramaWanted } from '../../../r3d/diorama/dioramaFlag';
-import { closeCurtain, prepareCurtain } from '../../../worldflash/stageCurtain';
-import { stageCurtainOn } from '../../../worldflash/worldCurtain';
+import { closeCurtain, prepareCurtain, stageCurtainOn } from '../../../worldflash/curtainDoor';
 
 /** How long after this world's own late pictures were asked for the next stage's models are, ms: they have the line to themselves by then. */
 const STAGE_AFTER_MS = 5000;
@@ -14,7 +13,8 @@ export function prefetchNextStage(scene: Phaser.Scene, next: string | null): voi
   if (!next || !stageCurtainOn() || !dioramaWanted(next)) return;
   scene.time.delayedCall(STAGE_AFTER_MS, () => {
     void prepareCurtain(next).catch(() => undefined);
-    void import('../../../r3d/worlds/prefetchPlace')
+    // Asked of the 3D's own chunk, so what it shares with the stage stays in it (as `fetchStage` does).
+    void import('../../../r3d/backstage')
       .then((m) => m.prefetchPlace(next))
       .catch((err: unknown) => console.warn('[r3d] next place not fetched ahead:', err));
   });

@@ -11,7 +11,7 @@ import {
   MOMENT_WAVE,
   type MomentKind,
 } from '../bigmoment/bigMoment.data';
-import { GANG_SETS } from '../worlds/gangSets';
+import { setOf } from '../worlds/gangSets';
 import { momentIds, momentIn } from '../bigmoment/bigMomentRules';
 import { WAVES_PER_ROUND } from '../carnival.data';
 import type { BehaviourId, TargetArt } from '../targets.data';
@@ -133,7 +133,9 @@ const plans = new Map<string, Feature[]>();
 
 /** The features of lap `round` (0-based) in `placeId`, by wave. Pure: the same place and lap always give the same plan. */
 export function featurePlan(placeId: string, round: number): Feature[] {
-  const key = `${placeId}|${round}`;
+  // A place's plan is another one once its gang is in (its pack arrives before it is played).
+  const gang = placeId !== 'garden' && setOf(placeId) !== undefined;
+  const key = `${placeId}|${round}|${gang}`;
   const had = plans.get(key);
   if (had) return had;
   const themes: WaveTheme[] = themeSequence(placeId, round);
@@ -147,7 +149,7 @@ export function featurePlan(placeId: string, round: number): Feature[] {
     if (t.lead) taken.add(i + 1);
   });
   const out: Feature[] = [];
-  const kind = momentIn(journeyIndex(placeId), round, placeId !== 'garden' && Object.hasOwn(GANG_SETS, placeId));
+  const kind = momentIn(journeyIndex(placeId), round, gang);
   const wave = [pace.momentIn ?? MOMENT_WAVE[kind], MOMENT_WAVE[kind], 3, 4].find(
     (w) => w > 1 && !taken.has(w),
   );

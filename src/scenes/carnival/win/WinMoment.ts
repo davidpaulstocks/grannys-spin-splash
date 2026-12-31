@@ -17,6 +17,7 @@ import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { coldOpenOn } from '../coldopen/coldOpenArm';
 import { bakeFreedArt } from '../freed/freedArt';
+import { fetchNextCode } from '../prefetchNext';
 import { stepAsideForWin } from '../progress/attachProgress';
 import { openBand } from '../band/openBand';
 import { clearLosses, freedCount, freedIndices, lossesIn, starsOf, withFreed } from './album';
@@ -113,6 +114,8 @@ export class WinMoment {
   /** Starts the moment; `next` is the next place's id (null at the journey's end). The round's coins are already on the counter. */
   show(_gold: number, next: string | null): void {
     this._clear();
+    // Here since early in this world; a fetch that failed then has the length of the moment to be tried again.
+    if (next) fetchNextCode(next);
     const scene = this._scene;
     bakeWinArt(scene);
     bakeFreedArt(scene);

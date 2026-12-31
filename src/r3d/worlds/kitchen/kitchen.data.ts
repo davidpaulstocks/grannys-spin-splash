@@ -2,16 +2,10 @@
  * Every number of the Kitchen's 3D stage (docs/WORLD_KITCHEN_2026-12-30.md): a morning kitchen seen from the floor, a paper theatre
  * like the Garden's. Lengths are shares as in `diorama/diorama.data.ts`: `x` in half-widths of the view as seen at rest, `z` a share
  * of the eye's distance (behind the play plane is negative), `h` the seen height as a share of the view's height. The set is painted at
- * load on a canvas (nothing is downloaded). One switch takes it all away (`?kitchen=0` in a test-link build).
+ * load on a canvas (nothing is downloaded). One switch takes it all away (`stagePlaces.data.ts`; `?kitchen=0` in a test-link build).
  */
 
-import { featureOn } from '../../../systems/featureSwitch';
 import type { AirSpec } from '../airSpec';
-
-/** The kill switch: false and the Kitchen is the painted backdrop again. */
-export const KITCHEN_3D_ON = true;
-export const KITCHEN_PARAM = 'kitchen';
-export const kitchenOn = (): boolean => featureOn(KITCHEN_PARAM, KITCHEN_3D_ON);
 
 /** The picture's own ink and the few colours of the set (sRGB hex). The wall and floor sit back: low in saturation, so the creatures read. */
 export const KC = {

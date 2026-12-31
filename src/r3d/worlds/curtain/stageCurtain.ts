@@ -7,12 +7,11 @@
 
 import type Phaser from 'phaser';
 
-import { WORLD_DEFS } from '../entities/world/world.data';
-import { dioramaWanted, stageShown } from '../r3d/diorama/dioramaFlag';
+import { WORLD_DEFS } from '../../../entities/world/world.data';
+import { dioramaWanted, stageShown } from '../../diorama/dioramaFlag';
+import { paintHalf, paintPelmet, paintPlaque } from './curtainArt';
 import { CURTAIN, CURTAIN_LOOK } from './stageCurtain.data';
 import { closeMs, curtainReady, newCalm } from './stageCurtainRules';
-
-type Art = typeof import('./curtainArt');
 
 interface Up {
   readonly el: HTMLElement;
@@ -25,7 +24,6 @@ interface Up {
   parting: boolean;
 }
 
-let art: Art | null = null;
 let made: Up | null = null;
 let up: Up | null = null;
 
@@ -56,14 +54,12 @@ function build(next: string): Up {
   const pelmet = part(`left:0;right:0;top:0;height:${CURTAIN.pelmet * 100}%;transform:translateY(-130%);`);
   const plaque = part('left:50%;top:0;transform:translate(-50%,-140%);');
   const [w, h] = [window.innerWidth, window.innerHeight];
-  if (art) {
-    wear(l, art.paintHalf(w * CURTAIN.half, h));
-    wear(r, art.paintHalf(w * CURTAIN.half, h), true);
-    wear(pelmet, art.paintPelmet(w, h * CURTAIN.pelmet));
-    const p = art.paintPlaque(nameOf(next), Math.min(w * 0.88, 620), h * CURTAIN.cord);
-    p.canvas.style.cssText = `display:block;width:${p.w}px;height:${p.h}px;`;
-    plaque.appendChild(p.canvas);
-  }
+  wear(l, paintHalf(w * CURTAIN.half, h));
+  wear(r, paintHalf(w * CURTAIN.half, h), true);
+  wear(pelmet, paintPelmet(w, h * CURTAIN.pelmet));
+  const p = paintPlaque(nameOf(next), Math.min(w * 0.88, 620), h * CURTAIN.cord);
+  p.canvas.style.cssText = `display:block;width:${p.w}px;height:${p.h}px;`;
+  plaque.appendChild(p.canvas);
   el.append(l, r, plaque, pelmet);
   return { el, next, halves: [l, r], pelmet, plaque, armed: false, parting: false };
 }
@@ -74,9 +70,8 @@ const take = (next: string): Up => {
   return own;
 };
 
-/** Fetches its drawing and paints it for `next`, well ahead of the change. */
+/** Paints it for `next`, well ahead of the change. */
 export async function prepareCurtain(next: string): Promise<void> {
-  art ??= await import('./curtainArt');
   await document.fonts?.load('700 40px Fredoka').catch(() => undefined);
   if (!up) made = build(next);
 }

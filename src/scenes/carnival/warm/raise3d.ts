@@ -8,7 +8,7 @@ import { holdBodies, releaseBodies } from '../../../r3d/creatures/PendingBodies'
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
 import { world3dOn } from '../../../r3d/world3d/world3dArm';
 import { r3dLate } from '../../../r3d/world3d/world3dFunnel';
-import { curtainOver } from '../../../worldflash/stageCurtain';
+import { curtainOver } from '../../../worldflash/curtainDoor';
 import { backstageDone } from './backstageGate';
 
 /** The loading screen waits no longer than this for the launcher to be in Granny's hands, ms. */

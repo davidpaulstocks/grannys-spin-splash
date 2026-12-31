@@ -5,14 +5,10 @@
  * been drawn and faded in, or after a cap. A world with no stage never gets it.
  */
 
-import { dioramaWanted, stageShown } from '../r3d/diorama/dioramaFlag';
-import { r3dAvailable } from '../r3d/r3dFlag';
-import { WORLD_DEFS } from '../entities/world/world.data';
-import { polish2On } from '../polish2/polish2';
-import { featureOn } from '../systems/featureSwitch';
-import { changeUnder } from './stageCurtain';
-import { curtainMayGo, curtainWanted } from './worldCurtainRules';
-import { WORLDFLASH, WORLDFLASH_ON } from './worldflash.data';
+import { dioramaWanted, stageShown } from '../../diorama/dioramaFlag';
+import { WORLD_DEFS } from '../../../entities/world/world.data';
+import { curtainMayGo, curtainWanted } from './paperCardRules';
+import { WORLDFLASH } from '../../../worldflash/worldflash.data';
 
 const ID = 'world-curtain';
 let up: HTMLElement | null = null;
@@ -32,19 +28,9 @@ function build(name: string): HTMLElement {
   return el;
 }
 
-/** Whether the change of world wears the theatre curtain (`stageCurtain.ts`), not this card. */
-export const stageCurtainOn = (): boolean =>
-  polish2On('curtain') && featureOn('worldflash', WORLDFLASH_ON) && r3dAvailable();
-
 /** Raises the cover for a change to `nextId` if that world is on the stage; call it as the scene restarts. */
-export function raiseWorldCurtain(nextId: string | null | undefined): void {
-  if (!nextId || typeof document === 'undefined') return;
-  if (stageCurtainOn()) return changeUnder(nextId);
-  const wanted = curtainWanted(
-    featureOn('worldflash', WORLDFLASH_ON) && r3dAvailable(),
-    dioramaWanted(nextId),
-  );
-  if (!wanted) return;
+export function raiseCard(nextId: string): void {
+  if (!curtainWanted(true, dioramaWanted(nextId))) return;
   up?.remove();
   const el = (up = build(nameOf(nextId)));
   document.body.appendChild(el);

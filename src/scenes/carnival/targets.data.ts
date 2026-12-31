@@ -209,13 +209,13 @@ const BY_ID = new Map(
     ...PLACE_BOSS_TARGETS,
     ...SET_PIECE_TARGETS,
     ...PLACE_CAST_TARGETS,
-    ...GANG_TARGETS,
   ].map((d) => [d.id, d] as const),
 );
 
 /** The def called `id`; throws on a typo so a bad table fails at once. */
 export function targetDef(id: string): TargetDef {
-  const def = BY_ID.get(id);
+  // The gangs' are looked up as they stand: a later place's join when its pack arrives.
+  const def = BY_ID.get(id) ?? GANG_TARGETS.find((d) => d.id === id);
   if (!def) throw new Error(`Unknown carnival target: ${id}`);
   return def;
 }

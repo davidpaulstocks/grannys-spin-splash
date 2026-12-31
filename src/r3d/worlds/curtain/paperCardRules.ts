@@ -1,6 +1,6 @@
 /** When the world-change cover may go (pure, unit-tested). */
 
-import { WORLDFLASH } from './worldflash.data';
+import { WORLDFLASH } from '../../../worldflash/worldflash.data';
 
 /**
  * True once the cover may fade: the stage has been seen to start over (`sawLow`: the old scene's stage is gone) and is

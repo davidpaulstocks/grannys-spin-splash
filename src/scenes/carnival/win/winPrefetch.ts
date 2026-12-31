@@ -31,6 +31,7 @@ import {
   type Picture,
 } from './winKeys';
 import { LAUNCHER_DEFS, launcherDef } from '../launchers/launcherDefs';
+import { loadPack } from '../worlds/worldPacks';
 
 /**
  * Launchers whose pictures are fetched ahead for the next world: the first one only (it may be in hand
@@ -61,35 +62,41 @@ export function winPictures(placeId: string): Picture[] {
 export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
   scene.time.delayedCall(WIN_PREFETCH_MS, () => {
     if (!scene.sys.isActive()) return;
+    const next = placeAt(journeyIndex(placeId) + 1);
     // A bake a frame (the three together were one 32 ms frame mid-wave on a phone slowed four times).
     runWarm(scene, [
       { name: 'win art', run: () => bakeWinArt(scene) },
       { name: 'freed art', run: () => bakeFreedArt(scene) },
       { name: 'blots', run: () => bakeBlots(scene) },
     ]);
-    let queued = false;
     for (const p of winPictures(placeId))
       addPictureDecoded(scene, p.key, p.path, () => {
         queuePicture(scene, p.key, p.path);
         if (!scene.load.isLoading()) scene.load.start();
       });
-    // The next world's own pictures (its villain's poses, its swoopers), so its art gate has nothing to wait for.
-    const next = placeAt(journeyIndex(placeId) + 1);
-    const gun = launcherDef(saveManager.load().selectedGunId) ?? LAUNCHER_DEFS[0];
-    if (next && gun) {
-      const before = scene.load.list.size;
-      queueCarnivalArt(scene, next, gun);
-      // With launchers won at the padlocks the next world opens with one not yet in hand: its pictures too.
-      const owned = saveManager.load().unlockedGuns;
-      const coming = prizeOn()
-        ? LAUNCHER_DEFS.filter((g) => !owned.includes(g.id)).slice(0, PRIZES_AHEAD)
-        : [];
-      for (const g of coming) queueCarnivalArt(scene, next, g);
-      // The one thing the next world's own gate would still ask for: the small picture of the world after it.
-      preloadWorldThumb(scene, placeAt(journeyIndex(placeId) + 2));
-      queued = scene.load.list.size > before;
-    }
-    if (queued && !scene.load.isLoading()) scene.load.start();
-    prefetchNextStage(scene, next);
+    // The next world's own pictures: which they are is in its pack (asked for earlier in the world; here again if that failed).
+    if (next)
+      void loadPack(next).then(() => {
+        if (!scene.sys.isActive()) return;
+        queueNextWorld(scene, placeId, next);
+        prefetchNextStage(scene, next);
+      });
   });
+}
+
+/** Queues the next world's own pictures (its villain's poses, its swoopers), so its art gate has nothing to wait for. */
+function queueNextWorld(scene: Phaser.Scene, placeId: string, next: string): void {
+  const gun = launcherDef(saveManager.load().selectedGunId) ?? LAUNCHER_DEFS[0];
+  if (!gun) return;
+  const before = scene.load.list.size;
+  queueCarnivalArt(scene, next, gun);
+  // With launchers won at the padlocks the next world opens with one not yet in hand: its pictures too.
+  const owned = saveManager.load().unlockedGuns;
+  const coming = prizeOn()
+    ? LAUNCHER_DEFS.filter((g) => !owned.includes(g.id)).slice(0, PRIZES_AHEAD)
+    : [];
+  for (const g of coming) queueCarnivalArt(scene, next, g);
+  // The one thing the next world's own gate would still ask for: the small picture of the world after it.
+  preloadWorldThumb(scene, placeAt(journeyIndex(placeId) + 2));
+  if (scene.load.list.size > before && !scene.load.isLoading()) scene.load.start();
 }
