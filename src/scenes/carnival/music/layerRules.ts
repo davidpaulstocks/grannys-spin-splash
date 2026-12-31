@@ -29,6 +29,13 @@ export function layerEnds(count: number, sizes: readonly number[] = LAYERS.sizes
   return ends;
 }
 
+/** How many layers the baseline plays of `layers`: `share` of them rounded up, never the top one (at least one when there are two or more). */
+export function baseLayers(layers: number, share: number): number {
+  if (share <= 0 || layers <= 0) return 0;
+  const most = Math.max(1, layers - 1);
+  return Math.min(most, Math.ceil(layers * share), layers);
+}
+
 /** The kept layers (the floor), the layers playing, and how many bars have passed with no splash. */
 export interface LiveState {
   readonly floor: number;
@@ -83,16 +90,17 @@ export function layersFor(
   s: LiveState,
   layers: number,
   bossShare: number,
+  base = 0,
 ): number {
   switch (mode) {
     case 'calm':
       return Math.min(1, layers);
     case 'boss':
-      return bossLayers(bossShare, layers);
+      return Math.max(bossLayers(bossShare, layers), Math.min(base, layers));
     case 'burst':
       return layers;
     default:
-      return Math.min(layers, Math.max(s.floor, s.live));
+      return Math.min(layers, Math.max(s.floor, s.live, base));
   }
 }
 

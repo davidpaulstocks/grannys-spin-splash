@@ -8,6 +8,7 @@
  * the burst and the roll-call (`carnivalRenderClimax.ts`). `pass` says which parts sound.
  */
 
+import { fullBandShare } from '../scenes/carnival/music/fullBand';
 import { compileSeats } from '../audio/orchestra/compiledScore';
 import type { Conductor } from '../audio/orchestra/Conductor';
 import { OPEN } from '../audio/orchestra/duress';
@@ -100,7 +101,7 @@ export function scheduleWorld(s: ScriptStage, pass: RenderPass): Splash[] {
   const spb = conductor.metre.stepsPerBar;
   const bar = spb * conductor.stepSeconds;
   const times = splashTimes();
-  const band = new LiveBand(plan, leadIndex);
+  const band = new LiveBand(plan, leadIndex, fullBandShare(false));
   const hum = new HumDirector(s.player);
   Object.assign(hum, { enabled: true, voice: HUM_VOICE, holdNotes: true });
   hum.reset(graph, conductor, ctx);

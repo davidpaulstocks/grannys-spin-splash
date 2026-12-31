@@ -1,11 +1,8 @@
 /**
  * The Carnival's music (docs/CARNIVAL_MUSIC_BUILD_2026-12-23.md): the player plays the tune, one splash a note
- * of Granny's theme (`SplatSinger`), and builds the band by playing: every bar with a splash brings a layer in
- * on the next bar line, and when the splashing stops the extra layers leave within two or three bars, while
- * each wave cleared keeps a layer for the world (`LiveBand`). The boss is a drum duet. How the band plays from
- * moment to moment is `Expression`'s, how loud and how far under water `BandMood`'s, the cage, the burst and
- * the roll-call `Climax`'s. It owns no sound of its own; it asks the orchestra (through a small port, so tests
- * drive it without audio).
+ * (`SplatSinger`), over a band that opens at its baseline (`FULL_BAND`) and grows by playing (`LiveBand`). The
+ * boss is a drum duet; `Expression` is how the band plays, `BandMood` how loud, `Climax` the cage and the burst.
+ * It owns no sound; it asks the orchestra through a small port, so tests drive it without audio.
  */
 
 import { compileSeats } from '../../../audio/orchestra/compiledScore';
@@ -18,6 +15,7 @@ import { BossVoice } from './BossVoice';
 import { Climax } from './Climax';
 import { Expression } from './Expression';
 import { chargeCode } from './expressionRules';
+import { fullBandShare } from './fullBand';
 import { KEEP_MS, KEPT } from './keptBands';
 import { LiveBand } from './LiveBand';
 import { BOSS_VOICE, MAX_CALLS_PER_FRAME, SINGERS_BAND_SHARE } from './music.data';
@@ -64,6 +62,8 @@ export class CarnivalMusic {
     private readonly _port: OrchestraPort,
     private readonly _lowPower: boolean,
     private readonly _clock: () => number = () => performance.now(),
+    /** Baseline share of layers (null: from the switch and device; 0: a bare start). */
+    private readonly _baseShare: number | null = null,
   ) {
     this._log = new NoteLog(_clock);
     this._bars = new BarClock(_port);
@@ -86,7 +86,11 @@ export class CarnivalMusic {
     const metre = metreOf(score, score.bpm);
     const lead = leadOf(compileSeats(score, this._plan.total, metre));
     this._lead = lead.index;
-    this._band = new LiveBand(this._plan, this._lead);
+    this._band = new LiveBand(
+      this._plan,
+      this._lead,
+      this._baseShare ?? fullBandShare(this._lowPower),
+    );
     const kept = KEPT.get(worldId);
     if (kept && this._clock() - kept.at < KEEP_MS) this._band.restore(kept.state);
     this._singer.reset(score, lead.voice);
@@ -148,10 +152,7 @@ export class CarnivalMusic {
     this._port.onSpinnerHit(s);
   }
 
-  /**
-   * The tough-target note. A splash that already sounded its own note swallows it; the send-off plays
-   * the top of the chord. False when no band is playing (the caller then falls back to its own tone).
-   */
+  /** The tough-target note (a splash that just sounded swallows it; the send-off plays the chord's top). False when no band plays. */
   bonk(final: boolean, nowMs: number): boolean {
     if (!this._on) return false;
     if (final)
@@ -196,7 +197,7 @@ export class CarnivalMusic {
     this.climax.ouch();
   }
 
-  /** Per frame: moves the layers on at each bar line, reads the game's beats, mixes the band (and keeps the note queues drained). */
+  /** Per frame: layers on at each bar line, the game's beats read, the band mixed, the note queues drained. */
   update(silenced: readonly boolean[], hush: boolean, singing: number, watch: MusicWatch): void {
     if (!this._on) return;
     this._watch(watch, singing);

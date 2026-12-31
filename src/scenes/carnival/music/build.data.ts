@@ -63,3 +63,13 @@ export const LAYERS = {
  * mark (2/3, where the orchestra adds the finale lines: the boss's last phase); the burst opens all the way.
  */
 export const BRIGHT = { floor: 0.35, span: 0.36, top: 0.65 } as const;
+
+/**
+ * The band's baseline (docs/MUSIC_COMPLETENESS_2026-12-31.md): a world no longer opens bare. The band plays
+ * this share of its layers (rounded up, the top layer always left to the player) from the first bars, coming in
+ * one layer a bar so the opening is not a wall; what is splashed adds the top layer, the instruments hit, the
+ * ornaments, the brightness and the burst. A handheld plays a smaller share (its band is capped at ten seats).
+ * `FULL_BAND_ENABLED` is the kill switch (`?fullband=0` in a test-link build turns it off too).
+ */
+export const FULL_BAND = { share: 0.75, lowPowerShare: 0.6 } as const;
+export const FULL_BAND_ENABLED = true;

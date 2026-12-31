@@ -165,7 +165,7 @@ describe('the music over a scripted world: expression, hurts and the burst', () 
   function world(lowPower = false) {
     const p = port();
     const clock = { now: 0 };
-    const m = new CarnivalMusic(p, lowPower, () => clock.now);
+    const m = new CarnivalMusic(p, lowPower, () => clock.now, 0);
     m.start('garden', 12);
     const frame = (watch: Partial<MusicWatch> = {}, hush = false) => {
       clock.now += 50;

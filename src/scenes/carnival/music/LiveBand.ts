@@ -9,6 +9,7 @@ import { bits } from './NoteLog';
 import {
   LIVE_START,
   accompaniment,
+  baseLayers,
   barLine,
   keepAtLeast,
   layerEnds,
@@ -39,15 +40,25 @@ export class LiveBand {
   private readonly _extras = new Set<number>();
   private _hits = 0;
   private _bar: number | null = null;
+  private readonly _base: number;
+  private _baseNow: number;
   splats = 0;
   clears = 0;
 
   constructor(
     private readonly _plan: SeatPlan,
     lead: number,
+    baseShare = 0,
   ) {
     this._order = accompaniment(_plan.cap, lead);
     this._ends = layerEnds(this._order.length);
+    this._base = baseLayers(this._ends.length, baseShare);
+    this._baseNow = Math.min(1, this._base);
+  }
+
+  /** The baseline layers playing now (it comes in a layer a bar up to its target). */
+  get base(): number {
+    return this._baseNow;
   }
 
   /** How many layers the band has. */
@@ -94,15 +105,18 @@ export class LiveBand {
   reach(bar: number, canIdle = true): BarChange | null {
     if (this._bar === null) this._bar = bar;
     if (bar <= this._bar) return null;
-    const before = this._state.live;
+    const before = Math.max(this._state.live, this._baseNow);
+    this._baseNow = Math.min(this._base, this._baseNow + (bar - this._bar));
     const bars = Math.min(LAYERS.keep.length + 1, bar - this._bar);
     for (let i = 0; i < bars; i++) {
       const hits = i === 0 ? this._hits : 0;
+      if (hits > 0)
+        this._state = { ...this._state, live: Math.max(this._state.live, this._baseNow) };
       if (hits > 0 || canIdle) this._state = barLine(this._state, hits, this.layers);
     }
     this._hits = 0;
     this._bar = bar;
-    return { before, after: this._state.live };
+    return { before, after: Math.max(this._state.live, this._baseNow) };
   }
 
   /** The bar clock changed hands (the band started, or stopped): count bars from `bar` on, without moving the layers. */
@@ -112,7 +126,7 @@ export class LiveBand {
 
   /** Which seats play in `mode`. */
   mask(mode: MusicMode, bossShare: number): boolean[] {
-    const n = layersFor(mode, this._state, this.layers, bossShare);
+    const n = layersFor(mode, this._state, this.layers, bossShare, this._baseNow);
     return layerMask(this._plan.total, this._order, this._ends, n, this._extras, mode === 'burst');
   }
 
@@ -145,6 +159,7 @@ export class LiveBand {
 
   restore(s: BandState): void {
     this._state = keepAtLeast(LIVE_START, s.floor, this.layers);
+    this._baseNow = this._base;
     for (const e of s.extras) this.instrument(e);
     this.splats = s.splats;
     this.clears = s.clears;
