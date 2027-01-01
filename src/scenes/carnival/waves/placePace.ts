@@ -1,6 +1,8 @@
 /** A world's round shape (pure, unit-tested): which of the five wave slots it plays, and which clears light its padlocks. */
 
 import { WAVES_PER_ROUND } from '../carnival.data';
+import { fastWorld } from '../fastworlds/fastWorlds';
+import { FAST_PACE } from '../fastworlds/fastWorlds.data';
 import { quickPace } from '../gardenlen/gardenLen';
 import {
   MIDDLE_PACE,
@@ -15,6 +17,7 @@ import { stageOf } from '../wheel/stage';
 export function paceFor(placeId: string): PlacePace {
   const quick = quickPace(placeId);
   if (quick) return quick;
+  if (fastWorld(placeId)) return FAST_PACE;
   const i = stageOf(placeId);
   if (i < 0) return PLAIN_PACE;
   const opening = OPENING_PACES[i];

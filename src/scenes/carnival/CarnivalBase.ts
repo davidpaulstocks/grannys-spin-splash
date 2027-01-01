@@ -258,7 +258,6 @@ export abstract class CarnivalBase extends Phaser.Scene {
   /** Round one's opening: the cold open when its arm is on and its pictures are there, else the caging. */
   protected _startOpening(): void {
     this._coldOpen = startColdOpen(this._pieces());
-    if (!this._coldOpen) this._drama?.play(CAGING);
   }
 
   protected _fuseHost(): FuseHost {

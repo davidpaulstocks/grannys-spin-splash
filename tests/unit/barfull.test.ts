@@ -10,6 +10,7 @@ import {
   fullMark,
   gateStep,
 } from '../../src/scenes/carnival/barfull/barfullRules';
+import { forceFastWorlds } from '../../src/scenes/carnival/fastworlds/fastWorlds';
 import { setGoalProgress } from '../../src/scenes/carnival/goalbar/goalbarState';
 import { segmentOf } from '../../src/scenes/carnival/goalbar/goalbarRules';
 import { WaveDirector, type DirectorView } from '../../src/scenes/carnival/waveDirector';
@@ -24,7 +25,10 @@ const VIEW: DirectorView = {
 };
 const rng = (): number => 0.37;
 
-afterEach(() => setGoalProgress(0, 0));
+afterEach(() => {
+  setGoalProgress(0, 0);
+  forceFastWorlds(null);
+});
 
 describe('the full bar', () => {
   it('is full exactly at the last padlock mark, in every round', () => {
@@ -109,6 +113,7 @@ describe('the wave director with a full bar', () => {
     expect(d.approaching).toBe(true);
   });
   it('works for every place and does nothing while the bar is not full', () => {
+    forceFastWorlds(false); // two crowds nobody has to hit are over inside the 4 s this waits
     for (const place of ['garden', 'kitchen', 'workshop', 'toyshop', 'mountains', 'unknown']) {
       const d = new WaveDirector(rng, place);
       setGoalProgress(fullMark(0) - 1, 0);

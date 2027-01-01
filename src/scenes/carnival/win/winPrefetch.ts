@@ -92,28 +92,36 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
       { name: 'freed art', run: () => bakeFreedArt(scene) },
       { name: 'blots', run: () => bakeBlots(scene) },
     ]);
-    // The wheel's pictures: every world's small one (the ring, and the board the jet flies over).
-    if (wheelOn()) {
-      queueThumbs(scene, ALL_WORLDS);
-      queueWheelArt(scene, WHEEL_CARD_ART);
-      // The uplifted wheel flies the jet over the painted map to the world it landed on: those panels, a while before they show.
-      const landed = keptChoice(placeId)?.id;
-      if (upliftOn() && landed) queueFlightPanels(scene, placeId, landed, view.width, view.height);
-      if (!scene.load.isLoading()) scene.load.start();
-    }
-    for (const p of winPictures(placeId))
-      addPictureDecoded(scene, p.key, p.path, () => {
-        queuePicture(scene, p.key, p.path);
-        if (!scene.load.isLoading()) scene.load.start();
-      });
+    fetchAhead(scene, placeId);
     // The next world's own pictures: which they are is in its pack (asked for earlier in the world; here again if that failed).
     if (next)
       void loadPack(next).then(() => {
-        if (!scene.sys.isActive()) return;
-        queueNextWorld(scene, placeId, next);
-        prefetchNextStage(scene, next);
+        if (scene.sys.isActive()) prefetchNextStage(scene, next);
       });
   });
+}
+
+/** Everything the flight and the next world's first frame draw that is not in yet: a few seconds into a world, and once more as its villain comes (`fastworlds/`), so a fetch that failed is tried again while he is fought. */
+export function fetchAhead(scene: Phaser.Scene, placeId: string): void {
+  const next = wheelOn() ? nextPlaceId(placeId) : placeAt(journeyIndex(placeId) + 1);
+  // The wheel's pictures: every world's small one (the ring, and the board the jet flies over).
+  if (wheelOn()) {
+    queueThumbs(scene, ALL_WORLDS);
+    queueWheelArt(scene, WHEEL_CARD_ART);
+    // The uplifted wheel flies the jet over the painted map to the world it landed on: those panels, a while before they show.
+    const landed = keptChoice(placeId)?.id;
+    if (upliftOn() && landed) queueFlightPanels(scene, placeId, landed, view.width, view.height);
+    if (!scene.load.isLoading()) scene.load.start();
+  }
+  for (const p of winPictures(placeId))
+    addPictureDecoded(scene, p.key, p.path, () => {
+      queuePicture(scene, p.key, p.path);
+      if (!scene.load.isLoading()) scene.load.start();
+    });
+  if (next)
+    void loadPack(next).then(() => {
+      if (scene.sys.isActive()) queueNextWorld(scene, placeId, next);
+    });
 }
 
 /** Queues the next world's own pictures (its villain's poses, its swoopers), so its art gate has nothing to wait for. */

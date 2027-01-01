@@ -6,6 +6,8 @@ import { QUICK_MARKS, type LockMarks } from './gardenLen.data';
 import { EXPRESS_MARKS } from './express.data';
 import { expressNow } from './express';
 import { quickPace } from './gardenLen';
+import { fastWorld } from '../fastworlds/fastWorlds';
+import { FAST_MARKS } from '../fastworlds/fastWorlds.data';
 
 export const PLAIN_MARKS: LockMarks = {
   thresholds: LOCK_THRESHOLDS,
@@ -26,6 +28,7 @@ export function lockMarks(): LockMarks {
 /** The marks `placeId` plays by (pure; the quick Garden's only where its rules are on). */
 export function marksFor(placeId: string): LockMarks {
   if (expressNow(placeId)) return EXPRESS_MARKS;
+  if (fastWorld(placeId)) return FAST_MARKS;
   return quickPace(placeId) ? QUICK_MARKS : PLAIN_MARKS;
 }
 

@@ -4,6 +4,8 @@
  * by the timeline the tests hold the worlds to, so the two agree. Nothing here is drawn.
  */
 
+import { fastWorld } from '../fastworlds/fastWorlds';
+import { FAST_CROWDS } from '../fastworlds/fastWorlds.data';
 import { view } from '../../../utils/view';
 import { featureFor } from '../setpiece/setPieceRules';
 import { chainOn } from '../verb/verbArms';
@@ -74,11 +76,8 @@ export function swarmFlow(
   const nth = Math.max(0, paceFor(placeId).slots.indexOf(inRound));
   const garden = GARDEN_BALANCE_ON && placeId === 'garden';
   const gw = ctx.portrait ? GARDEN_WAVES.portrait : GARDEN_WAVES.landscape;
-  const row: readonly number[] = garden
-    ? gw
-    : ctx.portrait
-      ? SWARM.waves.portrait
-      : SWARM.waves.landscape;
+  const later = fastWorld(placeId) ? FAST_CROWDS : SWARM.waves;
+  const row: readonly number[] = garden ? gw : ctx.portrait ? later.portrait : later.landscape;
   const full = (garden ? row[nth] : row[Math.min(nth, row.length - 1)]) || 20;
   const openBurst = nth === 0 ? openCount(ctx) : 0;
   const total = ctx.light ? Math.ceil(full * SWARM.lightScale) : full;

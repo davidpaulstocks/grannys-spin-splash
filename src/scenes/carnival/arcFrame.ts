@@ -3,6 +3,7 @@
 import type { ArcStage } from './ArcStage';
 import type { CageController } from './CageController';
 import { lockProgress } from './arcRules';
+import { cagedFromStart, opensAtOnce } from './fastworlds/fastWorlds';
 import type { CarnivalState } from './carnivalState';
 import { setGoalProgress } from './goalbar/goalbarState';
 import { openingArcClock } from './opening/openingClock';
@@ -38,6 +39,7 @@ export function arcFrame(
   );
   setGoalProgress(progress, s.round);
   p.cage?.update(dt, quiet ? -1 : progress, s.round);
-  arc.update(dt, openingArcClock(s) ?? coldClockMs ?? s.roundMs, arc.broken);
+  const roundMs = s.round === 0 && opensAtOnce(arc.placeId) ? cagedFromStart(s.roundMs) : s.roundMs;
+  arc.update(dt, openingArcClock(s) ?? coldClockMs ?? roundMs, arc.broken);
   p.drama?.update(dt * 1000);
 }

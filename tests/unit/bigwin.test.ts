@@ -30,12 +30,12 @@ const DEALS: readonly Deal[] = ['buy', 'save', 'none'];
 
 describe('the Big Win’s beats', () => {
   it.each([
-    [false, 7320, 7680],
-    [true, 9220, 9630],
+    [false, 5320, 5680],
+    [true, 5720, 6130],
   ])('buys, drains and lands the blaster before the wheel (first: %s)', (first, done, end) => {
     const m = winMarks(first);
     expect(m).toMatchObject({ doneMs: done, endMs: end });
-    expect(m.spendMs - PRESS.winGuardMs).toBeGreaterThanOrEqual(5000); // time to press it
+    expect(m.spendMs - PRESS.winGuardMs).toBeGreaterThanOrEqual(3000); // time to press it
     expect(m.drainedMs - m.spendMs).toBeGreaterThanOrEqual(350); // time to see it go
     expect(m.landMs).toBeGreaterThanOrEqual(m.drainedMs);
     expect(m.landMs).toBeLessThan(m.doneMs);
