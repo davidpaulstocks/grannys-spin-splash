@@ -27,10 +27,11 @@ export const LAUNCH_REVEAL_ONLY = true;
  * How long the two presses wait for the player, ms (the owner, 2026-12-31, on his phone: "there wasn't really any time at all to
  * actually buy the gun... I thought we were going to let the player press the button... to spin the wheel"). The BUY button waits
  * this long, then buys itself; the wheel this long, then pulls itself: an idle player is never stuck, and a press is at once.
+ * 3 s each since 2027-01-01 (docs/LAST_CHANCE_PLAN_2027-01-01.md; they were 5 and 4 s, 6.5 and 5 on a first win).
  */
 export const WAIT = {
-  buyMs: { later: 5000, first: 6500 },
-  pullMs: { later: 4000, first: 5000 },
+  buyMs: { later: 3000, first: 3000 },
+  pullMs: { later: 3000, first: 3000 },
 } as const;
 
 /** The sequence's lengths. The blaster is bought in A (since 2026-12-31): the time that takes came out of C and D, so the whole is as long as it was. */
@@ -76,7 +77,7 @@ export const FIRST_TIMES: RewardTimes = {
 };
 
 /** The longest an untouched sequence may be: 8,400 and 11,500 before the two presses waited (`WAIT`), and exactly what the waits added. */
-export const TOTAL_CAP_MS = { later: 16130, first: 20780 } as const;
+export const TOTAL_CAP_MS = { later: 13130, first: 15280 } as const;
 
 /** What a press may and may not do (the ladder is `pressAct`). */
 export const PRESS = {

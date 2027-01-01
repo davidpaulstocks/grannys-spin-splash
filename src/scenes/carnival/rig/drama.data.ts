@@ -47,6 +47,12 @@ export const CAGING: readonly DramaRow[] = [
   { t: 3000, action: 'drain' },
 ];
 
+/** A world that opens at once (`fastworlds/`): the cage hangs there, its bars glint and the colour drains while the player throws. */
+export const ALREADY_CAGED: readonly DramaRow[] = [
+  { t: 0, action: 'drain' },
+  { t: 300, action: 'glint' },
+];
+
 /** The freeing shot list; `lock` rows are skipped by play (progress breaks the locks) but run by the rig loop. */
 export const FREEING: readonly DramaRow[] = [
   { t: 0, action: 'lock', p: { n: 1 } },

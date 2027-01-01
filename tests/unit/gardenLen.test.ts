@@ -4,6 +4,7 @@ const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
 vi.mock('../../src/config', () => ({ LOW_POWER: false }));
 
+import { forceFastWorlds } from '../../src/scenes/carnival/fastworlds/fastWorlds';
 import { afterBossS } from '../../src/dev/sessionModel';
 import { BT_EXPERIMENTS, FORCEABLE_EXPERIMENTS } from '../../src/systems/experiments.data';
 import { featureOn } from '../../src/systems/featureSwitch';
@@ -129,6 +130,7 @@ describe("the quick Garden's padlocks", () => {
     expect(PLAIN_MARKS.earliestMs).toEqual([]);
   });
   it('are exactly the plain game elsewhere, in the long arm and with ?quick=0', () => {
+    forceFastWorlds(false); // worlds two to five have marks of their own (`fastWorlds.test.ts`)
     useMarksFor('kitchen');
     expect(lockMarks()).toBe(PLAIN_MARKS);
     expect(fullMark(0)).toBe(54);
@@ -140,5 +142,6 @@ describe("the quick Garden's padlocks", () => {
     expect(quickRulesOn(' ?quick=0'.trim(), true)).toBe(false);
     expect(quickRulesOn('', true)).toBe(true);
     expect(quickRulesOn('?quick=0', false)).toBe(true);
+    forceFastWorlds(null);
   });
 });
