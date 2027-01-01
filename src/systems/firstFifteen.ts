@@ -20,8 +20,8 @@ export function hit15Bucket(ownHits: number): 'low' | 'ok' {
 }
 
 /** A shot's kind as the first-throw name: a pulled (or perfect) throw is `pull`, a lob or an unknown one `tap` (pure). */
-export function throwKindOf(shot: { readonly kind: string } | null | undefined): ThrowKind {
-  return shot && (shot.kind === 'pull' || shot.kind === 'perfect') ? 'pull' : 'tap';
+export function throwKindOf(shot: { readonly kind: string; readonly click?: boolean } | null | undefined): ThrowKind {
+  return shot && !shot.click && (shot.kind === 'pull' || shot.kind === 'perfect') ? 'pull' : 'tap';
 }
 
 /** The player's own bomb hit something; counted until the 15 s mark is decided. */

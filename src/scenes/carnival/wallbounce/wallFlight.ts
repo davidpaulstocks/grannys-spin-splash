@@ -9,6 +9,7 @@ import { view } from '../../../utils/view';
 import { BOLT_SPEED } from '../carnival.data';
 import type { Bolt, Hittable } from '../controls/fire.types';
 import { steerBolt as steerPlain } from '../launchers/payloads/payFlight';
+import { trackClick } from '../deskclick/clickLock';
 import { bounceOffWalls, type Walls } from './wallRules';
 import { WALL } from './wallBounce.data';
 
@@ -31,6 +32,7 @@ export function steerBolt(
   strength: number,
   dt: number,
 ): void {
+  if (trackClick(b, things, dt)) return;
   steerPlain(b, things, strength, dt);
   if (!b.alive || b.held) return;
   const side = bounceOffWalls(b, BOLT_SPEED * dt * (b.speed ?? 1), fieldWalls(), view.width);

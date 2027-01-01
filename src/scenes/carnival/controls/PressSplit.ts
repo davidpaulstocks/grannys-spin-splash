@@ -10,6 +10,7 @@
 
 import type Phaser from 'phaser';
 
+import { deskClicking } from '../deskclick/deskclickRules';
 import { decidePress, releaseIsClick, repeats, type PressKind } from './dragRules';
 import { PRESS_STALE_MS, isStale, onPageLeave, pressClock, releaseCancelled } from './pressWatch';
 import { claim, isClaimed, unclaim } from './schemeTypes';
@@ -117,6 +118,8 @@ export class PressSplit {
   private _decide(p: Phaser.Input.Pointer): void {
     const was = this._kind;
     this._kind = decidePress(was, this._press, this._at, this._scene.time.now - this._downAt);
+    // Point, click, hit: a press that has thrown is the button held on a creature, wherever it moves; never a pull.
+    if (this._kind === 'pull' && this._fired && deskClicking()) this._kind = 'sweep';
     if (this._kind === was) return;
     if (repeats(this._kind)) return was === 'pending' ? this._h.hold(this._at) : undefined;
     // A pull: the sling takes the pointer from here (its own move and release listeners follow it).
