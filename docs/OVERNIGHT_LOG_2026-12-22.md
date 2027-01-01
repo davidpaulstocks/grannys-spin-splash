@@ -140,3 +140,14 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - Uploaded `granny-spin-splash-poki-2027-01-01a.zip` (main f846825b, SHA-256 48b5eae6...a833ba, verified in page: MATCH) at 09:59 on 1 Jan 2027; version id `98f504a6-18ea-433c-8bf7-de564c35fece`; Ready.
 - Inspector: SDK initialised, loading finished, gameplay start on first click, stop on Escape, start on resume, strictly alternating; 7 of 7 SDK Basics ticked.
 - Player Fit Test started about 10:03 on 1 Jan 2027 on this version (Any device, Both orientations), 500 gameplays requested. No playtests started. Not read yet.
+
+## 2027-01-01 2027-01-01a fit test read (completed)
+
+- Verdict: completed and FAILED. 500 plays, average 1m 29s (31e 1m 28s, 30b 1m 46s, 28a 1m 48s). Chart bars read by eye (scaled to 500): <1m ~262, 1-2m ~124, 2-3m ~50, 3-4m ~26, 4-5m ~9, 5m+ ~28, so about 12.6% at 3 min or more (31e ~11%; bar 25%). Essentially the same as 31e.
+- Game Events for 01a only (577 plays; 385 mobile, 109 desktop, about 83 tablet). Share of plays still alive:
+  - All: 15s 68%, 30s 52%, 60s 33%, 120s 17%, 180s 10%, 240s 5.9%, 300s 3.5% (31e mobile+all alive 180s about 10% mobile).
+  - Mobile: 15s 72%, 30s 56%, 60s 34%, 120s 17%, 180s 12% (31e 48/31/16/10: slightly better at 30/60 s).
+  - Desktop: 15s 58%, 30s 45%, 60s 24%, 120s 15%, 180s 3.7% (31e 29/14/6/3: clearly better to 120 s, same at 180 s).
+- Funnel (all devices, % of plays): Garden wave 1 92%, boss 64%, wave 2 50%, later world started 49%, Workshop 1.9%, Kitchen 1.7% (10 plays). Mobile: boss 69%, wave 2 64%, later world 52%. Desktop: wave 1 81%, boss 53%, later world 41%, wave 2 only 11%.
+- Leaves: leave/wave 4.7% (70% of those who reached that event marked left), leave/boss 3.3%, leave/between 1.7% (10 plays). Biggest single loss is still the move into the later world (15% left on place/later).
+- No Poki changes, uploads or playtests were made.
