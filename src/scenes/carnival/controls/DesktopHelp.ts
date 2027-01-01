@@ -12,7 +12,8 @@
 import type Phaser from 'phaser';
 
 import { DEMO_SHOT_ON, demoDue, hintDue, holdHintDue, HOLD_HINT_MS } from './desktopRules';
-import { DESK_ASSIST, deskHandShowing } from '../deskfirst/deskfirstState';
+import { deskClicking } from '../deskclick/deskclickRules';
+import { DESK_ASSIST, deskHandShowing, deskOwnsHints } from '../deskfirst/deskfirstState';
 import { MOUSE_HINT_ART, bakeMouseHintArt } from './cursor/mouseHintArt';
 
 const DEPTH = 93;
@@ -113,12 +114,14 @@ export class DesktopHelp {
       this._lastPress = now;
       this._h.demo(at);
     }
-    if (!this._holdShown && holdHintDue(this._clicks, this._holds, this._holdShown)) {
+    // Point, click, hit: one lesson only, the click (the clicking hand's while it runs).
+    const clicking = deskClicking();
+    if (!clicking && !this._holdShown && holdHintDue(this._clicks, this._holds, this._holdShown)) {
       this._holdShown = true;
       this._holdUntil = now + HOLD_HINT_MS;
     }
     const holding = now < this._holdUntil;
-    const show = !!at && !deskHandShowing() && (holding || (this._movedAt >= 0 && hintDue(now - this._lastPress, this._presses, playing)));
+    const show = !!at && !deskHandShowing() && !(clicking && deskOwnsHints()) && (holding || (this._movedAt >= 0 && hintDue(now - this._lastPress, this._presses, playing)));
     this._img.setVisible(show);
     if (!show || !at) return;
     const beat = 0.5 + 0.5 * Math.sin(now / 160);

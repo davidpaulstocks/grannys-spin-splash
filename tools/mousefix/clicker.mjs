@@ -11,13 +11,13 @@ import { withBrowser, openPage, sleep, root, waitFor } from '../freeaim/cdp.mjs'
 const a = process.argv.slice(2); const flag = (n, d) => { const i = a.indexOf('--' + n); return i >= 0 ? a[i + 1] : d; };
 const [W, H] = [Number(a[0]), Number(a[1])]; const TAG = flag('tag', 'run'); const PORT = Number(flag('port', 5821));
 const TRIALS = Number(flag('trials', 30)); const MODE = flag('mode', 'hit'); const SEED = Number(flag('seed', 7));
-const url = `http://localhost:${PORT}/?verb=carnival&r3d=1&diorama=1&creatures3d=1&arm=depth:on&arm=depthfire:on&depthfull=1&place=garden&aimopt=c&arm=jeop:off${flag('url-extra', '')}`;
+const url = `http://localhost:${PORT}/?verb=carnival&r3d=1&diorama=1&creatures3d=1&arm=depth:on&arm=depthfire:on&depthfull=1&place=${flag('place', 'garden')}&aimopt=c&arm=jeop:off${flag('url-extra', '')}`;
 let s32 = SEED; const rnd = () => { s32 = (s32 * 1664525 + 1013904223) >>> 0; return s32 / 4294967296; };
 const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
 const NOISE = 7, WILD = 0.2; const HOVER = Number(flag('hover', 350)); // ms the cursor rests on the creature before the click (the launcher turns to meet it; 0 = a flick)
 const SETUP = `(() => {
   const s = window.__carnivalScene, host = s._fire.host; const rect = () => s.game.canvas.getBoundingClientRect();
-  window.__t = { hits: [], throws: 0, lands: [], launches: [] };
+  window.addEventListener('pointerdown', () => { window.__t.down = performance.now(); }, { capture: true }); window.__t = { hits: [], throws: 0, lands: [], launches: [] };
   const o = host.onHit.bind(host); host.onHit = (t, ...r) => { window.__t.hits.push({ id: t.id, at: performance.now() }); return o(t, ...r); };
   const d = window.__depthFireLive(); const ol = d.onLand; d.onLand = (b, f, u) => { window.__t.lands.push({ at: performance.now(), x: b.x, y: b.y, chase: f.chase ? f.chase.id : undefined, hits: [...b.hits], ts: window.__targets() }); ol && ol(b, f, u); }; const lq = d.launch.bind(d); d.launch = (b, l, shots, things) => { lq(b, l, shots, things); window.__t.launches.push({ at: performance.now(), x: Math.round(b.x), y: Math.round(b.y), ang: +b.angle.toFixed(3), left: Math.round(b.left), exact: !!b.exact, ts: window.__targets().map(z => [z.id, Math.round(z.x), Math.round(z.y)]) }); }; const ot = d.onThrow; d.onThrow = (f) => { window.__t.throws++; ot && ot(f); };
   window.__sc = (x, y) => { const r = rect(), c = s.cameras.main; return { x: r.left + ((x - c.worldView.x) * c.zoom / s.scale.width) * r.width, y: r.top + ((y - c.worldView.y) * c.zoom / s.scale.height) * r.height }; };
@@ -70,7 +70,7 @@ await withBrowser('mousefix-' + MODE + '-' + W, PORT, async (b) => {
         await sleep(1700);
         const t = await pg.ev('window.__t');
         const gone = !(await pg.ev('window.__targets()')).some(z => z.id === tg.id);
-        const land = t.lands.find(l => l.at > tm); const lau = t.launches.find(l => l.at > tm); const own = land && land.ts.find(z => z.id === tg.id); rows.push({ clickWorld: [Math.round(cur0.x), Math.round(cur0.y)], launchDelayMs: lau ? Math.round(lau.at - tm) : null, launch: lau && { x: lau.x, y: lau.y, ang: lau.ang, left: lau.left, exact: lau.exact, tgAt: (lau.ts.find(z => z[0] === tg.id) || []).slice(1) }, landAt: land && [Math.round(land.x), Math.round(land.y)], wild: q.wild, r: tg.r, id: tg.id, landed: !!land, chase: land && land.chase, landHits: land && land.hits, landOff: land && own ? Math.round(Math.hypot(land.x - own.x, land.y - own.y) - own.r) : null, aimOff: Math.round(Math.hypot(noisy.x - q.x, noisy.y - q.y)), hit: t.hits.some(h => h.at > tm && h.id === tg.id), anyHit: t.hits.some(h => h.at > tm), gone });
+        const land = t.lands.find(l => l.at > tm); const lau = t.launches.find(l => l.at > tm); const own = land && land.ts.find(z => z.id === tg.id); const own1 = t.hits.find(h => h.at > tm && h.id === tg.id); rows.push({ hitMs: own1 ? Math.round(own1.at - t.down) : null, clickWorld: [Math.round(cur0.x), Math.round(cur0.y)], launchDelayMs: lau ? Math.round(lau.at - tm) : null, launch: lau && { x: lau.x, y: lau.y, ang: lau.ang, left: lau.left, exact: lau.exact, tgAt: (lau.ts.find(z => z[0] === tg.id) || []).slice(1) }, landAt: land && [Math.round(land.x), Math.round(land.y)], wild: q.wild, r: tg.r, id: tg.id, landed: !!land, chase: land && land.chase, landHits: land && land.hits, landOff: land && own ? Math.round(Math.hypot(land.x - own.x, land.y - own.y) - own.r) : null, aimOff: Math.round(Math.hypot(noisy.x - q.x, noisy.y - q.y)), hit: t.hits.some(h => h.at > tm && h.id === tg.id), anyHit: t.hits.some(h => h.at > tm), gone });
         await sleep(300);
       }
     } finally { errors.push(...pg.errors); await pg.close(); }
@@ -78,9 +78,9 @@ await withBrowser('mousefix-' + MODE + '-' + W, PORT, async (b) => {
   if (MODE === 'wave') {
     const v = rows.map(r => r.clearedAfterS); console.log(W + 'x' + H, TAG, 'wave 1 cleared after (s):', JSON.stringify(v));
   } else {
-    const ok = rows.filter(r => !r.skipped); const hit = ok.filter(r => r.hit).length; const aimed = ok.filter(r => !r.wild); const ah = aimed.filter(r => r.hit).length;
-    console.log(W + 'x' + H, TAG, 'elapsed', Math.round((Date.now() - t0) / 1000), 's', `hit ${hit}/${ok.length} (${Math.round(100 * hit / Math.max(1, ok.length))}%)`, `of aimed-at-creature clicks ${ah}/${aimed.length} (${Math.round(100 * ah / Math.max(1, aimed.length))}%)`);
+    const ms = rows.filter(r => r.hit && !r.wild && r.hitMs > 0).map(r => r.hitMs).sort((p, q) => p - q); const ok = rows.filter(r => !r.skipped); const hit = ok.filter(r => r.hit).length; const aimed = ok.filter(r => !r.wild); const ah = aimed.filter(r => r.hit).length;
+    console.log(W + 'x' + H, TAG, 'elapsed', Math.round((Date.now() - t0) / 1000), 's', `hit ${hit}/${ok.length} (${Math.round(100 * hit / Math.max(1, ok.length))}%)`, `of aimed-at-creature clicks ${ah}/${aimed.length} (${Math.round(100 * ah / Math.max(1, aimed.length))}%)`, 'click to hit ms, median', ms[ms.length >> 1], 'p90', ms[Math.floor(ms.length * 0.9)]);
   }
-  writeFileSync(join(root, 'reports', `wp7-click-${MODE}-${TAG}-${W}x${H}.json`), JSON.stringify({ info, rows, errors }, null, 1));
+  writeFileSync(join(root, 'reports', `deskclick-${MODE}-${TAG}-${W}x${H}.json`), JSON.stringify({ info, rows, errors }, null, 1));
   console.log('errors', errors.slice(0, 3));
 });

@@ -3,6 +3,7 @@
 import type { Bolt } from '../controls/fire.types';
 import type { LauncherSpec } from './launcher.types';
 import { applyPayload } from './payloads/payloadBolt';
+import { takeLock } from '../deskclick/clickLock';
 import { oneBolt } from '../onebomb/onebombRules';
 import { superBolt } from '../superbomb/superState';
 import { view } from '../../../utils/view';
@@ -33,4 +34,5 @@ export function applyLauncher(
   if (l.pay) applyPayload(b, l);
   oneBolt(b);
   superBolt(b, view.portrait);
+  takeLock(b);
 }

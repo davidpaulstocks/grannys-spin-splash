@@ -1,5 +1,6 @@
 /** Aim and fire: a press or tap shoots at once, holding streams, one thumb is enough; bolts curve toward near targets. */
 
+import { deskClicking } from './deskclick/deskclickRules';
 import { rowBomb } from './onebomb/oneAir';
 import Phaser from 'phaser';
 
@@ -40,7 +41,6 @@ export type { Bolt, FireHost, Hittable, ShotOptions };
 
 /** A bomb takes its blaster's colour; the top tiers glow a little brighter. */
 const TIER_BRIGHTEN = [1, 1, 1.08, 1.18];
-const SPACE_KEY = 'SPACE';
 export class CarnivalFire {
   down = false;
   aimX = 640;
@@ -88,7 +88,7 @@ export class CarnivalFire {
       tint: () => this.bombTint,
     });
     this.scheme = createControls(scene, this);
-    this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
+    this._space = input.keyboard?.addKey('SPACE') ?? null;
     this._stopHeld = eachFrameAfterUpdate(scene, () => this._held());
   }
 
@@ -137,7 +137,7 @@ export class CarnivalFire {
 
   /** One frame: stream while held, then fly the bolts. `dt` is world seconds. */
   update(dt: number, now: number): void {
-    const held = this.down || (this._space?.isDown ?? false);
+    const held = this.down || (!deskClicking() && (this._space?.isDown ?? false));
     // A held stream is quick lobs, one a reload.
     if (held && this.reload.ready(now)) this._fire(now, false, { shot: LOB });
     this.reload.update(now);

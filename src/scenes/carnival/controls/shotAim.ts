@@ -3,6 +3,7 @@
  * sling or a flick has already resolved the aim), a prize under the aim, and the pull of the lit cage.
  */
 
+import { clickLocked } from '../deskclick/clickLock';
 import { lessonAim } from '../first30/first30State';
 import { assistStrength } from '../powerRules';
 import { insideAny, prizeAt, resolveTapAim, type ResolvedAim } from './aimRules';
@@ -33,7 +34,7 @@ export function settleAim(
   touch: boolean,
 ): SettledAim {
   // A lesson is out and this throw was meant for it: it lands there.
-  const taught = o.cageOnly ? null : lessonAim(() => host.muzzle(), aimX, aimY);
+  const taught = o.cageOnly || clickLocked() ? null : lessonAim(() => host.muzzle(), aimX, aimY);
   if (taught) return { ...taught, fixed: false, cageOnly: false };
   const strength = first || o.forgiving ? 1 : assistStrength(host.runMs());
   const entries = o.resolved ? [] : host.assistTargets();

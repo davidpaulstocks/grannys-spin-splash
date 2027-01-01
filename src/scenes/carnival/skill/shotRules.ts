@@ -14,6 +14,8 @@ export type ShotKind = 'lob' | 'pull' | 'perfect';
 export interface Shot {
   readonly kind: ShotKind;
   readonly power: number;
+  /** A mouse's click (`deskclick/`): worth a pulled throw, counted as a tap. */
+  readonly click?: boolean;
 }
 
 /** A quick tap or click. */
