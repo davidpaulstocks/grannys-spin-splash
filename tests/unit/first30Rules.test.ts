@@ -1,3 +1,4 @@
+import { resetExpress } from '../../src/scenes/carnival/gardenlen/express';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { FIRST30, LESSONS, type Lesson } from '../../src/scenes/carnival/first30/first30.data';
@@ -89,6 +90,9 @@ describe('the clock', () => {
   });
   it('holds the wave for the first one only, and not for long', () => {
     const c = newClock();
+    resetExpress(true);
+    expect(holdsWave(c, 0)).toBe(false); // the 40-second Garden's crowd is there from the start
+    resetExpress(false);
     expect(holdsWave(c, 0)).toBe(true);
     expect(holdsWave(c, FIRST30.holdWavesMs)).toBe(false);
     c.step = 1;

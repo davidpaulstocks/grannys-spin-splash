@@ -2,10 +2,10 @@
 
 import type { PlacePace } from '../waves/placePace.data';
 
-/** Everyone plays the quick Garden (the long one is the default). */
-export const GARDEN_QUICK = false as boolean;
+/** A Garden that is not the 40-second one (`express.data.ts`: played again, or the switch off) is the quick one. */
+export const GARDEN_QUICK = true as boolean;
 /** Deal `gardenlen` 50/50 to every player and report it (one fit test's switch; off, nobody is dealt and nothing is sent). */
-export const GARDENLEN_DEALT = true as boolean;
+export const GARDENLEN_DEALT = false as boolean;
 
 export const GARDENLEN_PLACE = 'garden';
 

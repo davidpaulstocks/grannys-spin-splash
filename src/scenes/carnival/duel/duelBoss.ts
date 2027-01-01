@@ -5,6 +5,7 @@ import { HITFEEL } from '../hitfeel/hitfeel.data';
 import { frameNow } from '../hitfeel/hitState';
 import { worldNumber } from '../jeopardy/jeopardyRules';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
+import { expressNow } from '../gardenlen/express';
 import { currentShot } from '../skill/currentShot';
 import type { DuelHost } from './duel.types';
 import { DuelFight } from './DuelFight';
@@ -27,7 +28,7 @@ export interface BossDuel {
 
 /** Starts the duel of a boss just made, or null: the old fight. `fallTo` sets his health and does what follows from it. */
 export function startDuel(host: DuelHost, fallTo: (hp: number) => void): BossDuel | null {
-  if (!duelOn() || !duelBuilt()) return null;
+  if (!duelOn() || !duelBuilt() || expressNow(host.placeId)) return null;
   const { boss, h } = host;
   const fight = new DuelFight({
     stage: worldNumber(host.placeId),

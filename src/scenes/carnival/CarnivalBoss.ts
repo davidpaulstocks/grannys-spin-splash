@@ -145,7 +145,7 @@ export class CarnivalBoss {
     if (this._duel) this._duel.hit(r.weak, chunk);
     else {
       const d = chunk ?? this.dmg.banded(r, this._ms, this.maxHp);
-      this._fallTo(this.dmg.pace.stand.take(this.hp, d, this.maxHp));
+      this._fallTo(this.dmg.pace.fall(this.hp, d, this.maxHp));
     }
     return r.weak;
   }
@@ -218,7 +218,7 @@ export class CarnivalBoss {
     if (this.state === 'intro') this._intro(b, dt);
     else if (this.state === 'fight') {
       this._moves.update(dt, phase.moveScale * this.dmg.moveScale);
-      this.atk.update(phase, this._phase, this._ms, dt);
+      if (!this.dmg.pace.express) this.atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > patienceMs(this._placeId)) this._giveUp();
     } else if (this.state === 'leave') this._leave(dt);

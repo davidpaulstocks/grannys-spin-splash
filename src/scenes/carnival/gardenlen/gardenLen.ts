@@ -5,6 +5,8 @@ import { GARDENLEN_EXPERIMENT } from '../../../systems/experiments.data';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import type { PlacePace } from '../waves/placePace.data';
 import { featureOn } from '../../../systems/featureSwitch';
+import { EXPRESS_PACE } from './express.data';
+import { expressNow, resetExpress } from './express';
 import {
   GARDENLEN_DEALT,
   GARDENLEN_PLACE,
@@ -57,14 +59,16 @@ export function quickRulesOn(
   return featureOn(QUICK_PARAM, QUICK_ON, search, links);
 }
 
-/** The quick round's shape, or null where the usual one stands. */
+/** The 40-second or the quick round's shape, or null where the usual one stands. */
 export function quickPace(placeId: string): PlacePace | null {
+  if (expressNow(placeId)) return EXPRESS_PACE;
   return placeId === GARDENLEN_PLACE && gardenLen() === 'quick' && quickRulesOn()
     ? QUICK_PACE
     : null;
 }
 
-/** Forgets the session (tests); `len` settles it. */
+/** Forgets the session (tests); `len` settles it, as a Garden that is not the 40-second one. */
 export function resetGardenLen(len: GardenLen | null = null): void {
   settled = len;
+  resetExpress(len ? false : null);
 }

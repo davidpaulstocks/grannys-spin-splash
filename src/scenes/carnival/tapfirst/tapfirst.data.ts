@@ -3,8 +3,8 @@
 /** The kill switch: false (or `?tapfirst=0` in a test build) and everything is as before. */
 export const TAPFIRST_ON = true;
 export const TAPFIRST_PARAM = 'tapfirst';
-/** Deal the arm 50/50 to players whose first pointer is a finger (saved in the player's file). */
-export const TAPFIRST_DEALT = true as boolean;
+/** Deal the arm 50/50 to players whose first pointer is a finger (saved in the player's file); off, every finger player has the tap lesson and nothing is sent. */
+export const TAPFIRST_DEALT = false as boolean;
 
 export const TAPFIRST = {
   /** A tap throws to the touched creature at any depth of the lawn up to this share (it was 0.8 in `TOUCHFIX`; past 1 is sky and fence). */

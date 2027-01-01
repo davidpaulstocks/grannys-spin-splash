@@ -1,6 +1,6 @@
 /**
- * The duel's one lesson, wordless and once ever (package D7): the first gold throw of the Garden's boss
- * comes slowly, with the painted hand tapping it. It is marked in the save as it starts, so it is never
+ * The duel's one lesson, wordless and once ever (package D7): the first gold throw of the first duel (the
+ * Garden's, or with the 40-second Garden, which has none, the next world's) comes slowly, with the painted hand tapping it. It is marked in the save as it starts, so it is never
  * shown again, whatever the player does with it.
  */
 
@@ -9,20 +9,22 @@ import type Phaser from 'phaser';
 import { saveManager } from '../../../systems/SaveManager';
 import { FollowHand } from '../FirstHand';
 import type { CarnivalState } from '../carnivalState';
+import { expressSwitch } from '../gardenlen/express';
 import { LESSON } from './duel.data';
 import type { DuelEvent } from './duel.types';
 import { goldThing } from './goldLive';
 
-/** Whether this throw is the lesson (pure): a throw in the Garden by a player who has never had it. */
+/** Whether this throw is the lesson (pure): a throw in the Garden (`anyPlace`: in any world) by a player who has never had it. */
 export function lessonDue(
   placeId: string,
   e: DuelEvent,
   teachDone: readonly string[],
+  anyPlace = false,
 ): e is Extract<DuelEvent, { type: 'flight' }> {
   return (
     e.type === 'flight' &&
     e.q.kind === 'throw' &&
-    placeId === LESSON.place &&
+    (anyPlace || placeId === LESSON.place) &&
     !teachDone.includes(LESSON.key)
   );
 }
@@ -50,8 +52,9 @@ export class ReturnTeach {
       this.stop();
     if (this._done || e.type !== 'flight') return;
     const save = saveManager.load();
-    if (!lessonDue(this._placeId, e, save.teachDone)) {
-      this._done = save.teachDone.includes(LESSON.key) || this._placeId !== LESSON.place;
+    if (!lessonDue(this._placeId, e, save.teachDone, expressSwitch())) {
+      this._done =
+        save.teachDone.includes(LESSON.key) || (!expressSwitch() && this._placeId !== LESSON.place);
       return;
     }
     this._done = true;

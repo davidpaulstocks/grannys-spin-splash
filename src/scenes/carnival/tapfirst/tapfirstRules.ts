@@ -11,7 +11,7 @@ export interface ArmResult {
   readonly marked: boolean;
 }
 
-/** The arm: off and unmarked unless the switch is on and a finger is the first pointer; a forced arm wins over the deal. */
+/** The arm: off unless the switch is on and a finger is the first pointer; a forced arm wins over the deal, and with no deal every finger has the lesson. */
 export function resolveArm(o: {
   readonly killSwitch: boolean;
   readonly finger: boolean;
@@ -21,7 +21,7 @@ export function resolveArm(o: {
 }): ArmResult {
   if (!o.killSwitch || !o.finger) return { arm: 'off', marked: false };
   if (o.forced === 'on' || o.forced === 'off') return { arm: o.forced, marked: o.dealt };
-  if (!o.dealt) return { arm: 'off', marked: false };
+  if (!o.dealt) return { arm: 'on', marked: false };
   return { arm: o.deal() === 'on' ? 'on' : 'off', marked: true };
 }
 

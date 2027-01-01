@@ -47,9 +47,9 @@ describe('the Garden length', () => {
     resetGardenLen();
   });
 
-  it('is the long path unless something says otherwise, and is dealt in a plain build', () => {
-    expect(GARDEN_QUICK).toBe(false);
-    expect(GARDENLEN_DEALT).toBe(true);
+  it('is the quick path for a Garden that is not the 40-second one, and is not dealt', () => {
+    expect(GARDEN_QUICK).toBe(true);
+    expect(GARDENLEN_DEALT).toBe(false);
     expect(BT_EXPERIMENTS.map((e) => e.name)).not.toContain('gardenlen');
     expect(FORCEABLE_EXPERIMENTS.map((e) => e.name)).toContain('gardenlen');
     expect(lenFor(base)).toBe('long');

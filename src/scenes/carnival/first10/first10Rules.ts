@@ -2,6 +2,8 @@
 
 import { CALM_FIRST10 } from '../calm/calm.data';
 import { calmNow, pick } from '../calm/calmRules';
+import { expressNow } from '../gardenlen/express';
+import { EXPRESS_OPEN } from '../gardenlen/express.data';
 import { FIRST10, FIRST10_ON, FIRST10_PLACE } from './first10.data';
 
 /** Whether a scene of `placeId` opens the first-ten way: the kill switch, the Garden, a first-ever player, once a session. */
@@ -33,7 +35,8 @@ export interface ChainBoost {
 
 /** True while a throw now would be one of the MEGA ones. */
 export function megaThrow(shots: number, t: number): boolean {
-  return !calmNow() && shots < FIRST10.mega.throws && t < FIRST10.mega.untilMs;
+  if (calmNow()) return shots < EXPRESS_OPEN.megaThrows && expressNow(FIRST10_PLACE);
+  return shots < FIRST10.mega.throws && t < FIRST10.mega.untilMs;
 }
 
 /** The chain's boost now: the MEGA throws' (and their chains' grace after the last), and the surge's, combined. */

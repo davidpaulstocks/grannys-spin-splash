@@ -1,5 +1,6 @@
 /** The lessons' clock, places and forgiving aim (pure, unit-tested). */
 
+import { expressNow } from '../gardenlen/express';
 import { FIRSTMIN } from '../firstmin/firstmin.data';
 import { bushCentral, firstminOn } from '../firstmin/firstminRules';
 import { FIRST30, FIRST30_PLACE, LESSONS, type Lesson } from './first30.data';
@@ -71,6 +72,7 @@ export const lessonsOver = (c: LessonClock): boolean => c.step >= LESSONS.length
 
 /** The wave stands back while the first creature is alone. */
 export const holdsWave = (c: LessonClock, sinceStartMs: number): boolean =>
+  !expressNow(FIRST30_PLACE) &&
   c.step === 0 && sinceStartMs < (firstminOn() ? FIRSTMIN.holdWavesMs : FIRST30.holdWavesMs);
 
 const ease = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;

@@ -132,6 +132,7 @@ describe('the one lesson', () => {
     expect(lessonDue('garden', flight, [])).toBe(true);
     expect(lessonDue('garden', flight, [LESSON.key])).toBe(false);
     expect(lessonDue('kitchen', flight, [])).toBe(false);
+    expect(lessonDue('kitchen', flight, [], true)).toBe(true);
     expect(lessonDue('garden', { ...flight, q: q('lunge') }, [])).toBe(false);
   });
 

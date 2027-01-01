@@ -1,9 +1,10 @@
 /** The duel's seam and switch: nothing is played until it is built, and every part hears the same fight. */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('phaser', () => ({ default: { Scale: {} } }));
 vi.mock('../../src/poki', () => ({ measure: vi.fn() }));
 
+import { resetExpress } from '../../src/scenes/carnival/gardenlen/express';
 import { BEAT, DUEL_ARM, DUEL_DEALT, DUEL_ON } from '../../src/scenes/carnival/duel/duel.data';
 import { DuelFight, type DuelWorld } from '../../src/scenes/carnival/duel/DuelFight';
 import type { DuelEvent, DuelHost } from '../../src/scenes/carnival/duel/duel.types';
@@ -54,6 +55,8 @@ describe('the switch', () => {
 });
 
 describe('the seam', () => {
+  beforeEach(() => resetExpress(false));
+  afterAll(() => resetExpress());
   it('plays the old fight until the return and the open window are both built', () => {
     setDuelArm('on');
     // This host is only a stub: the packages' own parts have their own tests.

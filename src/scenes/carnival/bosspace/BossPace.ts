@@ -10,6 +10,7 @@ import type { CarnivalTarget } from '../CarnivalTarget';
 import { activeDuel } from '../duel/duelSeam';
 import { openOr } from '../duel/window/openNow';
 import { WINDOW } from '../duel/window/window.data';
+import { expressBoss, type ExpressHits } from '../gardenlen/express';
 import { BossStand } from './BossStand';
 import { HitWindow, hasWindow, paceHpScale, paceWeakScale } from './bossPaceRules';
 
@@ -20,6 +21,8 @@ export class BossPace {
   private _ms = 0;
   /** His stands against a player who is too fast for him. */
   readonly stand: BossStand;
+  /** The 40-second Garden's villain: three hits and nothing thrown (null everywhere else). */
+  readonly express: ExpressHits | null;
 
   constructor(
     world: number,
@@ -27,6 +30,7 @@ export class BossPace {
     private readonly _t: CarnivalTarget,
     placeId: string,
   ) {
+    this.express = expressBoss(placeId);
     this.stand = new BossStand(world, placeId, _fx, _t);
     this._window = new HitWindow(hasWindow(world));
     this._hp = paceHpScale(world);
@@ -38,6 +42,12 @@ export class BossPace {
     if (!(damage > 0)) return damage;
     this._window.hit(ageMs);
     return (damage / this._hp) * this._window.damageMul(ageMs);
+  }
+
+  /** His health after a hit of `damage` while he had `hp` of `maxHp`. */
+  fall(hp: number, damage: number, maxHp: number): number {
+    if (!this.express) return this.stand.take(hp, damage, maxHp);
+    return Math.max(0, hp - this.express.take(this._ms, maxHp));
   }
 
   /** One frame, `ageMs` into the fight. */

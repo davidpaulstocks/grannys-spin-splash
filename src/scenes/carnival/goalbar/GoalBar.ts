@@ -33,6 +33,7 @@ import {
 } from './goalbarRules';
 import { goalProgress } from './goalbarState';
 import { OnebarChest } from './OnebarChest';
+import { WorldPips } from './WorldPips';
 import { slotState } from './onebarState';
 
 export class GoalBar {
@@ -49,6 +50,7 @@ export class GoalBar {
   /** The new win's pictures at the bar's end, and under his health in the fight (null with the padlocks). */
   private readonly _end: BarEnd | null;
   private readonly _fight: FightEnd | null;
+  private readonly _pips: WorldPips;
   private readonly _seen = new WeakSet<object>();
   private readonly _tint: number;
   private readonly _cx: number;
@@ -116,6 +118,7 @@ export class GoalBar {
       .setDepth(G.depth)
       .setAlpha(0)
       .setVisible(false);
+    this._pips = new WorldPips(scene, _p.placeId);
     this._pieces = new GoalPieces(scene, this._tint);
     this._chest = lay.slot ? new OnebarChest(scene, lay.slot) : null;
     this._tickLocks(0);
@@ -148,6 +151,7 @@ export class GoalBar {
     );
     const vis = this._alpha > 0.02;
     this._root.setVisible(vis).setAlpha(this._alpha);
+    this._pips.show(this._alpha);
     this._chest?.update(dtMs, this._chestPose(), this._alpha);
     this._fight?.update(dtMs);
     if (!vis || !arc) {
@@ -276,6 +280,7 @@ export class GoalBar {
     this._chest?.destroy();
     this._fight?.destroy();
     this._root.destroy();
+    this._pips.destroy();
     this._pieces.destroy();
   }
 }

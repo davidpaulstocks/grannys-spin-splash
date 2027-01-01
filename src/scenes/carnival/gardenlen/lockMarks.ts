@@ -3,6 +3,8 @@
 import { LOCK_THRESHOLDS, MERCY_FROM_MS, MERCY_PER_S } from '../arc.data';
 import { BARFULL } from '../barfull/barfull.data';
 import { QUICK_MARKS, type LockMarks } from './gardenLen.data';
+import { EXPRESS_MARKS } from './express.data';
+import { expressNow } from './express';
 import { quickPace } from './gardenLen';
 
 export const PLAIN_MARKS: LockMarks = {
@@ -23,6 +25,7 @@ export function lockMarks(): LockMarks {
 
 /** The marks `placeId` plays by (pure; the quick Garden's only where its rules are on). */
 export function marksFor(placeId: string): LockMarks {
+  if (expressNow(placeId)) return EXPRESS_MARKS;
   return quickPace(placeId) ? QUICK_MARKS : PLAIN_MARKS;
 }
 

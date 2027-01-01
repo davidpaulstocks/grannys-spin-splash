@@ -22,7 +22,7 @@ describe('tapfirst arm', () => {
   it('deals to a finger, and a forced arm wins', () => {
     expect(resolveArm({ killSwitch: true, finger: true, dealt: true, forced: undefined, deal: deal('on') })).toEqual({ arm: 'on', marked: true });
     expect(resolveArm({ killSwitch: true, finger: true, dealt: true, forced: 'off', deal: deal('on') }).arm).toBe('off');
-    expect(resolveArm({ killSwitch: true, finger: true, dealt: false, forced: undefined, deal: deal('on') }).marked).toBe(false);
+    expect(resolveArm({ killSwitch: true, finger: true, dealt: false, forced: undefined, deal: deal('off') })).toEqual({ arm: 'on', marked: false });
   });
 });
 
