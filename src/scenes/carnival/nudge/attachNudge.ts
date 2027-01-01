@@ -8,6 +8,7 @@ import type Phaser from 'phaser';
 
 import { saveManager } from '../../../systems/SaveManager';
 import type { CtlVariant } from '../controls/variant';
+import { deskOwnsHints } from '../deskfirst/deskfirstState';
 import { FirstHand } from '../FirstHand';
 import { isFirstLaunch } from '../resume';
 import { TEACH } from '../controls/slingTeachRules';
@@ -25,7 +26,7 @@ interface Probe {
 export function attachNudge(scene: Phaser.Scene): void {
   if (!NUDGE_ON || !isFirstLaunch(saveManager.load())) return;
   const s = scene as unknown as Probe;
-  if (s._rigId) return;
+  if (s._rigId || deskOwnsHints()) return; // a mouse player has the clicking hand
   let played = 0;
   let shots = s.state.ownShots;
   let lastShot = 0;

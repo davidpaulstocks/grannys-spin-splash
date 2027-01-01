@@ -30,6 +30,7 @@ import { DesktopHelp } from './DesktopHelp';
 import { automaticShot } from '../carnivalPlay';
 import { winShown } from '../reward/winPlay';
 import { clickAllowed } from './autoFireRules';
+import { deskClickSpot } from '../deskfirst/deskfirstState';
 import { lessonClick } from '../first30/first30State';
 import { CTL } from './controls.data';
 import { PressSplit } from './PressSplit';
@@ -144,8 +145,9 @@ export class MouseControl implements Scheme {
    * count as a press for the tempo. A click is never lost (`keep`): one during the reload throws the moment it is full.
    */
   private _throw(at: { x: number; y: number }, automatic = false, keep = false): void {
-    if (!aimsAtStage(at, this._fire.host.muzzle())) return;
-    this._fire.reload.request(() => this._lob(at, automatic), keep);
+    // A press on the grass aims at nothing: a newcomer's goes to the creature the clicking hand is on.
+    const to = aimsAtStage(at, this._fire.host.muzzle()) ? at : deskClickSpot();
+    if (to) this._fire.reload.request(() => this._lob(to, automatic), keep);
   }
 
   private _lob(at: { x: number; y: number }, automatic: boolean): void {

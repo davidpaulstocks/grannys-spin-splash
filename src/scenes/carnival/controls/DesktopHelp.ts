@@ -12,6 +12,7 @@
 import type Phaser from 'phaser';
 
 import { DEMO_SHOT_ON, demoDue, hintDue, holdHintDue, HOLD_HINT_MS } from './desktopRules';
+import { DESK_ASSIST, deskHandShowing } from '../deskfirst/deskfirstState';
 import { MOUSE_HINT_ART, bakeMouseHintArt } from './cursor/mouseHintArt';
 
 const DEPTH = 93;
@@ -54,6 +55,8 @@ export class DesktopHelp {
     if (at) this._h.space(at);
   };
 
+  private readonly _onAssist = (at: { x: number; y: number }): void => this._h.demo(at);
+
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _h: DesktopHelpHost,
@@ -68,6 +71,7 @@ export class DesktopHelp {
     _scene.input.on('pointermove', this._onMove);
     _scene.input.on('pointerdown', this._onDown);
     _scene.input.keyboard?.on('keydown-SPACE', this._onSpace);
+    _scene.events.on(DESK_ASSIST, this._onAssist);
   }
 
   /** Any press resets the idle clock. */
@@ -114,7 +118,7 @@ export class DesktopHelp {
       this._holdUntil = now + HOLD_HINT_MS;
     }
     const holding = now < this._holdUntil;
-    const show = !!at && (holding || (this._movedAt >= 0 && hintDue(now - this._lastPress, this._presses, playing)));
+    const show = !!at && !deskHandShowing() && (holding || (this._movedAt >= 0 && hintDue(now - this._lastPress, this._presses, playing)));
     this._img.setVisible(show);
     if (!show || !at) return;
     const beat = 0.5 + 0.5 * Math.sin(now / 160);
@@ -128,6 +132,7 @@ export class DesktopHelp {
     this._scene.input.off('pointermove', this._onMove);
     this._scene.input.off('pointerdown', this._onDown);
     this._scene.input.keyboard?.off('keydown-SPACE', this._onSpace);
+    this._scene.events.off(DESK_ASSIST, this._onAssist);
     this._img.destroy();
   }
 }
