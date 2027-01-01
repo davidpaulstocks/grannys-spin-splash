@@ -12,6 +12,7 @@ import { RENDER_SCALE } from '../config';
 import { COLOUR } from '../utils/colour';
 import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../ui/hand.data';
 import { view } from '../utils/view';
+import { deskOwnsHints } from '../scenes/carnival/deskfirst/deskfirstState';
 import { cueDue, nearestOnScreen, ringPulse, type Spot } from './idleCueRules';
 import { IDLE_CUE } from './phone1.data';
 import { phone1On } from './phone1';
@@ -141,6 +142,7 @@ export function attachIdleCue(scene: Phaser.Scene): IdleCue | null {
         .filter((t) => t.solid && t.def.kind !== 'boss')
         .map((t) => ({ id: t.id, x: t.x, y: t.y })),
     from: () => ({ x: view.centreX, y: view.bottom - 200 }),
-    live: () => s.state?.mode === 'play' && !s._boss && !(s._cage?.active ?? false),
+    live: () =>
+      s.state?.mode === 'play' && !s._boss && !(s._cage?.active ?? false) && !deskOwnsHints(),
   });
 }

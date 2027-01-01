@@ -33,6 +33,7 @@ import { attachGardenLen } from './gardenlen/attachGardenLen';
 import { attachFeel } from './feel/attachFeel';
 import { attachChargeLesson } from './charge/attachChargeLesson';
 import { attachGolden } from './golden/attachGolden';
+import { attachDeskfirst } from './deskfirst/attachDeskfirst';
 import { attachNudge } from './nudge/attachNudge';
 import { attachPulse } from './pulse/attachPulse';
 import { attachSurprise } from './surprise/attachSurprise';
@@ -101,6 +102,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachFeel(scene);
   attachChargeLesson(scene);
   attachGolden(scene);
+  attachDeskfirst(scene);
   attachNudge(scene);
   attachPulse(scene);
   attachSurprise(scene);
